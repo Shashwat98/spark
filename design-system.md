@@ -16,10 +16,10 @@ Two first-class themes. Theme is set by `data-theme="light|dark"` on `<html>`; w
 | `--surface` | `rgba(252,242,220,0.60)` | `rgba(54,40,23,0.62)` | Panels: companion note, tracker groups, inputs. Translucent so the paper shows through |
 | `--surface-solid` | `#F5E6C9` | `#2E2214` | Bottom sheets, toasts, menus (anything that floats over content) |
 | `--ink` | `#2B1F12` | `#EEE0C4` | Primary text, line art, icons, selected-state fills |
-| `--ink-muted` | `#6B5638` | `#B39C7A` | Secondary text, meta, inactive tabs, labels |
+| `--ink-muted` | `#5E4B31` | `#B39C7A` | Secondary text, meta, inactive tabs, labels |
 | `--ink-dim` | `#9C8A6C` | `#6E604B` | Disabled text only (exempt from contrast; never for information) |
 | `--line` | `#D0B583` | `#3E3222` | Hairline dividers, decorative rules (1px) |
-| `--line-strong` | `#86704C` | `#86735A` | Borders of interactive controls (chips, inputs, steppers) — meets 3:1 |
+| `--line-strong` | `#796545` | `#86735A` | Borders of interactive controls (chips, inputs, steppers) — meets 3:1 |
 | `--accent` | `#244E86` | `#8EB1E3` | Egyptian blue. **Only** the companion's voice, AI suggestions, suggested links, the "now" marker, focus ring |
 | `--accent-soft` | `rgba(36,78,134,0.10)` | `rgba(142,177,227,0.14)` | Background of suggestion cards |
 | `--attention` | `#8A4B12` | `#E0A868` | Rare: sync conflict, export failure. Not for missed days or unfinished tasks — ever |
@@ -33,13 +33,30 @@ There is no red, no green "success", and no orange "warning". Status is carried 
 | Pair | Light | Dark |
 |---|---|---|
 | ink | 11.2 / 13.0 | 13.4 / 11.9 |
-| ink-muted | 4.85 / 5.66 | 6.62 / 5.87 |
+| ink-muted | 5.78 / 6.75 | 6.62 / 5.87 |
 | accent | 5.82 / 6.79 | 7.95 / 7.05 |
 | attention | 4.72 / 5.51 | 8.30 / 7.36 |
-| line-strong (non-text, needs 3:1) | 3.29 / 3.84 | 3.84 / 3.40 |
+| line-strong (non-text, needs 3:1) | 3.89 / 4.53 | 3.84 / 3.40 |
 | on-ink on ink button | 11.2 | 13.4 |
 
-`--line` (≈1.4:1) is decorative only. Any control whose boundary is the only thing telling you it's a control uses `--line-strong`. The papyrus fibres darken paper locally by up to ~15%; `ink-muted` is the token closest to the limit — re-check it after implementing the texture, and darken by one step if needed.
+`--line` (≈1.4:1) is decorative only. Any control whose boundary is the only thing telling you it's a control uses `--line-strong`.
+
+### Measured on the textured paper (P1-09, 2026-10-22)
+
+The texture's age mottling darkens light paper locally by more than the ~15% first assumed, so the light `--ink-muted` (`#6B5638` → `#5E4B31`) and `--line-strong` (`#86704C` → `#796545`) were darkened along their own hue until they pass on 99% of paper pixels (D-046). Dark theme passed unchanged.
+
+Method: screenshots of the bare paper (`/styleguide?probe=paper`: texture + vignette, no content) at 360×800 and 1280×800, then the contrast of each colour against every pixel where text can sit (inside the 22 px gutter on the phone; the 880 px content column on desktop). Pass = the requirement holds at the 1st percentile (the darkest 1% of pixels for light paper, the lightest 1% for dark); a glyph covers many pixels, so this is conservative.
+
+| Colour | Theme | Flat paper | Textured, 1st percentile (360 / 1280) | Darkest single pixel |
+|---|---|---|---|---|
+| ink-muted (needs 4.5) | light | 5.78 | 4.51 / 4.66 | 3.61 |
+| ink-muted | dark | 6.62 | 6.33 / 6.35 | 5.47 |
+| line-strong (needs 3) | light | 3.89 | 3.03 / 3.13 | 2.43 |
+| line-strong | dark | 3.84 | 3.67 / 3.68 | 3.17 |
+| accent (needs 4.5) | light | 5.82 | 4.54 / 4.69 | 3.64 |
+| accent | dark | 7.95 | 7.59 / 7.62 | 6.57 |
+
+The single darkest pixels sit in the mottle blotches near the vignetted edges. If text there ever looks weak, soften `--tex-mottle` rather than darkening the inks further.
 
 ---
 
@@ -107,10 +124,10 @@ Express sizes in `rem` (base 16px) so system font scaling works. Nothing below 1
   --surface: rgba(252,242,220,0.60);
   --surface-solid: #F5E6C9;
   --ink: #2B1F12;
-  --ink-muted: #6B5638;
+  --ink-muted: #5E4B31;
   --ink-dim: #9C8A6C;
   --line: #D0B583;
-  --line-strong: #86704C;
+  --line-strong: #796545;
   --accent: #244E86;
   --accent-soft: rgba(36,78,134,0.10);
   --attention: #8A4B12;

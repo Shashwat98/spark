@@ -2,8 +2,22 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#EAD5AC" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#21180E" media="(prefers-color-scheme: dark)" />
     <title>Spark</title>
+    <script>
+      // Apply the saved theme before first paint (src/lib/theme.ts keeps it up to date).
+      (function () {
+        var choice = "system";
+        try {
+          var saved = localStorage.getItem("spark.theme");
+          if (saved === "light" || saved === "dark") choice = saved;
+        } catch (e) {}
+        var dark = choice === "dark" || (choice === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

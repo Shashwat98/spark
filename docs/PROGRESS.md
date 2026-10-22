@@ -15,11 +15,11 @@ Where Spark stands right now. **Read this first in a new session**, then the doc
 | | |
 | --- | --- |
 | Current phase | **1** (core, tracker and design foundation) |
-| Last ticket merged | P1-06 Tasks API (PR #7) |
-| In review | P1-07 Nodes API (branch `p1-07-nodes`) and P1-08 Sync endpoints (branch `p1-08-sync`, built on P1-07) |
-| Next ticket | **P1-09 Design tokens, fonts, papyrus texture** (frontend track); P1-18 Export can also start |
+| Last ticket merged | P1-08 Sync endpoints (PR #9) |
+| In review | P1-09 Design tokens, fonts, papyrus texture (branch `p1-09-design-tokens`) |
+| Next ticket | **P1-10 App shell, primitives, connection states** (needs a routing decision, follow-up 8); P1-18 Export can also start |
 | Blocked tickets | None. All Phase 1 design questions are answered (D-025 to D-039) |
-| Waiting on you | Merge P1-07, then P1-08 |
+| Waiting on you | Merge P1-09; pick a router for P1-10 (follow-up 8); decide on the taste skill (follow-up 9) |
 
 ---
 
@@ -43,6 +43,7 @@ Not formally closed. Enough is in place for backend and frontend work; the phone
 | uv, Python 3.12 (via uv), Node 22, pnpm 10, just | ✅ Installed |
 | `.env` | ✅ `POSTGRES_PASSWORD`, `DATABASE_URL` and `SPARK_API_TOKEN` set |
 | Ollama | ⚠️ Installed (0.20.5); models not checked. Needed from Phase 2 |
+| playwright-cli | ✅ Installed globally (0.1.22); its skill is in `.claude/skills/playwright-cli` |
 | Tailscale on laptop and phone, `tailscale serve` | ❌ Not installed. Needed for P1-10's phone install and P1-19 |
 | **Gate:** phone opens the laptop's tailnet URL on mobile data | ❌ Not yet |
 
@@ -61,10 +62,10 @@ Plan: `docs/PHASE_1_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
 | P1-04 | Tracking structure API | B | ✅ | #5 | API details in D-040 |
 | P1-05 | Events API | B | ✅ | #6 | Rules in D-041 |
 | P1-06 | Tasks API | B | ✅ | #7 | Rules in D-042 |
-| P1-07 | Nodes API (unprocessed captures) | B | 🔄 | | Branch `p1-07-nodes`; rules in D-043 |
-| P1-08 | Sync endpoints | B | 🔄 | | Branch `p1-08-sync`; details in D-045; cursor gap fixed (migration 0002) |
-| P1-09 | Design tokens, fonts, papyrus texture | F | ⏳ | | Next |
-| P1-10 | App shell, primitives, connection states | F | ⏳ | | Phone install needs Tailscale |
+| P1-07 | Nodes API (unprocessed captures) | B | ✅ | #8 | Rules in D-043 |
+| P1-08 | Sync endpoints | B | ✅ | #9 | Details in D-045; cursor gap fixed (migration 0002) |
+| P1-09 | Design tokens, fonts, papyrus texture | F | 🔄 | | Branch `p1-09-design-tokens`; D-046; light ink-muted and line-strong darkened |
+| P1-10 | App shell, primitives, connection states | F | ⏳ | | Next. Needs a router (follow-up 8); phone install needs Tailscale |
 | P1-11 | Sisyphus loader and quotes | F | ⏳ | | |
 | P1-12 | Offline store and sync engine | F | ⏳ | | |
 | P1-13 | Login and Settings (minimal) | S | ⏳ | | Login screen composed, designed later |
@@ -88,10 +89,13 @@ Plan: `docs/PHASE_1_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
   - 206 tests
   - every incoming timestamp is converted to UTC (`app/schemas/common.py`)
 - **Frontend** (`frontend/`):
-  - Vite + React + TypeScript + Tailwind v4, with a PWA stub
-  - a placeholder page that shows `/health`
+  - Vite + React + TypeScript + Tailwind v4, with a PWA stub (fonts precached)
+  - design tokens (`src/styles/tokens.css`, generated from `design-system.md` and test-checked), the Tailwind theme, self-hosted Latin fonts, the papyrus texture (`components/PaperTexture.tsx`) and theme handling (`lib/theme.ts`)
+  - a dev-only `/styleguide` page (`?probe=paper` and `?texture=off` for measurements)
+  - a placeholder home page that shows `/health`
   - the loader files, still untouched, in `src/assets/sisyphus/`
-- **Not started:** design tokens, the app shell, Dexie and sync, every screen, and export.
+  - 16 tests
+- **Not started:** the app shell and primitives, Dexie and sync, every screen, and export.
 
 ### Follow-ups and known risks
 
@@ -99,8 +103,11 @@ Plan: `docs/PHASE_1_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
 2. ~~**Never copy `server_seq` from a client row.**~~ Done: sync drops `server_seq` (and node `metadata`) from pushed rows before applying them (D-045).
 3. **Undesigned screens** (login, Track overview, setup): composed from existing components in Phase 1 and designed properly later (D-037).
 4. **Mockups:** exported to `design/mockups/` on request when a screen needs a visual comparison (D-037).
-5. **Papyrus texture performance** on a mid-range Android phone: test early in P1-09.
+5. **Papyrus texture on a real phone (P1-19).** Measured with a 4× CPU throttle in P1-09: no scroll cost (D-046). Confirm on the phone once Tailscale is set up.
 6. **Repeat rules on the phone (P1-12/P1-15).** Today is built from local data offline, so the frontend expands RFC 5545 rules with `rrule` (npm, approved in D-044). The backend's rules (D-042) are the reference to match; test both against the same cases.
+7. **Loader SVG orbit colour (P1-11).** The original loader SVGs stroke the orbit in the old `#6B5638`; inline them with `var(--ink-muted)` so they pick up the new token.
+8. **Router for P1-10.** The app shell needs client-side routing and no router is on the approved list. Options: React Router, or TanStack Router (same family as TanStack Query). Decide before P1-10.
+9. **Taste skill.** DESIGN_WORKFLOW recommends `minimalist-ui` from taste-skill, but it no longer exists there; only `design-taste-frontend` (marked experimental) remains. Decide whether to install it, with its dials low, before the component work in P1-10.
 
 ---
 
@@ -146,3 +153,4 @@ D-001 to D-023 were settled before the build. Recorded since (details in `docs/D
 | D-043 | Nodes API in Phase 1: notes, ideas and links, server-owned metadata, title from first line |
 | D-044 | `rrule` (npm) approved for repeat rules in the frontend |
 | D-045 | Sync: serialised writers, LWW rules, per-change savepoints, Phase 1 synced tables |
+| D-046 | Design foundation: darker light ink-muted and line-strong, live SVG texture, Latin fonts, resolved data-theme |

@@ -71,4 +71,5 @@ Tick each item once confirmed or changed. Items marked **Phase 1** block a Phase
 - [ ] **Not designed, needed later:** goals list (Phase 3), notification strategy (none planned), error and empty states beyond SCREENS.md.
 - [ ] **Desktop layouts:** only the Brain graph has one. Other screens follow the responsive rules in `DESIGN.md` §8. Review laptop screenshots for each Phase 1 screen.
 - [x] **Optional:** export the mockups as screenshots into `design/mockups/` → On request, when a screen needs a visual comparison (D-037). so Claude Code can compare against them. This is worth doing for the Priority 1 screens.
-- [ ] **Risks to test early (P1-09):** papyrus texture scroll performance on a mid-range Android phone; `ink-muted` contrast on textured paper (needs ≥ 4.5:1).
+- [x] **Risks to test early (P1-09):** papyrus texture scroll performance on a mid-range Android phone; `ink-muted` contrast on textured paper (needs ≥ 4.5:1).
+  → Contrast measured on the rendered paper; light `ink-muted` and `line-strong` darkened to pass (D-046). Scroll performance measured with a 4× CPU throttle: no cost. The real-phone check moves to P1-19, once Tailscale is set up.

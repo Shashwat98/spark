@@ -27,9 +27,9 @@ A warm neutral palette with **one accent**. Values are in `design-system.md` §1
 | Surface | translucent cream | translucent umber | Panels let the paper show through. No opaque white cards. |
 | Surface (solid) | `#F5E6C9` | `#2E2214` | Only for things that float: sheets, toasts, menus. |
 | Ink | `#2B1F12` | `#EEE0C4` | Text, line art, icons, selected fills. |
-| Ink muted | `#6B5638` | `#B39C7A` | Meta, labels, inactive tabs. |
+| Ink muted | `#5E4B31` | `#B39C7A` | Meta, labels, inactive tabs. |
 | Line | `#D0B583` | `#3E3222` | Decorative dividers only (≈1.4:1). |
-| Line strong | `#86704C` | `#86735A` | Borders that identify controls (≥3:1). |
+| Line strong | `#796545` | `#86735A` | Borders that identify controls (≥3:1). |
 | **Accent: Egyptian blue** | `#244E86` | `#8EB1E3` | **Only** for the companion: its words, its suggestions, suggested links (dashed), the "now" marker, and the focus ring. If it isn't from the companion or about focus, it isn't blue. |
 | Accent soft | blue at 10% | blue at 14% | Suggestion-card background. |
 | Attention | `#8A4B12` | `#E0A868` | Rare system problems (sync conflict, export failed). Never for missed days, skipped logs or unfinished tasks. |

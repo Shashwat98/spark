@@ -97,11 +97,11 @@ Backend (B) and frontend foundation (F) tracks can run in parallel; screens (S) 
 
 ### P1-09 · Design tokens, fonts, papyrus texture
 - [x] Fix the loader path in `design-system.md` (`sisyphus/` → `frontend/src/assets/sisyphus/`; done in the docs pass, D-037)
-- [ ] CSS variables (light + dark) and the Tailwind v4 theme exactly as in `design-system.md`; no colours outside the tokens; no red, green or orange anywhere
-- [ ] Self-hosted Fraunces and Commissioner (woff2, subset to the needed weights and axes, `font-display: swap`), precached by the service worker
-- [ ] Papyrus texture per `design-system.md`, mounted once as a fixed layer (or pre-rendered per-theme WebP tiles). Measure scroll performance on a mid-range Android phone and pick the cheaper option if it drops frames
-- [ ] Contrast check of `ink-muted` and `line-strong` on the textured paper in both themes (≥ 4.5:1 text, ≥ 3:1 controls); adjust and record any change in `design-system.md`
-- [ ] A dev-only `/styleguide` route showing tokens, type scale and primitives
+- [x] CSS variables (light + dark) and the Tailwind v4 theme exactly as in `design-system.md`; no colours outside the tokens; no red, green or orange anywhere
+- [x] Self-hosted Fraunces and Commissioner (woff2, subset to the needed weights and axes, `font-display: swap`), precached by the service worker
+- [x] Papyrus texture per `design-system.md`, mounted once as a fixed layer (or pre-rendered per-theme WebP tiles). Measure scroll performance on a mid-range Android phone and pick the cheaper option if it drops frames
+- [x] Contrast check of `ink-muted` and `line-strong` on the textured paper in both themes (≥ 4.5:1 text, ≥ 3:1 controls); adjust and record any change in `design-system.md`
+- [x] A dev-only `/styleguide` route showing tokens, type scale and primitives (primitives are added as P1-10 builds them)
 
 **Done when:** `/styleguide` matches `design-system.md` in screenshots at 360×800 and 1280×800, light and dark, and the contrast numbers are written down.
 
