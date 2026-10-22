@@ -22,7 +22,7 @@ export interface Structure {
   archived: { areas: Area[]; trackers: Tracker[]; metrics: Metric[] };
 }
 
-const bySortOrder = <T extends { sort_order: number | null; created_at: string }>(a: T, b: T) =>
+export const bySortOrder = <T extends { sort_order: number | null; created_at: string }>(a: T, b: T) =>
   (a.sort_order ?? Number.MAX_SAFE_INTEGER) - (b.sort_order ?? Number.MAX_SAFE_INTEGER) ||
   a.created_at.localeCompare(b.created_at);
 
