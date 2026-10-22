@@ -11,6 +11,7 @@ import {
   retainSearchParams,
 } from "@tanstack/react-router";
 
+import { LoginPage } from "../features/auth/LoginPage";
 import { BrainPage, GoalsPage, JournalPage, ReviewPage } from "../features/later/ComingLater";
 import { MorePage } from "../features/more/MorePage";
 import { SettingsPage } from "../features/settings/SettingsPage";
@@ -36,6 +37,7 @@ const routeTree = rootRoute.addChildren([
   createRoute({ getParentRoute: parent, path: "/goals", component: GoalsPage }),
   createRoute({ getParentRoute: parent, path: "/review", component: ReviewPage }),
   createRoute({ getParentRoute: parent, path: "/settings", component: SettingsPage }),
+  createRoute({ getParentRoute: parent, path: "/login", component: LoginPage }),
   // Dev-only reference page; the route still exists in production but shows nothing.
   createRoute({
     getParentRoute: parent,

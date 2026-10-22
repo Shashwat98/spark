@@ -15,7 +15,7 @@ export const TABS: readonly Tab[] = [
   { to: "/track", label: "Track", icon: "track" },
   { to: "/brain", label: "Brain", icon: "brain" },
   { to: "/journal", label: "Journal", icon: "journal" },
-  { to: "/more", label: "More", icon: "more", owns: ["/goals", "/review", "/settings"] },
+  { to: "/more", label: "More", icon: "more", owns: ["/goals", "/review", "/settings", "/login"] },
 ];
 
 export function activeTab(pathname: string): Tab["to"] {

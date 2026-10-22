@@ -6,7 +6,7 @@ from contextlib import asynccontextmanager
 from fastapi import APIRouter, Depends, FastAPI, Request
 from fastapi.responses import JSONResponse
 
-from app.api import auth, events, health, nodes, sync, tasks, tracking
+from app.api import auth, events, health, nodes, settings, sync, tasks, tracking
 from app.auth import require_auth
 from app.config import get_settings
 from app.db import get_engine
@@ -54,6 +54,7 @@ def create_app() -> FastAPI:
     api.include_router(tasks.router)
     api.include_router(nodes.router)
     api.include_router(sync.router)
+    api.include_router(settings.router)
     app.include_router(api)
     return app
 

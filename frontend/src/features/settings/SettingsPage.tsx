@@ -1,16 +1,254 @@
+/**
+ * Settings, Phase 1 subset (SCREENS.md §14, P1-13): sync status, appearance, levels per
+ * area, the display name (laptop only, D-030) and export (D-031). The AI queue row and
+ * "Always dark in Journal" arrive in Phase 2.
+ */
+
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
+import { useLiveQuery } from "dexie-react-hooks";
+import { type FormEvent, type ReactNode, useEffect, useState } from "react";
+
+import { useConnection } from "../../app/devState";
+import { Button } from "../../components/Button";
+import { Chip, ChipGroup } from "../../components/Chip";
+import { TextField } from "../../components/Input";
 import { Panel } from "../../components/Panel";
 import { ScreenHeader } from "../../components/ScreenHeader";
-import { StatusPill } from "../../components/StatusPill";
+import { Switch } from "../../components/Switch";
+import { aiUnavailableReason } from "../../lib/connection";
+import { getDB } from "../../lib/db";
+import { update } from "../../lib/repo";
+import { fetchSettings, saveDisplayName, useDisplayName } from "../../lib/settings";
+import { persistenceStatus } from "../../lib/storage";
+import { getSyncEngine } from "../../lib/sync";
+import { type ThemeChoice, getThemeChoice, setThemeChoice } from "../../lib/theme";
+import { clockOrDate, timeAgo } from "../../lib/time";
+import { showToast } from "../../lib/toast";
 
-/** Settings (SCREENS.md §14). TODO(P1-13): status rows, appearance, levels, export, name. */
+const THEMES: { value: ThemeChoice; label: string }[] = [
+  { value: "system", label: "System" },
+  { value: "light", label: "Light" },
+  { value: "dark", label: "Dark" },
+];
+
+const STORAGE_WORDS = {
+  persisted: "Kept safe on this device",
+  "best-effort": "May be cleared if space runs low",
+  unsupported: "Can’t be protected in this browser",
+} as const;
+
+function Section({ title, children, caption }: { title: string; children: ReactNode; caption?: ReactNode }) {
+  return (
+    <section className="mt-8" aria-labelledby={`settings-${title}`}>
+      <h2 id={`settings-${title}`} className="type-heading mb-3">
+        {title}
+      </h2>
+      {children}
+      {caption && <p className="type-caption mt-3">{caption}</p>}
+    </section>
+  );
+}
+
+function Row({ term, children }: { term: string; children: ReactNode }) {
+  return (
+    <div className="flex min-h-11 items-baseline justify-between gap-4 border-b border-line py-2.5 last:border-b-0">
+      <dt className="type-body-s shrink-0 whitespace-nowrap text-ink-muted">{term}</dt>
+      <dd className="type-body-s text-right">{children}</dd>
+    </div>
+  );
+}
+
+function Dot({ filled }: { filled: boolean }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`mr-2 inline-block size-1.5 rounded-full border border-current align-middle ${filled ? "bg-ink" : ""}`}
+    />
+  );
+}
+
+function StatusPanel() {
+  const connection = useConnection();
+  const offline = aiUnavailableReason(connection);
+  const storage = useQuery({ queryKey: ["persistence"], queryFn: persistenceStatus });
+  const [, tick] = useState(0);
+  useEffect(() => {
+    const timer = setInterval(() => tick((n) => n + 1), 30_000); // keep "2 min ago" fresh
+    return () => clearInterval(timer);
+  }, []);
+
+  const sync = connection.syncing
+    ? `Syncing ${connection.pending > 0 ? `${connection.pending}` : ""}…`.replace(" …", "…")
+    : connection.lastSyncedAt
+      ? `Synced ${timeAgo(connection.lastSyncedAt)}`
+      : "Not synced yet";
+  const waiting = connection.pending === 0 ? "Nothing" : `${connection.pending} ${connection.pending === 1 ? "item" : "items"}`;
+  const laptop =
+    connection.signedOut ? (
+      <Link to="/login" className="underline underline-offset-4">
+        Reachable · sign in to sync
+      </Link>
+    ) : connection.laptopReachable ? (
+      <>
+        <Dot filled />
+        Reachable
+      </>
+    ) : connection.laptopReachable === false && !connection.lastSyncedAt ? (
+      <>
+        <Dot filled={false} />
+        Not set up yet
+      </>
+    ) : connection.laptopReachable === false ? (
+      <>
+        <Dot filled={false} />
+        Offline{connection.offlineSince ? ` since ${clockOrDate(connection.offlineSince)}` : ""}
+      </>
+    ) : (
+      "Checking…"
+    );
+
+  return (
+    <Panel>
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="type-title">Status</h2>
+        <span className="flex items-center gap-3">
+          {offline && <span className="type-caption">{offline}</span>}
+          <Button disabled={Boolean(offline) || connection.syncing} onClick={() => void getSyncEngine().syncNow()}>
+            Sync now
+          </Button>
+        </span>
+      </div>
+      <dl className="mt-2">
+        <Row term="Sync">{sync}</Row>
+        <Row term="Waiting to sync">{waiting}</Row>
+        <Row term="Laptop">{laptop}</Row>
+        <Row term="This device">{storage.data ? STORAGE_WORDS[storage.data] : "…"}</Row>
+      </dl>
+    </Panel>
+  );
+}
+
+function NameSection() {
+  const connection = useConnection();
+  const offline = aiUnavailableReason(connection);
+  const cached = useDisplayName();
+  const [draft, setDraft] = useState<string | null>(null);
+  const server = useQuery({
+    queryKey: ["settings"],
+    queryFn: fetchSettings,
+    enabled: connection.laptopReachable === true && !connection.signedOut,
+    retry: false,
+  });
+  const save = useMutation({
+    mutationFn: saveDisplayName,
+    onSuccess: () => {
+      setDraft(null);
+      showToast("Saved");
+    },
+  });
+  const value = draft ?? server.data?.display_name ?? cached;
+  const locked = Boolean(offline) || Boolean(connection.signedOut);
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    if (draft !== null && draft.trim()) save.mutate(draft.trim());
+  };
+
+  return (
+    <Section title="Your name" caption="Used in the greeting on Today.">
+      <form onSubmit={submit} className="flex flex-wrap items-end gap-3">
+        <TextField
+          label="Name in the greeting"
+          value={value}
+          maxLength={40}
+          disabled={locked}
+          onChange={(event) => setDraft(event.target.value)}
+          className="min-w-0 flex-1 basis-56"
+        />
+        <Button type="submit" disabled={locked || draft === null || !draft.trim() || save.isPending}>
+          Save
+        </Button>
+      </form>
+      {locked && (
+        <p className="type-caption mt-2">{connection.signedOut ? "Sign in to change it" : offline}</p>
+      )}
+      {save.isError && <p className="type-body-s mt-2">That didn’t save. Try again.</p>}
+    </Section>
+  );
+}
+
+function AppearanceSection() {
+  const [choice, setChoice] = useState<ThemeChoice>(getThemeChoice);
+  return (
+    <Section title="Appearance" caption="Motion follows your system’s reduced-motion setting.">
+      <ChipGroup label="Theme" equal className="max-w-[420px]">
+        {THEMES.map((theme) => (
+          <Chip
+            key={theme.value}
+            selected={choice === theme.value}
+            onClick={() => {
+              setChoice(theme.value);
+              setThemeChoice(theme.value);
+            }}
+          >
+            {theme.label}
+          </Chip>
+        ))}
+      </ChipGroup>
+    </Section>
+  );
+}
+
+function LevelsSection() {
+  const areas = useLiveQuery(async () => {
+    const rows = await getDB().areas.filter((area) => !area.deleted_at && !area.archived_at).toArray();
+    return rows.sort((a, b) => Number(a.sort_order ?? 9e9) - Number(b.sort_order ?? 9e9));
+  });
+  return (
+    <Section
+      title="Levels and XP"
+      caption="Levels show as one quiet line. Turning them off hides them everywhere for that area."
+    >
+      {areas === undefined ? null : areas.length === 0 ? (
+        <p className="type-body-s text-ink-muted">Areas you add on Track show up here.</p>
+      ) : (
+        <div className="divide-y divide-line">
+          {areas.map((area) => (
+            <Switch
+              key={area.id}
+              label={String(area.name)}
+              checked={area.gamified !== false}
+              onChange={(gamified) => void update("areas", area.id, { gamified })}
+            />
+          ))}
+        </div>
+      )}
+    </Section>
+  );
+}
+
+function DataSection() {
+  return (
+    <Section title="Your data" caption="Markdown, CSV and JSON, written on the laptop with a database backup.">
+      <span className="flex flex-wrap items-center gap-3">
+        {/* TODO(P1-18): POST /api/export; offline it shows "Needs the laptop" (D-031). */}
+        <Button disabled>Export everything</Button>
+        <span className="type-caption">Arrives with the export ticket (P1-18)</span>
+      </span>
+    </Section>
+  );
+}
+
 export function SettingsPage() {
   return (
     <>
-      <ScreenHeader title="Settings" />
-      <Panel>
-        <h2 className="type-title">Status</h2>
-        <StatusPill className="mt-2" />
-      </Panel>
+      <ScreenHeader title="Settings" back={{ to: "/more", label: "More" }} />
+      <StatusPanel />
+      <NameSection />
+      <AppearanceSection />
+      <LevelsSection />
+      <DataSection />
     </>
   );
 }
