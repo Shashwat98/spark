@@ -15,11 +15,11 @@ Where Spark stands right now. **Read this first in a new session**, then the doc
 | | |
 | --- | --- |
 | Current phase | **1** (core, tracker and design foundation) |
-| Last ticket merged | P1-10 App shell, primitives, connection states (PR #11) |
-| In review | P1-11 Sisyphus loader and quotes (branch `p1-11-loader`) |
-| Next ticket | **P1-12 Offline store and sync engine** (needs P1-08 ✓, P1-10 ✓). P1-18 Export can also start |
+| Last ticket merged | P1-11 Sisyphus loader and quotes (PR #12) |
+| In review | P1-12 Offline store and sync engine (branch `p1-12-sync-engine`) |
+| Next ticket | **P1-13 Login and Settings (minimal)**; then P1-14 Tracker builder. P1-18 Export can also start |
 | Blocked tickets | None. All Phase 1 design questions are answered (D-025 to D-039) |
-| Waiting on you | Merge P1-11; look over the composed icon, More screen and "later phase" copy (D-048); watch the loader recording |
+| Waiting on you | Merge P1-12; look over the composed icon, More screen and "later phase" copy (D-048) and the two new pill lines (D-050) |
 
 ---
 
@@ -66,9 +66,9 @@ Plan: `docs/PHASE_1_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
 | P1-08 | Sync endpoints | B | ✅ | #9 | Details in D-045; cursor gap fixed (migration 0002) |
 | P1-09 | Design tokens, fonts, papyrus texture | F | ✅ | #10 | D-046; light ink-muted and line-strong darkened |
 | P1-10 | App shell, primitives, connection states | F | ✅ | #11 | D-048. Offline start proven in Chrome; Android install waits for Tailscale |
-| P1-11 | Sisyphus loader and quotes | F | 🔄 | | Branch `p1-11-loader`; D-049; 14 quotes checked against full texts |
-| P1-12 | Offline store and sync engine | F | ⏳ | | Next |
-| P1-13 | Login and Settings (minimal) | S | ⏳ | | Login screen composed, designed later |
+| P1-11 | Sisyphus loader and quotes | F | ✅ | #12 | D-049; 14 quotes checked against full texts |
+| P1-12 | Offline store and sync engine | F | 🔄 | | Branch `p1-12-sync-engine`; D-050; 10 offline logs → exactly 10 on the laptop |
+| P1-13 | Login and Settings (minimal) | S | ⏳ | | Next. Login screen composed, designed later |
 | P1-14 | Tracker builder and Track overview | S | ⏳ | | Track overview composed, designed later |
 | P1-15 | Today | S | ⏳ | | |
 | P1-16 | Quick capture sheet | S | ⏳ | | |
@@ -96,8 +96,9 @@ Plan: `docs/PHASE_1_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
   - first-run Today and Track, "Coming in a later phase" Brain, Journal, Goals and Review, a More list, and a stub Settings
   - the loader files, still untouched, in `src/assets/sisyphus/`
   - the Sisyphus loader (`features/loader/`) with 14 verified quotes, shown on a slow cold start
-  - 92 tests
-- **Not started:** Dexie and sync, the real screens (Today, capture, tracker builder, history, login, settings), and export.
+  - the on-device store and sync engine (`lib/db.ts`, `lib/repo.ts`, `lib/sync.ts`): outbox, push/pull, client-side LWW, backoff, live pending count in the pill
+  - 118 tests
+- **Not started:** the real screens (Today, capture, tracker builder, history, login, settings), and export.
 
 ### Follow-ups and known risks
 
@@ -160,3 +161,4 @@ D-001 to D-023 were settled before the build. Recorded since (details in `docs/D
 | D-047 | TanStack Router for routing; no taste skill |
 | D-048 | App shell as built: composed icon and More, breakpoints, /health reachability, --scrim token, SW fallback |
 | D-049 | Loader and quotes: 14 verified quotes, one-clock motion proven against the key frames, layout, cold start |
+| D-050 | Offline store and sync engine: Dexie tables, repository, push/pull rules, schedule, pill lines |
