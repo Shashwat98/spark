@@ -4,7 +4,7 @@
  * "Always dark in Journal" arrive in Phase 2.
  */
 
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useLiveQuery } from "dexie-react-hooks";
 import { type FormEvent, type ReactNode, useEffect, useState } from "react";
@@ -18,6 +18,15 @@ import { ScreenHeader } from "../../components/ScreenHeader";
 import { Switch } from "../../components/Switch";
 import { aiUnavailableReason } from "../../lib/connection";
 import { getDB } from "../../lib/db";
+import {
+  type ExportStatus,
+  backupProblem,
+  exportBlocker,
+  fetchExportStatus,
+  lastExportLine,
+  runExport,
+} from "../../lib/export";
+import { Refused } from "../../lib/http";
 import { update } from "../../lib/repo";
 import { fetchSettings, saveDisplayName, useDisplayName } from "../../lib/settings";
 import { persistenceStatus } from "../../lib/storage";
@@ -229,13 +238,44 @@ function LevelsSection() {
 }
 
 function DataSection() {
+  const connection = useConnection();
+  const reachable = connection.laptopReachable === true && !connection.signedOut;
+  const status = useQuery({ queryKey: ["export"], queryFn: fetchExportStatus, enabled: reachable, retry: false });
+  const queryClient = useQueryClient();
+  const run = useMutation({
+    mutationFn: runExport,
+    onSuccess: (result) => {
+      queryClient.setQueryData<ExportStatus>(["export"], { folder: result.folder, last: result });
+      showToast(result.dump_error ? "Exported, without the database backup" : "Exported");
+    },
+  });
+  const blocker = exportBlocker(connection, status.data);
+  const last = status.data?.last;
+  const problem = run.isError
+    ? run.error instanceof Refused
+      ? run.error.message
+      : "The export didn’t finish. Try again."
+    : last
+      ? backupProblem(last)
+      : null;
+
   return (
-    <Section title="Your data" caption="Markdown, CSV and JSON, written on the laptop with a database backup.">
+    <Section
+      title="Your data"
+      caption="Markdown, CSV and JSON with a database backup, written on the laptop every night and when you ask."
+    >
       <span className="flex flex-wrap items-center gap-3">
-        {/* TODO(P1-18): POST /api/export; offline it shows "Needs the laptop" (D-031). */}
-        <Button disabled>Export everything</Button>
-        <span className="type-caption">Arrives with the export ticket (P1-18)</span>
+        <Button disabled={Boolean(blocker) || run.isPending} onClick={() => run.mutate()}>
+          {run.isPending ? "Exporting…" : "Export everything"}
+        </Button>
+        {blocker && <span className="type-caption">{blocker}</span>}
       </span>
+      {last && !blocker && <p className="type-caption mt-3 break-words">{lastExportLine(last)}</p>}
+      {problem && !blocker && (
+        <p role="status" className="type-body-s mt-2 break-words text-attention">
+          {problem}
+        </p>
+      )}
     </Section>
   );
 }

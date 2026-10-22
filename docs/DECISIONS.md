@@ -299,4 +299,17 @@ Settled while building P1-08 (protocol in ARCHITECTURE §4):
 - **Footer:** "Health · Level 5" (just the area name at level 0) and "Turn off levels for Health", which sets `gamified` off on the device with an Undo toast, "Levels off for Health". The footer is hidden when levels are off.
 - **Composed, flagged for review:** the "Back" link, the summary wording, "days" instead of "nights", the empty and removed-metric copy, the levels toast, the caption links on Track, and history living under the Track tab.
 
+**D-056 — Export and backup as built (P1-18)** · 2026-10-23 · accepted
+- **`pg_dump` runs inside the `spark-db` container** (`docker exec spark-db pg_dump --format custom`), chosen by the owner: nothing to install on Windows, and the dump always matches the server's version. The API writes it to `EXPORT_DIR/db/spark-YYYY-MM-DD-HHMM.dump` through a `.partial` file and keeps the newest 30. Restoring is `pg_restore` into a fresh database (`docs/BACKUP.md`).
+- **`EXPORT_DIR`** is `C:/Users/singh/spark-export` on this laptop. Unset, `POST /api/export` answers 409 with a plain reason and Settings says "Set EXPORT_DIR in the laptop’s .env first".
+- **Nightly means "first chance after 03:00".** APScheduler (3.x, in the API process) checks every 15 minutes, and 2 minutes after start, whether an export has finished since the latest 03:00 laptop time; if not, it exports. A laptop asleep at 3 exports when it wakes. A manual export counts. One export runs at a time.
+- **What's written** (live rows only; archived ones included, tombstones left out):
+  - Markdown per node (`brain/`) and per task (`tasks/`), named by title (made safe for Windows; a clash gets the short id), with YAML front matter written as JSON values. Links are `[[file name]]`.
+  - CSV per metric (every version its own file), plus `quick-logs.csv`, `tasks.csv` and `task-completions.csv`. Values in the units people use: yes/no, durations in minutes, scales "of 5". Date and time in laptop time beside the UTC timestamp. UTF-8 with a BOM for Excel. Text Excel would run as a formula gets a leading `'`. Proposed logs (Phase 2) are left out.
+  - `trackers.json` (areas → trackers → metrics, with each metric's CSV path) and `export.json` (the last result, read by Settings).
+- **Files are rebuilt in a staging folder and swapped in**, so deleted things leave the export. Only the export's own names are replaced; anything else in the folder (e.g. a `.git` for history) is kept.
+- **A failed backup doesn't fail the export.** The files are written either way, `dump_error` explains (e.g. Docker isn't running), and Settings shows it in the attention colour. A file that can't be written (open in Excel) is a 409 with "close it and export again".
+- **Settings:** "Export everything" runs it ("Exporting…", then "Exported"), shows "Last export 2 min ago, to C:\…" (", overnight" for the nightly one), and "Needs the laptop" / "Sign in to export" when it can't run. Composed and flagged: this copy, the new section caption, and the backup line.
+- **Dependency:** APScheduler 3.11 (approved in D-037); it has no type hints, so mypy ignores its imports.
+
 Open design questions (memory confidence, companion note in Phase 1, recurring tasks in "Still open", and others) are tracked in `DESIGN_REVIEW.md` until answered; record the answers here as new entries.

@@ -28,9 +28,17 @@ class Settings(BaseSettings):
     # without one (app.main), and auth fails closed if it's somehow missing.
     spark_api_token: SecretStr | None = None
 
-    @field_validator("spark_api_token", mode="before")
+    # Export and backup (P1-18, D-031). Outside the repo; unset means export is unavailable.
+    export_dir: Path | None = None
+    # pg_dump runs inside the Postgres container, so it always matches the server's version.
+    pg_dump_container: str = "spark-db"
+    docker_bin: str = "docker"
+    # The nightly export (03:00, laptop time) runs in the API process.
+    nightly_export: bool = True
+
+    @field_validator("spark_api_token", "export_dir", mode="before")
     @classmethod
-    def _blank_token_is_unset(cls, value: object) -> object:
+    def _blank_is_unset(cls, value: object) -> object:
         return None if value in ("", None) else value
 
     @field_validator("spark_api_token")

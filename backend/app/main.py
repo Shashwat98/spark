@@ -6,10 +6,11 @@ from contextlib import asynccontextmanager
 from fastapi import APIRouter, Depends, FastAPI, Request
 from fastapi.responses import JSONResponse
 
-from app.api import auth, events, health, nodes, settings, sync, tasks, tracking
+from app.api import auth, events, export, health, nodes, settings, sync, tasks, tracking
 from app.auth import require_auth
 from app.config import get_settings
 from app.db import get_engine
+from app.export.schedule import start_scheduler
 from app.services.errors import DomainError
 
 
@@ -20,7 +21,10 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
             "SPARK_API_TOKEN is not set. Add it to .env; generate one with: "
             'python -c "import secrets; print(secrets.token_urlsafe(48))"'
         )
+    scheduler = start_scheduler(get_settings())  # the nightly export (P1-18)
     yield
+    if scheduler is not None:
+        scheduler.shutdown(wait=False)
     await get_engine().dispose()
 
 
@@ -55,6 +59,7 @@ def create_app() -> FastAPI:
     api.include_router(nodes.router)
     api.include_router(sync.router)
     api.include_router(settings.router)
+    api.include_router(export.router)
     app.include_router(api)
     return app
 
