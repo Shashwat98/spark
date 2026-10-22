@@ -1,0 +1,153 @@
+"""Events: metric logs and quick logs (P1-05).
+
+`check_event` holds the rules, so the REST API and sync (P1-08) accept exactly the same
+rows. Services flush but never commit.
+"""
+
+import math
+import uuid
+from collections.abc import Sequence
+from datetime import UTC, datetime
+from typing import Any
+
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.models import Event, Metric, Tracker
+from app.schemas.events import EventCreate
+from app.services.errors import Conflict, Invalid, NotFound
+
+MAX_TEXT_LENGTH = 5000
+
+# Kinds this phase accepts. Task events arrive with the tasks API (P1-06); the rest belong
+# to later phases.
+ACCEPTED_KINDS = {"metric_log", "quick_log"}
+
+
+async def _live_metric(session: AsyncSession, metric_id: uuid.UUID) -> Metric:
+    metric = await session.get(Metric, metric_id)
+    # Archived metrics still take logs: a phone may log against a version that was
+    # superseded while it was offline. Deleted ones don't.
+    if metric is None or metric.deleted_at is not None:
+        raise Invalid(f"Metric {metric_id} doesn't exist.")
+    return metric
+
+
+def _check_value(
+    metric: Metric, value_num: float | None, value_text: str | None
+) -> tuple[float | None, str | None]:
+    """Return (value_num, value_text) for a log of this metric, or raise Invalid."""
+    name = metric.name
+    if metric.type in ("choice", "text"):
+        if value_num is not None:
+            raise Invalid(f"{name} takes text, not a number.")
+        text = (value_text or "").strip()
+        if not text:
+            raise Invalid(f"{name} needs a value.")
+        if len(text) > MAX_TEXT_LENGTH:
+            raise Invalid(f"{name} is limited to {MAX_TEXT_LENGTH} characters.")
+        if metric.type == "choice":
+            choices = (metric.options or {}).get("choices", [])
+            if text not in choices:
+                raise Invalid(f"{name} is one of: {', '.join(choices)}. Got “{text}”.")
+        return None, text
+
+    if value_text is not None:
+        raise Invalid(f"{name} takes a number, not text.")
+    if value_num is None:
+        raise Invalid(f"{name} needs a value.")
+    if not math.isfinite(value_num):
+        raise Invalid(f"{name} needs a real number.")
+    if metric.type == "boolean" and value_num not in (0, 1):
+        raise Invalid(f"{name} is yes or no: send 1 or 0.")
+    if metric.type == "scale" and value_num not in (1, 2, 3, 4, 5):
+        raise Invalid(f"{name} is a 1–5 scale; got {value_num:g}.")
+    if metric.type == "duration" and value_num < 0:
+        raise Invalid(f"{name} is a duration in seconds and can't be negative.")
+    return value_num, None
+
+
+async def check_event(session: AsyncSession, body: EventCreate) -> dict[str, Any]:
+    """Validate an event and return the column values to store, or raise Invalid."""
+    if body.kind not in ACCEPTED_KINDS:
+        raise Invalid(f"Events of kind {body.kind} aren't accepted yet.")
+    if body.node_id is not None or body.task_id is not None:
+        raise Invalid(f"A {body.kind} event doesn't link to a node or task.")
+
+    payload = dict(body.payload)
+    if body.kind == "metric_log":
+        if body.metric_id is None:
+            raise Invalid("A metric log needs a metric_id.")
+        metric = await _live_metric(session, body.metric_id)
+        value_num, value_text = _check_value(metric, body.value_num, body.value_text)
+    else:  # quick_log: raw text, saved as typed; mapped onto metrics later (Phase 2)
+        if body.metric_id is not None or body.value_num is not None:
+            raise Invalid("A quick log is just text; it doesn't take a metric or a number.")
+        value_text = (body.value_text or "").strip()
+        if not value_text:
+            raise Invalid("A quick log needs some text.")
+        if len(value_text) > MAX_TEXT_LENGTH:
+            raise Invalid(f"A quick log is limited to {MAX_TEXT_LENGTH} characters.")
+        value_num = None
+        if "tracker_id" in payload:  # attached to a tracker in the capture sheet (D-028)
+            try:
+                tracker_id = uuid.UUID(str(payload["tracker_id"]))
+            except ValueError as exc:
+                raise Invalid("payload.tracker_id must be a tracker id.") from exc
+            tracker = await session.get(Tracker, tracker_id)
+            if tracker is None or tracker.deleted_at is not None:
+                raise Invalid(f"Tracker {tracker_id} doesn't exist.")
+            payload["tracker_id"] = str(tracker_id)
+
+    created = body.created_at or datetime.now(UTC)
+    return {
+        "id": body.id,
+        "created_at": created,
+        "updated_at": body.updated_at or created,
+        "origin_device": body.origin_device,
+        "ts": body.ts or created,
+        "kind": body.kind,
+        "metric_id": body.metric_id,
+        "value_num": value_num,
+        "value_text": value_text,
+        "payload": payload,
+    }
+
+
+async def create_event(session: AsyncSession, body: EventCreate) -> Event:
+    if await session.get(Event, body.id) is not None:
+        raise Conflict(f"An event with id {body.id} already exists.")
+    event = Event(**await check_event(session, body))
+    session.add(event)
+    await session.flush()
+    return event
+
+
+async def get_event(session: AsyncSession, event_id: uuid.UUID) -> Event:
+    event = await session.get(Event, event_id)
+    if event is None or event.deleted_at is not None:
+        raise NotFound(f"Event {event_id} doesn't exist.")
+    return event
+
+
+async def list_events(
+    session: AsyncSession,
+    *,
+    metric_id: uuid.UUID | None = None,
+    kind: str | None = None,
+    start: datetime | None = None,
+    end: datetime | None = None,
+    limit: int = 1000,
+) -> Sequence[Event]:
+    """Live events, oldest first. `start` is inclusive and `end` exclusive, on `ts`."""
+    query = select(Event).where(Event.deleted_at.is_(None))
+    if metric_id is not None:
+        query = query.where(Event.metric_id == metric_id)
+    if kind is not None:
+        query = query.where(Event.kind == kind)
+    if start is not None:
+        query = query.where(Event.ts >= start)
+    if end is not None:
+        query = query.where(Event.ts < end)
+    query = query.order_by(Event.ts, Event.created_at).limit(limit)
+    return (await session.scalars(query)).all()
