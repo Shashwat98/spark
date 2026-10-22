@@ -118,10 +118,10 @@ Backend (B) and frontend foundation (F) tracks can run in parallel; screens (S) 
 _(P1-10: the offline start and every screenshot are done; the Android install itself waits for Tailscale and is checked again in P1-19.)_
 
 ### P1-11 · Sisyphus loader and quotes
-- [ ] Treadmill loop per `frontend/src/assets/sisyphus/README.md`: figure fixed mid-slope, planet and shrubs rotating right to left, boulder's paper fill hiding shrubs, legs interpolated between the key frames in JS with `requestAnimationFrame`, planted foot at exactly ground speed (D-017)
-- [ ] Don't create `tools/make_frames.py`; the key frames are final (D-037)
-- [ ] Show rules: only if not ready within ~400 ms; once shown, at least ~2.5 s; tap to skip; static frame under `prefers-reduced-motion` (D-035)
-- [ ] `src/content/quotes.json`: 10–15 verified quotes following `docs/DESIGN_WORKFLOW.md` (traceable, public-domain translations, no known misattributions); never any of the last 3 quotes (D-035)
+- [x] Treadmill loop per `frontend/src/assets/sisyphus/README.md`: figure fixed mid-slope, planet and shrubs rotating right to left, boulder's paper fill hiding shrubs, legs interpolated between the key frames in JS with `requestAnimationFrame`, planted foot at exactly ground speed (D-017)
+- [x] Don't create `tools/make_frames.py`; the key frames are final (D-037)
+- [x] Show rules: only if not ready within ~400 ms; once shown, at least ~2.5 s; tap to skip; static frame under `prefers-reduced-motion` (D-035)
+- [x] `src/content/quotes.json`: 10–15 verified quotes following `docs/DESIGN_WORKFLOW.md` (traceable, public-domain translations, no known misattributions); never any of the last 3 quotes (D-035)
 
 **Done when:** a screen recording shows no foot-skate; the reduced-motion version is static; quote sources are listed in the file.
 

@@ -127,3 +127,9 @@
     transform: rotate(360deg);
   }
 }
+
+/* The loader fades in over --dur-calm (design-system §6); reduced motion turns that into
+   the ≤ 120 ms opacity fade from tokens.css. */
+.loader {
+  animation: fade var(--dur-calm) var(--ease);
+}

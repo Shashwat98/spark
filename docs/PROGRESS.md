@@ -15,11 +15,11 @@ Where Spark stands right now. **Read this first in a new session**, then the doc
 | | |
 | --- | --- |
 | Current phase | **1** (core, tracker and design foundation) |
-| Last ticket merged | P1-09 Design tokens, fonts, papyrus texture (PR #10) |
-| In review | P1-10 App shell, primitives, connection states (branch `p1-10-app-shell`) |
-| Next ticket | **P1-11 Sisyphus loader and quotes**; then P1-12 Offline store and sync engine. P1-18 Export can also start |
+| Last ticket merged | P1-10 App shell, primitives, connection states (PR #11) |
+| In review | P1-11 Sisyphus loader and quotes (branch `p1-11-loader`) |
+| Next ticket | **P1-12 Offline store and sync engine** (needs P1-08 ✓, P1-10 ✓). P1-18 Export can also start |
 | Blocked tickets | None. All Phase 1 design questions are answered (D-025 to D-039) |
-| Waiting on you | Merge P1-10; look over the composed icon, More screen and "later phase" copy (D-048) |
+| Waiting on you | Merge P1-11; look over the composed icon, More screen and "later phase" copy (D-048); watch the loader recording |
 
 ---
 
@@ -65,9 +65,9 @@ Plan: `docs/PHASE_1_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
 | P1-07 | Nodes API (unprocessed captures) | B | ✅ | #8 | Rules in D-043 |
 | P1-08 | Sync endpoints | B | ✅ | #9 | Details in D-045; cursor gap fixed (migration 0002) |
 | P1-09 | Design tokens, fonts, papyrus texture | F | ✅ | #10 | D-046; light ink-muted and line-strong darkened |
-| P1-10 | App shell, primitives, connection states | F | 🔄 | | Branch `p1-10-app-shell`; D-048. Offline start proven in Chrome; Android install waits for Tailscale |
-| P1-11 | Sisyphus loader and quotes | F | ⏳ | | Next |
-| P1-12 | Offline store and sync engine | F | ⏳ | | |
+| P1-10 | App shell, primitives, connection states | F | ✅ | #11 | D-048. Offline start proven in Chrome; Android install waits for Tailscale |
+| P1-11 | Sisyphus loader and quotes | F | 🔄 | | Branch `p1-11-loader`; D-049; 14 quotes checked against full texts |
+| P1-12 | Offline store and sync engine | F | ⏳ | | Next |
 | P1-13 | Login and Settings (minimal) | S | ⏳ | | Login screen composed, designed later |
 | P1-14 | Tracker builder and Track overview | S | ⏳ | | Track overview composed, designed later |
 | P1-15 | Today | S | ⏳ | | |
@@ -95,8 +95,9 @@ Plan: `docs/PHASE_1_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
   - the app shell (TanStack Router; tab bar on phones, rail on desktop), the primitives (buttons, AI actions, chips, inputs, stepper, moon scale, panels, list rows, sheet, toast, status pill, empty state, icons), connection state from a `/health` poll, the dev `?state=` switch, the PWA manifest and icons, and an offline-capable service worker
   - first-run Today and Track, "Coming in a later phase" Brain, Journal, Goals and Review, a More list, and a stub Settings
   - the loader files, still untouched, in `src/assets/sisyphus/`
-  - 59 tests
-- **Not started:** the loader, Dexie and sync, the real screens (Today, capture, tracker builder, history, login, settings), and export.
+  - the Sisyphus loader (`features/loader/`) with 14 verified quotes, shown on a slow cold start
+  - 92 tests
+- **Not started:** Dexie and sync, the real screens (Today, capture, tracker builder, history, login, settings), and export.
 
 ### Follow-ups and known risks
 
@@ -106,7 +107,7 @@ Plan: `docs/PHASE_1_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
 4. **Mockups:** exported to `design/mockups/` on request when a screen needs a visual comparison (D-037).
 5. **Papyrus texture on a real phone (P1-19).** Measured with a 4× CPU throttle in P1-09: no scroll cost (D-046). Confirm on the phone once Tailscale is set up.
 6. **Repeat rules on the phone (P1-12/P1-15).** Today is built from local data offline, so the frontend expands RFC 5545 rules with `rrule` (npm, approved in D-044). The backend's rules (D-042) are the reference to match; test both against the same cases.
-7. **Loader SVG orbit colour (P1-11).** The original loader SVGs stroke the orbit in the old `#6B5638`; inline them with `var(--ink-muted)` so they pick up the new token.
+7. ~~**Loader SVG orbit colour (P1-11).**~~ The loader inlines the drawing and strokes the orbit with `var(--ink-muted)` (D-049).
 8. ~~**Router for P1-10.**~~ TanStack Router (D-047).
 9. ~~**Taste skill.**~~ Not used (D-047): the specs are precise enough on their own.
 10. **Install on Android (P1-10 done-when, P1-19).** The offline start is proven in Chrome (service worker, all routes, fonts); installing from the Tailscale URL and airplane mode on the phone wait for Tailscale.
@@ -158,3 +159,4 @@ D-001 to D-023 were settled before the build. Recorded since (details in `docs/D
 | D-046 | Design foundation: darker light ink-muted and line-strong, live SVG texture, Latin fonts, resolved data-theme |
 | D-047 | TanStack Router for routing; no taste skill |
 | D-048 | App shell as built: composed icon and More, breakpoints, /health reachability, --scrim token, SW fallback |
+| D-049 | Loader and quotes: 14 verified quotes, one-clock motion proven against the key frames, layout, cold start |

@@ -1,0 +1,159 @@
+{
+  "about": "Loading-screen quotes (P1-11). Rules in docs/DESIGN_WORKFLOW.md: traceable to a named passage, public-domain translations only (published before 1929), no known misattributions, at most 30 words. Each text is an exact excerpt of the source below, checked against that full text on 2026-10-22; the only changes allowed are a capital first letter when the excerpt starts mid-sentence and a full stop at the end.",
+  "quotes": [
+    {
+      "id": "epictetus-enchiridion-5",
+      "text": "Men are disturbed not by the things which happen, but by the opinions about the things.",
+      "author": "Epictetus",
+      "work": "Enchiridion",
+      "locator": "5",
+      "translator": "George Long",
+      "edition": "A Selection from the Discourses of Epictetus with the Encheiridion (Long, 1877), Project Gutenberg #10661",
+      "source": "https://www.gutenberg.org/ebooks/10661",
+      "verified": true
+    },
+    {
+      "id": "epictetus-enchiridion-1",
+      "text": "Of things some are in our power, and others are not.",
+      "author": "Epictetus",
+      "work": "Enchiridion",
+      "locator": "1",
+      "translator": "George Long",
+      "edition": "A Selection from the Discourses of Epictetus with the Encheiridion (Long, 1877), Project Gutenberg #10661",
+      "source": "https://www.gutenberg.org/ebooks/10661",
+      "verified": true
+    },
+    {
+      "id": "aristotle-nicomachean-ethics-2-1",
+      "text": "We become just by doing just acts, temperate by doing temperate acts, brave by doing brave acts.",
+      "author": "Aristotle",
+      "work": "Nicomachean Ethics",
+      "locator": "II.1",
+      "translator": "W. D. Ross",
+      "edition": "Ross's translation (Oxford, 1908), as published by the MIT Internet Classics Archive",
+      "source": "http://classics.mit.edu/Aristotle/nicomachaen.2.ii.html",
+      "verified": true
+    },
+    {
+      "id": "aristotle-nicomachean-ethics-1-7",
+      "text": "One swallow does not make a summer, nor does one day; and so too one day, or a short time, does not make a man blessed and happy.",
+      "author": "Aristotle",
+      "work": "Nicomachean Ethics",
+      "locator": "I.7",
+      "translator": "W. D. Ross",
+      "edition": "Ross's translation (Oxford, 1908), as published by the MIT Internet Classics Archive",
+      "source": "http://classics.mit.edu/Aristotle/nicomachaen.1.i.html",
+      "verified": true
+    },
+    {
+      "id": "buddha-dhammapada-1",
+      "text": "All that we are is the result of what we have thought: it is founded on our thoughts, it is made up of our thoughts.",
+      "author": "The Buddha",
+      "work": "Dhammapada",
+      "locator": "1",
+      "translator": "F. Max Müller",
+      "edition": "Dhammapada (Müller, Sacred Books of the East vol. X, 1881), Project Gutenberg #2017",
+      "source": "https://www.gutenberg.org/ebooks/2017",
+      "verified": true
+    },
+    {
+      "id": "buddha-dhammapada-103",
+      "text": "If one man conquer in battle a thousand times thousand men, and if another conquer himself, he is the greatest of conquerors.",
+      "author": "The Buddha",
+      "work": "Dhammapada",
+      "locator": "103",
+      "translator": "F. Max Müller",
+      "edition": "Dhammapada (Müller, Sacred Books of the East vol. X, 1881), Project Gutenberg #2017",
+      "source": "https://www.gutenberg.org/ebooks/2017",
+      "verified": true
+    },
+    {
+      "id": "marcus-aurelius-meditations-4-3",
+      "text": "The universe is transformation: life is opinion.",
+      "author": "Marcus Aurelius",
+      "work": "Meditations",
+      "locator": "IV.3",
+      "translator": "George Long",
+      "edition": "Thoughts of Marcus Aurelius Antoninus (Long, 1862), Project Gutenberg #15877",
+      "source": "https://www.gutenberg.org/ebooks/15877",
+      "verified": true
+    },
+    {
+      "id": "marcus-aurelius-meditations-7-59",
+      "text": "Look within. Within is the fountain of good, and it will ever bubble up, if thou wilt ever dig.",
+      "author": "Marcus Aurelius",
+      "work": "Meditations",
+      "locator": "VII.59",
+      "translator": "George Long",
+      "edition": "Thoughts of Marcus Aurelius Antoninus (Long, 1862), Project Gutenberg #15877",
+      "source": "https://www.gutenberg.org/ebooks/15877",
+      "verified": true
+    },
+    {
+      "id": "marcus-aurelius-meditations-7-67",
+      "text": "Very little indeed is necessary for living a happy life.",
+      "author": "Marcus Aurelius",
+      "work": "Meditations",
+      "locator": "VII.67",
+      "translator": "George Long",
+      "edition": "Thoughts of Marcus Aurelius Antoninus (Long, 1862), Project Gutenberg #15877",
+      "source": "https://www.gutenberg.org/ebooks/15877",
+      "verified": true
+    },
+    {
+      "id": "marcus-aurelius-meditations-10-16",
+      "text": "No longer talk at all about the kind of man that a good man ought to be, but be such.",
+      "author": "Marcus Aurelius",
+      "work": "Meditations",
+      "locator": "X.16",
+      "translator": "George Long",
+      "edition": "Thoughts of Marcus Aurelius Antoninus (Long, 1862), Project Gutenberg #15877",
+      "source": "https://www.gutenberg.org/ebooks/15877",
+      "verified": true
+    },
+    {
+      "id": "seneca-letters-1-3",
+      "text": "Nothing, Lucilius, is ours, except time.",
+      "author": "Seneca",
+      "work": "Moral Letters to Lucilius",
+      "locator": "Letter 1.3",
+      "translator": "Richard Mott Gummere",
+      "edition": "Ad Lucilium Epistulae Morales vol. I (Gummere, Loeb Classical Library, 1917), via Wikisource",
+      "source": "https://en.wikisource.org/wiki/Moral_letters_to_Lucilius/Letter_1",
+      "verified": true
+    },
+    {
+      "id": "seneca-letters-13-4",
+      "text": "There are more things, Lucilius, likely to frighten us than there are to crush us; we suffer more often in imagination than in reality.",
+      "author": "Seneca",
+      "work": "Moral Letters to Lucilius",
+      "locator": "Letter 13.4",
+      "translator": "Richard Mott Gummere",
+      "edition": "Ad Lucilium Epistulae Morales vol. I (Gummere, Loeb Classical Library, 1917), via Wikisource",
+      "source": "https://en.wikisource.org/wiki/Moral_letters_to_Lucilius/Letter_13",
+      "verified": true
+    },
+    {
+      "id": "nietzsche-zarathustra-prologue-5",
+      "text": "I tell you: one must still have chaos in one, to give birth to a dancing star.",
+      "author": "Nietzsche",
+      "work": "Thus Spake Zarathustra",
+      "locator": "Prologue 5",
+      "translator": "Thomas Common",
+      "edition": "Thus Spake Zarathustra (Common, 1909), Project Gutenberg #1998",
+      "source": "https://www.gutenberg.org/ebooks/1998",
+      "verified": true
+    },
+    {
+      "id": "epictetus-enchiridion-8",
+      "text": "Wish the things which happen to be as they are, and you will have a tranquil flow of life.",
+      "author": "Epictetus",
+      "work": "Enchiridion",
+      "locator": "8",
+      "translator": "George Long",
+      "edition": "A Selection from the Discourses of Epictetus with the Encheiridion (Long, 1877), Project Gutenberg #10661",
+      "source": "https://www.gutenberg.org/ebooks/10661",
+      "verified": true
+    }
+  ]
+}

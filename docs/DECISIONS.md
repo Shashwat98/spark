@@ -215,4 +215,11 @@ Settled while building P1-08 (protocol in ARCHITECTURE §4):
 - **Persistent storage** is requested on every launch until the browser grants it.
 - **Dev switches:** `?state=` (kept across navigation), plus `?sheet=open`, `?toast=show`, `?texture=off` and `?probe=paper` on the styleguide.
 
+**D-049 — Loader and quotes as built (P1-11)** · 2026-10-22 · accepted
+- **Quotes:** 14 in `frontend/src/content/quotes.json`, each an exact excerpt checked against the full public-domain text named in the entry (Long's Epictetus and Marcus Aurelius, Ross's Aristotle, Müller's *Dhammapada*, Gummere's Seneca, Common's Nietzsche; all published before 1929). The only edits allowed are a capital first letter for a mid-sentence excerpt and a closing full stop. No Kafka yet: the aphorisms are still in US copyright and the rest needs our own translation. Each entry also carries a `source` URL.
+- **Motion:** one `requestAnimationFrame` clock drives the planet, both legs and the bob, as pure functions of time (`features/loader/geometry.ts`). Tests prove the interpolation reproduces all four drawn key frames and that the planted ankle moves at ground speed (within 0.5%) on the ground line. The shrubs come straight from the planet-layer asset; the orbit uses `var(--ink-muted)`, so it follows the D-046 token change.
+- **Layout:** the quote is centred (max 560 px), then "{author} · *{work}* {locator}" and "tr. {translator}"; the drawing is bottom-anchored and the planet bleeds off both edges. "Tap anywhere to continue" is the real (focused, ring-less) button for keyboards and screen readers; Esc also continues.
+- **Cold start** waits for fonts for now (P1-12 adds the local store). It shows no status line, because nothing is being fetched; the status line is for real reasons such as "Waking the laptop…" or "Syncing 24 changes…".
+- **Dev:** `?loader=show` and `?loader=still` keep it up until tapped.
+
 Open design questions (memory confidence, companion note in Phase 1, recurring tasks in "Still open", and others) are tracked in `DESIGN_REVIEW.md` until answered; record the answers here as new entries.
