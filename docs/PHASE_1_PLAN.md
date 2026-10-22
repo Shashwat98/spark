@@ -41,7 +41,7 @@ Backend (B) and frontend foundation (F) tracks can run in parallel; screens (S) 
 - [x] `frontend/` with pnpm, Vite, React, TypeScript, **Tailwind v4**, ESLint, Vitest, vite-plugin-pwa. Keep the existing `frontend/src/sisyphus/` folder intact.
 - [x] `GET /health` returns `{status: "ok", db: "ok"|"down"}`
 - [x] Root `justfile` with `dev`, `test`, `lint`, `migrate` (replaces the Makefile; D-024)
-- [ ] GitHub Actions: backend lint + tests, frontend lint + tests
+- [x] GitHub Actions: backend lint + tests, frontend lint + tests
 
 **Done when:** `just dev` starts API and Vite; `just test` passes locally and in CI.
 
