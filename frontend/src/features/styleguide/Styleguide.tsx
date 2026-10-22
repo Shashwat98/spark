@@ -1,10 +1,11 @@
 import { useState } from "react";
 
 import { type Theme, type ThemeChoice, getThemeChoice, setThemeChoice } from "../../lib/theme";
+import { Primitives } from "./Primitives";
 
 /**
  * Dev-only reference page (P1-09): tokens, type scale, spacing, radii, elevation and
- * motion from design-system.md, rendered with the real CSS. Primitives join in P1-10.
+ * motion from design-system.md, rendered with the real CSS. Primitives from P1-10.
  * Sample copy comes from the design brief.
  */
 
@@ -99,7 +100,7 @@ export default function Styleguide() {
   if (new URLSearchParams(location.search).get("probe") === "paper") return null;
 
   return (
-    <main className="mx-auto max-w-[880px] px-gutter pb-24 pt-10 lg:px-10">
+    <div className="pb-12 pt-10">
       <p className="type-meta">Dev only · design-system.md</p>
       <h1 className="type-display mt-2">Small Planet</h1>
       <p className="type-companion mt-4 max-w-[560px]">
@@ -217,11 +218,8 @@ export default function Styleguide() {
       </Section>
 
       <Section title="Primitives">
-        <p className="type-body text-ink-muted">
-          Buttons, chips, panels, sheets, the moon scale and the rest arrive with the app shell
-          (P1-10).
-        </p>
+        <Primitives />
       </Section>
-    </main>
+    </div>
   );
 }

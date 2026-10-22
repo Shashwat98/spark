@@ -1,0 +1,147 @@
+/**
+ * Connection state: is the laptop reachable, what's waiting to sync, is AI working
+ * (SCREENS.md §0, D-036). Every screen shows it in the status pill.
+ *
+ * Reachability comes from polling `/health` (no auth). The sync engine (P1-12) will feed
+ * `pending` and `syncing`; AI work (`aiJobs`) arrives in Phase 2. The dev `?state=` switch
+ * overrides all of it, so each state can be screenshotted.
+ */
+
+import { useSyncExternalStore } from "react";
+
+export interface ConnectionState {
+  /** null until the first check finishes. */
+  laptopReachable: boolean | null;
+  /** Local changes waiting in the outbox. */
+  pending: number;
+  syncing: boolean;
+  aiJobs: number;
+  /** A rare system problem (sync conflict needing a look, export failed). */
+  problem: string | null;
+}
+
+export type DevState = "empty" | "offline" | "ai-working" | "error";
+
+export const DEV_STATES: readonly DevState[] = ["empty", "offline", "ai-working", "error"];
+
+export type PillTone = "quiet" | "ai" | "attention";
+
+export interface PillView {
+  text: string;
+  tone: PillTone;
+  /** outline: idle or offline; orbit: AI working (the dot slowly orbits). */
+  dot: "outline" | "orbit";
+}
+
+const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
+
+/** The pill's words for a state, exactly as SCREENS.md §15 writes them. */
+export function describeConnection(state: ConnectionState): PillView {
+  if (state.problem) return { text: state.problem, tone: "attention", dot: "outline" };
+  if (state.laptopReachable === false) {
+    const waiting = state.pending > 0 ? ` · ${state.pending} waiting to sync` : "";
+    return { text: `Laptop offline · capture still works${waiting}`, tone: "quiet", dot: "outline" };
+  }
+  if (state.laptopReachable === null) return { text: "Waking the laptop…", tone: "quiet", dot: "outline" };
+  if (state.syncing) {
+    const count = state.pending > 0 ? ` ${state.pending}` : "";
+    return { text: `Syncing${count}…`, tone: "quiet", dot: "outline" };
+  }
+  if (state.aiJobs > 0) return { text: "Finding connections…", tone: "ai", dot: "orbit" };
+  return { text: "Synced", tone: "quiet", dot: "outline" };
+}
+
+/** Why an AI action can't run right now, or null when it can (SCREENS.md §15). */
+export function aiUnavailableReason(state: ConnectionState): string | null {
+  return state.laptopReachable === false ? "Needs the laptop" : null;
+}
+
+/** Apply the dev `?state=` switch. */
+export function withDevState(state: ConnectionState, dev: DevState | undefined): ConnectionState {
+  switch (dev) {
+    case "offline":
+      return { ...state, laptopReachable: false, syncing: false, aiJobs: 0, pending: 3, problem: null };
+    case "ai-working":
+      return { ...state, laptopReachable: true, syncing: false, aiJobs: 1, problem: null };
+    case "error":
+      return {
+        ...state,
+        laptopReachable: true,
+        problem: `Sync paused · 2 ${plural(2, "change needs", "changes need")} a look`,
+      };
+    default:
+      return state;
+  }
+}
+
+export function parseDevState(value: unknown): DevState | undefined {
+  return DEV_STATES.includes(value as DevState) ? (value as DevState) : undefined;
+}
+
+// ---------------------------------------------------------------- the store
+
+let current: ConnectionState = {
+  laptopReachable: null,
+  pending: 0,
+  syncing: false,
+  aiJobs: 0,
+  problem: null,
+};
+const listeners = new Set<() => void>();
+
+export function setConnection(patch: Partial<ConnectionState>): void {
+  current = { ...current, ...patch };
+  listeners.forEach((listener) => listener());
+}
+
+export function getConnection(): ConnectionState {
+  return current;
+}
+
+function subscribe(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+export function useConnectionStore(): ConnectionState {
+  return useSyncExternalStore(subscribe, getConnection, getConnection);
+}
+
+// ---------------------------------------------------------------- reachability
+
+const HEALTH_INTERVAL_MS = 30_000;
+const HEALTH_TIMEOUT_MS = 4_000;
+
+export async function checkLaptop(): Promise<boolean> {
+  if (typeof navigator !== "undefined" && !navigator.onLine) return false;
+  try {
+    const response = await fetch("/health", {
+      cache: "no-store",
+      signal: AbortSignal.timeout(HEALTH_TIMEOUT_MS),
+    });
+    return response.ok;
+  } catch {
+    return false;
+  }
+}
+
+/** Poll the laptop while the app is open. Returns a function that stops polling. */
+export function watchLaptop(): () => void {
+  let stopped = false;
+  const check = async () => {
+    const reachable = await checkLaptop();
+    if (!stopped) setConnection({ laptopReachable: reachable });
+  };
+  void check();
+  const timer = window.setInterval(() => void check(), HEALTH_INTERVAL_MS);
+  const goneOffline = () => setConnection({ laptopReachable: false });
+  const backOnline = () => void check();
+  window.addEventListener("offline", goneOffline);
+  window.addEventListener("online", backOnline);
+  return () => {
+    stopped = true;
+    window.clearInterval(timer);
+    window.removeEventListener("offline", goneOffline);
+    window.removeEventListener("online", backOnline);
+  };
+}

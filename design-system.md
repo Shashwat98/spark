@@ -25,6 +25,7 @@ Two first-class themes. Theme is set by `data-theme="light|dark"` on `<html>`; w
 | `--attention` | `#8A4B12` | `#E0A868` | Rare: sync conflict, export failure. Not for missed days or unfinished tasks — ever |
 | `--on-ink` | `#EAD5AC` | `#21180E` | Text/icon on an ink-filled button |
 | `--vignette` | `rgba(140,85,30,0.26)` | `rgba(0,0,0,0.40)` | Edge darkening of the page |
+| `--scrim` | `rgba(43,31,18,0.32)` | `rgba(0,0,0,0.50)` | Behind an open sheet or dialog (SCREENS.md §3.2; added in P1-10) |
 
 There is no red, no green "success", and no orange "warning". Status is carried by words and line icons.
 
@@ -133,6 +134,7 @@ Express sizes in `rem` (base 16px) so system font scaling works. Nothing below 1
   --attention: #8A4B12;
   --on-ink: #EAD5AC;
   --vignette: rgba(140,85,30,0.26);
+  --scrim: rgba(43,31,18,0.32);
   --shadow-e1: 0 -6px 24px rgba(70,40,10,0.14);
 
   /* papyrus texture strengths (see §5) */
@@ -171,6 +173,7 @@ Express sizes in `rem` (base 16px) so system font scaling works. Nothing below 1
   --attention: #E0A868;
   --on-ink: #21180E;
   --vignette: rgba(0,0,0,0.40);
+  --scrim: rgba(0,0,0,0.50);
   --shadow-e1: 0 -6px 24px rgba(0,0,0,0.45);
   --tex-fiber-rgb: 0.93 0.80 0.58;
   --tex-mottle-rgb: 0 0 0;
@@ -187,7 +190,7 @@ Express sizes in `rem` (base 16px) so system font scaling works. Nothing below 1
     --line: #3E3222; --line-strong: #86735A;
     --accent: #8EB1E3; --accent-soft: rgba(142,177,227,0.14);
     --attention: #E0A868; --on-ink: #21180E;
-    --vignette: rgba(0,0,0,0.40); --shadow-e1: 0 -6px 24px rgba(0,0,0,0.45);
+    --vignette: rgba(0,0,0,0.40); --scrim: rgba(0,0,0,0.50); --shadow-e1: 0 -6px 24px rgba(0,0,0,0.45);
     --tex-fiber-rgb: 0.93 0.80 0.58; --tex-mottle-rgb: 0 0 0;
     --tex-fiber-h: 0.07; --tex-fiber-v: 0.05; --tex-mottle: 0.35;
   }

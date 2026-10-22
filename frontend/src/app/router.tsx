@@ -1,0 +1,59 @@
+/**
+ * Routes (TanStack Router, D-047). Code-based: the tree is small and explicit.
+ * The dev `?state=` switch is validated on the root route and kept across navigation.
+ */
+
+import {
+  createRootRoute,
+  createRoute,
+  createRouter,
+  lazyRouteComponent,
+  retainSearchParams,
+} from "@tanstack/react-router";
+
+import { BrainPage, GoalsPage, JournalPage, ReviewPage } from "../features/later/ComingLater";
+import { MorePage } from "../features/more/MorePage";
+import { SettingsPage } from "../features/settings/SettingsPage";
+import { TodayPage } from "../features/today/TodayPage";
+import { TrackPage } from "../features/track/TrackPage";
+import { AppShell } from "./AppShell";
+import { type RootSearch, validateRootSearch } from "./devState";
+
+const rootRoute = createRootRoute({
+  validateSearch: (search: Record<string, unknown>): RootSearch => validateRootSearch(search),
+  search: { middlewares: [retainSearchParams(["state"])] },
+  component: AppShell,
+});
+
+const parent = () => rootRoute;
+
+const routeTree = rootRoute.addChildren([
+  createRoute({ getParentRoute: parent, path: "/", component: TodayPage }),
+  createRoute({ getParentRoute: parent, path: "/track", component: TrackPage }),
+  createRoute({ getParentRoute: parent, path: "/brain", component: BrainPage }),
+  createRoute({ getParentRoute: parent, path: "/journal", component: JournalPage }),
+  createRoute({ getParentRoute: parent, path: "/more", component: MorePage }),
+  createRoute({ getParentRoute: parent, path: "/goals", component: GoalsPage }),
+  createRoute({ getParentRoute: parent, path: "/review", component: ReviewPage }),
+  createRoute({ getParentRoute: parent, path: "/settings", component: SettingsPage }),
+  // Dev-only reference page; the route still exists in production but shows nothing.
+  createRoute({
+    getParentRoute: parent,
+    path: "/styleguide",
+    component: import.meta.env.DEV
+      ? lazyRouteComponent(() => import("../features/styleguide/Styleguide"))
+      : () => null,
+  }),
+]);
+
+export const router = createRouter({
+  routeTree,
+  defaultPreload: "intent",
+  scrollRestoration: true,
+});
+
+declare module "@tanstack/react-router" {
+  interface Register {
+    router: typeof router;
+  }
+}

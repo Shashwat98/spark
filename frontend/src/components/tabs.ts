@@ -1,0 +1,28 @@
+/** The five tabs (SCREENS.md §2.5) and which one a path belongs to. */
+
+import type { IconName } from "./icons";
+
+export interface Tab {
+  to: "/" | "/track" | "/brain" | "/journal" | "/more";
+  label: string;
+  icon: IconName;
+  /** Other paths that belong to this tab (More holds Goals, Review, Settings). */
+  owns?: string[];
+}
+
+export const TABS: readonly Tab[] = [
+  { to: "/", label: "Today", icon: "today" },
+  { to: "/track", label: "Track", icon: "track" },
+  { to: "/brain", label: "Brain", icon: "brain" },
+  { to: "/journal", label: "Journal", icon: "journal" },
+  { to: "/more", label: "More", icon: "more", owns: ["/goals", "/review", "/settings"] },
+];
+
+export function activeTab(pathname: string): Tab["to"] {
+  const match = TABS.find(
+    (tab) =>
+      (tab.to === "/" ? pathname === "/" : pathname === tab.to || pathname.startsWith(`${tab.to}/`)) ||
+      tab.owns?.some((path) => pathname === path || pathname.startsWith(`${path}/`)),
+  );
+  return match?.to ?? "/";
+}
