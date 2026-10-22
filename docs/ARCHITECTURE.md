@@ -98,7 +98,7 @@ spark/
 - **FastAPI + SQLAlchemy 2 (async) + Pydantic v2**, managed with `uv`. Alembic for migrations.
 - `services/` holds all domain logic so the same functions serve the API, the worker and tests.
 - The API generates an OpenAPI schema; the frontend client types are generated from it (`openapi-typescript`) so the two never drift.
-- **Auth:** single user. Phase 1: a long random bearer token from `.env`, exchanged for an HTTP-only session cookie on login. The app is only reachable on localhost and the tailnet, but auth stays on anyway.
+- **Auth:** single user. Phase 1: a long random bearer token from `.env`, exchanged for an HTTP-only session cookie on login. The app is only reachable on localhost and the tailnet, but auth stays on anyway. The cookie is stateless (issue time + HMAC keyed from the token), lasts 400 days, and survives restarts (D-039).
 
 ### API surface (by phase)
 
