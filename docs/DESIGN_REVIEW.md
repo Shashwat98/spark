@@ -68,6 +68,7 @@ Tick each item once confirmed or changed. Items marked **Phase 1** block a Phase
 - [x] **`design-system.md` path fix:** loader files are referenced as `sisyphus/`; they actually live at `frontend/src/assets/sisyphus/`. Fixed in all docs (D-037).
 - [x] **`tools/make_frames.py` is missing.** → The key frames are final (D-037). `frontend/src/assets/sisyphus/README.md` refers to it. Either get it from Claude Design or treat the four key frames as final. Claude Code must not invent it.
 - [x] **Not designed, needed in Phase 1:** → Compose now, design properly later (D-037). login screen (one field), Track tab overview (list of areas and trackers), laptop/phone setup and first-run onboarding. **Proposal:** Claude Code composes these from `DESIGN.md` components, then you review screenshots. Or design them in Claude Design first.
+- [ ] **Composed in P1-14, review the screenshots (D-052):** the Track overview/builder, the Phase 1 first-run copy and starter check-in, the metric editor sheet and Move up/down reordering.
 - [ ] **Composed in P1-13, review the screenshots (D-051):** the login screen and its copy, the Switch, the "Your name" section and the "This device" row.
 - [ ] **Composed in P1-10, review the screenshots (D-048):** the app icon, the More screen, and the "Coming in a later phase" copy for Brain, Journal, Goals and Review.
 - [ ] **Not designed, needed later:** goals list (Phase 3), notification strategy (none planned), error and empty states beyond SCREENS.md.

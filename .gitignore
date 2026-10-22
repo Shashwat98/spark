@@ -43,3 +43,6 @@ artifacts/
 .claude/settings.local.json
 # Playwright CLI output (may contain credentials)
 .playwright-cli/
+
+# Intermediate schema for `just api-types` (the generated src/lib/api-types.ts is committed)
+frontend/openapi.json

@@ -69,8 +69,14 @@ export async function pushOutbox(db: SparkDB, transport: Transport): Promise<{ a
     await db.transaction("rw", db.outbox, db.rejected, async () => {
       for (const entry of sent) {
         const reason = refused.get(`${entry.table}:${entry.row_id}`);
+        const now = await db.outbox.get(entry.seq!);
+        if (now && now.row.updated_at !== entry.row.updated_at) {
+          // Edited again while this push was in flight: the newer version stays queued
+          // (in the same place) and goes out next round.
+          progress++;
+          continue;
+        }
         if (ok.has(entry.row_id)) {
-          // Only the entry that was sent: a newer edit queued meanwhile stays.
           await db.outbox.delete(entry.seq!);
           accepted++;
           progress++;

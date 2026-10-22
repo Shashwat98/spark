@@ -51,6 +51,7 @@ just dev                         # API (uvicorn --reload, :8000) + Vite dev serv
 just test                        # backend pytest + frontend vitest (test-backend / test-frontend)
 just lint                        # ruff, mypy, eslint, tsc (lint-backend / lint-frontend)
 just migrate                     # alembic upgrade head
+just api-types                   # regenerate frontend/src/lib/api-types.ts from the API's OpenAPI schema
 cd backend; uv run alembic revision --autogenerate -m "msg"
 ```
 

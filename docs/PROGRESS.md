@@ -15,11 +15,11 @@ Where Spark stands right now. **Read this first in a new session**, then the doc
 | | |
 | --- | --- |
 | Current phase | **1** (core, tracker and design foundation) |
-| Last ticket merged | P1-12 Offline store and sync engine (PR #13) |
-| In review | P1-13 Login and Settings (branch `p1-13-login-settings`) |
-| Next ticket | **P1-14 Tracker builder and Track overview**; P1-18 Export can also start |
+| Last ticket merged | P1-13 Login and Settings (PR #14) |
+| In review | P1-14 Tracker builder and Track overview (branch `p1-14-tracker-builder`) |
+| Next ticket | **P1-15 Today** (needs P1-12 ✓, P1-14); P1-17 Metric history and P1-18 Export are also unblocked |
 | Blocked tickets | None. All Phase 1 design questions are answered (D-025 to D-039) |
-| Waiting on you | Merge P1-13; review the composed screens and copy (DESIGN_REVIEW: D-048, D-050 pill lines, D-051) |
+| Waiting on you | Merge P1-14; review the composed screens and copy listed in DESIGN_REVIEW (D-048, D-050, D-051, D-052) |
 
 ---
 
@@ -68,9 +68,9 @@ Plan: `docs/PHASE_1_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
 | P1-10 | App shell, primitives, connection states | F | ✅ | #11 | D-048. Offline start proven in Chrome; Android install waits for Tailscale |
 | P1-11 | Sisyphus loader and quotes | F | ✅ | #12 | D-049; 14 quotes checked against full texts |
 | P1-12 | Offline store and sync engine | F | ✅ | #13 | D-050; 10 offline logs → exactly 10 on the laptop |
-| P1-13 | Login and Settings (minimal) | S | 🔄 | | Branch `p1-13-login-settings`; D-051; session survives API and browser restarts |
-| P1-14 | Tracker builder and Track overview | S | ⏳ | | Next. Track overview composed, designed later |
-| P1-15 | Today | S | ⏳ | | |
+| P1-13 | Login and Settings (minimal) | S | ✅ | #14 | D-051; session survives API and browser restarts |
+| P1-14 | Tracker builder and Track overview | S | 🔄 | | Branch `p1-14-tracker-builder`; D-052; built offline on a phone-size screen, synced intact |
+| P1-15 | Today | S | ⏳ | | Next |
 | P1-16 | Quick capture sheet | S | ⏳ | | |
 | P1-17 | Metric history | S | ⏳ | | |
 | P1-18 | Export and backup | B | ⏳ | | |
@@ -98,7 +98,8 @@ Plan: `docs/PHASE_1_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
   - the Sisyphus loader (`features/loader/`) with 14 verified quotes, shown on a slow cold start
   - the on-device store and sync engine (`lib/db.ts`, `lib/repo.ts`, `lib/sync.ts`): outbox, push/pull, client-side LWW, backoff, live pending count in the pill
   - Login (`/login`) and Settings (status, name, theme, levels per area; export waits for P1-18), backed by `GET/PATCH /api/settings`
-  - 131 frontend tests; 213 backend tests
+  - the tracker builder on Track (`features/track/`), generated API types (`just api-types`)
+  - 174 frontend tests; 214 backend tests
 - **Not started:** the real screens (Today, capture, tracker builder, history, login, settings), and export.
 
 ### Follow-ups and known risks
@@ -164,3 +165,4 @@ D-001 to D-023 were settled before the build. Recorded since (details in `docs/D
 | D-049 | Loader and quotes: 14 verified quotes, one-clock motion proven against the key frames, layout, cold start |
 | D-050 | Offline store and sync engine: Dexie tables, repository, push/pull rules, schedule, pill lines |
 | D-051 | Login and Settings: login doesn't gate the app, settings API, rows, composed parts flagged |
+| D-052 | Tracker builder: one-screen builder, sketch hidden, starter check-in, reordering, outbox ordering fix |
