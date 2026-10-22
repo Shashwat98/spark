@@ -6,7 +6,7 @@ Where Spark stands right now. **Read this first in a new session**, then the doc
 - Ticket detail and acceptance criteria live in `docs/PHASE_<N>_PLAN.md`; decisions live in `docs/DECISIONS.md`.
 - Update this file at the end of every ticket, in the same branch as the ticket.
 
-**Last updated:** 2026-10-22, P1-17 Metric history in review.
+**Last updated:** 2026-10-22, paused with P1-17 in review (PR #19, CI green) and P1-18 waiting on one answer.
 
 ---
 
@@ -16,10 +16,10 @@ Where Spark stands right now. **Read this first in a new session**, then the doc
 | --- | --- |
 | Current phase | **1** (core, tracker and design foundation) |
 | Last ticket merged | P1-16 Quick capture sheet (PR #18) |
-| In review | **P1-17 Metric history** (branch `p1-17-metric-history`; also carries the CI fix for installing `just`) |
-| Next ticket | **P1-18 Export and backup** (unblocked). Then P1-19, which needs Tailscale |
-| Blocked tickets | None. All Phase 1 design questions are answered (D-025 to D-052) |
-| Waiting on you | Merge the P1-17 PR. Confirm or change the backdating proposal (D-053) and review the composed details in `docs/DESIGN_REVIEW.md` (D-048, D-050 to D-055). Not blocking. Set up Tailscale before P1-19 |
+| In review | **P1-17 Metric history**, PR #19 (branch `p1-17-metric-history`). Both CI jobs are green and it's ready to merge. It also carries the CI fix for installing `just` |
+| Next ticket | **P1-18 Export and backup**, once #19 merges and the `pg_dump` question below is answered. Then P1-19, which needs Tailscale |
+| Blocked tickets | **P1-18 is waiting on one answer:** may the export run `pg_dump` inside the `spark-db` container (`docker exec`), or should a Postgres client be installed on Windows? Claude recommends the container (nothing new to install). All Phase 1 design questions are answered |
+| Waiting on you | 1. Merge PR #19. 2. Answer the `pg_dump` question above. 3. When you have time (not blocking): confirm or change the backdating proposal (D-053), and review the composed details in `docs/DESIGN_REVIEW.md` (D-048, D-050 to D-055). 4. Set up Tailscale before P1-19 |
 
 ---
 
@@ -79,8 +79,8 @@ Plan: `docs/PHASE_1_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
 | P1-14 | Tracker builder and Track overview | S | ✅ | #15 | D-052; built offline on a phone-size screen, synced intact; outbox ordering bug found and fixed |
 | P1-15 | Today | S | ✅ | #17 | D-053; a full day is 13 taps; backdating proposed and flagged |
 | P1-16 | Quick capture sheet | S | ✅ | #18 | D-054; an offline share reached the laptop once, unprocessed (in Chrome; the phone waits for Tailscale) |
-| P1-17 | Metric history | S | 🔄 | | D-055; numbers match a hand-checked SQL query |
-| P1-18 | Export and backup | B | ⏳ | | **Next.** Settings' "Export everything" waits for it |
+| P1-17 | Metric history | S | 🔄 | #19 | D-055; numbers match a hand-checked SQL query; CI green, ready to merge |
+| P1-18 | Export and backup | B | ⏳ | | **Next.** Waiting on the `pg_dump` answer. Settings' "Export everything" waits for it |
 | P1-19 | Phone setup, offline test, screenshot pass, audit | — | ⏳ | | Needs Tailscale |
 
 **Phase 1 gate:** logged on 14 of 14 days, some of it offline on the phone, with no lost or duplicated entries.
@@ -151,6 +151,7 @@ Plan: `docs/PHASE_1_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
 10. **Rejected changes.** They're kept in the device's `rejected` table and counted in the pill ("2 changes need a look"), but there's no screen yet to review or retry them. Consider one with P1-19.
 11. ~~Tasks can't be created in the app~~: done with quick capture's Task type (D-054). There's no way to edit or delete a task yet (task detail, below).
 12. **Task detail** (tapping a task's text, SCREENS §2.3) is out of scope in SCREENS; the text isn't interactive yet.
+13. **CI installs a pinned `just`.** `extractions/setup-just` failed when its GitHub release lookup came back empty, so `.github/workflows/ci.yml` downloads `just` straight from its release (`JUST_VERSION: 1.59.0` at the top). To upgrade, change that value.
 
 ---
 
@@ -160,15 +161,21 @@ Spec: PHASE_1_PLAN P1-18, D-031, ARCHITECTURE (export), and CLAUDE.md ("Real dat
 
 - **Settings** shows "Export everything" disabled until this exists (D-031, D-051): enable it, with "Needs the laptop" offline.
 - **APScheduler** is approved (D-037) for the nightly job in the API process.
-- **`pg_dump`:** Postgres runs in Docker (`spark-db`). Decide how the API reaches `pg_dump` (the container, or a local client) and ask before installing anything.
+- **`pg_dump`:** Postgres runs in Docker (`spark-db`). **Open question to the owner, asked at the end of the last session:** run `pg_dump` inside the container (`docker exec spark-db pg_dump …`; recommended, nothing to install) or install a Postgres client on Windows. Don't start the dump part until it's answered.
 - **Done when:** a fresh DB restores from the dump and the CSVs open cleanly.
 
 ## Handover notes for a new session
+
+- **Where the last session stopped (2026-10-22):** P1-15, P1-16 and P1-17 are built. #17 and #18 are merged; #19 (P1-17) is green and waiting to merge. To resume:
+  1. Check that #19 is merged (`gh pr view 19`).
+  2. Branch `p1-18-export` from an up-to-date `main`.
+  3. Read the P1-18 briefing above, and get the `pg_dump` answer first.
 
 - **Tool paths in Claude's Bash shell.** They aren't on PATH there (the owner's VS Code terminal is fine). Prefix commands with:
   `export PATH="$PATH:/c/Users/singh/AppData/Local/Microsoft/WinGet/Links:/c/Program Files/Docker/Docker/resources/bin:/c/Users/singh/AppData/Roaming/npm"`
   That covers `just`, `docker` and `playwright-cli`.
 - **Running the app:**
+  - The owner sometimes leaves a Vite dev server running on :5173 from this repo. It serves the working tree, so reuse it rather than killing it (check with `Get-NetTCPConnection -LocalPort 5173`).
   - `just dev` runs the API (:8000) and Vite (:5173); Vite proxies `/api` and `/health`.
   - To restart only the API (for session tests), run `just api` and `just web` separately.
   - Run them as background tasks and stop them afterwards. A leftover uvicorn can keep port 8000 busy; find it with `Get-NetTCPConnection -LocalPort 8000`.
@@ -183,11 +190,13 @@ Spec: PHASE_1_PLAN P1-18, D-031, ARCHITECTURE (export), and CLAUDE.md ("Real dat
   - `window.spark` exposes `{ repo, sync, db }` in dev, for offline tests (e.g. `window.spark.repo.create("events", …)`).
 - **Offline tests:** use playwright-cli's `run-code` with `page.context().setOffline(true|false)`. Locators: prefer `getByRole(..., { exact: true })`, because labels like "Choice 1" also match "Remove choice 1". `run-code` can't `import` Node modules, so inline any data.
 - **Screenshots** go in `artifacts/screens/<ticket>/` (gitignored). Full-page shots draw fixed elements (the tab bar) mid-page; that's a screenshot quirk, not a bug.
-- **Test data hygiene:** backend tests use a separate `spark_test` database, recreated on each run, and frontend tests use `fake-indexeddb`. Manual tests write to the owner's **dev** database, so tombstone anything created (`window.spark.repo.remove` + `syncNow`). Right now the dev database holds no live areas, trackers, metrics or events; tombstones only.
+- **Test data hygiene:** backend tests use a separate `spark_test` database, recreated on each run, and frontend tests use `fake-indexeddb`. Manual tests write to the owner's **dev** database, so tombstone anything created (`window.spark.repo.remove` + `syncNow`). Right now the dev database holds no live areas, trackers, metrics, tasks, nodes or events; tombstones only (checked after P1-17).
 - **After changing the API,** run `just api-types` and commit `src/lib/api-types.ts`.
 - **Shell quirks on this machine:**
   - Bash sometimes fails to parse long commands with several heredocs and mixed quotes. Use the Write tool for files, or one heredoc per command.
   - Python printing non-ASCII to the console needs `PYTHONIOENCODING=utf-8`.
+  - Files written by Python in text mode get CRLF line endings on Windows. Write with `newline="\n"`, or run `sed -i 's/\r$//'` on changed files before committing. Watch for `\n` inside Python strings meant for TypeScript regexes; use raw strings.
+  - Long-running waits: don't chain `sleep`s. Use a background command with an `until …; do sleep 15; done` loop (e.g. waiting for CI).
   - Sources downloaded for checking (e.g. quotes) go in the scratchpad and are only searched as data.
 
 ---
