@@ -222,4 +222,13 @@ Settled while building P1-08 (protocol in ARCHITECTURE §4):
 - **Cold start** waits for fonts for now (P1-12 adds the local store). It shows no status line, because nothing is being fetched; the status line is for real reasons such as "Waking the laptop…" or "Syncing 24 changes…".
 - **Dev:** `?loader=show` and `?loader=still` keep it up until tapped.
 
+**D-050 — Offline store and sync engine as built (P1-12)** · 2026-10-22 · accepted
+- **Dexie store** (`frontend/src/lib/db.ts`): the six Phase 1 synced tables, `outbox`, `meta` (pull cursor, device name) and `rejected` (changes the laptop refused, with its reason, for the "needs a look" state).
+- **Repository** (`lib/repo.ts`): create / update / remove (tombstone) / restore (Undo) write the row and its outbox entry in one transaction. A newer edit of a row replaces its older queued entry (rows sync whole). `updated_at` always moves forward, even within a millisecond. `origin_device` is `phone-xxxxxx` or `web-xxxxxx`, fixed per device.
+- **Push** clears only the outbox entries it sent (an edit made meanwhile stays queued); rejected changes move to `rejected`. **Pull** applies each page and its cursor in one transaction, with client-side last-write-wins (an unsynced newer local edit stays; ties go to the server's copy).
+- **When it runs:** on open, on returning to the foreground, on `online`, every 60 s, and on demand. While unreachable it retries after 5 s, 15 s, 30 s, 1 min, 2 min, then every 5 min.
+- **Pill:** the outbox count is the "waiting to sync" number. A 401 shows "Sign in to sync" (until login exists, P1-13), and refused changes show "{n} changes need a look", both in the attention colour. These two lines aren't in SCREENS §15; flagged for review.
+- **Cold start** now waits for the store to open as well as the fonts.
+- **Dependencies:** `fake-indexeddb` (dev only, for tests) and `dexie-react-hooks` (for screens from P1-14) approved.
+
 Open design questions (memory confidence, companion note in Phase 1, recurring tasks in "Still open", and others) are tracked in `DESIGN_REVIEW.md` until answered; record the answers here as new entries.

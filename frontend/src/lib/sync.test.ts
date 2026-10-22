@@ -1,0 +1,365 @@
+import "fake-indexeddb/auto";
+
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { getConnection, setConnection } from "./connection";
+import { SparkDB, type SyncRow } from "./db";
+import { create, get, nextTimestamp, remove, restore, update } from "./repo";
+import {
+  BACKOFF_MS,
+  PUSH_BATCH,
+  type PullResult,
+  type PushResult,
+  SYNC_INTERVAL_MS,
+  SignedOut,
+  SyncEngine,
+  type Transport,
+  Unreachable,
+  httpTransport,
+  incomingWins,
+  pullChanges,
+  pullCursor,
+  pushOutbox,
+} from "./sync";
+
+let db: SparkDB;
+let n = 0;
+
+beforeEach(async () => {
+  db = new SparkDB(`test-${++n}`);
+  await db.open();
+  setConnection({ laptopReachable: null, pending: 0, syncing: false, aiJobs: 0, problem: null });
+});
+
+afterEach(async () => {
+  db.close();
+  await db.delete();
+});
+
+/** A transport that accepts everything and records what it was sent. */
+function acceptAll(): Transport & { pushes: { table: string; row: SyncRow }[][] } {
+  const pushes: { table: string; row: SyncRow }[][] = [];
+  return {
+    pushes,
+    push: async (changes) => {
+      pushes.push(changes);
+      return { accepted: changes.map((c) => c.row.id), rejected: [] };
+    },
+    pull: async (cursor) => ({ changes: [], cursor, has_more: false }),
+  };
+}
+
+const row = (id: string, updated_at: string, extra: Record<string, unknown> = {}): SyncRow => ({
+  id,
+  created_at: "2026-10-20T08:00:00Z",
+  updated_at,
+  deleted_at: null,
+  origin_device: "laptop",
+  ...extra,
+});
+
+// ---------------------------------------------------------------- the outbox
+
+describe("repository writes go to the row and the outbox together", () => {
+  it("create saves the row and queues it once, with a UUIDv7 id", async () => {
+    const event = await create("events", { kind: "quick_log", value_text: "Guitar 30 min" }, db);
+
+    expect(event.id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+    expect(await db.events.get(event.id)).toEqual(event);
+    const outbox = await db.outbox.toArray();
+    expect(outbox).toHaveLength(1);
+    expect(outbox[0]).toMatchObject({ table: "events", row_id: event.id, op: "upsert", row: event });
+    expect(event.origin_device).toMatch(/^(web|phone)-[0-9a-f]{6}$/);
+  });
+
+  it("a row is never saved without its outbox entry", async () => {
+    db.outbox.hook("creating", () => {
+      throw new Error("outbox full");
+    });
+
+    await expect(create("areas", { name: "Music" }, db)).rejects.toThrow("outbox full");
+    expect(await db.areas.count()).toBe(0);
+  });
+
+  it("repeated edits of one row leave one queued entry, the latest", async () => {
+    const area = await create("areas", { name: "Music" }, db);
+    await update("areas", area.id, { name: "Music & art" }, db);
+    await update("areas", area.id, { sort_order: 2 }, db);
+
+    const outbox = await db.outbox.toArray();
+    expect(outbox).toHaveLength(1);
+    expect(outbox[0]!.row).toMatchObject({ name: "Music & art", sort_order: 2 });
+  });
+
+  it("each edit moves updated_at forward, even within one millisecond", () => {
+    const now = new Date("2026-10-22T10:00:00.000Z");
+    expect(nextTimestamp("2026-10-22T10:00:00.000Z", now)).toBe("2026-10-22T10:00:00.001Z");
+    expect(nextTimestamp("2026-10-22T09:00:00.000Z", now)).toBe("2026-10-22T10:00:00.000Z");
+    expect(nextTimestamp(null, now)).toBe("2026-10-22T10:00:00.000Z");
+  });
+
+  it("delete is a queued tombstone, and Undo restores it", async () => {
+    const task = await create("tasks", { title: "Call the bank" }, db);
+
+    await remove("tasks", task.id, db);
+    expect(await get("tasks", task.id, db)).toBeUndefined();
+    expect((await db.outbox.toArray())[0]!.row.deleted_at).not.toBeNull();
+
+    await restore("tasks", task.id, db);
+    expect(await get("tasks", task.id, db)).toBeDefined();
+  });
+});
+
+// ---------------------------------------------------------------- push
+
+describe("push", () => {
+  it("clears accepted changes from the outbox", async () => {
+    await create("areas", { name: "Music" }, db);
+    await create("areas", { name: "Health" }, db);
+    const transport = acceptAll();
+
+    expect(await pushOutbox(db, transport)).toEqual({ accepted: 2, rejected: 0 });
+    expect(await db.outbox.count()).toBe(0);
+    expect(transport.pushes[0]!.map((c) => c.row.name)).toEqual(["Music", "Health"]);
+  });
+
+  it("keeps an edit made while the push was in flight", async () => {
+    const area = await create("areas", { name: "Music" }, db);
+    const seen: string[] = [];
+    const transport: Transport = {
+      push: async (changes) => {
+        seen.push(...changes.map((c) => String(c.row.name)));
+        if (seen.length === 1) await update("areas", area.id, { name: "Edited meanwhile" }, db);
+        return { accepted: changes.map((c) => c.row.id), rejected: [] };
+      },
+      pull: async (cursor) => ({ changes: [], cursor, has_more: false }),
+    };
+
+    await pushOutbox(db, transport);
+
+    // The first push cleared only what it sent; the edit made meanwhile went out next.
+    expect(seen).toEqual(["Music", "Edited meanwhile"]);
+    expect(await db.outbox.count()).toBe(0);
+  });
+
+  it("moves rejected changes aside with their reason", async () => {
+    const bad = await create("trackers", { name: "Bad", cadence: "weekly" }, db);
+    const good = await create("areas", { name: "Good" }, db);
+    const transport: Transport = {
+      push: async () => ({
+        accepted: [good.id],
+        rejected: [{ table: "trackers", id: bad.id, reason: "A weekly tracker needs exactly one day." }],
+      }),
+      pull: async (cursor) => ({ changes: [], cursor, has_more: false }),
+    };
+
+    expect(await pushOutbox(db, transport)).toEqual({ accepted: 1, rejected: 1 });
+    expect(await db.outbox.count()).toBe(0);
+    expect(await db.rejected.toArray()).toMatchObject([
+      { table: "trackers", row_id: bad.id, reason: "A weekly tracker needs exactly one day." },
+    ]);
+  });
+
+  it(`sends at most ${PUSH_BATCH} changes per request`, async () => {
+    await db.transaction("rw", db.outbox, async () => {
+      for (let i = 0; i < PUSH_BATCH + 20; i++) {
+        await db.outbox.add({
+          table: "events",
+          row_id: `id-${i}`,
+          op: "upsert",
+          row: row(`id-${i}`, "2026-10-20T08:00:00Z"),
+          queued_at: "",
+        });
+      }
+    });
+    const transport = acceptAll();
+
+    await pushOutbox(db, transport);
+
+    expect(transport.pushes.map((batch) => batch.length)).toEqual([PUSH_BATCH, 20]);
+  });
+
+  it("stops if the laptop acknowledges nothing", async () => {
+    await create("areas", { name: "Music" }, db);
+    const push = vi.fn(async (): Promise<PushResult> => ({ accepted: [], rejected: [] }));
+
+    await pushOutbox(db, { push, pull: async (c) => ({ changes: [], cursor: c, has_more: false }) });
+
+    expect(push).toHaveBeenCalledTimes(1);
+    expect(await db.outbox.count()).toBe(1);
+  });
+});
+
+// ---------------------------------------------------------------- pull
+
+function pages(...results: PullResult[]): Transport & { cursors: number[] } {
+  const cursors: number[] = [];
+  return {
+    cursors,
+    push: async () => ({ accepted: [], rejected: [] }),
+    pull: async (cursor) => {
+      cursors.push(cursor);
+      return results.shift() ?? { changes: [], cursor, has_more: false };
+    },
+  };
+}
+
+describe("pull and the cursor", () => {
+  it("follows pages to the end and stores the cursor", async () => {
+    const transport = pages(
+      { changes: [{ table: "areas", row: row("a1", "2026-10-20T08:00:00Z", { server_seq: 1 }) }], cursor: 1, has_more: true },
+      { changes: [{ table: "areas", row: row("a2", "2026-10-20T08:00:00Z", { server_seq: 2 }) }], cursor: 2, has_more: false },
+    );
+
+    expect(await pullChanges(db, transport)).toBe(2);
+    expect(transport.cursors).toEqual([0, 1]);
+    expect(await pullCursor(db)).toBe(2);
+    expect(await db.areas.count()).toBe(2);
+  });
+
+  it("starts the next pull where the last one ended", async () => {
+    await pullChanges(db, pages({ changes: [], cursor: 41, has_more: false }));
+    const transport = pages();
+
+    await pullChanges(db, transport);
+
+    expect(transport.cursors).toEqual([41]);
+  });
+
+  it("a page and its cursor commit together", async () => {
+    db.areas.hook("creating", () => {
+      throw new Error("disk full");
+    });
+    const transport = pages({
+      changes: [{ table: "areas", row: row("a1", "2026-10-20T08:00:00Z") }],
+      cursor: 7,
+      has_more: false,
+    });
+
+    await expect(pullChanges(db, transport)).rejects.toThrow("disk full");
+    expect(await pullCursor(db)).toBe(0);
+  });
+
+  it("skips tables this phase doesn't sync", async () => {
+    await pullChanges(
+      db,
+      pages({ changes: [{ table: "edges", row: row("e1", "2026-10-20T08:00:00Z") }], cursor: 3, has_more: false }),
+    );
+    expect(await pullCursor(db)).toBe(3);
+  });
+});
+
+describe("client-side last-write-wins", () => {
+  it("an unsynced newer local edit isn't overwritten by an older server copy", async () => {
+    await db.areas.put(row("a1", "2026-10-22T10:00:05Z", { name: "Edited here" }));
+
+    await pullChanges(
+      db,
+      pages({ changes: [{ table: "areas", row: row("a1", "2026-10-22T10:00:00Z", { name: "Old" }) }], cursor: 1, has_more: false }),
+    );
+
+    expect((await db.areas.get("a1"))!.name).toBe("Edited here");
+  });
+
+  it("a newer server copy replaces the local row", async () => {
+    await db.areas.put(row("a1", "2026-10-22T10:00:00Z", { name: "Old" }));
+
+    await pullChanges(
+      db,
+      pages({ changes: [{ table: "areas", row: row("a1", "2026-10-22T10:05:00.123456Z", { name: "From the laptop" }) }], cursor: 1, has_more: false }),
+    );
+
+    expect((await db.areas.get("a1"))!.name).toBe("From the laptop");
+  });
+
+  it("a tombstone from the laptop reaches this device", async () => {
+    await db.tasks.put(row("t1", "2026-10-22T10:00:00Z", { title: "Call" }));
+
+    await pullChanges(
+      db,
+      pages({ changes: [{ table: "tasks", row: row("t1", "2026-10-22T11:00:00Z", { title: "Call", deleted_at: "2026-10-22T11:00:00Z" }) }], cursor: 1, has_more: false }),
+    );
+
+    expect(await get("tasks", "t1", db)).toBeUndefined();
+  });
+
+  it("the same age keeps the server's copy (it's the stored winner)", () => {
+    expect(incomingWins(row("a", "2026-10-22T10:00:00Z"), row("a", "2026-10-22T10:00:00.000000Z"))).toBe(true);
+  });
+});
+
+// ---------------------------------------------------------------- the engine
+
+describe("the engine", () => {
+  it("push then pull, and the laptop counts as reachable", async () => {
+    await create("events", { kind: "quick_log", value_text: "hi" }, db);
+    const engine = new SyncEngine({ db, transport: acceptAll() });
+
+    await engine.syncNow();
+
+    expect(await db.outbox.count()).toBe(0);
+    expect(getConnection()).toMatchObject({ laptopReachable: true, syncing: false });
+  });
+
+  it("an unreachable laptop keeps the outbox and backs off", async () => {
+    await create("events", { kind: "quick_log", value_text: "offline" }, db);
+    const engine = new SyncEngine({
+      db,
+      transport: { push: async () => Promise.reject(new Unreachable()), pull: async () => Promise.reject(new Unreachable()) },
+    });
+
+    await engine.syncNow();
+
+    expect(await db.outbox.count()).toBe(1);
+    expect(getConnection().laptopReachable).toBe(false);
+    expect([0, 1, 2, 6, 9].map((f) => engine.nextDelay(f))).toEqual([
+      SYNC_INTERVAL_MS,
+      BACKOFF_MS[0],
+      BACKOFF_MS[1],
+      BACKOFF_MS[5],
+      BACKOFF_MS[5],
+    ]);
+  });
+
+  it("a 401 asks to sign in instead of calling the laptop offline", async () => {
+    const engine = new SyncEngine({
+      db,
+      transport: { push: async () => Promise.reject(new SignedOut()), pull: async () => Promise.reject(new SignedOut()) },
+    });
+
+    await engine.syncNow();
+
+    expect(getConnection()).toMatchObject({ laptopReachable: true, problem: "Sign in to sync" });
+  });
+
+  it("calls made while a sync runs share it", async () => {
+    const transport = acceptAll();
+    const pull = vi.spyOn(transport, "pull");
+    const engine = new SyncEngine({ db, transport });
+
+    await Promise.all([engine.syncNow(), engine.syncNow(), engine.syncNow()]);
+
+    expect(pull).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("the HTTP transport", () => {
+  it.each([
+    [async () => Promise.reject(new TypeError("Failed to fetch")), Unreachable],
+    [async () => new Response("", { status: 401 }), SignedOut],
+    [async () => new Response("", { status: 502 }), Unreachable],
+  ])("maps failures (%#)", async (fetchImpl, kind) => {
+    await expect(httpTransport(fetchImpl as typeof fetch).pull(0)).rejects.toBeInstanceOf(kind);
+  });
+
+  it("calls the sync endpoints with the cookie", async () => {
+    const fetchImpl = vi.fn(async () => Response.json({ changes: [], cursor: 5, has_more: false }));
+
+    await httpTransport(fetchImpl as unknown as typeof fetch).pull(5);
+
+    expect(fetchImpl).toHaveBeenCalledWith(
+      "/api/sync/pull?cursor=5",
+      expect.objectContaining({ credentials: "same-origin" }),
+    );
+  });
+});

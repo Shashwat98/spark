@@ -14,6 +14,7 @@ import { watchLaptop } from "../lib/connection";
 import { LoadingScreen } from "../features/loader/LoadingScreen";
 import { useLoadingGate } from "../features/loader/useLoadingGate";
 import { appReady } from "../lib/startup";
+import { getSyncEngine } from "../lib/sync";
 import { requestPersistentStorage } from "../lib/storage";
 
 // Dev-only switches: ?texture=off renders without the papyrus layer (to measure its cost);
@@ -26,6 +27,11 @@ export function AppShell() {
   useEffect(() => watchLaptop(), []);
   useEffect(() => {
     void requestPersistentStorage();
+  }, []);
+  useEffect(() => {
+    const engine = getSyncEngine();
+    engine.start();
+    return () => engine.stop();
   }, []);
   const coldStart = useLoadingGate(appReady());
   const [forced, setForced] = useState(forcedLoader === "show" || forcedLoader === "still");

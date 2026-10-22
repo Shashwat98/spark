@@ -126,10 +126,10 @@ _(P1-10: the offline start and every screenshot are done; the Android install it
 **Done when:** a screen recording shows no foot-skate; the reduced-motion version is static; quote sources are listed in the file.
 
 ### P1-12 · Offline store and sync engine
-- [ ] Dexie schema mirroring syncable tables + `outbox` + `meta`
-- [ ] All writes go through a repository layer: write row + outbox entry in one transaction; UUIDv7 ids
-- [ ] Sync loop: push → pull, on open / online / every 60 s / manual; exponential backoff when unreachable
-- [ ] Feeds the connection status component (pending count)
+- [x] Dexie schema mirroring syncable tables + `outbox` + `meta`
+- [x] All writes go through a repository layer: write row + outbox entry in one transaction; UUIDv7 ids
+- [x] Sync loop: push → pull, on open / online / every 60 s / manual; exponential backoff when unreachable
+- [x] Feeds the connection status component (pending count)
 
 **Done when:** Vitest covers outbox, cursor handling and client-side LWW; manual test: log 10 things in airplane mode, reconnect, all 10 appear on the laptop exactly once.
 
