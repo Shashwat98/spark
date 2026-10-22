@@ -83,8 +83,8 @@ Backend (B) and frontend foundation (F) tracks can run in parallel; screens (S) 
 **Done when:** a Mon/Wed/Fri task appears on those days only; completing one occurrence doesn't complete the others; an undone one-off task from Monday shows under "Still open" on Wednesday.
 
 ### P1-07 · Nodes API (unprocessed captures)
-- [ ] CRUD for nodes of type `note`, `idea`, `source` (link) with `metadata.processed = false` (D-022)
-- [ ] URL captures store the URL and any shared title/text; no fetching yet
+- [x] CRUD for nodes of type `note`, `idea`, `source` (link) with `metadata.processed = false` (D-022)
+- [x] URL captures store the URL and any shared title/text; no fetching yet
 
 **Done when:** a thought and a link can be created, edited and tombstoned; nothing tries to process them.
 
