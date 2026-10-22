@@ -24,6 +24,15 @@ describe("the status pill's words (SCREENS.md §15)", () => {
     expect(describeConnection(state)).toEqual({ text, tone, dot });
   });
 
+  it("signing in outranks everything, and links to the login page", () => {
+    expect(describeConnection({ ...BASE, signedOut: true, problem: "2 changes need a look" })).toEqual({
+      text: "Sign in to sync",
+      tone: "attention",
+      dot: "outline",
+      href: "/login",
+    });
+  });
+
   it("a problem outranks being offline, and offline outranks AI work", () => {
     const offlineWithAi = { ...BASE, laptopReachable: false, aiJobs: 2 };
     expect(describeConnection(offlineWithAi).text).toMatch(/^Laptop offline/);

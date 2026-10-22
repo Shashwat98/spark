@@ -299,6 +299,7 @@ describe("the engine", () => {
 
     expect(await db.outbox.count()).toBe(0);
     expect(getConnection()).toMatchObject({ laptopReachable: true, syncing: false });
+    expect(getConnection().lastSyncedAt).toBeTruthy();
   });
 
   it("an unreachable laptop keeps the outbox and backs off", async () => {
@@ -329,7 +330,7 @@ describe("the engine", () => {
 
     await engine.syncNow();
 
-    expect(getConnection()).toMatchObject({ laptopReachable: true, problem: "Sign in to sync" });
+    expect(getConnection()).toMatchObject({ laptopReachable: true, signedOut: true });
   });
 
   it("calls made while a sync runs share it", async () => {

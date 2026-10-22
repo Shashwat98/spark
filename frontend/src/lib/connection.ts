@@ -18,6 +18,12 @@ export interface ConnectionState {
   aiJobs: number;
   /** A rare system problem (sync conflict needing a look, export failed). */
   problem: string | null;
+  /** The laptop answered 401: syncing needs this device to sign in (P1-13). */
+  signedOut?: boolean;
+  /** When the last full sync finished (ISO), for "Synced 2 min ago". */
+  lastSyncedAt?: string | null;
+  /** When the laptop stopped answering (ISO), for "Offline since 18:20". */
+  offlineSince?: string | null;
 }
 
 export type DevState = "empty" | "offline" | "ai-working" | "error";
@@ -31,12 +37,15 @@ export interface PillView {
   tone: PillTone;
   /** outline: idle or offline; orbit: AI working (the dot slowly orbits). */
   dot: "outline" | "orbit";
+  /** Where tapping the pill goes, if anywhere. */
+  href?: "/login";
 }
 
 const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 
 /** The pill's words for a state, exactly as SCREENS.md §15 writes them. */
 export function describeConnection(state: ConnectionState): PillView {
+  if (state.signedOut) return { text: "Sign in to sync", tone: "attention", dot: "outline", href: "/login" };
   if (state.problem) return { text: state.problem, tone: "attention", dot: "outline" };
   if (state.laptopReachable === false) {
     const waiting = state.pending > 0 ? ` · ${state.pending} waiting to sync` : "";
@@ -90,7 +99,14 @@ let current: ConnectionState = {
 const listeners = new Set<() => void>();
 
 export function setConnection(patch: Partial<ConnectionState>): void {
-  current = { ...current, ...patch };
+  const next = { ...current, ...patch };
+  // Remember when the laptop went quiet, and forget it when it answers again.
+  if (next.laptopReachable === false && current.laptopReachable !== false) {
+    next.offlineSince = new Date().toISOString();
+  } else if (next.laptopReachable === true) {
+    next.offlineSince = null;
+  }
+  current = next;
   listeners.forEach((listener) => listener());
 }
 

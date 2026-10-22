@@ -16,3 +16,14 @@ export async function requestPersistentStorage(): Promise<PersistenceStatus> {
     return "best-effort";
   }
 }
+
+/** Whether storage is already persisted, without asking (for Settings). */
+export async function persistenceStatus(): Promise<PersistenceStatus> {
+  const storage = typeof navigator === "undefined" ? undefined : navigator.storage;
+  if (!storage?.persisted) return "unsupported";
+  try {
+    return (await storage.persisted()) ? "persisted" : "best-effort";
+  } catch {
+    return "best-effort";
+  }
+}

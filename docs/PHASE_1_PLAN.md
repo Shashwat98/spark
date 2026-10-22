@@ -134,8 +134,8 @@ _(P1-10: the offline start and every screenshot are done; the Android install it
 **Done when:** Vitest covers outbox, cursor handling and client-side LWW; manual test: log 10 things in airplane mode, reconnect, all 10 appear on the laptop exactly once.
 
 ### P1-13 · Login and Settings (minimal)
-- [ ] Login: one token field, composed from design-system components (not separately designed; screenshot for review)
-- [ ] Settings per `SCREENS.md` (Phase 1 subset): sync status and pending items, storage persistence status, theme (System / Light / Dark, stored on the device), per-area gamification toggle, display name (editable only while the laptop is reachable; D-030), "Export everything" (runs the laptop export; "Needs the laptop" offline; D-031)
+- [x] Login: one token field, composed from design-system components (not separately designed; screenshot for review)
+- [x] Settings per `SCREENS.md` (Phase 1 subset): sync status and pending items, storage persistence status, theme (System / Light / Dark, stored on the device), per-area gamification toggle, display name (editable only while the laptop is reachable; D-030), "Export everything" (runs the laptop export; "Needs the laptop" offline; D-031)
 
 **Done when:** the session survives restarts; Settings screenshots reviewed.
 

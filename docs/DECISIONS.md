@@ -231,4 +231,13 @@ Settled while building P1-08 (protocol in ARCHITECTURE §4):
 - **Cold start** now waits for the store to open as well as the fonts.
 - **Dependencies:** `fake-indexeddb` (dev only, for tests) and `dexie-react-hooks` (for screens from P1-14) approved.
 
+**D-051 — Login and Settings as built (P1-13)** · 2026-10-22 · accepted
+- **Login doesn't gate the app.** Capture works without it; signing in only lets the device sync. You reach it from the pill's "Sign in to sync" (now a link) and from Settings. Wrong token: "That token doesn’t match. Check SPARK_API_TOKEN in the laptop’s .env." (plain text, no red).
+- **Settings API:** `GET/PATCH /api/settings` (display name, 1–40 characters, unknown keys refused). The name is cached on the device so the greeting works offline; editing needs the laptop (D-030).
+- **Settings rows** follow SCREENS §14.1: Sync ("Synced 2 min ago" · "Syncing 3…" · "Not synced yet"), Waiting to sync, Laptop ("Reachable" · "Offline since 18:20" · "Not set up yet" · "Reachable · sign in to sync") and **This device** (storage persistence; new row). The AI queue row and "Always dark in Journal" wait for Phase 2.
+- **Composed, not designed, flagged for review:** the login screen and its copy, the **Switch** primitive (44 × 26 pill, ink when on), the "Your name" section, the "This device" wording ("Kept safe on this device" / "May be cleared if space runs low" / "Can’t be protected in this browser"), the empty levels line, and the export caption (D-031 replaced SCREENS' "Markdown for notes and journal, JSON for trackers and the graph").
+- **Export everything** is shown disabled until P1-18 builds `POST /api/export`.
+- **TanStack Query** is used for laptop-only data (settings, session) with no retries; synced data is read from Dexie with `dexie-react-hooks`.
+- **Session check:** the cookie survived an API restart and a browser restart (fresh browser with the saved cookie: 200; without: 401).
+
 Open design questions (memory confidence, companion note in Phase 1, recurring tasks in "Still open", and others) are tracked in `DESIGN_REVIEW.md` until answered; record the answers here as new entries.

@@ -9,6 +9,7 @@
 import { liveQuery } from "dexie";
 
 import { setConnection } from "./connection";
+import { SignedOut, apiJson, jsonBody } from "./http";
 import {
   type OutboxEntry,
   type SparkDB,
@@ -42,31 +43,12 @@ export interface Transport {
   pull(cursor: number): Promise<PullResult>;
 }
 
-/** The laptop didn't answer (offline, laptop off, Tailscale down). */
-export class Unreachable extends Error {}
-/** The laptop answered 401: this device needs to sign in (P1-13). */
-export class SignedOut extends Error {}
+export { SignedOut, Unreachable } from "./http";
 
-export function httpTransport(fetchImpl: typeof fetch = (...args) => fetch(...args)): Transport {
-  const call = async <T>(url: string, init?: RequestInit): Promise<T> => {
-    let response: Response;
-    try {
-      response = await fetchImpl(url, { credentials: "same-origin", cache: "no-store", ...init });
-    } catch (error) {
-      throw new Unreachable(String(error));
-    }
-    if (response.status === 401) throw new SignedOut();
-    if (!response.ok) throw new Unreachable(`HTTP ${response.status}`);
-    return (await response.json()) as T;
-  };
+export function httpTransport(fetchImpl?: typeof fetch): Transport {
   return {
-    push: (changes) =>
-      call<PushResult>("/api/sync/push", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ changes }),
-      }),
-    pull: (cursor) => call<PullResult>(`/api/sync/pull?cursor=${cursor}`),
+    push: (changes) => apiJson<PushResult>("/api/sync/push", jsonBody({ changes }), fetchImpl),
+    pull: (cursor) => apiJson<PullResult>(`/api/sync/pull?cursor=${cursor}`, {}, fetchImpl),
   };
 }
 
@@ -241,7 +223,7 @@ export class SyncEngine {
       await pullChanges(this.db, this.transport);
       this.failures = 0;
       this.signedOut = false;
-      setConnection({ laptopReachable: true, syncing: false });
+      setConnection({ laptopReachable: true, syncing: false, lastSyncedAt: new Date().toISOString() });
     } catch (error) {
       setConnection({ syncing: false });
       if (error instanceof SignedOut) {
@@ -257,14 +239,11 @@ export class SyncEngine {
     this.schedule();
   }
 
-  /** The pill's attention line: signing in comes first, then changes needing a look. */
+  /** The pill's attention line: signing in (a link) comes first, then changes needing a look. */
   private showProblem(): void {
-    const problem = this.signedOut
-      ? "Sign in to sync"
-      : this.rejectedCount > 0
-        ? `${plural(this.rejectedCount, "change needs", "changes need")} a look`
-        : null;
-    setConnection({ problem });
+    const problem =
+      this.rejectedCount > 0 ? `${plural(this.rejectedCount, "change needs", "changes need")} a look` : null;
+    setConnection({ problem, signedOut: this.signedOut });
   }
 
   private schedule(): void {

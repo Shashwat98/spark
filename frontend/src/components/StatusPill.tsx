@@ -1,3 +1,5 @@
+import { Link } from "@tanstack/react-router";
+
 import { type ConnectionState, describeConnection } from "../lib/connection";
 import { useConnection } from "../app/devState";
 
@@ -22,7 +24,13 @@ export function StatusPill({ className = "", state }: { className?: string; stat
           <span className="absolute inset-0 rounded-full border border-current" />
         )}
       </span>
-      <span>{view.text}</span>
+      {view.href ? (
+        <Link to={view.href} className="underline underline-offset-4">
+          {view.text}
+        </Link>
+      ) : (
+        <span>{view.text}</span>
+      )}
     </p>
   );
 }
