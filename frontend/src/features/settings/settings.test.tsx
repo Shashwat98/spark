@@ -2,7 +2,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import { Switch } from "../../components/Switch";
-import { getConnection, setConnection } from "../../lib/connection";
+import { type ConnectionState, getConnection, setConnection } from "../../lib/connection";
+import { type ExportResult, backupProblem, exportBlocker, lastExportLine } from "../../lib/export";
 import { Refused, SignedOut, Unreachable, apiFetch } from "../../lib/http";
 import { clockOrDate, timeAgo } from "../../lib/time";
 
@@ -68,5 +69,41 @@ describe("switch", () => {
     expect(html).toContain('role="switch"');
     expect(html).toContain('aria-checked="true"');
     expect(html).toMatch(/aria-labelledby="([^"]+)"[\s\S]*id="\1"[^>]*>Music</);
+  });
+});
+
+describe("export everything (P1-18)", () => {
+  const online: ConnectionState = { laptopReachable: true, pending: 0, syncing: false, aiJobs: 0, problem: null };
+  const last: ExportResult = {
+    exported_at: "2026-10-23T03:00:00Z",
+    trigger: "nightly",
+    folder: "/home/me/spark-export",
+    counts: { areas: 1, trackers: 1, metrics: 2, metric_logs: 9, quick_logs: 0, tasks: 3, task_completions: 1, nodes: 4 },
+    dump_file: "db/spark-2026-10-23-0300.dump",
+    dump_bytes: 52_000,
+    dump_error: null,
+  };
+
+  it("runs only when the laptop can", () => {
+    const status = { folder: last.folder, last };
+    expect(exportBlocker(online, status)).toBeNull();
+    expect(exportBlocker({ ...online, laptopReachable: false }, status)).toBe("Needs the laptop");
+    expect(exportBlocker({ ...online, signedOut: true }, status)).toBe("Sign in to export");
+    expect(exportBlocker(online, { folder: null, last: null })).toBe("Set EXPORT_DIR in the laptop’s .env first");
+  });
+
+  it("says when and where the last export went", () => {
+    const now = new Date("2026-10-23T03:02:00Z");
+    expect(lastExportLine(last, now)).toBe("Last export 2 min ago, overnight, to /home/me/spark-export");
+    expect(lastExportLine({ ...last, trigger: "manual" }, now)).toBe(
+      "Last export 2 min ago, to /home/me/spark-export",
+    );
+  });
+
+  it("names a backup that didn't run, and nothing otherwise", () => {
+    expect(backupProblem(last)).toBeNull();
+    expect(backupProblem({ ...last, dump_file: null, dump_bytes: null, dump_error: "Docker isn’t running." })).toBe(
+      "The database backup didn’t run: Docker isn’t running.",
+    );
   });
 });

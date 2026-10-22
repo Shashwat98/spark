@@ -125,6 +125,31 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Status
+         * @description Where exports go, and the last one (manual or nightly).
+         */
+        get: operations["export_status_api_export_get"];
+        put?: never;
+        /**
+         * Export Everything
+         * @description Write Markdown, CSV, JSON and a database backup to EXPORT_DIR. Takes a few seconds;
+         *     no LLM is involved. A failed backup is reported in `dump_error`, not as an error.
+         */
+        post: operations["export_everything_api_export_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/metrics": {
         parameters: {
             query?: never;
@@ -634,6 +659,60 @@ export interface components {
             value_num: number | null;
             /** Value Text */
             value_text: string | null;
+        };
+        /** ExportCounts */
+        ExportCounts: {
+            /** Areas */
+            areas: number;
+            /** Metric Logs */
+            metric_logs: number;
+            /** Metrics */
+            metrics: number;
+            /** Nodes */
+            nodes: number;
+            /** Quick Logs */
+            quick_logs: number;
+            /** Task Completions */
+            task_completions: number;
+            /** Tasks */
+            tasks: number;
+            /** Trackers */
+            trackers: number;
+        };
+        /**
+         * ExportOut
+         * @description One finished export. The files are always written; the database backup can fail on
+         *     its own (Docker not running), and then `dump_error` says why.
+         */
+        ExportOut: {
+            counts: components["schemas"]["ExportCounts"];
+            /** Dump Bytes */
+            dump_bytes: number | null;
+            /** Dump Error */
+            dump_error: string | null;
+            /** Dump File */
+            dump_file: string | null;
+            /**
+             * Exported At
+             * Format: date-time
+             */
+            exported_at: string;
+            /** Folder */
+            folder: string;
+            /**
+             * Trigger
+             * @enum {string}
+             */
+            trigger: "manual" | "nightly";
+        };
+        /**
+         * ExportStatus
+         * @description Where exports go (null when EXPORT_DIR isn't set) and the last one, if any.
+         */
+        ExportStatus: {
+            /** Folder */
+            folder: string | null;
+            last: components["schemas"]["ExportOut"] | null;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -1581,6 +1660,68 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EventOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_status_api_export_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                spark_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExportStatus"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_everything_api_export_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                spark_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExportOut"];
                 };
             };
             /** @description Validation Error */
