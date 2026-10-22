@@ -64,6 +64,8 @@ export default defineConfig({
         // The shell and fonts are precached, so the app opens offline after the first visit.
         globPatterns: ["**/*.{js,css,html,woff2,svg,webp,png,ico}"],
         navigateFallback: "/index.html",
+        // Android "Share → Spark" posts here; the worker keeps the share, offline (P1-16).
+        importScripts: ["share-target.js"],
         navigateFallbackDenylist: [/^\/api\//, /^\/health/, /^\/share-target/, /^\/docs/, /^\/openapi\.json/],
       },
     }),

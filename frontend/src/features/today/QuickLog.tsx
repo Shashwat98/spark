@@ -2,14 +2,15 @@
  * The dock's quick log (SCREENS.md §2.5, design-system.md §7): type, press Enter, and it's
  * saved as a quick log without opening a sheet. The field clears and keeps focus; the
  * toast says "Logged" with Undo. Empty input + Enter does nothing. Works offline: it's a
- * local write like any other. Beside it, the capture "+", the one primary on Today.
+ * local write like any other. Beside it, the capture "+", the one primary on Today (tap:
+ * Thought; long press: the last-used type).
  */
 
 import { useRef, useState } from "react";
 
-import { IconButton } from "../../components/Button";
 import { TextField } from "../../components/Input";
 import { showToast } from "../../lib/toast";
+import { CaptureButton } from "../capture/CaptureButton";
 import { quickLog } from "./data";
 
 export function QuickLog({ id }: { id: string }) {
@@ -40,8 +41,7 @@ export function QuickLog({ id }: { id: string }) {
         value={text}
         onChange={(event) => setText(event.target.value)}
       />
-      {/* TODO(P1-16): open the quick capture sheet, type Thought. Until then it focuses the field. */}
-      <IconButton icon="plus" label="Capture" variant="primary" size={50} onClick={() => field.current?.focus()} />
+      <CaptureButton variant="primary" />
     </form>
   );
 }

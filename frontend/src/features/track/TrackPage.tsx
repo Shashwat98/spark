@@ -14,6 +14,7 @@ import { Illustration } from "../../components/Illustrations";
 import { Icon } from "../../components/icons";
 import { Panel } from "../../components/Panel";
 import { ScreenHeader } from "../../components/ScreenHeader";
+import { CaptureButton } from "../capture/CaptureButton";
 import { showToast } from "../../lib/toast";
 import type { Area, Cadence, Metric, Tracker } from "../../lib/types";
 import {
@@ -177,7 +178,7 @@ export function TrackPage() {
 
   return (
     <>
-      <ScreenHeader title="Track" />
+      <ScreenHeader title="Track" actions={<CaptureButton className="lg:hidden" />} />
       {structure === undefined ? null : empty ? (
         <FirstRun onBuild={() => setEditing({ kind: "area", area: null })} />
       ) : (
