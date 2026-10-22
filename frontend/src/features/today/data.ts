@@ -13,7 +13,8 @@ import { type DayKey, dayKey, middayOf } from "../../lib/dates";
 import { getDB, type SyncRow } from "../../lib/db";
 import { nextOccurrence, occursOn } from "../../lib/recurrence";
 import { create, remove, update } from "../../lib/repo";
-import { consistencyCaption, dueOn, levelLabel, xpFor } from "../../lib/stats";
+import { areaXp } from "../../lib/history";
+import { consistencyCaption, dueOn, levelLabel } from "../../lib/stats";
 import type { Area, Event, Metric, Task, Tracker } from "../../lib/types";
 import { bySortOrder } from "../track/data";
 
@@ -87,10 +88,9 @@ export function buildToday(rows: Rows, day: DayKey, options: BuildOptions = {}):
 
   // ---------------------------------------------------------------- trackers and logs
 
-  // Logged days per tracker, and log counts per area for levels. Every version of a
-  // metric counts: a type change doesn't erase history (D-005).
+  // Logged days per tracker. Every version of a metric counts: a type change doesn't
+  // erase history (D-005).
   const loggedDays = new Map<string, Set<DayKey>>();
-  const logsPerArea = new Map<string, number>();
   const dayLogs = new Map<string, Event>();
   const lastBefore = new Map<string, Event>();
   for (const event of events) {
@@ -101,21 +101,14 @@ export function buildToday(rows: Rows, day: DayKey, options: BuildOptions = {}):
     let days = loggedDays.get(tracker.id);
     if (!days) loggedDays.set(tracker.id, (days = new Set()));
     days.add(key);
-    logsPerArea.set(tracker.area_id, (logsPerArea.get(tracker.area_id) ?? 0) + 1);
     const into = key === day ? dayLogs : key < day && event.value_num !== null ? lastBefore : null;
     const current = into?.get(event.metric_id);
     if (into && (!current || latest(current, event) < 0)) into.set(event.metric_id, event);
   }
 
-  const taskById = new Map(rows.tasks.map((t) => [t.id, t]));
-  const tasksPerArea = new Map<string, number>();
-  for (const event of events) {
-    const areaId = event.kind === "task_done" ? taskById.get(event.task_id ?? "")?.area_id : null;
-    if (areaId) tasksPerArea.set(areaId, (tasksPerArea.get(areaId) ?? 0) + 1);
-  }
-
   const ordered: TodayTracker[] = areas.flatMap((area) => {
-    const level = levelLabel(area.gamified, xpFor(logsPerArea.get(area.id) ?? 0, tasksPerArea.get(area.id) ?? 0));
+    // One XP rule for Today and metric history (lib/history.ts).
+    const level = levelLabel(area.gamified, areaXp(rows, area.id));
     return trackers
       .filter((t) => t.area_id === area.id && active(t))
       .sort(bySortOrder)
@@ -204,6 +197,14 @@ export function useToday(day: DayKey, options: BuildOptions): TodayView | undefi
     async () => buildToday(await loadRows(), day, { today, keepInPlace }),
     [day, today, keepInPlace],
   );
+}
+
+/** Each tracker's caption, exactly as Today shows it, for Track's link to history. */
+export function useTrackerCaptions(): Map<string, string> | undefined {
+  return useLiveQuery(async () => {
+    const view = buildToday(await loadRows(), dayKey());
+    return new Map([...view.panels, ...view.more].map((t) => [t.id, t.caption]));
+  });
 }
 
 // ---------------------------------------------------------------- writes
