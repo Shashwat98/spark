@@ -353,7 +353,7 @@ Derived by two-bone IK (thigh 22, shin 23, knee forward). If you change hip heig
 - "We become just by doing just acts, temperate by doing temperate acts, brave by doing brave acts." · Aristotle, *Nicomachean Ethics* II.1 (tr. W. D. Ross)
 - "All that we are is the result of what we have thought." · The Buddha, *Dhammapada* 1 (tr. F. Max Müller)
 
-Extend only with public-domain translations; store the fields in `docs/DESIGN_WORKFLOW.md` (`text`, `author`, `work`, `locator`, `translator`, `edition`, `verified`; D-035).
+The full verified set (14 quotes, with sources) is `frontend/src/content/quotes.json` (D-049). Extend only with public-domain translations; store the fields in `docs/DESIGN_WORKFLOW.md` (`text`, `author`, `work`, `locator`, `translator`, `edition`, `verified`; D-035).
 
 ---
 

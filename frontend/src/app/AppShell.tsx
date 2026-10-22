@@ -5,22 +5,45 @@
  */
 
 import { Outlet } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 import { PaperTexture } from "../components/PaperTexture";
 import { Rail, TabBar } from "../components/TabBar";
 import { ToastRegion } from "../components/Toast";
 import { watchLaptop } from "../lib/connection";
+import { LoadingScreen } from "../features/loader/LoadingScreen";
+import { useLoadingGate } from "../features/loader/useLoadingGate";
+import { appReady } from "../lib/startup";
 import { requestPersistentStorage } from "../lib/storage";
 
-// Dev-only: ?texture=off renders without the papyrus layer, to measure what it costs.
-const texture = !(import.meta.env.DEV && new URLSearchParams(location.search).get("texture") === "off");
+// Dev-only switches: ?texture=off renders without the papyrus layer (to measure its cost);
+// ?loader=show or ?loader=still keeps the loader up until tapped (for screenshots and recordings).
+const devParams = new URLSearchParams(import.meta.env.DEV ? location.search : "");
+const texture = devParams.get("texture") !== "off";
+const forcedLoader = devParams.get("loader");
 
 export function AppShell() {
   useEffect(() => watchLaptop(), []);
   useEffect(() => {
     void requestPersistentStorage();
   }, []);
+  const coldStart = useLoadingGate(appReady());
+  const [forced, setForced] = useState(forcedLoader === "show" || forcedLoader === "still");
+
+  if (coldStart.visible || forced) {
+    return (
+      <>
+        {texture && <PaperTexture />}
+        <LoadingScreen
+          still={forcedLoader === "still" ? true : undefined}
+          onDismiss={() => {
+            coldStart.dismiss();
+            setForced(false);
+          }}
+        />
+      </>
+    );
+  }
 
   return (
     <>
