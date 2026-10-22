@@ -32,6 +32,12 @@ extend-exclude = ["alembic/versions"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "ASYNC", "RUF"]
+# The project uses real typographic characters (’ · – …) on purpose (DESIGN.md §3).
+ignore = ["RUF001", "RUF002", "RUF003"]
+
+[tool.ruff.lint.isort]
+# backend/alembic/ would otherwise make ruff treat the alembic package as first-party.
+known-third-party = ["alembic"]
 
 [tool.mypy]
 python_version = "3.12"

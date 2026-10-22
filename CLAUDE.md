@@ -53,7 +53,7 @@ just migrate                     # alembic upgrade head
 cd backend; uv run alembic revision --autogenerate -m "msg"
 ```
 
-Backend tests need Postgres running (`just db`).
+Backend tests need Postgres running (`just db`). They never touch the dev database: each run drops and recreates `<db>_test` (e.g. `spark_test`) and migrates it to head.
 
 ## Conventions
 
