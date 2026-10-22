@@ -240,4 +240,14 @@ Settled while building P1-08 (protocol in ARCHITECTURE §4):
 - **TanStack Query** is used for laptop-only data (settings, session) with no retries; synced data is read from Dexie with `dexie-react-hooks`.
 - **Session check:** the cookie survived an API restart and a browser restart (fresh browser with the saved cookie: 200; without: 401).
 
+**D-052 — Tracker builder as built (P1-14)** · 2026-10-22 · accepted
+- **One screen.** The Track tab is both the overview and the builder: SCREENS §7.2's layout (area groups, tracker panels with a cadence chip, metric rows with a type summary, "+ Add metric / tracker / area"), solid because it's yours, edited in place through sheets. An "Archived · n" list restores anything archived.
+- **Spark's sketch is hidden in Phase 1** (no LLM yet; a greyed button would be a false promise). First run instead offers **Add the starter check-in** (primary) and **Build it myself**, with Phase 1 body copy: "Start with a simple daily check-in, or build your own areas and trackers." (flagged).
+- **Starter check-in:** area "Health" (reused if it exists) → daily tracker "Check-in" → Energy and Mood (1–5; ends "drained/full" and "low/bright") and One line (text).
+- **Reordering** is Move up / Move down in each sheet (keyboard and phone friendly; drag can come later).
+- **Changing a metric's type** happens on the device as a new version (`supersedes`, `version + 1`) with the old one archived, in one transaction; the sheet explains it in one sentence.
+- **Client rules mirror the server's** (`features/track/rules.ts` ↔ `tracking_rules.py`), so problems show before sync.
+- **API types are generated** (`just api-types`: OpenAPI → `src/lib/api-types.ts`, committed).
+- **Outbox ordering fix (found by the offline test):** a re-queued row now keeps its place in the outbox, and a push only clears an entry that still holds the version it sent. Before, archiving a metric moved it behind its own new version, and the laptop refused the new version as referring to something missing. The server now also retries, once at the end of a batch, any change that only failed because it refers to a row later in the same batch.
+
 Open design questions (memory confidence, companion note in Phase 1, recurring tasks in "Still open", and others) are tracked in `DESIGN_REVIEW.md` until answered; record the answers here as new entries.

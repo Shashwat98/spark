@@ -140,11 +140,11 @@ _(P1-10: the offline start and every screenshot are done; the Android install it
 **Done when:** the session survives restarts; Settings screenshots reviewed.
 
 ### P1-14 · Tracker builder and Track overview
-- [ ] Tracker builder per `SCREENS.md`: first-run empty state; create/edit/reorder/archive areas, trackers, metrics; per-type metric editor; "Change type" explains versioning in one sentence
-- [ ] "Spark's sketch" (LLM proposal) is Phase 2: hide it, or show it greyed with "Needs the laptop" per SCREENS.md
-- [ ] Offer the starter check-in tracker on first run
-- [ ] Track overview (list of areas → trackers): not separately designed; compose from the design system and screenshot for review
-- [ ] Cadence picker: daily, weekly (one weekday), chosen days, whenever (D-025)
+- [x] Tracker builder per `SCREENS.md`: first-run empty state; create/edit/reorder/archive areas, trackers, metrics; per-type metric editor; "Change type" explains versioning in one sentence
+- [x] "Spark's sketch" (LLM proposal) is Phase 2: hide it, or show it greyed with "Needs the laptop" per SCREENS.md
+- [x] Offer the starter check-in tracker on first run
+- [x] Track overview (list of areas → trackers): not separately designed; compose from the design system and screenshot for review
+- [x] Cadence picker: daily, weekly (one weekday), chosen days, whenever (D-025)
 
 **Done when:** I can build my real structure on the phone, offline.
 

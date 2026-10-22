@@ -132,7 +132,7 @@ Goal: the phone works fully for capture while the laptop is off, and reconnectin
 
 **Client side (Dexie):**
 - Mirror tables for every syncable table, plus `outbox(id, table, row_id, op, row_json, queued_at)` and `meta(key, value)` holding `pull_cursor`.
-- Every local write = write the row + append to the outbox, in one Dexie transaction. A newer edit of a row replaces its older queued entry; changes the server rejects move to a `rejected` table with the reason (D-050).
+- Every local write = write the row + append to the outbox, in one Dexie transaction. A newer edit of a row replaces its queued entry in place, keeping its position so causal order holds (D-052); changes the server rejects move to a `rejected` table with the reason (D-050).
 - On startup the app calls `navigator.storage.persist()` so Android doesn't evict the outbox under storage pressure.
 
 **Push** — `POST /sync/push` with up to 500 outbox entries:

@@ -55,6 +55,11 @@ lint-frontend:
     pnpm lint
     pnpm typecheck
 
+# Regenerate the frontend's API types from the backend's OpenAPI schema
+api-types:
+    uv run --directory backend python scripts/export_openapi.py --out ../frontend/openapi.json
+    pnpm --dir frontend exec openapi-typescript openapi.json -o src/lib/api-types.ts
+
 # Apply database migrations
 [working-directory: 'backend']
 migrate:
