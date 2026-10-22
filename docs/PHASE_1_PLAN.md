@@ -169,11 +169,12 @@ _(P1-15: a full day is 13 taps (7 logs, 2 tasks, a quick log; D-053). Screenshot
 _(P1-16: proven in Chrome against the production build. The share was posted to `/share-target` offline, the service worker kept it, it was saved from the pre-filled sheet, and after reconnecting it was on the laptop once as `source`, `kind: video`, `processed: false` (D-054). The same check on the phone itself waits for Tailscale (P1-19).)_
 
 ### P1-17 · Metric history
-- [ ] Per `SCREENS.md`: 30/90-day views, gaps instead of interpolation, table view, moon phases for scales
-- [ ] "Days this week" and "best run", never a reset counter
-- [ ] XP per area (understated): +10 per log, +20 per task; level = floor(sqrt(XP / 100)); hidden when the area's gamification is off
+- [x] Per `SCREENS.md`: 30/90-day views, gaps instead of interpolation, table view, moon phases for scales
+- [x] "Days this week" and "best run", never a reset counter
+- [x] XP per area (understated): +10 per log, +20 per task; level = floor(sqrt(XP / 100)); hidden when the area's gamification is off
 
 **Done when:** numbers match a hand-checked SQL query for one metric.
+_(P1-17: checked on a seeded "Hours" metric (90 days, with gaps). Postgres, bucketing days in the browser's time zone, gave 24 of 30 and 71 of 90 days logged, 5 of the last 7, a best run of 25 (gaps and islands), a middle half of 7 to 8 h (`percentile_cont`), and 3510 XP = level 5. The screen showed the same (D-055).)_
 
 ### P1-18 · Export and backup
 - [ ] `POST /export` and a nightly job (APScheduler in the API process)

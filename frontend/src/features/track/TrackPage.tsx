@@ -6,6 +6,7 @@
  * everything here is yours.
  */
 
+import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 
 import { useDevState } from "../../app/devState";
@@ -15,6 +16,7 @@ import { Icon } from "../../components/icons";
 import { Panel } from "../../components/Panel";
 import { ScreenHeader } from "../../components/ScreenHeader";
 import { CaptureButton } from "../capture/CaptureButton";
+import { useTrackerCaptions } from "../today/data";
 import { showToast } from "../../lib/toast";
 import type { Area, Cadence, Metric, Tracker } from "../../lib/types";
 import {
@@ -73,7 +75,7 @@ function FirstRun({ onBuild }: { onBuild: () => void }) {
   );
 }
 
-function TrackerPanel({ tracker, onEdit }: { tracker: TrackerNode; onEdit: (e: Editing) => void }) {
+function TrackerPanel({ tracker, onEdit, caption }: { tracker: TrackerNode; onEdit: (e: Editing) => void; caption?: string }) {
   return (
     <Panel>
       <div className="flex items-center gap-3">
@@ -94,6 +96,16 @@ function TrackerPanel({ tracker, onEdit }: { tracker: TrackerNode; onEdit: (e: E
           <Icon name="chevron" size={14} className="rotate-90" />
         </button>
       </div>
+      {caption && tracker.metrics[0] && (
+        <Link
+          to="/history/$metricId"
+          params={{ metricId: tracker.metrics[0].id }}
+          aria-label={`${tracker.name} history: ${caption}`}
+          className="type-caption -mt-1 inline-flex min-h-tap items-center underline-offset-4 [@media(hover:hover)]:hover:underline"
+        >
+          {caption}
+        </Link>
+      )}
       <ul>
         {tracker.metrics.map((metric) => (
           <li key={metric.id} className="border-t border-line">
@@ -114,7 +126,7 @@ function TrackerPanel({ tracker, onEdit }: { tracker: TrackerNode; onEdit: (e: E
   );
 }
 
-function AreaGroup({ area, onEdit }: { area: AreaNode; onEdit: (e: Editing) => void }) {
+function AreaGroup({ area, onEdit, captions }: { area: AreaNode; onEdit: (e: Editing) => void; captions?: Map<string, string> }) {
   return (
     <section aria-labelledby={`area-${area.id}`} className="mt-8 first:mt-0">
       <button
@@ -128,7 +140,7 @@ function AreaGroup({ area, onEdit }: { area: AreaNode; onEdit: (e: Editing) => v
       </button>
       <div className="space-y-2">
         {area.trackers.map((tracker) => (
-          <TrackerPanel key={tracker.id} tracker={tracker} onEdit={onEdit} />
+          <TrackerPanel key={tracker.id} tracker={tracker} onEdit={onEdit} caption={captions?.get(tracker.id)} />
         ))}
       </div>
       <AddButton onClick={() => onEdit({ kind: "tracker", tracker: null, areaId: area.id })}>+ Add tracker</AddButton>
@@ -171,6 +183,7 @@ export function TrackPage() {
   const structure = useStructure();
   const forceEmpty = useDevState() === "empty";
   const [editing, setEditing] = useState<Editing>(null);
+  const captions = useTrackerCaptions();
   const close = () => setEditing(null);
 
   const areas = structure?.areas ?? [];
@@ -184,7 +197,7 @@ export function TrackPage() {
       ) : (
         <>
           {areas.map((area) => (
-            <AreaGroup key={area.id} area={area} onEdit={setEditing} />
+            <AreaGroup key={area.id} area={area} onEdit={setEditing} captions={captions} />
           ))}
           <div className="mt-8">
             <AddButton onClick={() => setEditing({ kind: "area", area: null })}>+ Add area</AddButton>
