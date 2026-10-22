@@ -16,12 +16,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models import Event, Metric, Tracker
 from app.schemas.events import EventCreate
 from app.services.errors import Conflict, Invalid, NotFound
+from app.services.tasks import check_task_done
 
 MAX_TEXT_LENGTH = 5000
 
-# Kinds this phase accepts. Task events arrive with the tasks API (P1-06); the rest belong
-# to later phases.
-ACCEPTED_KINDS = {"metric_log", "quick_log"}
+# Kinds Phase 1 accepts. task_skipped has no screen yet; the rest belong to later phases.
+ACCEPTED_KINDS = {"metric_log", "quick_log", "task_done"}
 
 
 async def _live_metric(session: AsyncSession, metric_id: uuid.UUID) -> Metric:
@@ -71,11 +71,18 @@ async def check_event(session: AsyncSession, body: EventCreate) -> dict[str, Any
     """Validate an event and return the column values to store, or raise Invalid."""
     if body.kind not in ACCEPTED_KINDS:
         raise Invalid(f"Events of kind {body.kind} aren't accepted yet.")
-    if body.node_id is not None or body.task_id is not None:
-        raise Invalid(f"A {body.kind} event doesn't link to a node or task.")
+    if body.node_id is not None:
+        raise Invalid(f"A {body.kind} event doesn't link to a node.")
+    if body.task_id is not None and body.kind != "task_done":
+        raise Invalid(f"A {body.kind} event doesn't link to a task.")
 
     payload = dict(body.payload)
-    if body.kind == "metric_log":
+    if body.kind == "task_done":
+        if body.metric_id is not None or body.value_num is not None or body.value_text:
+            raise Invalid("A task_done event takes a task_id and nothing else.")
+        payload = await check_task_done(session, body.task_id, payload)
+        value_num, value_text = None, None
+    elif body.kind == "metric_log":
         if body.metric_id is None:
             raise Invalid("A metric log needs a metric_id.")
         metric = await _live_metric(session, body.metric_id)
@@ -108,6 +115,7 @@ async def check_event(session: AsyncSession, body: EventCreate) -> dict[str, Any
         "ts": body.ts or created,
         "kind": body.kind,
         "metric_id": body.metric_id,
+        "task_id": body.task_id,
         "value_num": value_num,
         "value_text": value_text,
         "payload": payload,

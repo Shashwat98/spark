@@ -6,62 +6,23 @@ transaction), and raise app.services.errors on bad input.
 
 import uuid
 from collections.abc import Sequence
-from datetime import UTC, datetime
-from typing import TypedDict
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models import Area, Metric, SyncableMixin, Tracker
+from app.models import Area, Metric, Tracker
 from app.schemas.tracking import (
     AreaCreate,
     AreaPatch,
     MetricCreate,
     MetricNewVersion,
     MetricPatch,
-    SyncableCreate,
     TrackerCreate,
     TrackerPatch,
 )
+from app.services.common import get_live, insert, now, stamps, tombstone
 from app.services.errors import Conflict, Invalid, NotFound
 from app.services.tracking_rules import check_cadence, check_metric_config
-
-
-def _now() -> datetime:
-    return datetime.now(UTC)
-
-
-class Stamps(TypedDict):
-    id: uuid.UUID
-    created_at: datetime
-    updated_at: datetime
-    origin_device: str
-
-
-def _stamps(body: SyncableCreate) -> Stamps:
-    created = body.created_at or _now()
-    return {
-        "id": body.id,
-        "created_at": created,
-        "updated_at": body.updated_at or created,
-        "origin_device": body.origin_device,
-    }
-
-
-async def _get_live[Row: (Area, Tracker, Metric)](
-    session: AsyncSession, model: type[Row], row_id: uuid.UUID
-) -> Row:
-    row = await session.get(model, row_id)
-    if row is None or row.deleted_at is not None:
-        raise NotFound(f"{model.__name__} {row_id} doesn't exist.")
-    return row
-
-
-async def _insert(session: AsyncSession, row: SyncableMixin) -> None:
-    if await session.get(type(row), row.id) is not None:
-        raise Conflict(f"A {type(row).__name__.lower()} with id {row.id} already exists.")
-    session.add(row)
-    await session.flush()
 
 
 async def _list[Row: (Area, Tracker, Metric)](
@@ -77,14 +38,6 @@ async def _list[Row: (Area, Tracker, Metric)](
     return (await session.scalars(query)).all()
 
 
-async def _tombstone[Row: (Area, Tracker, Metric)](
-    session: AsyncSession, model: type[Row], row_id: uuid.UUID
-) -> None:
-    row = await _get_live(session, model, row_id)
-    row.deleted_at = row.updated_at = _now()
-    await session.flush()
-
-
 # ---------------------------------------------------------------- areas
 
 
@@ -93,33 +46,33 @@ async def list_areas(session: AsyncSession, include_archived: bool = False) -> S
 
 
 async def get_area(session: AsyncSession, area_id: uuid.UUID) -> Area:
-    return await _get_live(session, Area, area_id)
+    return await get_live(session, Area, area_id)
 
 
 async def create_area(session: AsyncSession, body: AreaCreate) -> Area:
     area = Area(
-        **_stamps(body),
+        **stamps(body),
         name=body.name,
         colour=body.colour,
         icon=body.icon,
         gamified=body.gamified,
         sort_order=body.sort_order,
     )
-    await _insert(session, area)
+    await insert(session, area)
     return area
 
 
 async def update_area(session: AsyncSession, area_id: uuid.UUID, patch: AreaPatch) -> Area:
-    area = await _get_live(session, Area, area_id)
+    area = await get_live(session, Area, area_id)
     for field, value in patch.changes().items():
         setattr(area, field, value)
-    area.updated_at = patch.updated_at or _now()
+    area.updated_at = patch.updated_at or now()
     await session.flush()
     return area
 
 
 async def delete_area(session: AsyncSession, area_id: uuid.UUID) -> None:
-    await _tombstone(session, Area, area_id)
+    await tombstone(session, Area, area_id)
 
 
 # ---------------------------------------------------------------- trackers
@@ -133,12 +86,12 @@ async def list_trackers(
 
 
 async def get_tracker(session: AsyncSession, tracker_id: uuid.UUID) -> Tracker:
-    return await _get_live(session, Tracker, tracker_id)
+    return await get_live(session, Tracker, tracker_id)
 
 
 async def _require_area(session: AsyncSession, area_id: uuid.UUID) -> None:
     try:
-        await _get_live(session, Area, area_id)
+        await get_live(session, Area, area_id)
     except NotFound as exc:
         raise Invalid(f"Area {area_id} doesn't exist.") from exc
 
@@ -146,7 +99,7 @@ async def _require_area(session: AsyncSession, area_id: uuid.UUID) -> None:
 async def create_tracker(session: AsyncSession, body: TrackerCreate) -> Tracker:
     await _require_area(session, body.area_id)
     tracker = Tracker(
-        **_stamps(body),
+        **stamps(body),
         area_id=body.area_id,
         name=body.name,
         description=body.description,
@@ -154,14 +107,14 @@ async def create_tracker(session: AsyncSession, body: TrackerCreate) -> Tracker:
         cadence_days=check_cadence(body.cadence, body.cadence_days),
         sort_order=body.sort_order,
     )
-    await _insert(session, tracker)
+    await insert(session, tracker)
     return tracker
 
 
 async def update_tracker(
     session: AsyncSession, tracker_id: uuid.UUID, patch: TrackerPatch
 ) -> Tracker:
-    tracker = await _get_live(session, Tracker, tracker_id)
+    tracker = await get_live(session, Tracker, tracker_id)
     changes = patch.changes()
     if "area_id" in changes:
         await _require_area(session, changes["area_id"])
@@ -174,13 +127,13 @@ async def update_tracker(
         changes["cadence_days"] = check_cadence(cadence, days)
     for field, value in changes.items():
         setattr(tracker, field, value)
-    tracker.updated_at = patch.updated_at or _now()
+    tracker.updated_at = patch.updated_at or now()
     await session.flush()
     return tracker
 
 
 async def delete_tracker(session: AsyncSession, tracker_id: uuid.UUID) -> None:
-    await _tombstone(session, Tracker, tracker_id)
+    await tombstone(session, Tracker, tracker_id)
 
 
 # ---------------------------------------------------------------- metrics
@@ -194,17 +147,17 @@ async def list_metrics(
 
 
 async def get_metric(session: AsyncSession, metric_id: uuid.UUID) -> Metric:
-    return await _get_live(session, Metric, metric_id)
+    return await get_live(session, Metric, metric_id)
 
 
 async def create_metric(session: AsyncSession, body: MetricCreate) -> Metric:
     try:
-        await _get_live(session, Tracker, body.tracker_id)
+        await get_live(session, Tracker, body.tracker_id)
     except NotFound as exc:
         raise Invalid(f"Tracker {body.tracker_id} doesn't exist.") from exc
     unit, options, target = check_metric_config(body.type, body.unit, body.options, body.target)
     metric = Metric(
-        **_stamps(body),
+        **stamps(body),
         tracker_id=body.tracker_id,
         name=body.name,
         type=body.type,
@@ -214,12 +167,12 @@ async def create_metric(session: AsyncSession, body: MetricCreate) -> Metric:
         version=1,
         sort_order=body.sort_order,
     )
-    await _insert(session, metric)
+    await insert(session, metric)
     return metric
 
 
 async def update_metric(session: AsyncSession, metric_id: uuid.UUID, patch: MetricPatch) -> Metric:
-    metric = await _get_live(session, Metric, metric_id)
+    metric = await get_live(session, Metric, metric_id)
     changes = patch.changes()
     if changes.pop("type", metric.type) != metric.type:
         raise Conflict(
@@ -236,7 +189,7 @@ async def update_metric(session: AsyncSession, metric_id: uuid.UUID, patch: Metr
         changes |= {"unit": unit, "options": options, "target": target}
     for field, value in changes.items():
         setattr(metric, field, value)
-    metric.updated_at = patch.updated_at or _now()
+    metric.updated_at = patch.updated_at or now()
     await session.flush()
     return metric
 
@@ -245,7 +198,7 @@ async def new_metric_version(
     session: AsyncSession, metric_id: uuid.UUID, body: MetricNewVersion
 ) -> Metric:
     """Archive `metric_id` and create its successor (`supersedes`, `version + 1`)."""
-    old = await _get_live(session, Metric, metric_id)
+    old = await get_live(session, Metric, metric_id)
     newer = await session.scalar(
         select(Metric.id).where(Metric.supersedes == old.id, Metric.deleted_at.is_(None))
     )
@@ -253,9 +206,9 @@ async def new_metric_version(
         raise Conflict(f"Metric {metric_id} already has a newer version ({newer}).")
 
     unit, options, target = check_metric_config(body.type, body.unit, body.options, body.target)
-    stamps = _stamps(body)
+    new_stamps = stamps(body)
     new = Metric(
-        **stamps,
+        **new_stamps,
         tracker_id=old.tracker_id,
         name=body.name or old.name,
         type=body.type,
@@ -266,16 +219,16 @@ async def new_metric_version(
         supersedes=old.id,
         sort_order=old.sort_order,
     )
-    await _insert(session, new)
-    old.archived_at = old.archived_at or stamps["created_at"]
-    old.updated_at = stamps["created_at"]
+    await insert(session, new)
+    old.archived_at = old.archived_at or new_stamps["created_at"]
+    old.updated_at = new_stamps["created_at"]
     await session.flush()
     return new
 
 
 async def metric_versions(session: AsyncSession, metric_id: uuid.UUID) -> list[Metric]:
     """The whole chain this metric belongs to, oldest first (charts follow it; DATA_MODEL)."""
-    metric = await _get_live(session, Metric, metric_id)
+    metric = await get_live(session, Metric, metric_id)
     chain = [metric]
     while chain[0].supersedes is not None:
         older = await session.get(Metric, chain[0].supersedes)
