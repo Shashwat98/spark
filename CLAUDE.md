@@ -12,7 +12,7 @@ Before non-trivial work, read in this order:
 3. `docs/DATA_MODEL.md` — tables and rules
 4. `docs/DECISIONS.md` — settled choices; don't relitigate without saying so
 5. `docs/ROADMAP.md` and the current `docs/PHASE_<N>_PLAN.md` — what to build next
-6. For any UI work: `SCREENS.md`, `design-system.md`, `DESIGN.md` (repo root), `frontend/src/sisyphus/README.md`, and `docs/DESIGN_REVIEW.md` for open design questions
+6. For any UI work: `SCREENS.md`, `design-system.md`, `DESIGN.md` (repo root), `frontend/src/assets/sisyphus/README.md`, and `docs/DESIGN_REVIEW.md` for open design questions
 
 **Current phase: 1.** Work from `docs/PHASE_1_PLAN.md`, one ticket at a time, following its build-order table. Before a ticket that depends on an unanswered **Phase 1** item in `docs/DESIGN_REVIEW.md`, stop and ask.
 
@@ -35,6 +35,7 @@ Before non-trivial work, read in this order:
 - Frontend: React + TypeScript + Vite, vite-plugin-pwa, Dexie, TanStack Query, Tailwind v4 (theme from `design-system.md`), Vitest, pnpm
 - LLM: Ollama (native) via an OpenAI-compatible client
 - Graph view (Phase 2): Sigma.js + graphology
+- Also approved (D-024, D-037): python-dateutil, APScheduler, `@fontsource-variable/fraunces`, `@fontsource-variable/commissioner`, openapi-typescript, uuidv7, ESLint, concurrently, just
 
 Ask before adding a dependency outside this list.
 
@@ -71,7 +72,7 @@ Backend tests need Postgres running (`just db`).
 - Use only the tokens in `design-system.md`. No red anywhere; no green or orange status colours. Blue is only for the companion (its words, suggestions, dashed suggested links, the "now" marker) and the focus ring. Control borders use `line-strong`.
 - Fonts (Fraunces, Commissioner) are self-hosted and precached. Never load fonts or assets from a CDN at runtime; the app must render offline.
 - No-guilt copy: never "missed" or "overdue"; use "Still open". Undo instead of confirmation dialogs. See `SCREENS.md` §15 for copy.
-- Every screen handles the three connection states from `SCREENS.md` §0 (synced, laptop offline, AI working).
+- Every screen handles the four connection states from `SCREENS.md` §0 (synced, syncing, laptop offline, AI working; D-036).
 - Screens that aren't designed (login, Track overview, setup) are composed from existing components; flag them for review in the ticket summary.
 - Don't create `tools/make_frames.py`; the loader uses the key frames as given.
 - After building or changing a screen, use `playwright-cli` to screenshot it at 360×800 and 1280×800, light and dark, and in each dev state (`?state=empty|offline|ai-working|error`). Fix differences from the design before marking the ticket done. Screenshots go in `artifacts/screens/`.

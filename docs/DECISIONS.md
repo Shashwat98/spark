@@ -84,4 +84,57 @@ For example a queued Distill is an event (`distill_requested`) that syncs like a
 **D-024 — `just` as the task runner instead of `make`** · 2026-10-22 · accepted
 The dev machine is Windows, where `make` isn't available by default. `just` is one small binary (`winget install Casey.Just`), runs recipes in PowerShell on Windows and in bash on CI, so the same commands (`just dev`, `just test`, `just lint`, `just migrate`) work in both places. Recipes keep to one command per line so they behave the same in both shells.
 
+---
+
+## Phase 1 decisions (answers to the open questions, 2026-10-22)
+
+**D-025 — Tracker cadence: daily, weekly, chosen days or whenever** · 2026-10-22 · accepted
+`trackers.cadence` is `daily | weekly | days | whenever`, with `cadence_days` (ISO weekdays 1–7): one day for `weekly`, the chosen days for `days`, null otherwise. Covers both the product spec ("whenever") and SCREENS ("weekly on a chosen weekday, or chosen days").
+
+**D-026 — Today shows the trackers due today; no pin flag** · 2026-10-22 · accepted · resolves DESIGN_REVIEW A ("Max 6 tracker panels")
+Today shows trackers due today (daily, weekly on its day, chosen days on those days) in the builder's order. The first 6 are panels; the rest, and all `whenever` trackers, sit behind "Log more". The `pinned_to_today` flag is dropped.
+
+**D-027 — Per-type metric settings live in `metrics.options`** · 2026-10-22 · accepted
+number `{step}`, duration `{quick_minutes}`, scale `{labels}`, choice `{choices}` (2–6). Validated by Pydantic per type; no extra columns.
+
+**D-028 — A quick log attached to a tracker stores `payload.tracker_id`** · 2026-10-22 · accepted
+No schema change. Phase 2 mapping uses it as a hint.
+
+**D-029 — Recurring tasks: `starts_on` column; only one-off tasks carry into "Still open"** · 2026-10-22 · accepted · resolves DESIGN_REVIEW C10
+`tasks.starts_on` is the first occurrence (the rrule's DTSTART). A recurring occurrence that wasn't done simply isn't shown again; the task appears on its next day.
+
+**D-030 — Settings storage** · 2026-10-22 · accepted
+`display_name` (default "Shash") stays a server setting, editable in Settings only while the laptop is reachable ("Needs the laptop" otherwise). Theme (System / Light / Dark) and other display preferences are per device and stored locally. Phase 1 Settings includes the theme control; "Always dark in Journal" waits for the journal (Phase 2).
+
+**D-031 — Phase 1 export is the laptop export** · 2026-10-22 · accepted
+Settings' "Export everything" triggers `POST /export` (markdown, CSV, JSON and `pg_dump` to `EXPORT_DIR`). Offline it shows "Needs the laptop". An on-device export from local data is deferred.
+
+**D-032 — Thought capture: Idea/Note toggle; no linking in Phase 1** · 2026-10-22 · accepted
+The Thought type has an Idea / Note toggle, default Idea. The "links to ideas/topics" field is hidden until Phase 2 (no edges API in Phase 1).
+
+**D-033 — Day dial in Phase 1: ring and "now" only** · 2026-10-22 · accepted
+The sleep arc and duration arcs need a sleep metric and start times that don't exist yet; they come later.
+
+**D-034 — Today's companion note in Phase 1: canned lines** · 2026-10-22 · accepted · resolves DESIGN_REVIEW C3
+The canned, non-numeric local set from SCREENS §2.2, plus the "Welcome back" line after 3+ days away. No stat templates; the LLM writes the note from Phase 2.
+
+**D-035 — Loader timing and quotes** · 2026-10-22 · accepted
+Appears only after ~400 ms of waiting; once shown it holds ~2.5 s so it doesn't flash; tap skips. Quotes never repeat any of the last 3 and use the schema in `DESIGN_WORKFLOW.md` (`author`, `work`, `locator`, `translator`, `edition`, `verified`).
+
+**D-036 — Small UI rules** · 2026-10-22 · accepted · resolves DESIGN_REVIEW C9
+- Toasts stay 5 s, matching the Undo window.
+- Reduced motion: loops stop on a still frame; transitions become opacity fades of at most 120 ms.
+- Connection states are four: Synced, Syncing N…, Laptop offline, AI working.
+- The `?state=error` dev state shows a rare system problem in the status pill in `--attention` (e.g. "Sync paused · 2 changes need a look"); nothing else on the screen changes.
+- "Coming in a later phase" placeholders: the Brain and Journal tabs, and Goals and Review under More.
+- Plain "N" opens capture only when focus isn't in a text field, the editor or the quick-log box.
+
+**D-037 — Repo and design housekeeping** · 2026-10-22 · accepted
+- Loader files live in `frontend/src/assets/sisyphus/`; docs point there.
+- The duplicate copies of `ARCHITECTURE`, `DECISIONS`, `DESIGN_BRIEF`, `PRODUCT` and `ROADMAP` in the repo root are removed; `docs/` is the only copy.
+- The four key frames are final; `tools/make_frames.py` is not recreated.
+- Undesigned screens (login, Track overview, setup) are composed from existing components now and designed properly later.
+- Mockups are exported to `design/mockups/` on request when a screen needs a visual comparison.
+- Dependencies approved beyond the original stack: python-dateutil, APScheduler, `@fontsource-variable/fraunces`, `@fontsource-variable/commissioner`, openapi-typescript, uuidv7.
+
 Open design questions (memory confidence, companion note in Phase 1, recurring tasks in "Still open", and others) are tracked in `DESIGN_REVIEW.md` until answered; record the answers here as new entries.

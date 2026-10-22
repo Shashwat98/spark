@@ -93,7 +93,7 @@ Express sizes in `rem` (base 16px) so system font scaling works. Nothing below 1
 | `--ease` | `cubic-bezier(.4,0,.2,1)` | Default — no overshoot, no spring, no bounce |
 | Loader loops | planet 90s, step 2.73s, roll 7.29s | See §6 |
 
-`@media (prefers-reduced-motion: reduce)`: all loops stop on a still frame, transitions drop to opacity-only at 0–120ms.
+`@media (prefers-reduced-motion: reduce)`: all loops stop on a still frame, transitions drop to opacity-only fades of at most 120ms (D-036).
 
 ---
 
@@ -186,7 +186,11 @@ body {
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition-duration: 0ms !important; }
+  *, *::before, *::after {
+    animation: none !important;
+    transition-property: opacity !important;
+    transition-duration: 120ms !important;
+  }
 }
 ```
 
@@ -320,7 +324,7 @@ Derived by two-bone IK (thigh 22, shin 23, knee forward). If you change hip heig
 
 **Body bob:** upper-body group `translateY(0 → 1px → 0)`, period T/2 = 1.365s, ease-in-out.
 
-**Behaviour:** appears only when loading genuinely takes a moment (cold start, sync after a long offline period, slow AI wait). Fade in over `--dur-calm` after ~400ms of waiting; never an artificial minimum. Tap anywhere dismisses into whatever has loaded. Under reduced motion: no loops; show `sisyphus-frame-1-contact.svg` (near leg at 0%, far leg at 50%, planet at 0°). The four key frames and two build layers are in `sisyphus/`, with their own README.
+**Behaviour:** appears only when loading genuinely takes a moment (cold start, sync after a long offline period, slow AI wait). Fade in over `--dur-calm` after ~400ms of waiting; never an artificial delay before it appears. Once shown, hold at least ~2.5s so it doesn't flash (D-035). Tap anywhere dismisses into whatever has loaded. Under reduced motion: no loops; show `sisyphus-frame-1-contact.svg` (near leg at 0%, far leg at 50%, planet at 0°). The four key frames and two build layers are in `frontend/src/assets/sisyphus/`, with their own README.
 
 **Quote block:** centred, `type-quote`, then `{who} · {work}` (Commissioner 14/500, work in Fraunces italic), then the translator line in `type-caption`. A status line in `--accent` ("Waking the laptop…") and "Tap anywhere to continue" in `type-meta` sit low on the planet's surface.
 
@@ -329,7 +333,7 @@ Derived by two-bone IK (thigh 22, shin 23, knee forward). If you change hip heig
 - "We become just by doing just acts, temperate by doing temperate acts, brave by doing brave acts." · Aristotle, *Nicomachean Ethics* II.1 (tr. W. D. Ross)
 - "All that we are is the result of what we have thought." · The Buddha, *Dhammapada* 1 (tr. F. Max Müller)
 
-Extend only with public-domain translations; store `text`, `who`, `work`, `translator`.
+Extend only with public-domain translations; store the fields in `docs/DESIGN_WORKFLOW.md` (`text`, `author`, `work`, `locator`, `translator`, `edition`, `verified`; D-035).
 
 ---
 
@@ -381,6 +385,7 @@ All controls: min 44 × 44 hit area, `:focus-visible` ring in `--accent`, transi
   - Offline → "Laptop offline · capture still works · 3 waiting to sync" (wraps; `--r-m` when multi-line)
   - Syncing → "Syncing 3…"
   - AI working → "Finding connections…" with the dot replaced by a slowly orbiting 6px dot (accent), non-blocking
+  - Problem (rare: sync conflict, export failed; dev state `?state=error`) → dot and text in `--attention`, e.g. "Sync paused · 2 changes need a look" (D-036)
 - `role="status"`, polite.
 
 **Suggestion card** (companion proposals: suggested links, distilled notes, memory items)
@@ -393,7 +398,7 @@ All controls: min 44 × 44 hit area, `:focus-visible` ring in `--accent`, transi
 - 5 equal columns, height 62: Today · Track · Brain · Journal · More. Icon 22 + `type-tab`. Active: `--ink`, 600. Inactive: `--ink-muted`. No pill highlight, no badge counts.
 
 **Toast**
-- Above the dock, `--surface-solid`, `--r-full`, `--shadow-e1`, `type-body-s`, auto-hides after 4s, always offers Undo for destructive or AI-applied changes. Example: "Saved · syncs when the laptop's back".
+- Above the dock, `--surface-solid`, `--r-full`, `--shadow-e1`, `type-body-s`, auto-hides after 5s (the Undo window; D-036), always offers Undo for destructive or AI-applied changes. Example: "Saved · syncs when the laptop's back".
 
 **Empty state**
 - One line illustration in the planet vocabulary (e.g. a pebble and a sapling on an arc), one Fraunces 24 line, one Commissioner 14 line, one secondary button. Example (Tracker builder): illustration of an empty arc with a single sapling; "Nothing growing here yet." / "Describe what you'd like to track and I'll sketch a structure you can edit." / [Describe it].

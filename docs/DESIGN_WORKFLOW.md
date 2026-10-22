@@ -14,7 +14,7 @@ How Spark goes from design exploration to built, checked UI. The point is to end
 
 **Precedence when instructions conflict:** `SCREENS.md` and `design-system.md` > `DESIGN.md` > Claude Design mockups > the taste skill > the agent's defaults. The taste skill sharpens execution; it does not get to change our type, colour or illustration language.
 
-**Status (2026-10-20):** stages 1 and 2 are done. Direction D · Small Planet was chosen; `DESIGN.md`, `design-system.md`, `SCREENS.md` and the loader files in `frontend/src/sisyphus/` are in the repo. Open design questions are in `docs/DESIGN_REVIEW.md`.
+**Status (2026-10-20):** stages 1 and 2 are done. Direction D · Small Planet was chosen; `DESIGN.md`, `design-system.md`, `SCREENS.md` and the loader files in `frontend/src/assets/sisyphus/` are in the repo. Open design questions are in `docs/DESIGN_REVIEW.md`.
 
 ---
 
@@ -78,9 +78,9 @@ Install commands for skills change often; if one fails, check the repo's README.
 - Once shown, keep it at least ~2.5 s so the quote can be read and it doesn't flash; tap anywhere to skip.
 - Android shows its own PWA splash (icon on the manifest's `background_color`) before the app runs, and that splash can't be animated. Set `background_color` to the loading screen's background so the handoff is seamless.
 
-**Animation** (superseded by the design handoff; `frontend/src/sisyphus/README.md` is authoritative)
+**Animation** (superseded by the design handoff; `frontend/src/assets/sisyphus/README.md` is authoritative)
 - It's a **treadmill**: Sisyphus stays fixed mid-slope, walking and pushing, while the small planet and its shrubs turn right to left beneath him. He never arrives (D-017).
-- Four key frames (`sisyphus-frame-1-contact.svg` … `-4-recover.svg`) and two build layers (figure, planet) live in `frontend/src/sisyphus/`.
+- Four key frames (`sisyphus-frame-1-contact.svg` … `-4-recover.svg`) and two build layers (figure, planet) live in `frontend/src/assets/sisyphus/`.
 - Legs are interpolated between key frames in JS with `requestAnimationFrame`, not CSS path animation (unreliable in Safari). The planted foot moves at exactly ground speed so there's no foot-skate.
 - The boulder has a paper fill so shrubs passing behind it are hidden; everything else is stroke only.
 - `prefers-reduced-motion`: a static frame, no animation.
@@ -111,4 +111,4 @@ Rules:
    - Most viral "Buddha" quotes aren't in the canon. Only use lines you can find in a translated sutta or the *Dhammapada*.
    - Camus: *The Myth of Sisyphus* (1942) is still under copyright. The drawing alludes to it; the app doesn't quote it.
 5. Keep quotes short (≤ 30 words) so they set well on a phone screen.
-6. Never repeat the same quote two launches in a row; otherwise random.
+6. Never repeat any of the last 3 quotes; otherwise random (D-035).

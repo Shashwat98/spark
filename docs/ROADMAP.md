@@ -87,7 +87,7 @@ The design's priority tiers say what was designed first; this table says when ea
 | Screen | Design priority | Built in |
 | --- | --- | --- |
 | Loading (treadmill) | 1 | Phase 1 |
-| Today | 1 | Phase 1 (companion note per DESIGN_REVIEW C3) |
+| Today | 1 | Phase 1 (companion note from canned lines, D-034) |
 | Quick capture sheet | 1 | Phase 1 (thought, link, quick log, task); PDF in Phase 2 |
 | Tracker builder | 2 | Phase 1 (by hand); "Spark's sketch" in Phase 2 |
 | Metric history | 2 | Phase 1 |
