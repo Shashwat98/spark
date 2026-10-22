@@ -149,13 +149,14 @@ _(P1-10: the offline start and every screenshot are done; the Android install it
 **Done when:** I can build my real structure on the phone, offline.
 
 ### P1-15 · Today
-- [ ] Per `SCREENS.md`: greeting with display name, day dial, tasks with "Still open", tracker panels (trackers due today in builder order, first 6 as panels, the rest and `whenever` trackers under "Log more"; D-026), quick-log field
-- [ ] Companion note: canned non-numeric lines from SCREENS §2.2, plus "Welcome back" after 3+ days away (D-034)
-- [ ] Day dial: ring and the "now" marker only; no sleep or duration arcs yet (D-033)
-- [ ] Undo instead of confirm on every completion and log
-- [ ] Backdating ("log for yesterday")
+- [x] Per `SCREENS.md`: greeting with display name, day dial, tasks with "Still open", tracker panels (trackers due today in builder order, first 6 as panels, the rest and `whenever` trackers under "Log more"; D-026), quick-log field
+- [x] Companion note: canned non-numeric lines from SCREENS §2.2, plus "Welcome back" after 3+ days away (D-034)
+- [x] Day dial: ring and the "now" marker only; no sleep or duration arcs yet (D-033)
+- [x] Undo instead of confirm on every completion and log
+- [x] Backdating ("log for yesterday")
 
 **Done when:** a full day's logging takes under a minute in total; screenshots match the mockups in every state.
+_(P1-15: a full day is 13 taps (7 logs, 2 tasks, a quick log; D-053). Screenshots at 360×800 and 1280×800, light and dark, in every dev state. Backdating is a proposal, flagged in `DESIGN_REVIEW.md`.)_
 
 ### P1-16 · Quick capture sheet
 - [ ] Per `SCREENS.md`, Phase 1 types: thought, link, quick log, task. PDF shows "Coming in a later phase" (D-022)
