@@ -112,7 +112,8 @@ All endpoints below are served under the `/api` prefix (e.g. `POST /api/sync/pus
 | Sync | `POST /sync/push`, `GET /sync/pull?cursor=` | 1 |
 | Stats | `GET /stats/metric/{id}`, `GET /stats/area/{id}`, `GET /stats/today` | 1 |
 | Export | `POST /export` (also nightly) | 1 |
-| Nodes / edges | CRUD, `POST /edges/{id}/keep`, `/dismiss`, `GET /graph/local/{node_id}?hops=` | 2 |
+| Nodes (captures) | `GET/POST /nodes`, `GET/PATCH/DELETE /nodes/{id}` for notes, ideas and links, stored unprocessed (D-043) | 1 |
+| Nodes / edges | All node types, edges, `POST /edges/{id}/keep`, `/dismiss`, `GET /graph/local/{node_id}?hops=` | 2 |
 | Ingest | `POST /ingest/url`, `/ingest/file`, `/ingest/journal-import`, `POST /share-target` | 2 |
 | Search | `GET /search?q=&mode=hybrid`, `POST /chat/notes` | 2 |
 | Journal | `POST /journal/{id}/distill`, `POST /journal/{id}/chat` | 2 |

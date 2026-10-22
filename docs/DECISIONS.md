@@ -175,4 +175,15 @@ Settled while building P1-06:
 - Undo of a completion is the client tombstoning the event and, for one-off tasks, setting the task back to `open` (works offline; arrives via sync).
 - `task_skipped` events aren't accepted yet: no screen creates them.
 
+**D-043 — Nodes API in Phase 1: unprocessed captures** · 2026-10-22 · accepted
+Settled while building P1-07:
+- Only `note`, `idea` and `source` (a link) can be created, with status `active` or `archived`. A thought can switch between note and idea; a link stays a link.
+- The server owns `metadata`: `processed: false` on every capture (D-022), and for links a `kind` read from the URL alone (`video` for YouTube, `paper` with `arxiv_id` for arXiv, `pdf` for a .pdf path, otherwise `web`). Nothing is fetched.
+- A link needs an http(s) `source_url`; other types can't have one. A shared title goes in `title`, shared text or the user's note in `body`.
+- `title` is optional: it defaults to the body's first line (without a heading mark, cut to 120 characters) or, for a link, the URL.
+- Listing is newest first, filtered by type, area and status.
+
+**D-044 — `rrule` (npm) approved for the frontend** · 2026-10-22 · accepted
+Today is built from local data offline (P1-12, P1-15), so the app expands repeat rules itself. It must match the backend's rules (D-042): day-level RFC 5545 rules with `starts_on` as DTSTART.
+
 Open design questions (memory confidence, companion note in Phase 1, recurring tasks in "Still open", and others) are tracked in `DESIGN_REVIEW.md` until answered; record the answers here as new entries.

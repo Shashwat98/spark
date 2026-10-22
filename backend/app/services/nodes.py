@@ -1,0 +1,150 @@
+"""Nodes, Phase 1: thoughts and links captured as unprocessed nodes (P1-07, D-022).
+
+Nothing here fetches or processes anything. `metadata` is set by the server:
+`processed: false`, plus for links the kind of URL (and the arXiv id) read from the URL
+itself, which Phase 2's processing and SCREENS §3.4's share pre-fill rely on.
+"""
+
+import re
+import uuid
+from collections.abc import Sequence
+from typing import Any
+from urllib.parse import urlsplit
+
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.models import Area, Node
+from app.schemas.nodes import NodeCreate, NodePatch
+from app.services.common import get_live, insert, now, stamps, tombstone
+from app.services.errors import Invalid
+
+TITLE_LENGTH = 120
+THOUGHT_TYPES = {"note", "idea"}
+_ARXIV_ID = re.compile(r"/(?:abs|pdf)/([^/?#]+?)(?:v\d+)?(?:\.pdf)?/?$")
+
+
+def check_url(url: str) -> str:
+    parts = urlsplit(url)
+    if parts.scheme not in ("http", "https") or not parts.netloc:
+        raise Invalid("A link needs a full web address starting with http:// or https://.")
+    return url
+
+
+def link_metadata(url: str) -> dict[str, Any]:
+    """What can be told from the URL alone, without fetching it."""
+    parts = urlsplit(url)
+    host = parts.netloc.lower().removeprefix("www.").removeprefix("m.")
+    if host in ("youtube.com", "youtu.be", "music.youtube.com"):
+        return {"kind": "video"}
+    if host in ("arxiv.org", "export.arxiv.org"):
+        match = _ARXIV_ID.search(parts.path)
+        return {"kind": "paper"} | ({"arxiv_id": match.group(1)} if match else {})
+    if parts.path.lower().endswith(".pdf"):
+        return {"kind": "pdf"}
+    return {"kind": "web"}
+
+
+def derive_title(body: str | None, source_url: str | None) -> str:
+    """The body's first non-empty line (without a markdown heading mark), or the URL."""
+    for line in (body or "").splitlines():
+        text = line.strip().lstrip("#").strip()
+        if text:
+            return text if len(text) <= TITLE_LENGTH else text[: TITLE_LENGTH - 1] + "…"
+    if source_url:
+        return source_url[:TITLE_LENGTH]
+    raise Invalid("A thought needs some text.")
+
+
+def _check_fields(node_type: str, source_url: str | None) -> str | None:
+    if node_type == "source":
+        if source_url is None:
+            raise Invalid("A link needs its web address (source_url).")
+        return check_url(source_url)
+    if source_url is not None:
+        raise Invalid("Only links have a source_url.")
+    return None
+
+
+async def _check_area(session: AsyncSession, area_id: uuid.UUID | None) -> None:
+    if area_id is not None:
+        area = await session.get(Area, area_id)
+        if area is None or area.deleted_at is not None:
+            raise Invalid(f"Area {area_id} doesn't exist.")
+
+
+def _metadata(node_type: str, source_url: str | None, current: dict[str, Any]) -> dict[str, Any]:
+    metadata = {k: v for k, v in current.items() if k not in ("kind", "arxiv_id")}
+    metadata["processed"] = False  # Phase 2 processes captures; nothing does yet (D-022)
+    if node_type == "source" and source_url is not None:
+        metadata |= link_metadata(source_url)
+    return metadata
+
+
+# ---------------------------------------------------------------- CRUD
+
+
+async def list_nodes(
+    session: AsyncSession,
+    *,
+    node_type: str | None = None,
+    area_id: uuid.UUID | None = None,
+    status: str = "active",
+    limit: int = 200,
+) -> Sequence[Node]:
+    """Live nodes, newest first."""
+    query = select(Node).where(Node.deleted_at.is_(None), Node.status == status)
+    if node_type is not None:
+        query = query.where(Node.type == node_type)
+    if area_id is not None:
+        query = query.where(Node.area_id == area_id)
+    return (await session.scalars(query.order_by(Node.created_at.desc()).limit(limit))).all()
+
+
+async def get_node(session: AsyncSession, node_id: uuid.UUID) -> Node:
+    return await get_live(session, Node, node_id)
+
+
+async def create_node(session: AsyncSession, body: NodeCreate) -> Node:
+    source_url = _check_fields(body.type, body.source_url)
+    await _check_area(session, body.area_id)
+    text = body.body.strip() if body.body else None
+    node = Node(
+        **stamps(body),
+        type=body.type,
+        title=body.title or derive_title(text, source_url),
+        body=text or None,
+        metadata_=_metadata(body.type, source_url, {}),
+        area_id=body.area_id,
+        private=body.private,
+        source_url=source_url,
+        status="active",
+    )
+    await insert(session, node)
+    return node
+
+
+async def update_node(session: AsyncSession, node_id: uuid.UUID, patch: NodePatch) -> Node:
+    node = await get_live(session, Node, node_id)
+    changes = patch.changes()
+
+    new_type = changes.get("type", node.type)
+    if new_type != node.type and not {new_type, node.type} <= THOUGHT_TYPES:
+        raise Invalid("A thought can switch between note and idea; a link stays a link.")
+    if "source_url" in changes or new_type != node.type:
+        changes["source_url"] = _check_fields(new_type, changes.get("source_url", node.source_url))
+    if "area_id" in changes:
+        await _check_area(session, changes["area_id"])
+    if "body" in changes and changes["body"] is not None:
+        changes["body"] = changes["body"].strip() or None
+
+    for field, value in changes.items():
+        setattr(node, field, value)
+    node.metadata_ = _metadata(node.type, node.source_url, node.metadata_)
+    node.updated_at = patch.updated_at or now()
+    await session.flush()
+    return node
+
+
+async def delete_node(session: AsyncSession, node_id: uuid.UUID) -> None:
+    await tombstone(session, Node, node_id)

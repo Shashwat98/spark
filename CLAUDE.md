@@ -36,7 +36,7 @@ Before non-trivial work, read in this order:
 - Frontend: React + TypeScript + Vite, vite-plugin-pwa, Dexie, TanStack Query, Tailwind v4 (theme from `design-system.md`), Vitest, pnpm
 - LLM: Ollama (native) via an OpenAI-compatible client
 - Graph view (Phase 2): Sigma.js + graphology
-- Also approved (D-024, D-037): python-dateutil, APScheduler, `@fontsource-variable/fraunces`, `@fontsource-variable/commissioner`, openapi-typescript, uuidv7, ESLint, concurrently, just
+- Also approved (D-024, D-037, D-044): python-dateutil, APScheduler, `@fontsource-variable/fraunces`, `@fontsource-variable/commissioner`, openapi-typescript, uuidv7, rrule (npm), ESLint, concurrently, just
 
 Ask before adding a dependency outside this list.
 
