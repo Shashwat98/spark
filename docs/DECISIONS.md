@@ -147,4 +147,14 @@ In production FastAPI serves both the PWA and the API, so app routes like `/task
 - The token must be at least 32 characters. The API refuses to start without one; alembic and scripts don't need it.
 - Interactive API docs (`/docs`, `/openapi.json`) exist only when `APP_ENV=dev`.
 
+**D-040 — Tracking API details** · 2026-10-22 · accepted
+Settled while building P1-04, following SCREENS §7.3:
+- Units only on number metrics; durations are always stored in seconds.
+- Targets only on number and duration metrics: `{value > 0, per: day|week, direction: at_least|at_most}`, with the value in the metric's stored unit.
+- Scale labels only for the ends (`"1"` and `"5"`); choices are 2–6 and must differ ignoring case.
+- `DELETE` on areas and trackers is a tombstone of that row only. It doesn't cascade; the app archives trackers rather than deleting them (SCREENS §7.4).
+- A metric can be versioned once. Its successor carries the tracker and sort order; the name defaults to the old one. `GET /api/metrics/{id}/versions` returns the whole chain, oldest first.
+- A create with an id that already exists returns 409. Timestamps default to now when the client leaves them out.
+- Validation lives in `app/services/tracking_rules.py` so sync (P1-08) applies exactly the same rules.
+
 Open design questions (memory confidence, companion note in Phase 1, recurring tasks in "Still open", and others) are tracked in `DESIGN_REVIEW.md` until answered; record the answers here as new entries.

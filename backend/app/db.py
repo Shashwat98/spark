@@ -2,6 +2,7 @@
 
 import asyncio
 import logging
+from collections.abc import AsyncIterator
 from functools import lru_cache
 
 from sqlalchemy import text
@@ -39,3 +40,9 @@ async def ping_db() -> bool:
         log.warning("Database ping failed: %s", exc)
         return False
     return True
+
+
+async def get_session() -> AsyncIterator[AsyncSession]:
+    """FastAPI dependency: one session per request. Routers commit; services only flush."""
+    async with get_sessionmaker()() as session:
+        yield session

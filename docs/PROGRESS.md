@@ -16,9 +16,10 @@ Where Spark stands right now. **Read this first in a new session**, then the doc
 | --- | --- |
 | Current phase | **1** (core, tracker and design foundation) |
 | Last ticket merged | P1-03 Single-user auth (PR #4) |
-| Next ticket | **P1-04 Tracking structure API** (needs P1-03 ✓) |
+| In review | P1-04 Tracking structure API (branch `p1-04-tracking`) |
+| Next ticket | **P1-05 Events API** (needs P1-04). P1-06 Tasks and P1-07 Nodes need only P1-03 |
 | Blocked tickets | None. All Phase 1 design questions are answered (D-025 to D-039) |
-| Waiting on you | Nothing |
+| Waiting on you | Merge the P1-04 PR |
 
 ---
 
@@ -49,7 +50,7 @@ Not formally closed. Enough is in place for backend and frontend work; the phone
 
 ## Phase 1 — Core, tracker and design foundation
 
-Plan: `docs/PHASE_1_PLAN.md`. Status key: ✅ merged · 🔄 in progress · ⏳ not started.
+Plan: `docs/PHASE_1_PLAN.md`. Status key: ✅ merged · 🔄 in review or in progress · ⏳ not started.
 
 | # | Ticket | Track | Status | PR | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -57,8 +58,8 @@ Plan: `docs/PHASE_1_PLAN.md`. Status key: ✅ merged · 🔄 in progress · ⏳ 
 | — | Phase 1 decisions and doc cleanup | — | ✅ | #2 | D-025 to D-038; root duplicate docs removed; CI actions on Node 24 |
 | P1-02 | Database, migrations, syncable mixin | B | ✅ | #3 | `server_seq` set by trigger; tests use a separate `spark_test` DB |
 | P1-03 | Single-user auth | B | ✅ | #4 | Stateless signed cookie, 400 days (D-039) |
-| P1-04 | Tracking structure API | B | ⏳ | | Next |
-| P1-05 | Events API | B | ⏳ | | |
+| P1-04 | Tracking structure API | B | 🔄 | | Branch `p1-04-tracking`; API details in D-040 |
+| P1-05 | Events API | B | ⏳ | | Next |
 | P1-06 | Tasks API | B | ⏳ | | |
 | P1-07 | Nodes API (unprocessed captures) | B | ⏳ | | |
 | P1-08 | Sync endpoints | B | ⏳ | | See follow-up 1 |
@@ -81,8 +82,9 @@ Plan: `docs/PHASE_1_PLAN.md`. Status key: ✅ merged · 🔄 in progress · ⏳ 
 - **Backend** (`backend/`):
   - FastAPI app factory, settings from the root `.env`, async SQLAlchemy, and Alembic with one migration (`0001_core_tables`)
   - tables: `areas`, `trackers`, `metrics`, `events`, `tasks`, `nodes`, `edges`, `sync_conflicts`, `settings`, with `display_name` seeded as "Shash"
-  - routes: `GET /health`, `POST /api/auth/login`, `GET /api/auth/session`
-  - 28 tests
+  - routes: `GET /health`, `POST /api/auth/login`, `GET /api/auth/session`, and areas, trackers and metrics under `/api` (P1-04, see ARCHITECTURE)
+  - validation rules in `app/services/tracking_rules.py`, ready for sync to reuse
+  - 84 tests
 - **Frontend** (`frontend/`):
   - Vite + React + TypeScript + Tailwind v4, with a PWA stub
   - a placeholder page that shows `/health`
@@ -135,3 +137,4 @@ D-001 to D-023 were settled before the build. Recorded since (details in `docs/D
 | D-037 | Housekeeping: sisyphus path, single copy of docs, key frames final, approved dependencies |
 | D-038 | REST endpoints live under `/api` |
 | D-039 | Single-user auth with a stateless signed session cookie |
+| D-040 | Tracking API details: units, targets, labels, tombstones, versioning once |
