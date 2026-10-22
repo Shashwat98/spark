@@ -46,10 +46,10 @@ Backend (B) and frontend foundation (F) tracks can run in parallel; screens (S) 
 **Done when:** `just dev` starts API and Vite; `just test` passes locally and in CI.
 
 ### P1-02 · Database, migrations, syncable mixin
-- [ ] `docker compose up -d db`; `.env` wired via pydantic-settings
-- [ ] Syncable mixin: `id` (client UUID), `created_at`, `updated_at`, `deleted_at`, `server_seq`, `origin_device`
-- [ ] Global sequence for `server_seq`, set on every insert/update
-- [ ] Migration: `areas`, `trackers`, `metrics`, `events`, `tasks`, `nodes`, `edges`, `sync_conflicts`, `settings` per `DATA_MODEL.md`. Seed `settings.display_name = "Shash"`.
+- [x] `docker compose up -d db`; `.env` wired via pydantic-settings
+- [x] Syncable mixin: `id` (client UUID), `created_at`, `updated_at`, `deleted_at`, `server_seq`, `origin_device`
+- [x] Global sequence for `server_seq`, set on every insert/update (trigger)
+- [x] Migration: `areas`, `trackers`, `metrics`, `events`, `tasks`, `nodes`, `edges`, `sync_conflicts`, `settings` per `DATA_MODEL.md`. Seed `settings.display_name = "Shash"`.
 
 **Done when:** migrations apply on an empty DB and downgrade cleanly; a test proves `server_seq` increases on insert and update.
 

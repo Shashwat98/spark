@@ -1,0 +1,84 @@
+"""The Phase 1 migration applies to an empty database and downgrades cleanly."""
+
+from typing import Any
+
+from alembic.autogenerate import compare_metadata
+from alembic.migration import MigrationContext
+from sqlalchemy import Connection, text
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.db import get_engine
+from app.models import Base
+from tests.conftest import run_alembic
+from tests.factories import area, tracker
+
+EXPECTED_TABLES = {
+    "areas", "trackers", "metrics", "events", "tasks",
+    "nodes", "edges", "sync_conflicts", "settings",
+}  # fmt: skip
+
+
+async def _scalar(sql: str) -> Any:
+    async with get_engine().connect() as conn:
+        return await conn.scalar(text(sql))
+
+
+async def _public_tables() -> set[str]:
+    async with get_engine().connect() as conn:
+        rows = await conn.execute(
+            text("SELECT tablename FROM pg_tables WHERE schemaname = 'public'")
+        )
+        return {row[0] for row in rows} - {"alembic_version"}
+
+
+async def test_downgrade_to_base_then_upgrade_again() -> None:
+    assert await _public_tables() == EXPECTED_TABLES
+
+    await run_alembic("downgrade", "base")
+    assert await _public_tables() == set()
+    assert await _scalar("SELECT to_regclass('server_seq')") is None
+    assert await _scalar("SELECT to_regproc('set_server_seq')") is None
+
+    await run_alembic("upgrade", "head")
+    assert await _public_tables() == EXPECTED_TABLES
+
+
+async def test_display_name_is_seeded() -> None:
+    assert await _scalar("SELECT value FROM settings WHERE key = 'display_name'") == "Shash"
+
+
+async def test_models_match_the_migrations() -> None:
+    def diff(sync_conn: Connection) -> list[Any]:
+        changes: list[Any] = compare_metadata(MigrationContext.configure(sync_conn), Base.metadata)
+        return changes
+
+    async with get_engine().connect() as conn:
+        assert await conn.run_sync(diff) == []
+
+
+async def test_tracker_cadence_days_must_match_cadence(session: AsyncSession) -> None:
+    music = area()
+    session.add(music)
+    await session.flush()
+
+    session.add(tracker(music.id, cadence="weekly", cadence_days=[3]))
+    session.add(tracker(music.id, cadence="days", cadence_days=[1, 3, 5]))
+    session.add(tracker(music.id, cadence="whenever"))
+    await session.flush()
+
+    invalid: list[dict[str, Any]] = [
+        {"cadence": "weekly", "cadence_days": [1, 2]},
+        {"cadence": "days", "cadence_days": None},
+        {"cadence": "daily", "cadence_days": [1]},
+        {"cadence": "days", "cadence_days": [0, 8]},
+    ]
+    for fields in invalid:
+        savepoint = await session.begin_nested()
+        session.add(tracker(music.id, **fields))
+        try:
+            await session.flush()
+        except IntegrityError:
+            await savepoint.rollback()
+        else:
+            raise AssertionError(f"accepted invalid cadence {fields}")
