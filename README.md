@@ -18,6 +18,7 @@ Runs entirely on my laptop (FastAPI, Postgres + pgvector, Ollama). The Android p
 | [`docs/PHASE_1_PLAN.md`](docs/PHASE_1_PLAN.md) | Ordered tickets for Phase 1 |
 | [`docs/DECISIONS.md`](docs/DECISIONS.md) | Decision log |
 | [`docs/BACKUP.md`](docs/BACKUP.md) | What the nightly export writes, and how to restore the database |
+| [`docs/SETUP_PHONE.md`](docs/SETUP_PHONE.md) | Tailscale, serving the app to the phone, installing it, and the offline checklist |
 | [`docs/DESIGN_BRIEF.md`](docs/DESIGN_BRIEF.md) | Brief for UI design in Claude Design |
 | [`docs/DESIGN_WORKFLOW.md`](docs/DESIGN_WORKFLOW.md) | Design → build → screenshot → audit pipeline; loading screen and quote rules |
 | [`docs/DESIGN_REVIEW.md`](docs/DESIGN_REVIEW.md) | Design defaults to confirm, conflicts with earlier plans, gaps |

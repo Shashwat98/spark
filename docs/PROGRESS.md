@@ -6,7 +6,7 @@ Where Spark stands right now. **Read this first in a new session**, then the doc
 - Ticket detail and acceptance criteria live in `docs/PHASE_<N>_PLAN.md`; decisions live in `docs/DECISIONS.md`.
 - Update this file at the end of every ticket, in the same branch as the ticket.
 
-**Last updated:** 2026-10-23, P1-18 built and in review (PR #20). P1-19 needs Tailscale.
+**Last updated:** 2026-10-23, P1-19 in progress: the phone setup, screenshot pass and audit are done; the offline checklist on the phone is with the owner.
 
 ---
 
@@ -15,11 +15,11 @@ Where Spark stands right now. **Read this first in a new session**, then the doc
 | | |
 | --- | --- |
 | Current phase | **1** (core, tracker and design foundation) |
-| Last ticket merged | P1-17 Metric history (PR #19) |
-| In review | **P1-18 Export and backup**, PR #20 (branch `p1-18-export`). It also carries the handover update that missed #19's merge |
-| Next ticket | **P1-19 Phone setup, offline test, screenshot pass, audit**, the last Phase 1 ticket. It needs Tailscale on the laptop and the phone |
-| Blocked tickets | **P1-19 waits on Tailscale.** All Phase 1 design questions are answered |
-| Waiting on you | 1. Merge PR #20. 2. Set up Tailscale on the laptop and phone (P1-19 briefing below). 3. When you have time (not blocking): confirm or change the backdating proposal (D-053), and review the composed details in `docs/DESIGN_REVIEW.md` (D-048, D-050 to D-056) |
+| Last ticket merged | P1-18 Export and backup (PR #20) |
+| In progress | **P1-19 Phone setup, offline test, screenshot pass, audit** (branch `p1-19-phone`). Done: serving the app over Tailscale, `docs/SETUP_PHONE.md`, the screenshot pass, the audit and its fixes. Left: the offline checklist on the phone |
+| Next | The **Phase 1 gate**: log on 14 of 14 days, some of it offline on the phone. Then `PHASE_2_PLAN.md` |
+| Blocked tickets | None. All Phase 1 design questions are answered |
+| Waiting on you | 1. Install Spark on the phone and run the offline checklist in `docs/SETUP_PHONE.md` (sections A–E); tell Claude after each section. 2. When you have time (not blocking): the backdating proposal (D-053), the three audit questions (D-057) and the composed details in `docs/DESIGN_REVIEW.md` (D-048, D-050 to D-057) |
 
 ---
 
@@ -51,8 +51,8 @@ Not formally closed. Enough is in place for backend and frontend work; the phone
 | `.env` | ✅ `POSTGRES_PASSWORD`, `DATABASE_URL` and `SPARK_API_TOKEN` set |
 | playwright-cli | ✅ Installed globally (0.1.22); its skill is in `.claude/skills/playwright-cli` |
 | Ollama | ⚠️ Installed (0.20.5); models not checked. Needed from Phase 2 |
-| Tailscale on laptop and phone, `tailscale serve` | ❌ Not installed. Needed for the phone install (P1-10 done-when) and P1-19 |
-| **Gate:** phone opens the laptop's tailnet URL on mobile data | ❌ Not yet |
+| Tailscale on laptop and phone, `tailscale serve` | ✅ `spark` and `oneplus-nord-4`; https://spark.tail0f1784.ts.net serves `just serve` (D-057) |
+| **Gate:** phone opens the laptop's tailnet URL on mobile data | ⏳ Checked with the checklist (P1-19) |
 
 ---
 
@@ -80,8 +80,8 @@ Plan: `docs/PHASE_1_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
 | P1-15 | Today | S | ✅ | #17 | D-053; a full day is 13 taps; backdating proposed and flagged |
 | P1-16 | Quick capture sheet | S | ✅ | #18 | D-054; an offline share reached the laptop once, unprocessed (in Chrome; the phone waits for Tailscale) |
 | P1-17 | Metric history | S | ✅ | #19 | D-055; numbers match a hand-checked SQL query |
-| P1-18 | Export and backup | B | 🔄 | #20 | D-056; a scheduled export's dump restored into a fresh DB with identical rows; CSVs parse cleanly. Restore steps in `docs/BACKUP.md` |
-| P1-19 | Phone setup, offline test, screenshot pass, audit | — | ⏳ | | **Next.** Needs Tailscale |
+| P1-18 | Export and backup | B | ✅ | #20 | D-056; a scheduled export's dump restored into a fresh DB with identical rows; CSVs parse cleanly. Restore steps in `docs/BACKUP.md` |
+| P1-19 | Phone setup, offline test, screenshot pass, audit | — | 🔄 | | D-057; served over Tailscale, 268 screenshots, audit fixes in. Offline checklist on the phone pending |
 
 **Phase 1 gate:** logged on 14 of 14 days, some of it offline on the phone, with no lost or duplicated entries.
 
@@ -171,10 +171,11 @@ Spec: PHASE_1_PLAN P1-19, ARCHITECTURE §1 (Tailscale, HTTPS), and the follow-up
 
 ## Handover notes for a new session
 
-- **Where the last session stopped (2026-10-23):** P1-18 is built and in review (#20). To resume:
-  1. Check that #20 is merged (`gh pr view 20`).
-  2. Ask whether Tailscale is set up; P1-19 can't start without it.
-  3. Branch `p1-19-phone` from an up-to-date `main` and read the P1-19 briefing above.
+- **Where the last session stopped (2026-10-23):** P1-19 is on branch `p1-19-phone` (pushed, no PR yet). Everything but the phone checklist is done. To resume:
+  1. Ask which checklist sections (`docs/SETUP_PHONE.md`, A–E) passed.
+  2. Verify each on the laptop with SQL (rows exactly once by `origin_device` like `phone-%`; `sync_conflicts` for B; `deleted_at` for C; `source` nodes with `processed: false` for D).
+  3. Tick the checklist box in PHASE_1_PLAN, update this board, open the PR, wait for CI.
+- **The phone's app** is `just serve` on :8000 behind `tailscale serve`. If it's not running, the phone shows "Laptop offline". `just dev` also uses :8000, so stop one before starting the other.
 - **Push the PROGRESS update before the PR merges.** The handover commit after P1-17 was pushed after #19 merged and missed `main`; P1-18's branch carried it over.
 - **Testing the export:** run the API against a throwaway database (create `spark_e2e`, `alembic upgrade head` with `DATABASE_URL` pointing at it, start uvicorn with `DATABASE_URL` and `EXPORT_DIR` set to a scratchpad folder), seed through the API, then restore the dump as in `docs/BACKUP.md`. Drop the throwaway databases afterwards. Never seed the dev database just to fill an export.
 
@@ -261,3 +262,4 @@ D-001 to D-023 were settled before the build. Recorded since (details in `docs/D
 | D-054 | Quick capture: one sheet, Phase 1 types, drafts, openers and shortcuts, share target via the service worker, keyboard-aware sheet |
 | D-055 | Metric history: route, on-device computation, summary and caption rules, SVG charts, one XP rule, levels footer |
 | D-056 | Export and backup: `pg_dump` in the container, first chance after 03:00, staged files, failed backup reported not raised |
+| D-057 | Phone setup: Tailscale URL, `just serve` as one process, screenshot pass, audit fixes and open questions |
