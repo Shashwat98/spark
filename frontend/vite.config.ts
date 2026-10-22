@@ -28,13 +28,43 @@ export default defineConfig({
     react(),
     tailwindcss(),
     preloadFonts(),
-    // The real manifest (icons, colours, share target) comes in P1-10.
     VitePWA({
       registerType: "autoUpdate",
-      manifest: { name: "Spark", short_name: "Spark", display: "standalone" },
+      includeAssets: ["favicon.svg", "icons/apple-touch-icon.png"],
+      manifest: {
+        id: "/",
+        name: "Spark",
+        short_name: "Spark",
+        description: "A calm companion for tracking, ideas and reflection.",
+        start_url: "/",
+        scope: "/",
+        display: "standalone",
+        // The loader's paper, so Android's splash hands over seamlessly (DESIGN_WORKFLOW).
+        background_color: "#EAD5AC",
+        theme_color: "#EAD5AC",
+        icons: [
+          { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+          { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+          { src: "/icons/maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+        ],
+        // "Share → Spark" (SCREENS.md §3.1). Handled offline by the service worker in P1-16.
+        share_target: {
+          action: "/share-target",
+          method: "POST",
+          enctype: "multipart/form-data",
+          params: {
+            title: "title",
+            text: "text",
+            url: "url",
+            files: [{ name: "files", accept: ["application/pdf"] }],
+          },
+        },
+      },
       workbox: {
-        // Fonts are precached so the app renders offline (CLAUDE.md, UI and design).
+        // The shell and fonts are precached, so the app opens offline after the first visit.
         globPatterns: ["**/*.{js,css,html,woff2,svg,webp,png,ico}"],
+        navigateFallback: "/index.html",
+        navigateFallbackDenylist: [/^\/api\//, /^\/health/, /^\/share-target/, /^\/docs/, /^\/openapi\.json/],
       },
     }),
   ],

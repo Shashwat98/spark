@@ -16,6 +16,7 @@
   --attention: #8A4B12;
   --on-ink: #EAD5AC;
   --vignette: rgba(140,85,30,0.26);
+  --scrim: rgba(43,31,18,0.32);
   --shadow-e1: 0 -6px 24px rgba(70,40,10,0.14);
 
   /* papyrus texture strengths (see §5) */
@@ -54,6 +55,7 @@
   --attention: #E0A868;
   --on-ink: #21180E;
   --vignette: rgba(0,0,0,0.40);
+  --scrim: rgba(0,0,0,0.50);
   --shadow-e1: 0 -6px 24px rgba(0,0,0,0.45);
   --tex-fiber-rgb: 0.93 0.80 0.58;
   --tex-mottle-rgb: 0 0 0;
@@ -70,7 +72,7 @@
     --line: #3E3222; --line-strong: #86735A;
     --accent: #8EB1E3; --accent-soft: rgba(142,177,227,0.14);
     --attention: #E0A868; --on-ink: #21180E;
-    --vignette: rgba(0,0,0,0.40); --shadow-e1: 0 -6px 24px rgba(0,0,0,0.45);
+    --vignette: rgba(0,0,0,0.40); --scrim: rgba(0,0,0,0.50); --shadow-e1: 0 -6px 24px rgba(0,0,0,0.45);
     --tex-fiber-rgb: 0.93 0.80 0.58; --tex-mottle-rgb: 0 0 0;
     --tex-fiber-h: 0.07; --tex-fiber-v: 0.05; --tex-mottle: 0.35;
   }

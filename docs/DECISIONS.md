@@ -206,4 +206,13 @@ Settled while building P1-08 (protocol in ARCHITECTURE §4):
 - Client-side routing uses **TanStack Router**: same family as TanStack Query, with typed routes and typed search params (the `?state=` dev switch on every screen).
 - **No taste skill.** DESIGN_WORKFLOW recommended `minimalist-ui`, which no longer exists in taste-skill; the remaining `design-taste-frontend` is experimental. The specs (`SCREENS.md`, `design-system.md`, `DESIGN.md`) are precise enough on their own, so the build follows them directly.
 
+**D-048 — App shell as built (P1-10)** · 2026-10-22 · accepted
+- **Composed, not designed, and flagged for review:** the app icon (the loader's planet arc, boulder and moon on paper; `frontend/public/icons/icon.svg`), the More screen (list rows), and the "Coming in a later phase" copy for Brain, Journal, Goals and Review.
+- **Navigation:** a bottom tab bar on phones and tablets, an 88 px left rail from 1024 px. Breakpoints follow DESIGN.md §8: Tailwind's `sm` is redefined to 600 px; `lg` is 1024 px. Reading content is capped at 680 px.
+- **Laptop reachability** is a `/health` poll (every 30 s, and on `online`/`offline` events) until the sync engine (P1-12) also reports pending changes. Before the first answer the pill reads "Waking the laptop…" (the loader's own status copy).
+- **New token `--scrim`** for the sheet backdrop, from SCREENS §3.2's values (light `rgba(43,31,18,0.32)`, dark `rgba(0,0,0,0.50)`), added to `design-system.md`.
+- **Service worker:** the shell, fonts and icons are precached; any app path falls back to the cached `index.html`, except `/api`, `/health`, `/share-target` and the docs. The share target is declared in the manifest; P1-16 handles it.
+- **Persistent storage** is requested on every launch until the browser grants it.
+- **Dev switches:** `?state=` (kept across navigation), plus `?sheet=open`, `?toast=show`, `?texture=off` and `?probe=paper` on the styleguide.
+
 Open design questions (memory confidence, companion note in Phase 1, recurring tasks in "Still open", and others) are tracked in `DESIGN_REVIEW.md` until answered; record the answers here as new entries.

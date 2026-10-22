@@ -75,3 +75,55 @@
 :root[data-theme="dark"] .paper-texture__dark {
   display: inline;
 }
+
+/* Breakpoints from DESIGN.md §8: phone < 600, tablet 600–1023 (sm), desktop ≥ 1024 (lg). */
+@theme {
+  --breakpoint-sm: 37.5rem;
+  --breakpoint-lg: 64rem;
+}
+
+/* ---------------------------------------------------------------- shell and primitives */
+
+/* The toast sits above the dock on phones and tablets, near the bottom on desktop. */
+.toast-region {
+  bottom: calc(62px + env(safe-area-inset-bottom) + 12px);
+}
+@media (min-width: 64rem) {
+  .toast-region {
+    bottom: 24px;
+  }
+}
+.toast {
+  animation: rise var(--dur-move) var(--ease);
+}
+
+/* Sheets glide up over --dur-move with no overshoot; the scrim fades in. */
+.sheet {
+  animation: rise var(--dur-move) var(--ease);
+}
+.sheet-scrim {
+  background: var(--scrim);
+  animation: fade var(--dur-move) var(--ease);
+}
+
+/* The AI-working dot orbits slowly (DESIGN.md §4); a still dot under reduced motion. */
+.status-orbit {
+  animation: orbit 2.4s linear infinite;
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(16px);
+    opacity: 0;
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}

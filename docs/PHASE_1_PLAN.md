@@ -106,15 +106,16 @@ Backend (B) and frontend foundation (F) tracks can run in parallel; screens (S) 
 **Done when:** `/styleguide` matches `design-system.md` in screenshots at 360×800 and 1280×800, light and dark, and the contrast numbers are written down.
 
 ### P1-10 · App shell, primitives, connection states
-- [ ] PWA manifest: name, icons, `display: standalone`, `background_color` = the loader's paper colour, share target declared (handled in P1-16)
-- [ ] Service worker precaches the shell and fonts; the app opens offline after first visit
-- [ ] Shell and navigation per `SCREENS.md` §0; the Brain and Journal tabs, and Goals and Review under More, show a calm "Coming in a later phase" state built from the design system
-- [ ] Core primitives per `design-system.md` component anatomy (buttons, chips with `line-strong`, panels, sheets, list rows, moon-phase scale input, Undo toast that stays 5 s; D-036)
-- [ ] Connection status per `SCREENS.md` §0: synced · syncing N… · laptop offline (capture works; AI actions greyed with "Needs the laptop") · AI working (non-blocking). Phase 1 never shows "AI working" for real, but the component exists
-- [ ] Dev state switch `?state=empty|offline|ai-working|error` on every screen (`error` = a rare system problem in the status pill, D-036)
-- [ ] `navigator.storage.persist()` requested on first launch
+- [x] PWA manifest: name, icons, `display: standalone`, `background_color` = the loader's paper colour, share target declared (handled in P1-16)
+- [x] Service worker precaches the shell and fonts; the app opens offline after first visit
+- [x] Shell and navigation per `SCREENS.md` §0; the Brain and Journal tabs, and Goals and Review under More, show a calm "Coming in a later phase" state built from the design system
+- [x] Core primitives per `design-system.md` component anatomy (buttons, chips with `line-strong`, panels, sheets, list rows, moon-phase scale input, Undo toast that stays 5 s; D-036)
+- [x] Connection status per `SCREENS.md` §0: synced · syncing N… · laptop offline (capture works; AI actions greyed with "Needs the laptop") · AI working (non-blocking). Phase 1 never shows "AI working" for real, but the component exists
+- [x] Dev state switch `?state=empty|offline|ai-working|error` on every screen (`error` = a rare system problem in the status pill, D-036)
+- [x] `navigator.storage.persist()` requested on first launch
 
 **Done when:** installed on Android from the Tailscale URL, the shell opens in airplane mode, and every primitive and connection state has a screenshot.
+_(P1-10: the offline start and every screenshot are done; the Android install itself waits for Tailscale and is checked again in P1-19.)_
 
 ### P1-11 · Sisyphus loader and quotes
 - [ ] Treadmill loop per `frontend/src/assets/sisyphus/README.md`: figure fixed mid-slope, planet and shrubs rotating right to left, boulder's paper fill hiding shrubs, legs interpolated between the key frames in JS with `requestAnimationFrame`, planted foot at exactly ground speed (D-017)
