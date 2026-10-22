@@ -50,4 +50,4 @@ The step length and timing are matched to the ground speed (2π·420 / 90 s ≈ 
 - `stroke="currentColor"`, root `color="#2B1F12"` (light-theme ink). Inline the SVG and set `color: var(--ink)` to theme it.
 - Stroke 1.4 (shrubs 1.15, orbit 0.9 dashed in muted ink), round caps and joins, no fills except the boulder's occlusion fill (`#EAD5AC` at 92%). Swap that to `var(--paper)` when inlined, or the boulder will look wrong in dark mode.
 
-`tools/make_frames.py` regenerates every file from the keyframes above.
+`tools/make_frames.py` regenerated every file from the keyframes above. It isn't in this repo; the key frames are final (D-037).

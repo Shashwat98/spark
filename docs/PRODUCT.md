@@ -42,7 +42,7 @@ The living design doc (with diagrams) is in claude.ai; this file is the condense
 ### 2. Tracker (user-defined)
 
 - **Structure:** Area → Tracker → Metrics, all created by me, or proposed by the LLM from a sentence ("I want to track guitar practice and how I feel after") and then edited.
-- **Metric types:** yes/no, number + unit, 1–5 scale, duration, choice from my list, free text. Optional target and cadence (daily / weekly / whenever).
+- **Metric types:** yes/no, number + unit, 1–5 scale, duration, choice from my list, free text. Optional target and cadence (daily / weekly / chosen days / whenever).
 - **Logging:** a generated one-tap form per tracker; a free-text quick log saved instantly and mapped onto metrics later by the LLM, shown for one-tap confirmation.
 - **Noticing gaps:** if something recurs in quick logs or the journal with no metric, the companion suggests adding one. Never automatic.
 - **History is permanent:** metrics are never hard-deleted or retyped in place. Rename keeps history; archive hides; changing type creates a new version.

@@ -39,8 +39,8 @@ areas (
 trackers (
   id uuid pk, area_id uuid not null references areas,
   name text not null, description text,
-  cadence text not null default 'daily' check (cadence in ('daily','weekly','whenever')),
-  pinned_to_today boolean not null default false,   -- at most 6 pinned (design decision; enforced in the service)
+  cadence text not null default 'daily' check (cadence in ('daily','weekly','days','whenever')),
+  cadence_days smallint[] null,   -- ISO weekdays 1–7: one day for 'weekly', the chosen days for 'days', null otherwise (D-025)
   sort_order int, archived_at timestamptz null,
   -- syncable columns
 )
@@ -50,7 +50,7 @@ metrics (
   name text not null,
   type text not null check (type in ('boolean','number','scale','duration','choice','text')),
   unit text,                    -- for number: 'km', 'pages', 'g' ...
-  options jsonb,                -- for choice: ["rice","roti","none"]; for scale: {"labels": {"1": "drained", "5": "great"}} (scale is always 1–5, drawn as moon phases; D-021)
+  options jsonb,                -- per-type settings; see the table below (D-027)
   target jsonb,                 -- optional: {"value": 30, "per": "day", "direction": "at_least"}
   version int not null default 1,
   supersedes uuid null references metrics,   -- set when a type change creates a new version
@@ -59,7 +59,19 @@ metrics (
 )
 ```
 
+`metrics.options` by type (validated by Pydantic, not the DB; D-027):
+
+| type | options |
+| --- | --- |
+| number | `{"step": 0.5}` (default 0.5 when the unit is hours, else 1) |
+| duration | `{"quick_minutes": [15, 30, 45]}` (default 15 / 30 / 45; "Other" is always offered) |
+| scale | `{"labels": {"1": "drained", "5": "great"}}` (optional; scale is always 1–5, drawn as moon phases; D-021) |
+| choice | `{"choices": ["rice", "roti", "none"]}` (2–6 options) |
+| boolean, text | none |
+
 Rules:
+- Tracker cadence: `cadence_days` is required (exactly one day) for `weekly`, required (one or more days) for `days`, and null for `daily` and `whenever`.
+- Today shows trackers due that day in `sort_order`; the first 6 are panels, the rest and all `whenever` trackers sit behind "Log more" (D-026).
 - A metric's `type` is **immutable**. Changing type = archive the old metric, create a new one with `supersedes` pointing at it and `version + 1`. Charts follow the `supersedes` chain.
 - Renaming, re-unit-ing (with a note), reordering and archiving are ordinary edits.
 
@@ -88,6 +100,7 @@ create index on events (kind, ts);
 
 Rules:
 - Events are **append-only** in normal use. Correcting a log is an edit (LWW) and is rare; deleting is a tombstone.
+- A `quick_log` attached to a tracker in the capture sheet stores `payload.tracker_id` (D-028).
 - `quick_log` events store the raw text immediately. The LLM mapping (Phase 2) writes proposed `metric_log` events with `payload.source_quick_log = <id>` and `payload.status = 'proposed'` until confirmed.
 
 ## Tasks
@@ -97,7 +110,8 @@ tasks (
   id uuid pk, title text not null, notes text,
   area_id uuid null references areas,
   goal_id uuid null references nodes,      -- node of type 'goal'
-  due_date date null,
+  due_date date null,                      -- one-off tasks
+  starts_on date null,                     -- recurring tasks: first occurrence (the rrule's DTSTART; D-029)
   rrule text null,                         -- RFC 5545 recurrence, e.g. 'FREQ=WEEKLY;BYDAY=MO,WE,FR'
   est_minutes int null,
   status text not null default 'open' check (status in ('open','done','archived')),
@@ -106,6 +120,8 @@ tasks (
 ```
 
 Recurring tasks don't spawn rows per occurrence; completion of an occurrence is a `task_done` event with `payload.occurrence_date`.
+
+"Still open" on Today lists earlier unfinished **one-off** tasks only. A recurring occurrence that wasn't done isn't carried over; the task appears again on its next day (D-029).
 
 > Note: the product spec says "tasks are nodes". In practice tasks get their own table for clean due-date and recurrence queries. A task becomes visible in the graph through its `goal_id`/`area_id`, not as a node.
 
@@ -237,5 +253,7 @@ sync_conflicts (
   created_at timestamptz not null default now()
 )
 
-settings (key text pk, value jsonb not null)   -- display_name ("Shash"), embedding model, export dir, journal_always_dark, feature flags
+settings (key text pk, value jsonb not null)   -- display_name ("Shash"), embedding model, export dir, feature flags
 ```
+
+`settings` is server-only: the phone reads `display_name` but edits it only while the laptop is reachable. Per-device preferences (theme, later "always dark in Journal") are stored on the device, not here (D-030).

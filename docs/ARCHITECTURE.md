@@ -102,6 +102,8 @@ spark/
 
 ### API surface (by phase)
 
+All endpoints below are served under the `/api` prefix (e.g. `POST /api/sync/push`), so they never collide with the PWA's own routes (D-038). Exceptions: `GET /health` and the share-target action `/share-target` stay at the root.
+
 | Area | Endpoints | Phase |
 | --- | --- | --- |
 | Tracking | `GET/POST/PATCH /areas`, `/trackers`, `/metrics` (no DELETE on metrics; archive instead) | 1 |

@@ -38,7 +38,7 @@ Backend (B) and frontend foundation (F) tracks can run in parallel; screens (S) 
 
 ### P1-01 · Monorepo skeleton and tooling
 - [x] `backend/` with uv, FastAPI, SQLAlchemy 2 (async, asyncpg), Alembic, pydantic-settings, ruff, mypy, pytest
-- [x] `frontend/` with pnpm, Vite, React, TypeScript, **Tailwind v4**, ESLint, Vitest, vite-plugin-pwa. Keep the existing `frontend/src/sisyphus/` folder intact.
+- [x] `frontend/` with pnpm, Vite, React, TypeScript, **Tailwind v4**, ESLint, Vitest, vite-plugin-pwa. Keep the existing `frontend/src/assets/sisyphus/` folder intact.
 - [x] `GET /health` returns `{status: "ok", db: "ok"|"down"}`
 - [x] Root `justfile` with `dev`, `test`, `lint`, `migrate` (replaces the Makefile; D-024)
 - [x] GitHub Actions: backend lint + tests, frontend lint + tests
@@ -54,8 +54,8 @@ Backend (B) and frontend foundation (F) tracks can run in parallel; screens (S) 
 **Done when:** migrations apply on an empty DB and downgrade cleanly; a test proves `server_seq` increases on insert and update.
 
 ### P1-03 · Single-user auth
-- [ ] `SPARK_API_TOKEN` in `.env`; `POST /auth/login` sets an HTTP-only, Secure, SameSite=Strict session cookie
-- [ ] All routes except `/health` and `/auth/login` require the session or `Authorization: Bearer`
+- [ ] `SPARK_API_TOKEN` in `.env`; `POST /api/auth/login` sets an HTTP-only, Secure, SameSite=Strict session cookie
+- [ ] All API routes live under `/api` (D-038); all routes except `/health` and `/api/auth/login` require the session or `Authorization: Bearer`
 
 **Done when:** unauthenticated requests get 401.
 
@@ -63,10 +63,10 @@ Backend (B) and frontend foundation (F) tracks can run in parallel; screens (S) 
 - [ ] CRUD for areas and trackers; PATCH-only for metrics (no DELETE route)
 - [ ] Metric `type` immutable: PATCH that changes type → 409 with a hint to version
 - [ ] `POST /metrics/{id}/new-version` archives the old metric, creates a new one with `supersedes` + `version + 1`
-- [ ] Per-type validation of `options`/`target`; **scale is fixed at 1–5** with optional labels (D-021)
-- [ ] Trackers carry a `pinned_to_today` flag (max 6 pinned; see DESIGN_REVIEW A, "Max 6 tracker panels")
+- [ ] Per-type validation of `options`/`target` (D-027); **scale is fixed at 1–5** with optional labels (D-021)
+- [ ] Tracker `cadence` (`daily | weekly | days | whenever`) with `cadence_days` validated per cadence (D-025). No pin flag: Today picks trackers by cadence (D-026)
 
-**Done when:** tests cover create, rename, archive, version chain, type-change rejection and the pin limit.
+**Done when:** tests cover create, rename, archive, version chain, type-change rejection and cadence validation.
 
 ### P1-05 · Events API
 - [ ] `POST /events` validates values against the metric's type (boolean 0/1, scale 1–5, duration in seconds, choice in options)
@@ -76,9 +76,9 @@ Backend (B) and frontend foundation (F) tracks can run in parallel; screens (S) 
 **Done when:** invalid values are rejected with clear messages; backdated logs work.
 
 ### P1-06 · Tasks API
-- [ ] CRUD; optional `area_id`, `due_date`, `rrule` (validated with `dateutil.rrule`)
+- [ ] CRUD; optional `area_id`, `due_date` (one-off), `starts_on` + `rrule` (recurring; validated with `dateutil.rrule`; D-029)
 - [ ] `POST /tasks/{id}/complete` writes a `task_done` event (with `occurrence_date` for recurring tasks)
-- [ ] `GET /tasks/today?date=` returns today's tasks plus **"Still open"**: earlier unfinished one-off tasks. Recurring tasks don't carry over unless DESIGN_REVIEW C10 says otherwise.
+- [ ] `GET /tasks/today?date=` returns today's tasks plus **"Still open"**: earlier unfinished one-off tasks. Recurring tasks never carry over (D-029).
 
 **Done when:** a Mon/Wed/Fri task appears on those days only; completing one occurrence doesn't complete the others; an undone one-off task from Monday shows under "Still open" on Wednesday.
 
@@ -96,7 +96,7 @@ Backend (B) and frontend foundation (F) tracks can run in parallel; screens (S) 
 **Done when:** tests prove: duplicate push is a no-op; older edit loses and is logged; tombstone propagates; pull pages are complete and ordered.
 
 ### P1-09 · Design tokens, fonts, papyrus texture
-- [ ] Fix the loader path in `design-system.md` (`sisyphus/` → `frontend/src/sisyphus/`)
+- [x] Fix the loader path in `design-system.md` (`sisyphus/` → `frontend/src/assets/sisyphus/`; done in the docs pass, D-037)
 - [ ] CSS variables (light + dark) and the Tailwind v4 theme exactly as in `design-system.md`; no colours outside the tokens; no red, green or orange anywhere
 - [ ] Self-hosted Fraunces and Commissioner (woff2, subset to the needed weights and axes, `font-display: swap`), precached by the service worker
 - [ ] Papyrus texture per `design-system.md`, mounted once as a fixed layer (or pre-rendered per-theme WebP tiles). Measure scroll performance on a mid-range Android phone and pick the cheaper option if it drops frames
@@ -108,19 +108,19 @@ Backend (B) and frontend foundation (F) tracks can run in parallel; screens (S) 
 ### P1-10 · App shell, primitives, connection states
 - [ ] PWA manifest: name, icons, `display: standalone`, `background_color` = the loader's paper colour, share target declared (handled in P1-16)
 - [ ] Service worker precaches the shell and fonts; the app opens offline after first visit
-- [ ] Shell and navigation per `SCREENS.md` §0; Brain, Journal, Goals and Review tabs show a calm "Coming in a later phase" state built from the design system
-- [ ] Core primitives per `design-system.md` component anatomy (buttons, chips with `line-strong`, panels, sheets, list rows, moon-phase scale input, Undo toast)
-- [ ] Connection status per `SCREENS.md` §0: synced · laptop offline (capture works; AI actions greyed with "Needs the laptop") · AI working (non-blocking). Phase 1 never shows "AI working" for real, but the component exists
-- [ ] Dev state switch `?state=empty|offline|ai-working|error` on every screen
+- [ ] Shell and navigation per `SCREENS.md` §0; the Brain and Journal tabs, and Goals and Review under More, show a calm "Coming in a later phase" state built from the design system
+- [ ] Core primitives per `design-system.md` component anatomy (buttons, chips with `line-strong`, panels, sheets, list rows, moon-phase scale input, Undo toast that stays 5 s; D-036)
+- [ ] Connection status per `SCREENS.md` §0: synced · syncing N… · laptop offline (capture works; AI actions greyed with "Needs the laptop") · AI working (non-blocking). Phase 1 never shows "AI working" for real, but the component exists
+- [ ] Dev state switch `?state=empty|offline|ai-working|error` on every screen (`error` = a rare system problem in the status pill, D-036)
 - [ ] `navigator.storage.persist()` requested on first launch
 
 **Done when:** installed on Android from the Tailscale URL, the shell opens in airplane mode, and every primitive and connection state has a screenshot.
 
 ### P1-11 · Sisyphus loader and quotes
-- [ ] Treadmill loop per `frontend/src/sisyphus/README.md`: figure fixed mid-slope, planet and shrubs rotating right to left, boulder's paper fill hiding shrubs, legs interpolated between the key frames in JS with `requestAnimationFrame`, planted foot at exactly ground speed (D-017)
-- [ ] Don't create `tools/make_frames.py`; use the key frames as given (DESIGN_REVIEW C)
-- [ ] Show rules: only if not ready within ~400 ms; once shown, at least ~2.5 s; tap to skip; static frame under `prefers-reduced-motion`
-- [ ] `src/content/quotes.json`: 10–15 verified quotes following `docs/DESIGN_WORKFLOW.md` (traceable, public-domain translations, no known misattributions); never the same quote twice in a row
+- [ ] Treadmill loop per `frontend/src/assets/sisyphus/README.md`: figure fixed mid-slope, planet and shrubs rotating right to left, boulder's paper fill hiding shrubs, legs interpolated between the key frames in JS with `requestAnimationFrame`, planted foot at exactly ground speed (D-017)
+- [ ] Don't create `tools/make_frames.py`; the key frames are final (D-037)
+- [ ] Show rules: only if not ready within ~400 ms; once shown, at least ~2.5 s; tap to skip; static frame under `prefers-reduced-motion` (D-035)
+- [ ] `src/content/quotes.json`: 10–15 verified quotes following `docs/DESIGN_WORKFLOW.md` (traceable, public-domain translations, no known misattributions); never any of the last 3 quotes (D-035)
 
 **Done when:** a screen recording shows no foot-skate; the reduced-motion version is static; quote sources are listed in the file.
 
@@ -134,7 +134,7 @@ Backend (B) and frontend foundation (F) tracks can run in parallel; screens (S) 
 
 ### P1-13 · Login and Settings (minimal)
 - [ ] Login: one token field, composed from design-system components (not separately designed; screenshot for review)
-- [ ] Settings per `SCREENS.md` (Phase 1 subset): sync status and pending items, storage persistence status, export now, per-area gamification toggle, display name
+- [ ] Settings per `SCREENS.md` (Phase 1 subset): sync status and pending items, storage persistence status, theme (System / Light / Dark, stored on the device), per-area gamification toggle, display name (editable only while the laptop is reachable; D-030), "Export everything" (runs the laptop export; "Needs the laptop" offline; D-031)
 
 **Done when:** the session survives restarts; Settings screenshots reviewed.
 
@@ -143,13 +143,14 @@ Backend (B) and frontend foundation (F) tracks can run in parallel; screens (S) 
 - [ ] "Spark's sketch" (LLM proposal) is Phase 2: hide it, or show it greyed with "Needs the laptop" per SCREENS.md
 - [ ] Offer the starter check-in tracker on first run
 - [ ] Track overview (list of areas → trackers): not separately designed; compose from the design system and screenshot for review
-- [ ] Pin up to 6 trackers to Today
+- [ ] Cadence picker: daily, weekly (one weekday), chosen days, whenever (D-025)
 
 **Done when:** I can build my real structure on the phone, offline.
 
 ### P1-15 · Today
-- [ ] Per `SCREENS.md`: greeting with display name, day dial, tasks with "Still open", tracker panels (max 6 pinned, rest under "More trackers"), quick-log field
-- [ ] Companion note: per DESIGN_REVIEW C3 (template from computed stats, or hidden until Phase 2)
+- [ ] Per `SCREENS.md`: greeting with display name, day dial, tasks with "Still open", tracker panels (trackers due today in builder order, first 6 as panels, the rest and `whenever` trackers under "Log more"; D-026), quick-log field
+- [ ] Companion note: canned non-numeric lines from SCREENS §2.2, plus "Welcome back" after 3+ days away (D-034)
+- [ ] Day dial: ring and the "now" marker only; no sleep or duration arcs yet (D-033)
 - [ ] Undo instead of confirm on every completion and log
 - [ ] Backdating ("log for yesterday")
 
@@ -157,7 +158,8 @@ Backend (B) and frontend foundation (F) tracks can run in parallel; screens (S) 
 
 ### P1-16 · Quick capture sheet
 - [ ] Per `SCREENS.md`, Phase 1 types: thought, link, quick log, task. PDF shows "Coming in a later phase" (D-022)
-- [ ] Opens from every screen; desktop Cmd/Ctrl+N with plain "N" fallback, never while focus is in a text field (DESIGN_REVIEW C9)
+- [ ] Thought has an Idea / Note toggle (default Idea); the "links to ideas/topics" field is hidden until Phase 2 (D-032). A quick log attached to a tracker stores `payload.tracker_id` (D-028)
+- [ ] Opens from every screen; desktop Cmd/Ctrl+N with plain "N" fallback, never while focus is in a text field, the editor or the quick-log box (D-036)
 - [ ] Android share target pre-fills a link or text capture; works offline (stored via the outbox)
 - [ ] Drafts per `SCREENS.md`
 
