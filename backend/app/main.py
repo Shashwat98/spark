@@ -2,6 +2,7 @@
 
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import APIRouter, Depends, FastAPI, Request
 from fastapi.responses import JSONResponse
@@ -11,6 +12,7 @@ from app.auth import require_auth
 from app.config import get_settings
 from app.db import get_engine
 from app.export.schedule import start_scheduler
+from app.pwa import mount_pwa
 from app.services.errors import DomainError
 
 
@@ -33,7 +35,8 @@ async def _domain_error(_request: Request, exc: Exception) -> JSONResponse:
     return JSONResponse({"detail": exc.detail}, status_code=exc.status_code)
 
 
-def create_app() -> FastAPI:
+def create_app(pwa_dist: Path | None = None) -> FastAPI:
+    """The API; with `pwa_dist`, also the built app for every other path (D-057)."""
     dev = get_settings().app_env == "dev"
     app = FastAPI(
         title="Spark",
@@ -61,6 +64,8 @@ def create_app() -> FastAPI:
     api.include_router(settings.router)
     api.include_router(export.router)
     app.include_router(api)
+    if pwa_dist is not None:
+        mount_pwa(app, pwa_dist)  # last, so the API's routes win
     return app
 
 
