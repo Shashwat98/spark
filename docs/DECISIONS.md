@@ -137,4 +137,7 @@ Appears only after ~400 ms of waiting; once shown it holds ~2.5 s so it doesn't 
 - Mockups are exported to `design/mockups/` on request when a screen needs a visual comparison.
 - Dependencies approved beyond the original stack: python-dateutil, APScheduler, `@fontsource-variable/fraunces`, `@fontsource-variable/commissioner`, openapi-typescript, uuidv7.
 
+**D-038 — REST endpoints live under `/api`** · 2026-10-22 · accepted
+In production FastAPI serves both the PWA and the API, so app routes like `/tasks` would collide with API routes. Every REST endpoint is under `/api/*` (e.g. `/api/auth/login`, `/api/sync/push`). `GET /health` stays at the root, and so does the PWA share-target action (`/share-target`), which the service worker handles. In dev, Vite proxies `/api` and `/health` to the API.
+
 Open design questions (memory confidence, companion note in Phase 1, recurring tasks in "Still open", and others) are tracked in `DESIGN_REVIEW.md` until answered; record the answers here as new entries.
