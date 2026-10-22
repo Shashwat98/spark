@@ -54,8 +54,8 @@ Backend (B) and frontend foundation (F) tracks can run in parallel; screens (S) 
 **Done when:** migrations apply on an empty DB and downgrade cleanly; a test proves `server_seq` increases on insert and update.
 
 ### P1-03 · Single-user auth
-- [ ] `SPARK_API_TOKEN` in `.env`; `POST /api/auth/login` sets an HTTP-only, Secure, SameSite=Strict session cookie
-- [ ] All API routes live under `/api` (D-038); all routes except `/health` and `/api/auth/login` require the session or `Authorization: Bearer`
+- [x] `SPARK_API_TOKEN` in `.env`; `POST /api/auth/login` sets an HTTP-only, Secure, SameSite=Strict session cookie
+- [x] All API routes live under `/api` (D-038); all routes except `/health` and `/api/auth/login` require the session or `Authorization: Bearer`
 
 **Done when:** unauthenticated requests get 401.
 

@@ -9,6 +9,7 @@ import asyncio
 import os
 from collections.abc import AsyncIterator
 from pathlib import Path
+from typing import Any
 
 import pytest
 from alembic import command
@@ -23,6 +24,12 @@ from app.db import get_engine, get_sessionmaker
 from app.main import create_app
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
+
+# Tests use their own token, whatever .env says. Importing app.main above already read
+# the settings once, so drop that cached copy.
+TEST_TOKEN = "test-token-" + "x" * 40
+os.environ["SPARK_API_TOKEN"] = TEST_TOKEN
+get_settings.cache_clear()
 
 
 async def run_alembic(fn: str, revision: str) -> None:
@@ -81,7 +88,20 @@ def app() -> FastAPI:
     return create_app()
 
 
+def _client(app: FastAPI, **kwargs: Any) -> AsyncClient:
+    # https, because httpx (like browsers) won't send a Secure cookie over plain http.
+    return AsyncClient(transport=ASGITransport(app=app), base_url="https://test", **kwargs)
+
+
 @pytest.fixture
 async def client(app: FastAPI) -> AsyncIterator[AsyncClient]:
-    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
+    """An unauthenticated client."""
+    async with _client(app) as c:
+        yield c
+
+
+@pytest.fixture
+async def auth_client(app: FastAPI) -> AsyncIterator[AsyncClient]:
+    """A client that sends the API token as a bearer token."""
+    async with _client(app, headers={"Authorization": f"Bearer {TEST_TOKEN}"}) as c:
         yield c

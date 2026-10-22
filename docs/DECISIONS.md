@@ -140,4 +140,11 @@ Appears only after ~400 ms of waiting; once shown it holds ~2.5 s so it doesn't 
 **D-038 — REST endpoints live under `/api`** · 2026-10-22 · accepted
 In production FastAPI serves both the PWA and the API, so app routes like `/tasks` would collide with API routes. Every REST endpoint is under `/api/*` (e.g. `/api/auth/login`, `/api/sync/push`). `GET /health` stays at the root, and so does the PWA share-target action (`/share-target`), which the service worker handles. In dev, Vite proxies `/api` and `/health` to the API.
 
+**D-039 — Single-user auth: stateless signed session cookie** · 2026-10-22 · accepted
+- `POST /api/auth/login` exchanges `SPARK_API_TOKEN` for a cookie (`spark_session`; HTTP-only, Secure, SameSite=Strict, path `/`). Every other route except `/health` needs that cookie or `Authorization: Bearer <token>`.
+- The cookie holds its issue time plus an HMAC keyed from the token, so there's no session table, sessions survive API restarts, and rotating the token signs every device out.
+- Lifetime 400 days (Chrome's cap), so the phone stays signed in; logging in again renews it.
+- The token must be at least 32 characters. The API refuses to start without one; alembic and scripts don't need it.
+- Interactive API docs (`/docs`, `/openapi.json`) exist only when `APP_ENV=dev`.
+
 Open design questions (memory confidence, companion note in Phase 1, recurring tasks in "Still open", and others) are tracked in `DESIGN_REVIEW.md` until answered; record the answers here as new entries.
