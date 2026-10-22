@@ -34,6 +34,12 @@ export function getThemeChoice(): ThemeChoice {
 export function applyTheme(choice: ThemeChoice = getThemeChoice()): Theme {
   const theme = resolveTheme(choice, darkQuery()?.matches ?? false);
   document.documentElement.dataset.theme = theme;
+  // The phone's status bar follows the app's paper, including a theme chosen in Settings
+  // that differs from the system's (index.html's two meta tags only know the system).
+  const paper = getComputedStyle(document.documentElement).getPropertyValue("--paper").trim();
+  if (paper) {
+    document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => meta.setAttribute("content", paper));
+  }
   return theme;
 }
 

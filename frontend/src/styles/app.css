@@ -133,3 +133,14 @@
 .loader {
   animation: fade var(--dur-calm) var(--ease);
 }
+
+/* Touch (web-design-guidelines audit, P1-19): no double-tap zoom delay on controls, and a
+   quiet ink-tinted tap highlight instead of the browser's default blue. */
+@layer base {
+  a, button, input, label, select, textarea, [role="button"], [role="switch"] {
+    touch-action: manipulation;
+  }
+  html {
+    -webkit-tap-highlight-color: color-mix(in srgb, var(--ink) 12%, transparent);
+  }
+}
