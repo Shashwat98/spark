@@ -1,0 +1,241 @@
+# Data Model
+
+All data lives in one Postgres 16 database with pgvector. Every module reads and writes these tables; modules never call each other directly.
+
+This file is the reference. Alembic migrations are the source of truth for the actual schema; **update this file in the same change as any migration.**
+
+---
+
+## Conventions
+
+**Syncable tables** (anything the phone can create or edit offline) all carry the same columns:
+
+| Column | Type | Notes |
+| --- | --- | --- |
+| `id` | `uuid` | **Generated on the client** (UUIDv7 preferred for time ordering). Never server-generated for syncable rows. |
+| `created_at` | `timestamptz` | Client time of creation. |
+| `updated_at` | `timestamptz` | Client time of last edit. Used for last-write-wins. |
+| `deleted_at` | `timestamptz null` | Tombstone. Rows are never hard-deleted while sync exists. |
+| `server_seq` | `bigint` | Assigned by the server on every insert/update from a single global sequence. The pull cursor. |
+| `origin_device` | `text` | `web`, `phone`, or a device id. For debugging sync. |
+
+Syncable tables: `areas`, `trackers`, `metrics`, `tasks`, `events`, `nodes`, `edges`, `companion_facts`, `attachments` (Phase 2).
+Server-only tables (never synced, phone never writes): `chunks`, `jobs`, `radar_queries`, `sync_conflicts`, `settings`.
+
+**Enums** are Postgres enums or `text` with a check constraint; prefer `text + check` so adding values is a cheap migration.
+
+---
+
+## Tracking
+
+```sql
+areas (
+  id uuid pk, name text not null, colour text, icon text,
+  gamified boolean not null default true,
+  sort_order int, archived_at timestamptz null,
+  -- syncable columns
+)
+
+trackers (
+  id uuid pk, area_id uuid not null references areas,
+  name text not null, description text,
+  cadence text not null default 'daily' check (cadence in ('daily','weekly','whenever')),
+  pinned_to_today boolean not null default false,   -- at most 6 pinned (design decision; enforced in the service)
+  sort_order int, archived_at timestamptz null,
+  -- syncable columns
+)
+
+metrics (
+  id uuid pk, tracker_id uuid not null references trackers,
+  name text not null,
+  type text not null check (type in ('boolean','number','scale','duration','choice','text')),
+  unit text,                    -- for number: 'km', 'pages', 'g' ...
+  options jsonb,                -- for choice: ["rice","roti","none"]; for scale: {"labels": {"1": "drained", "5": "great"}} (scale is always 1–5, drawn as moon phases; D-021)
+  target jsonb,                 -- optional: {"value": 30, "per": "day", "direction": "at_least"}
+  version int not null default 1,
+  supersedes uuid null references metrics,   -- set when a type change creates a new version
+  sort_order int, archived_at timestamptz null,
+  -- syncable columns
+)
+```
+
+Rules:
+- A metric's `type` is **immutable**. Changing type = archive the old metric, create a new one with `supersedes` pointing at it and `version + 1`. Charts follow the `supersedes` chain.
+- Renaming, re-unit-ing (with a note), reordering and archiving are ordinary edits.
+
+## Events (the time series)
+
+```sql
+events (
+  id uuid pk,
+  ts timestamptz not null,               -- when it happened (user can backdate)
+  kind text not null check (kind in (
+    'metric_log','quick_log','task_done','task_skipped',
+    'journal_saved','plan_committed','plan_adjusted',
+    'suggestion_kept','suggestion_dismissed','review_completed',
+    'distill_requested')),             -- "do this when the laptop is back" actions are events (D-023)
+  metric_id uuid null references metrics,
+  node_id uuid null references nodes,
+  task_id uuid null references tasks,
+  value_num double precision null,       -- boolean (0/1), number, scale, duration (seconds)
+  value_text text null,                  -- choice, text, quick_log raw text
+  payload jsonb not null default '{}',   -- anything else; e.g. quick_log mapping result
+  -- syncable columns
+)
+create index on events (metric_id, ts);
+create index on events (kind, ts);
+```
+
+Rules:
+- Events are **append-only** in normal use. Correcting a log is an edit (LWW) and is rare; deleting is a tombstone.
+- `quick_log` events store the raw text immediately. The LLM mapping (Phase 2) writes proposed `metric_log` events with `payload.source_quick_log = <id>` and `payload.status = 'proposed'` until confirmed.
+
+## Tasks
+
+```sql
+tasks (
+  id uuid pk, title text not null, notes text,
+  area_id uuid null references areas,
+  goal_id uuid null references nodes,      -- node of type 'goal'
+  due_date date null,
+  rrule text null,                         -- RFC 5545 recurrence, e.g. 'FREQ=WEEKLY;BYDAY=MO,WE,FR'
+  est_minutes int null,
+  status text not null default 'open' check (status in ('open','done','archived')),
+  -- syncable columns
+)
+```
+
+Recurring tasks don't spawn rows per occurrence; completion of an occurrence is a `task_done` event with `payload.occurrence_date`.
+
+> Note: the product spec says "tasks are nodes". In practice tasks get their own table for clean due-date and recurrence queries. A task becomes visible in the graph through its `goal_id`/`area_id`, not as a node.
+
+## Knowledge graph
+
+```sql
+nodes (
+  id uuid pk,
+  type text not null check (type in (
+    'note','source','idea','topic','person',
+    'goal','milestone','target',
+    'journal_entry','review')),
+  title text not null,
+  body text,                               -- markdown
+  metadata jsonb not null default '{}',    -- type-specific; see below
+  area_id uuid null references areas,
+  private boolean not null default false,  -- journal entries default true
+  source_url text null,
+  status text not null default 'active' check (status in ('active','suggested','archived')),
+  -- syncable columns
+)
+
+edges (
+  id uuid pk,
+  src uuid not null references nodes, dst uuid not null references nodes,
+  type text not null check (type in (
+    'relates_to','derived_from','supports_goal','part_of','mentions','contradicts','extends')),
+  status text not null default 'manual' check (status in ('manual','suggested','kept','dismissed')),
+  reason text,                             -- the LLM's one-line why, for suggestions
+  score real,                              -- similarity / judge score
+  expires_at timestamptz null,             -- suggested edges fade after 30 days if untouched
+  -- syncable columns
+)
+create unique index on edges (src, dst, type) where deleted_at is null;
+```
+
+`nodes.metadata` by type (validated by Pydantic, not the DB):
+
+All nodes: `processed` (bool). Thought and link captures made in Phase 1 are stored with `processed = false`; Phase 2 processes them (D-022).
+
+| type | metadata keys |
+| --- | --- |
+| source | `kind` (web/pdf/paper/video), `authors`, `published_at`, `arxiv_id`, `doi`, `s2_id`, `abstract` |
+| idea | `domain_tags` (e.g. ["propulsion","plasma"]) |
+| goal | `outcome`, `why`, `timeframe`, `weekly_minutes`, `plan_version` |
+| milestone / target | `goal_id`, `period_start`, `period_end`, `est_minutes` |
+| journal_entry | `mode` (free/guided/chat), `prompt`, `chat_transcript_ref` |
+| review | `period` (week/month), `period_start`, `stats_snapshot` |
+
+## Attachments (Phase 2)
+
+```sql
+attachments (
+  id uuid pk,
+  node_id uuid not null references nodes,
+  filename text not null, mime_type text not null,
+  size_bytes bigint not null check (size_bytes <= 52428800),   -- 50 MB limit (design decision)
+  sha256 text not null,                     -- de-duplication and integrity
+  storage_path text,                        -- on the laptop under DATA_DIR; null until uploaded
+  -- syncable columns (metadata syncs; the file uploads separately after the row)
+)
+```
+
+On the phone, an offline PDF capture keeps the file in IndexedDB until it uploads. Files never live in Postgres.
+
+## Chunks and embeddings (server-only)
+
+```sql
+chunks (
+  id uuid pk default gen_random_uuid(),
+  node_id uuid not null references nodes on delete cascade,
+  kind text not null check (kind in ('content','summary','research_form')),
+  seq int not null,
+  text text not null,
+  locator jsonb,                           -- {"page": 4} or {"heading_path": ["Methods","Setup"]}
+  token_count int,
+  embedding vector(<EMBED_DIM>),           -- dimension fixed by the chosen embedding model
+  embedding_model text not null,
+  created_at timestamptz not null default now()
+)
+create index on chunks using hnsw (embedding vector_cosine_ops);
+create index on chunks using gin (to_tsvector('english', text));
+```
+
+- `research_form` chunks hold the LLM's rewrite of an idea into research language; the research radar and idea↔paper linking match against these.
+- Changing the embedding model means re-embedding everything; `embedding_model` makes a mixed state detectable.
+
+## Companion memory
+
+```sql
+companion_facts (
+  id uuid pk,
+  text text not null,                       -- "Practises guitar more on weekends"
+  category text,                            -- rhythm / helps / derails / preference
+  source_node_id uuid null references nodes, -- usually the review it came from
+  status text not null default 'proposed' check (status in ('proposed','confirmed','retired')),
+  -- syncable columns
+)
+```
+
+Only `confirmed` facts are injected into LLM context. (The design suggested letting unconfirmed facts influence suggestions lightly; that is open in `DESIGN_REVIEW.md` C4. Until decided, confirmed-only holds.)
+
+## Jobs, radar, sync (server-only)
+
+```sql
+jobs (
+  id uuid pk default gen_random_uuid(),
+  kind text not null,          -- embed, chunk_summarise, research_form, link_suggest, map_quick_log,
+                               -- distill_journal, propose_trackers, plan_goal, radar_fetch, radar_match, review_narrate
+  priority int not null default 100,        -- lower = sooner; interactive work uses 10
+  status text not null default 'queued' check (status in ('queued','running','done','failed','parked')),
+  input jsonb not null, output jsonb,
+  attempts int not null default 0, error text,
+  prompt_name text, prompt_version text, model text,
+  created_at timestamptz not null default now(), started_at timestamptz, finished_at timestamptz
+)
+
+radar_queries (
+  id uuid pk default gen_random_uuid(),
+  idea_node_id uuid not null references nodes,
+  query text not null,                       -- derived from the idea's research form
+  sources text[] not null default '{arxiv,semantic_scholar}',
+  last_run_at timestamptz, active boolean not null default true
+)
+
+sync_conflicts (
+  id bigserial pk, table_name text, row_id uuid,
+  kept jsonb, discarded jsonb, resolved_by text default 'lww',
+  created_at timestamptz not null default now()
+)
+
+settings (key text pk, value jsonb not null)   -- display_name ("Shash"), embedding model, export dir, journal_always_dark, feature flags
+```

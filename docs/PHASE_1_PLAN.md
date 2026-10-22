@@ -1,0 +1,191 @@
+# Phase 1 Plan — Core, tracker and design foundation
+
+Goal: a tracker I use every day, on laptop and phone, that works offline, needs no LLM, and already looks and feels like the final app (Direction D · Small Planet).
+
+Work through tickets **in dependency order**, one per Claude Code session where possible. Each ticket lists what "done" means. Tick the box when its acceptance criteria pass, tests are green and (for UI tickets) screenshots have been checked.
+
+**UI sources of truth:** `SCREENS.md` and `design-system.md` > `DESIGN.md` > mockups > guessing (never; ask). Open questions marked **Phase 1** in `docs/DESIGN_REVIEW.md` must be answered before the ticket that needs them.
+
+---
+
+## Build order
+
+Backend (B) and frontend foundation (F) tracks can run in parallel; screens (S) need both.
+
+| # | Ticket | Track | Needs |
+| --- | --- | --- | --- |
+| P1-01 | Monorepo skeleton and tooling | — | — |
+| P1-02 | Database, migrations, syncable mixin | B | 01 |
+| P1-03 | Single-user auth | B | 02 |
+| P1-04 | Tracking structure API | B | 03 |
+| P1-05 | Events API | B | 04 |
+| P1-06 | Tasks API | B | 03 |
+| P1-07 | Nodes API (unprocessed captures) | B | 03 |
+| P1-08 | Sync endpoints | B | 04, 05, 06, 07 |
+| P1-09 | Design tokens, fonts, papyrus texture | F | 01 |
+| P1-10 | App shell, primitives, connection states | F | 09 |
+| P1-11 | Sisyphus loader and quotes | F | 10 |
+| P1-12 | Offline store and sync engine | F | 08, 10 |
+| P1-13 | Login and Settings (minimal) | S | 03, 10 |
+| P1-14 | Tracker builder and Track overview | S | 12 |
+| P1-15 | Today | S | 12, 14 |
+| P1-16 | Quick capture sheet | S | 12, 15 |
+| P1-17 | Metric history | S | 12, 14 |
+| P1-18 | Export and backup | B | 05, 06, 07 |
+| P1-19 | Phone setup, offline test, screenshot pass, audit | — | all |
+
+---
+
+### P1-01 · Monorepo skeleton and tooling
+- [ ] `backend/` with uv, FastAPI, SQLAlchemy 2 (async, asyncpg), Alembic, pydantic-settings, ruff, mypy, pytest
+- [ ] `frontend/` with pnpm, Vite, React, TypeScript, **Tailwind v4**, ESLint, Vitest, vite-plugin-pwa. Keep the existing `frontend/src/sisyphus/` folder intact.
+- [ ] `GET /health` returns `{status: "ok", db: "ok"|"down"}`
+- [ ] Root `Makefile` with `dev`, `test`, `lint`, `migrate`
+- [ ] GitHub Actions: backend lint + tests, frontend lint + tests
+
+**Done when:** `make dev` starts API and Vite; `make test` passes locally and in CI.
+
+### P1-02 · Database, migrations, syncable mixin
+- [ ] `docker compose up -d db`; `.env` wired via pydantic-settings
+- [ ] Syncable mixin: `id` (client UUID), `created_at`, `updated_at`, `deleted_at`, `server_seq`, `origin_device`
+- [ ] Global sequence for `server_seq`, set on every insert/update
+- [ ] Migration: `areas`, `trackers`, `metrics`, `events`, `tasks`, `nodes`, `edges`, `sync_conflicts`, `settings` per `DATA_MODEL.md`. Seed `settings.display_name = "Shash"`.
+
+**Done when:** migrations apply on an empty DB and downgrade cleanly; a test proves `server_seq` increases on insert and update.
+
+### P1-03 · Single-user auth
+- [ ] `SPARK_API_TOKEN` in `.env`; `POST /auth/login` sets an HTTP-only, Secure, SameSite=Strict session cookie
+- [ ] All routes except `/health` and `/auth/login` require the session or `Authorization: Bearer`
+
+**Done when:** unauthenticated requests get 401.
+
+### P1-04 · Tracking structure API
+- [ ] CRUD for areas and trackers; PATCH-only for metrics (no DELETE route)
+- [ ] Metric `type` immutable: PATCH that changes type → 409 with a hint to version
+- [ ] `POST /metrics/{id}/new-version` archives the old metric, creates a new one with `supersedes` + `version + 1`
+- [ ] Per-type validation of `options`/`target`; **scale is fixed at 1–5** with optional labels (D-021)
+- [ ] Trackers carry a `pinned_to_today` flag (max 6 pinned; see DESIGN_REVIEW A, "Max 6 tracker panels")
+
+**Done when:** tests cover create, rename, archive, version chain, type-change rejection and the pin limit.
+
+### P1-05 · Events API
+- [ ] `POST /events` validates values against the metric's type (boolean 0/1, scale 1–5, duration in seconds, choice in options)
+- [ ] `kind='quick_log'` accepts raw text with no metric
+- [ ] `GET /events?metric_id&from&to` and `GET /events?kind=quick_log`
+
+**Done when:** invalid values are rejected with clear messages; backdated logs work.
+
+### P1-06 · Tasks API
+- [ ] CRUD; optional `area_id`, `due_date`, `rrule` (validated with `dateutil.rrule`)
+- [ ] `POST /tasks/{id}/complete` writes a `task_done` event (with `occurrence_date` for recurring tasks)
+- [ ] `GET /tasks/today?date=` returns today's tasks plus **"Still open"**: earlier unfinished one-off tasks. Recurring tasks don't carry over unless DESIGN_REVIEW C10 says otherwise.
+
+**Done when:** a Mon/Wed/Fri task appears on those days only; completing one occurrence doesn't complete the others; an undone one-off task from Monday shows under "Still open" on Wednesday.
+
+### P1-07 · Nodes API (unprocessed captures)
+- [ ] CRUD for nodes of type `note`, `idea`, `source` (link) with `metadata.processed = false` (D-022)
+- [ ] URL captures store the URL and any shared title/text; no fetching yet
+
+**Done when:** a thought and a link can be created, edited and tombstoned; nothing tries to process them.
+
+### P1-08 · Sync endpoints
+- [ ] `POST /sync/push`: batch upsert, LWW on `updated_at`, losers logged to `sync_conflicts`, tombstones honoured, idempotent
+- [ ] `GET /sync/pull?cursor=`: rows from all syncable tables with `server_seq > cursor`, paged, new cursor returned
+- [ ] Future-timestamp clamp (> 24 h ahead) with a log entry
+
+**Done when:** tests prove: duplicate push is a no-op; older edit loses and is logged; tombstone propagates; pull pages are complete and ordered.
+
+### P1-09 · Design tokens, fonts, papyrus texture
+- [ ] Fix the loader path in `design-system.md` (`sisyphus/` → `frontend/src/sisyphus/`)
+- [ ] CSS variables (light + dark) and the Tailwind v4 theme exactly as in `design-system.md`; no colours outside the tokens; no red, green or orange anywhere
+- [ ] Self-hosted Fraunces and Commissioner (woff2, subset to the needed weights and axes, `font-display: swap`), precached by the service worker
+- [ ] Papyrus texture per `design-system.md`, mounted once as a fixed layer (or pre-rendered per-theme WebP tiles). Measure scroll performance on a mid-range Android phone and pick the cheaper option if it drops frames
+- [ ] Contrast check of `ink-muted` and `line-strong` on the textured paper in both themes (≥ 4.5:1 text, ≥ 3:1 controls); adjust and record any change in `design-system.md`
+- [ ] A dev-only `/styleguide` route showing tokens, type scale and primitives
+
+**Done when:** `/styleguide` matches `design-system.md` in screenshots at 360×800 and 1280×800, light and dark, and the contrast numbers are written down.
+
+### P1-10 · App shell, primitives, connection states
+- [ ] PWA manifest: name, icons, `display: standalone`, `background_color` = the loader's paper colour, share target declared (handled in P1-16)
+- [ ] Service worker precaches the shell and fonts; the app opens offline after first visit
+- [ ] Shell and navigation per `SCREENS.md` §0; Brain, Journal, Goals and Review tabs show a calm "Coming in a later phase" state built from the design system
+- [ ] Core primitives per `design-system.md` component anatomy (buttons, chips with `line-strong`, panels, sheets, list rows, moon-phase scale input, Undo toast)
+- [ ] Connection status per `SCREENS.md` §0: synced · laptop offline (capture works; AI actions greyed with "Needs the laptop") · AI working (non-blocking). Phase 1 never shows "AI working" for real, but the component exists
+- [ ] Dev state switch `?state=empty|offline|ai-working|error` on every screen
+- [ ] `navigator.storage.persist()` requested on first launch
+
+**Done when:** installed on Android from the Tailscale URL, the shell opens in airplane mode, and every primitive and connection state has a screenshot.
+
+### P1-11 · Sisyphus loader and quotes
+- [ ] Treadmill loop per `frontend/src/sisyphus/README.md`: figure fixed mid-slope, planet and shrubs rotating right to left, boulder's paper fill hiding shrubs, legs interpolated between the key frames in JS with `requestAnimationFrame`, planted foot at exactly ground speed (D-017)
+- [ ] Don't create `tools/make_frames.py`; use the key frames as given (DESIGN_REVIEW C)
+- [ ] Show rules: only if not ready within ~400 ms; once shown, at least ~2.5 s; tap to skip; static frame under `prefers-reduced-motion`
+- [ ] `src/content/quotes.json`: 10–15 verified quotes following `docs/DESIGN_WORKFLOW.md` (traceable, public-domain translations, no known misattributions); never the same quote twice in a row
+
+**Done when:** a screen recording shows no foot-skate; the reduced-motion version is static; quote sources are listed in the file.
+
+### P1-12 · Offline store and sync engine
+- [ ] Dexie schema mirroring syncable tables + `outbox` + `meta`
+- [ ] All writes go through a repository layer: write row + outbox entry in one transaction; UUIDv7 ids
+- [ ] Sync loop: push → pull, on open / online / every 60 s / manual; exponential backoff when unreachable
+- [ ] Feeds the connection status component (pending count)
+
+**Done when:** Vitest covers outbox, cursor handling and client-side LWW; manual test: log 10 things in airplane mode, reconnect, all 10 appear on the laptop exactly once.
+
+### P1-13 · Login and Settings (minimal)
+- [ ] Login: one token field, composed from design-system components (not separately designed; screenshot for review)
+- [ ] Settings per `SCREENS.md` (Phase 1 subset): sync status and pending items, storage persistence status, export now, per-area gamification toggle, display name
+
+**Done when:** the session survives restarts; Settings screenshots reviewed.
+
+### P1-14 · Tracker builder and Track overview
+- [ ] Tracker builder per `SCREENS.md`: first-run empty state; create/edit/reorder/archive areas, trackers, metrics; per-type metric editor; "Change type" explains versioning in one sentence
+- [ ] "Spark's sketch" (LLM proposal) is Phase 2: hide it, or show it greyed with "Needs the laptop" per SCREENS.md
+- [ ] Offer the starter check-in tracker on first run
+- [ ] Track overview (list of areas → trackers): not separately designed; compose from the design system and screenshot for review
+- [ ] Pin up to 6 trackers to Today
+
+**Done when:** I can build my real structure on the phone, offline.
+
+### P1-15 · Today
+- [ ] Per `SCREENS.md`: greeting with display name, day dial, tasks with "Still open", tracker panels (max 6 pinned, rest under "More trackers"), quick-log field
+- [ ] Companion note: per DESIGN_REVIEW C3 (template from computed stats, or hidden until Phase 2)
+- [ ] Undo instead of confirm on every completion and log
+- [ ] Backdating ("log for yesterday")
+
+**Done when:** a full day's logging takes under a minute in total; screenshots match the mockups in every state.
+
+### P1-16 · Quick capture sheet
+- [ ] Per `SCREENS.md`, Phase 1 types: thought, link, quick log, task. PDF shows "Coming in a later phase" (D-022)
+- [ ] Opens from every screen; desktop Cmd/Ctrl+N with plain "N" fallback, never while focus is in a text field (DESIGN_REVIEW C9)
+- [ ] Android share target pre-fills a link or text capture; works offline (stored via the outbox)
+- [ ] Drafts per `SCREENS.md`
+
+**Done when:** sharing a link from YouTube or Chrome on the phone in airplane mode lands as an unprocessed node on the laptop after reconnect.
+
+### P1-17 · Metric history
+- [ ] Per `SCREENS.md`: 30/90-day views, gaps instead of interpolation, table view, moon phases for scales
+- [ ] "Days this week" and "best run", never a reset counter
+- [ ] XP per area (understated): +10 per log, +20 per task; level = floor(sqrt(XP / 100)); hidden when the area's gamification is off
+
+**Done when:** numbers match a hand-checked SQL query for one metric.
+
+### P1-18 · Export and backup
+- [ ] `POST /export` and a nightly job (APScheduler in the API process)
+- [ ] Markdown per node and task, CSV per metric, JSON tracker structure, `pg_dump`, all to `EXPORT_DIR`
+
+**Done when:** a fresh DB restores from the dump and the CSVs open cleanly.
+
+### P1-19 · Phone setup, offline test, screenshot pass, audit
+- [ ] `docs/SETUP_PHONE.md`: Tailscale on the phone, `tailscale serve` on the laptop, install the PWA, verify persistent storage
+- [ ] Offline checklist: logging offline, reconnect, conflict (edit the same tracker name on both devices), tombstone, share-target capture offline
+- [ ] `playwright-cli` screenshot pass of every Phase 1 screen and state (360×800, 1280×800, light, dark)
+- [ ] `web-design-guidelines` audit of Phase 1 screens; fix what doesn't conflict with the design docs
+
+**Done when:** the checklist passes end to end and the audit's must-fix items are resolved.
+
+---
+
+## Phase 1 gate
+
+Logged on 14 of 14 days, some of it offline on the phone, with no lost or duplicated entries. Then write `PHASE_2_PLAN.md`.

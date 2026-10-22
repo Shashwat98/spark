@@ -1,0 +1,70 @@
+# Design Review: decisions to confirm and conflicts to resolve
+
+Folded in from the Claude Design handoff (Direction D · Small Planet). The three design docs in the repo root are the source of truth for the UI:
+
+1. `SCREENS.md` and `design-system.md` (behaviour and exact tokens)
+2. `DESIGN.md` (direction and rules)
+3. Claude Design canvas mockups (reference only; the specs win where they differ)
+4. Guessing: never. Ask instead.
+
+Tick each item once confirmed or changed. Items marked **Phase 1** block a Phase 1 ticket; the rest can wait until their phase starts.
+
+---
+
+## A. Defaults chosen in the design chat (marked "Decision" in SCREENS.md)
+
+- [ ] **Journal always dark** (setting, on by default). *No concern.* It overrides the system theme for the journal only.
+- [ ] **Think with me hidden while offline; Distill can be queued offline.** *Fine, with one implementation change:* see conflict C5.
+- [ ] **Tracker sketch shows inline progress** instead of the full loader. *No concern.* Matches the non-blocking AI rule.
+- [ ] **Max 6 tracker panels on Today.** **Phase 1.** Needs a rule for the 7th and beyond. Proposal: you pin up to 6 to Today; the rest are one tap away under "More trackers". Check whether SCREENS.md already defines this.
+- [ ] **50 MB PDF limit.** *Concern:* a large text PDF (hundreds of pages) means hundreds or thousands of chunks, so the summarise step can take hours on your GPU. That's acceptable since slow is fine, but large PDFs should run at the lowest queue priority, with progress visible ("Reading page 120 of 400"). Offline on the phone, a 50 MB file also sits in browser storage until sync.
+- [ ] **Max 12 labelled graph nodes.** *No concern.*
+- [ ] **No push notifications for research matches.** *No concern.* Matches the calm tone; matches surface on Brain and in the weekly review.
+- [ ] **Weekly review answers saved as a journal entry.** *Fine.* Stored as a `journal_entry` linked to the week's `review` node (which holds the stats). The answers are therefore private by default.
+- [ ] **Goal guide caps the companion at 6 questions.** *No concern.*
+- [ ] **Unconfirmed memories influence suggestions only lightly.** **Recommend changing.** See conflict C4.
+- [ ] **Retired memories never return unless restored.** *No concern.*
+- [ ] **A tapped monthly-report question opens a journal entry.** *No concern.*
+- [ ] **Finishing a goal shows a still drawing of the boulder on the summit** (the one exception to the treadmill). *No concern.* It's also the natural counterweight to a loader that never arrives.
+
+## B. Conflicts with earlier plans
+
+**C1 · Design priority ≠ build order.** The design's Priority 1 includes the Brain graph, but the roadmap builds the brain in Phase 2. Tracker builder and Metric history are design Priority 2, but Phase 1 needs them.
+→ **Resolution:** build order follows the roadmap phases; within each phase, build from the designs. See `PHASE_1_PLAN.md` and the screen-to-phase table in `ROADMAP.md`.
+
+**C2 · Quick capture in Phase 1 needs nodes earlier.** Capturing a thought or link offline means writing `nodes` from the phone in Phase 1. Processing (chunking, embedding, linking) waits for Phase 2.
+→ **Resolution:** Phase 1 stores thought and link captures as unprocessed nodes (`metadata.processed = false`). The upside is that no idea is lost while Phase 1 runs. **PDF capture waits for Phase 2**, because file storage doesn't exist yet (added to `DATA_MODEL.md` as `attachments`).
+
+**C3 · Today's companion note in Phase 1, with no LLM.** **Phase 1.** Today shows a companion note, but Phase 1 has no LLM.
+→ **Proposal:** in Phase 1, the note comes from simple templates over computed stats ("3 days of guitar this week."); the LLM writes it from Phase 2. Alternative: hide the note until Phase 2. Pick one.
+
+**C4 · Unconfirmed memories vs the confirmed-only rule.** The architecture says only confirmed companion facts reach the LLM. The design default lets unconfirmed ones influence suggestions lightly.
+→ **Recommendation: keep confirmed-only.** Unconfirmed facts are the model's own guesses about you. Letting them steer suggestions creates a loop where the model's guesses shape what you see, which then looks like evidence for the guesses. If you want some effect, the narrowest safe version is: unconfirmed facts may reorder suggestions but are never stated in conversation or reports. Decide which.
+
+**C5 · Queuing Distill offline vs server-only jobs.** The job queue lives only on the laptop; the phone syncs table rows, not jobs.
+→ **Resolution:** a queued Distill is a synced event (`kind = 'distill_requested'`); when it arrives, the server enqueues the job. Same pattern for any "do this when the laptop is back" action.
+
+**C6 · Scale metrics vs moon phases.** **Phase 1.** The data model allowed scales with any min/max; the design draws scales as five moon phases.
+→ **Resolution:** the scale type is fixed at 1–5 (which the product spec already said), with optional labels. Anything else uses the number type. `DATA_MODEL.md` updated.
+
+**C7 · The loader concept changed.** The brief described push up, pause, walk down; the design is a treadmill where he never arrives. This was your confirmed choice, so the brief's version is superseded (recorded in `DECISIONS.md`). The summit drawing on goal completion keeps a moment of arrival in the app.
+
+**C8 · Loader animation technique.** `DESIGN_WORKFLOW.md` suggested animating the SVG path with CSS; the design spec says to interpolate the leg keyframes in JS with `requestAnimationFrame` because CSS path animation is unreliable in Safari.
+→ **Resolution:** the design spec wins (it also keeps iOS open later). `DESIGN_WORKFLOW.md` updated.
+
+**C9 · The plain "N" shortcut.** **Phase 1.** As a fallback for Cmd/Ctrl+N, plain "N" must fire only when focus isn't in a text field, the editor or the quick-log box. Otherwise typing "n" opens capture. Confirm that's the intended behaviour.
+
+**C10 · "Still open" and recurring tasks.** **Phase 1.** Earlier unfinished one-off tasks show under "Still open". If missed occurrences of recurring tasks also carried over, a Mon/Wed/Fri task missed for two weeks would show six times.
+→ **Proposal:** only one-off tasks carry into "Still open"; a recurring task simply appears on its next day. Confirm.
+
+**C11 · Greeting name.** "Shash" goes in a `display_name` setting (default "Shash") rather than hard-coded. Same behaviour, nothing to decide.
+
+## C. Gaps and next steps from the handoff
+
+- [ ] **`design-system.md` path fix:** loader files are referenced as `sisyphus/`; they live at `frontend/src/sisyphus/`. Claude Code fixes this in ticket P1-09.
+- [ ] **`tools/make_frames.py` is missing.** `frontend/src/sisyphus/README.md` refers to it. Either get it from Claude Design or treat the four key frames as final. Claude Code must not invent it.
+- [ ] **Not designed, needed in Phase 1:** login screen (one field), Track tab overview (list of areas and trackers), laptop/phone setup and first-run onboarding. **Proposal:** Claude Code composes these from `DESIGN.md` components, then you review screenshots. Or design them in Claude Design first.
+- [ ] **Not designed, needed later:** goals list (Phase 3), notification strategy (none planned), error and empty states beyond SCREENS.md.
+- [ ] **Desktop layouts:** only the Brain graph has one. Other screens follow the responsive rules in `DESIGN.md` §8. Review laptop screenshots for each Phase 1 screen.
+- [ ] **Optional:** export the mockups as screenshots into `design/mockups/` so Claude Code can compare against them. This is worth doing for the Priority 1 screens.
+- [ ] **Risks to test early (P1-09):** papyrus texture scroll performance on a mid-range Android phone; `ink-muted` contrast on textured paper (needs ≥ 4.5:1).

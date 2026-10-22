@@ -1,0 +1,255 @@
+# Technical Architecture
+
+Spark runs entirely on my laptop (API, database, LLM) and syncs with an offline-first PWA on my Android phone over Tailscale. Every module writes into one shared Postgres core; all LLM work goes through a single job queue so nothing user-facing ever waits on the model.
+
+Read with: `PRODUCT.md` (what and why), `DATA_MODEL.md` (tables), `DECISIONS.md` (why these choices).
+
+---
+
+## 1. Runtime topology
+
+```mermaid
+flowchart LR
+  subgraph Phone["Android phone (PWA)"]
+    UI1[React UI]
+    IDB[(IndexedDB<br/>outbox + read cache)]
+    UI1 <--> IDB
+  end
+
+  subgraph Laptop["Laptop"]
+    API[FastAPI app<br/>REST + sync + static PWA]
+    W[Worker<br/>job queue consumer]
+    PG[(Postgres 16<br/>+ pgvector)]
+    OL[Ollama<br/>LLM + embeddings]
+    SX[SearXNG<br/>Phase 4]
+    API <--> PG
+    W <--> PG
+    W --> OL
+    W --> SX
+  end
+
+  Browser[Laptop browser] <--> API
+  IDB <-- "Tailscale (HTTPS)\nsync when reachable" --> API
+  W -- "arXiv / Semantic Scholar\n(research radar)" --> Internet((Internet))
+```
+
+| Process | Runs as | Notes |
+| --- | --- | --- |
+| Postgres + pgvector | Docker (`docker compose up -d db`) | Bound to 127.0.0.1 only |
+| FastAPI app | `uvicorn` on the host | Serves the API and, in prod mode, the built PWA |
+| Worker | separate Python process | Consumes `jobs`; one LLM job at a time |
+| Ollama | native install on the host | Native for easier GPU access; OpenAI-compatible endpoint at `:11434/v1` |
+| SearXNG | Docker, `--profile search` | Phase 4 only |
+| Tailscale | host + phone | `tailscale serve` exposes the app over HTTPS on the tailnet only |
+
+**Why the PWA must be served over HTTPS:** service workers (offline mode) and persistent storage require a secure origin. `tailscale serve` provides a valid certificate for the laptop's tailnet name. On the laptop itself, `localhost` counts as secure.
+
+---
+
+## 2. Repository layout
+
+```
+spark/
+├── CLAUDE.md                 # instructions for Claude Code
+├── README.md
+├── docker-compose.yml
+├── .env.example
+├── docs/                     # product, architecture, data model, roadmap, decisions, plans
+├── prompts/                  # versioned LLM prompts (see §7)
+├── backend/
+│   ├── pyproject.toml        # managed with uv
+│   ├── alembic/              # migrations
+│   ├── app/
+│   │   ├── main.py           # FastAPI app factory, routers, static PWA mount
+│   │   ├── config.py         # pydantic-settings, reads .env
+│   │   ├── db.py             # engine, session, syncable mixin
+│   │   ├── auth.py           # single-user token / session
+│   │   ├── models/           # SQLAlchemy models, one file per table group
+│   │   ├── schemas/          # Pydantic API schemas
+│   │   ├── api/              # routers: tracking, events, tasks, nodes, edges, journal, goals, review, sync, search
+│   │   ├── services/         # domain logic (no FastAPI imports)
+│   │   ├── sync/             # push/pull, LWW, conflict logging
+│   │   ├── llm/              # client, router, prompt loader, structured output
+│   │   ├── ingest/           # extract, chunk, embed
+│   │   ├── radar/            # arXiv / Semantic Scholar clients, matching
+│   │   ├── stats/            # SQL aggregates for reviews and patterns
+│   │   ├── export/           # markdown + CSV exporter
+│   │   └── worker/           # job loop, handlers per job kind
+│   └── tests/
+└── frontend/
+    ├── package.json          # pnpm
+    ├── vite.config.ts        # vite-plugin-pwa
+    └── src/
+        ├── app/              # routing, layout, providers
+        ├── features/         # today, tracker, brain, journal, goals, review, settings
+        ├── components/       # shared UI
+        ├── lib/
+        │   ├── api.ts        # typed client (generated from OpenAPI)
+        │   ├── db.ts         # Dexie schema (mirror of syncable tables)
+        │   ├── sync.ts       # outbox, push/pull loop, connectivity
+        │   └── ids.ts        # UUIDv7
+        └── styles/           # design tokens from Claude Design
+```
+
+---
+
+## 3. Backend
+
+- **FastAPI + SQLAlchemy 2 (async) + Pydantic v2**, managed with `uv`. Alembic for migrations.
+- `services/` holds all domain logic so the same functions serve the API, the worker and tests.
+- The API generates an OpenAPI schema; the frontend client types are generated from it (`openapi-typescript`) so the two never drift.
+- **Auth:** single user. Phase 1: a long random bearer token from `.env`, exchanged for an HTTP-only session cookie on login. The app is only reachable on localhost and the tailnet, but auth stays on anyway.
+
+### API surface (by phase)
+
+| Area | Endpoints | Phase |
+| --- | --- | --- |
+| Tracking | `GET/POST/PATCH /areas`, `/trackers`, `/metrics` (no DELETE on metrics; archive instead) | 1 |
+| Events | `POST /events`, `GET /events?metric_id&from&to` | 1 |
+| Tasks | `GET/POST/PATCH /tasks`, `POST /tasks/{id}/complete` | 1 |
+| Sync | `POST /sync/push`, `GET /sync/pull?cursor=` | 1 |
+| Stats | `GET /stats/metric/{id}`, `GET /stats/area/{id}`, `GET /stats/today` | 1 |
+| Export | `POST /export` (also nightly) | 1 |
+| Nodes / edges | CRUD, `POST /edges/{id}/keep`, `/dismiss`, `GET /graph/local/{node_id}?hops=` | 2 |
+| Ingest | `POST /ingest/url`, `/ingest/file`, `/ingest/journal-import`, `POST /share-target` | 2 |
+| Search | `GET /search?q=&mode=hybrid`, `POST /chat/notes` | 2 |
+| Journal | `POST /journal/{id}/distill`, `POST /journal/{id}/chat` | 2 |
+| Radar | `GET /radar/matches`, `POST /radar/run` | 2 |
+| Jobs | `GET /jobs?status=`, `GET /llm/status` (is Ollama reachable, queue depth) | 2 |
+| Tracker setup | `POST /trackers/propose` (LLM) | 2 |
+| Goals | `POST /goals/clarify` (chat), `POST /goals/{id}/plan`, `POST /goals/{id}/commit`, `POST /goals/{id}/adjust` | 3 |
+| Review | `GET /review/week`, `POST /review/week`, `GET /review/month`, `/companion-facts` CRUD | 4 |
+
+---
+
+## 4. Offline sync protocol
+
+Goal: the phone works fully for capture while the laptop is off, and reconnecting never loses or duplicates data.
+
+**Client side (Dexie):**
+- Mirror tables for every syncable table, plus `outbox(id, table, row_id, op, row_json, queued_at)` and `meta(key, value)` holding `pull_cursor`.
+- Every local write = write the row + append to the outbox, in one Dexie transaction.
+- On startup the app calls `navigator.storage.persist()` so Android doesn't evict the outbox under storage pressure.
+
+**Push** — `POST /sync/push` with up to 500 outbox entries:
+- Server upserts each row by `id`. If the row exists and the incoming `updated_at` is older than the stored one, the stored row wins; the discarded version goes to `sync_conflicts`.
+- Tombstones (`deleted_at` set) are ordinary updates.
+- Idempotent: re-sending the same batch is harmless (same ids, same timestamps).
+- Response returns accepted ids; the client clears those from the outbox.
+
+**Pull** — `GET /sync/pull?cursor=N`:
+- Returns rows from all syncable tables with `server_seq > N`, ordered by `server_seq`, paged (1000 rows), plus the new cursor.
+- Client applies them with the same LWW rule (it may hold a newer unsynced local edit).
+
+**Loop:** push, then pull, then (server side) enqueue LLM jobs for rows that just arrived (`map_quick_log`, `embed`, `link_suggest`…). Triggered on app open, on `online` events, every 60 s while reachable, and from a manual "Sync now".
+
+**Read cache on the phone:** tracker structure, today's and this week's tasks, the last 30 days of events, recently opened nodes (bodies of up to ~200 most recent). Full-text and vector search are laptop-only.
+
+**Conflict policy:** row-level last-write-wins on client `updated_at`. With one user, conflicts are rare; all are logged. If they become a problem, move to per-field LWW (see `DECISIONS.md`).
+
+**Clock skew:** the server records receipt time too; if a client timestamp is more than 24 h in the future, the server clamps it and logs it.
+
+---
+
+## 5. Job queue and worker
+
+- Postgres-backed queue (`jobs` table, `SELECT … FOR UPDATE SKIP LOCKED`), or the `procrastinate` library. No Redis.
+- **One LLM job at a time** (modest GPU). Embedding jobs may batch.
+- **Priority:** interactive work (chat replies, tracker proposal, goal plan) = 10; post-sync mapping = 50; background extraction, radar = 100.
+- **Ollama reachability:** the worker checks `GET /api/tags` before claiming LLM jobs. If unreachable, it waits with backoff; jobs stay `queued`. `GET /llm/status` exposes this so the UI can grey out LLM features.
+- **Retries:** schema-validation failure → 1 retry with the validation error appended → `parked` with the error. Network/timeouts → up to 3 retries with backoff.
+- Interactive endpoints enqueue a job and stream or poll its result; they never call Ollama inline from the request handler.
+
+---
+
+## 6. Ingestion and chunking
+
+1. **Extract** — web: `trafilatura`; PDF: `pymupdf` (keeps page numbers); markdown/text: as is; journal import: parse dates from filename (`YYYY-MM-DD*`) or a leading heading, fall back to file mtime.
+2. **Chunk** — structure-aware splitter:
+   - Split by headings → paragraphs → sentences; never cut mid-sentence.
+   - Pack to a target of ~600 tokens (min 400, max 800), overlap ~12%.
+   - Record `locator` (page or heading path) and `seq`.
+   - Inputs under one chunk stay whole.
+   - Token counts from the embedding model's tokenizer if available, else a ~4 chars/token estimate.
+3. **Summarise** — map-reduce: summary per chunk (≤ 3 sentences), then a summary of summaries stored as a `summary` chunk and in `nodes.metadata.summary`.
+4. **Embed** — every `content`, `summary` and `research_form` chunk.
+5. **Link** — see §8.
+
+PDF caveat: scanned PDFs have no text layer. Detect (no extractable text) and park with "needs OCR" rather than silently storing nothing. OCR is out of scope until needed.
+
+---
+
+## 7. LLM layer
+
+```
+llm/
+  client.py      # one OpenAI-compatible client; base_url + model per task from config
+  router.py      # task -> (provider, model, allow_external) ; private content forces local
+  prompts.py     # loads prompts/<name>/v<N>.md with front-matter (model hints, schema name)
+  structured.py  # call -> JSON-schema constrained output -> Pydantic validation -> retry once
+```
+
+- **Default:** everything to Ollama. Switching one task to an API = change its route in config. `private=true` content can never route externally (enforced in `router.py`, with a test).
+- **Prompts are files** in `prompts/<task>/v<N>.md`. Every job records `prompt_name`, `prompt_version`, `model`. Never edit a released version in place; add `v<N+1>`.
+- **Structured output:** Ollama's `format` parameter with the Pydantic model's JSON schema.
+- **Context discipline:** small local models degrade with long prompts. Retrieval and map-reduce keep prompts short; confirmed `companion_facts` are injected (short) into conversational prompts.
+- **Model selection** is empirical: pick 2–3 instruction models that fit the GPU, run each task's eval set (≈30 real inputs), and keep the one with the best keep-rate at tolerable latency. Record results in `docs/evals/`.
+
+---
+
+## 8. Linking and the research radar
+
+The highest-value link is **my idea ↔ active research**. Everyday links matter less.
+
+**Research form.** For every `idea` node (and notes I mark as ideas), job `research_form` asks the LLM for: core claim or question, 5–15 technical terms, likely arXiv categories / subfields, and 2–3 search queries. Stored as a `research_form` chunk (embedded) plus `radar_queries` rows.
+
+**Link suggestions (any new node).**
+1. Embed the new node's chunks (and research form if it's an idea).
+2. Nearest neighbours by cosine similarity over `content` and `research_form` chunks, top 10 nodes, excluding existing edges.
+3. LLM judge (batched) returns for each candidate: related yes/no, edge type, one-line reason. Keep "yes" above threshold as `edges.status='suggested'`, `expires_at = now + 30d`.
+4. Weight idea↔source pairs higher than other pairs; it's fine to drop low-scoring everyday pairs entirely.
+
+**Radar (scheduled, e.g. nightly when the laptop is on).**
+1. For each active `radar_queries` row: query the arXiv API and Semantic Scholar for papers since `last_run_at`.
+2. De-duplicate by arXiv id / DOI. Store new papers as `source` nodes with `status='suggested'` (abstract in metadata). They stay out of the main graph until kept.
+3. Embed abstracts; match against `research_form` chunks; LLM judge as above.
+4. Surface in the Brain's "Research matches" feed and in the weekly review: "New paper relates to your idea X because …".
+5. Rate limits: respect arXiv's guidance (one request every ~3 s) and Semantic Scholar's limits; set a descriptive User-Agent with a contact email from `.env`.
+
+**Quality signal.** Keep vs dismiss per suggestion type, prompt version and model, shown on a small internal stats page. This is how prompts and thresholds get tuned.
+
+---
+
+## 9. Frontend
+
+- React + TypeScript + Vite; `vite-plugin-pwa` (Workbox) for the service worker and manifest; TanStack Query for server data when online; Dexie for the offline store; Tailwind with design tokens exported from Claude Design.
+- **Data flow:** UI reads from Dexie (always available) and writes to Dexie + outbox. The sync engine reconciles with the server. Laptop-only features (search, graph, chat, LLM actions) read from the API directly and show an "available when your laptop is on" state when unreachable.
+- **Share target:** the manifest declares `share_target` (POST to `/share-target`), so "Share → Spark" from any Android app creates a capture. Offline, the service worker stores it in the outbox.
+- **Graph:** Sigma.js + graphology (WebGL), local graph by default, Louvain clustering from graphology-communities.
+- **Editor:** TipTap or CodeMirror 6 with `[[wikilink]]` autocomplete against cached node titles.
+- **Connectivity indicator:** always visible, quiet: "Synced", "3 waiting to sync", "Laptop offline — capture still works".
+
+---
+
+## 10. Stats and reviews
+
+- All numbers are SQL (in `stats/`), never computed by the LLM.
+- Pattern candidates (Phase 4): rolling averages, week-over-week deltas, and pairwise relationships between daily metrics (Spearman correlation) only when there are ≥30 paired days; report direction and strength in words ("tends to", "noticeably"), not coefficients, with the data a tap away.
+- The LLM receives a compact JSON of computed findings + confirmed companion facts and writes the narrative. It never sees raw journal text unless the user includes it.
+
+---
+
+## 11. Export and backup
+
+- Nightly (and on demand): markdown per node (YAML front matter: id, type, dates, links as `[[title]]`), CSV per metric and for tasks, JSON for the tracker structure.
+- Written to `EXPORT_DIR` (outside the code repo). Optionally a separate **private** git repo for history.
+- `pg_dump` nightly to the same location. Restoring from `pg_dump` is the primary recovery path; the export is for portability.
+
+---
+
+## 12. Testing and quality
+
+- Backend: `pytest` with a real Postgres (docker) for integration tests. Must-have tests: sync idempotency and LWW, metric versioning rules, private-routing guard, chunker boundaries (no mid-sentence cuts, overlap, locators).
+- Frontend: `vitest` for the sync engine (outbox, cursor, conflict application) and offline behaviour.
+- LLM: eval sets per task in `backend/tests/evals/` (inputs + expected properties), run manually, results in `docs/evals/`.
+- CI (GitHub Actions): lint + type check + unit tests. No LLM calls in CI.

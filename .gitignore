@@ -1,0 +1,40 @@
+# Secrets and personal data
+.env
+.env.*
+!.env.example
+*.dump
+*.sql.gz
+/export/
+/exports/
+/data/
+/journal-import/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+.coverage
+htmlcov/
+
+# Node
+node_modules/
+dist/
+dev-dist/
+.vite/
+coverage/
+*.tsbuildinfo
+
+# Editors / OS
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# Claude Code local settings
+.claude/settings.local.json

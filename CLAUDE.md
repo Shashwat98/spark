@@ -1,0 +1,89 @@
+# CLAUDE.md
+
+Guidance for Claude Code working in this repository.
+
+## What this is
+
+**Spark** is a single-user, local-first AI companion for self-improvement: a second brain (knowledge graph linking my ideas to active research), a user-defined tracker, a journal, a goal guide, and a review layer, all on one shared Postgres core. The laptop runs everything (FastAPI, Postgres, Ollama); the Android phone runs an offline-first PWA that syncs over Tailscale.
+
+Before non-trivial work, read in this order:
+1. `docs/PRODUCT.md` — what and why
+2. `docs/ARCHITECTURE.md` — how
+3. `docs/DATA_MODEL.md` — tables and rules
+4. `docs/DECISIONS.md` — settled choices; don't relitigate without saying so
+5. `docs/ROADMAP.md` and the current `docs/PHASE_<N>_PLAN.md` — what to build next
+6. For any UI work: `SCREENS.md`, `design-system.md`, `DESIGN.md` (repo root), `frontend/src/sisyphus/README.md`, and `docs/DESIGN_REVIEW.md` for open design questions
+
+**Current phase: 1.** Work from `docs/PHASE_1_PLAN.md`, one ticket at a time, following its build-order table. Before a ticket that depends on an unanswered **Phase 1** item in `docs/DESIGN_REVIEW.md`, stop and ask.
+
+## Non-negotiables
+
+- **Capture never depends on the LLM or the network.** Logging, tasks, journal writing and quick capture must work offline on the phone. Never put an LLM call or a server round-trip in the capture path.
+- **No LLM call inside a request handler.** Enqueue a job; the worker calls Ollama. Interactive features poll or stream the job result.
+- **Client-generated UUIDs** for every syncable row. Never rely on server-generated ids for them.
+- **Events are append-only** in normal use; deletes are tombstones (`deleted_at`). No hard deletes on syncable tables.
+- **Metrics are never hard-deleted or retyped in place.** Type change = new version with `supersedes`.
+- **Every stored LLM output is Pydantic-validated.** Prompts live in `prompts/<task>/v<N>.md`; never edit a released version, add a new one. Jobs record prompt name, version and model.
+- **Private content never routes to an external API.** Enforced in `backend/app/llm/router.py` with a test.
+- **Numbers come from SQL, never from the LLM.** The LLM only narrates computed findings.
+- **Companion tone in all user-facing copy:** warm, brief, no guilt, no streak resets, no red failure states for missed days.
+
+## Stack
+
+- Backend: Python 3.12, uv, FastAPI, SQLAlchemy 2 (async, asyncpg), Alembic, Pydantic v2, pytest, ruff, mypy
+- DB: Postgres 16 + pgvector (Docker)
+- Frontend: React + TypeScript + Vite, vite-plugin-pwa, Dexie, TanStack Query, Tailwind v4 (theme from `design-system.md`), Vitest, pnpm
+- LLM: Ollama (native) via an OpenAI-compatible client
+- Graph view (Phase 2): Sigma.js + graphology
+
+Ask before adding a dependency outside this list.
+
+## Commands
+
+These exist once ticket P1-01 is done:
+
+```bash
+docker compose up -d db          # Postgres + pgvector
+make dev                         # API (uvicorn --reload) + Vite dev server
+make test                        # backend pytest + frontend vitest
+make lint                        # ruff, mypy, eslint, tsc
+make migrate                     # alembic upgrade head
+cd backend && uv run alembic revision --autogenerate -m "msg"
+```
+
+## Conventions
+
+- Domain logic in `backend/app/services/`; routers stay thin. Services take a session and plain types, never FastAPI objects.
+- One SQLAlchemy model file per table group; Pydantic API schemas in `schemas/`.
+- Schema change = Alembic migration **and** an update to `docs/DATA_MODEL.md` in the same commit.
+- A settled design choice that changes = new entry in `docs/DECISIONS.md`.
+- Frontend: feature folders under `src/features/`; all reads/writes of syncable data go through the Dexie repository layer in `src/lib/`, never straight to the API.
+- API types for the frontend are generated from FastAPI's OpenAPI schema; don't hand-write them.
+- Tests alongside each ticket. Sync, metric versioning, the private-routing guard and the chunker must have tests.
+- Conventional commits (`feat:`, `fix:`, `docs:`, `test:`, `chore:`). Small commits per ticket.
+
+## UI and design
+
+- **Source-of-truth order:** `SCREENS.md` and `design-system.md` > `DESIGN.md` > Claude Design mockups > the taste skill > your defaults. Never guess a screen's behaviour; if the specs don't cover it, ask.
+- Use only the tokens in `design-system.md`. No red anywhere; no green or orange status colours. Blue is only for the companion (its words, suggestions, dashed suggested links, the "now" marker) and the focus ring. Control borders use `line-strong`.
+- Fonts (Fraunces, Commissioner) are self-hosted and precached. Never load fonts or assets from a CDN at runtime; the app must render offline.
+- No-guilt copy: never "missed" or "overdue"; use "Still open". Undo instead of confirmation dialogs. See `SCREENS.md` §15 for copy.
+- Every screen handles the three connection states from `SCREENS.md` §0 (synced, laptop offline, AI working).
+- Screens that aren't designed (login, Track overview, setup) are composed from existing components; flag them for review in the ticket summary.
+- Don't create `tools/make_frames.py`; the loader uses the key frames as given.
+- After building or changing a screen, use `playwright-cli` to screenshot it at 360×800 and 1280×800, light and dark, and in each dev state (`?state=empty|offline|ai-working|error`). Fix differences from the design before marking the ticket done. Screenshots go in `artifacts/screens/`.
+- Run the `web-design-guidelines` audit when a feature's screens are complete, not mid-build.
+- Loading-screen quotes must follow the rules in `docs/DESIGN_WORKFLOW.md` (traceable, public-domain translations, no known misattributions).
+
+## Working style
+
+- Start each session by stating which ticket you're on and its acceptance criteria.
+- If a ticket is ambiguous or conflicts with the docs, stop and ask instead of guessing.
+- When a ticket is done: run tests and lint, tick its box in the plan, summarise what changed and anything deferred.
+- Don't build ahead of the current phase. Leave a `# TODO(phase-N):` note instead.
+
+## Environment notes
+
+- Postgres listens on `127.0.0.1:5432` only. The app is reachable from the phone through `tailscale serve`, never via a public port.
+- Ollama runs natively at `http://localhost:11434`. The GPU is modest: one LLM job at a time; slow is acceptable.
+- Real data lives in Postgres and in `EXPORT_DIR`, never in this repo. Never commit `.env`, exports, dumps or personal data.

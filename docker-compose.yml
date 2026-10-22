@@ -1,0 +1,39 @@
+# Local services for Spark. Ollama runs natively on the host (easier GPU access).
+#   docker compose up -d db                     # Phase 1+
+#   docker compose --profile search up -d       # Phase 4: adds SearXNG
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: spark-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-spark}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-spark}
+    ports:
+      - "127.0.0.1:5432:5432"   # localhost only; never expose publicly
+    volumes:
+      - spark-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-spark} -d ${POSTGRES_DB:-spark}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  searxng:
+    image: searxng/searxng:latest
+    container_name: spark-searxng
+    profiles: ["search"]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8888:8080"
+    environment:
+      SEARXNG_BASE_URL: http://localhost:8888/
+    # Phase 4: add ./infra/searxng/settings.yml with `search.formats: [html, json]`
+    # and a secret key, then mount it:
+    # volumes:
+    #   - ./infra/searxng:/etc/searxng
+
+volumes:
+  spark-pgdata:
