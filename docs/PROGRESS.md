@@ -6,7 +6,7 @@ Where Spark stands right now. **Read this first in a new session**, then the doc
 - Ticket detail and acceptance criteria live in `docs/PHASE_<N>_PLAN.md`; decisions live in `docs/DECISIONS.md`.
 - Update this file at the end of every ticket, in the same branch as the ticket.
 
-**Last updated:** 2026-10-22, P1-16 Quick capture in review.
+**Last updated:** 2026-10-22, P1-17 Metric history in review.
 
 ---
 
@@ -15,11 +15,11 @@ Where Spark stands right now. **Read this first in a new session**, then the doc
 | | |
 | --- | --- |
 | Current phase | **1** (core, tracker and design foundation) |
-| Last ticket merged | P1-15 Today (PR #17) |
-| In review | **P1-16 Quick capture sheet** (branch `p1-16-quick-capture`) |
-| Next ticket | **P1-17 Metric history** (unblocked; reuse `lib/stats.ts`). P1-18 Export is also unblocked |
+| Last ticket merged | P1-16 Quick capture sheet (PR #18) |
+| In review | **P1-17 Metric history** (branch `p1-17-metric-history`; also carries the CI fix for installing `just`) |
+| Next ticket | **P1-18 Export and backup** (unblocked). Then P1-19, which needs Tailscale |
 | Blocked tickets | None. All Phase 1 design questions are answered (D-025 to D-052) |
-| Waiting on you | Merge the P1-16 PR. Confirm or change the backdating proposal (D-053) and review the composed Today and capture details (`docs/DESIGN_REVIEW.md`, D-053, D-054), plus the earlier items (D-048, D-050 to D-052). Not blocking. Set up Tailscale before P1-19 |
+| Waiting on you | Merge the P1-17 PR. Confirm or change the backdating proposal (D-053) and review the composed details in `docs/DESIGN_REVIEW.md` (D-048, D-050 to D-055). Not blocking. Set up Tailscale before P1-19 |
 
 ---
 
@@ -78,9 +78,9 @@ Plan: `docs/PHASE_1_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
 | P1-13 | Login and Settings (minimal) | S | ✅ | #14 | D-051; session survives API and browser restarts |
 | P1-14 | Tracker builder and Track overview | S | ✅ | #15 | D-052; built offline on a phone-size screen, synced intact; outbox ordering bug found and fixed |
 | P1-15 | Today | S | ✅ | #17 | D-053; a full day is 13 taps; backdating proposed and flagged |
-| P1-16 | Quick capture sheet | S | 🔄 | | D-054; an offline share reached the laptop once, unprocessed (in Chrome; the phone waits for Tailscale) |
-| P1-17 | Metric history | S | ⏳ | | **Next.** Consistency and levels already live in `lib/stats.ts` (D-053) |
-| P1-18 | Export and backup | B | ⏳ | | Unblocked; Settings' "Export everything" waits for it |
+| P1-16 | Quick capture sheet | S | ✅ | #18 | D-054; an offline share reached the laptop once, unprocessed (in Chrome; the phone waits for Tailscale) |
+| P1-17 | Metric history | S | 🔄 | | D-055; numbers match a hand-checked SQL query |
+| P1-18 | Export and backup | B | ⏳ | | **Next.** Settings' "Export everything" waits for it |
 | P1-19 | Phone setup, offline test, screenshot pass, audit | — | ⏳ | | Needs Tailscale |
 
 **Phase 1 gate:** logged on 14 of 14 days, some of it offline on the phone, with no lost or duplicated entries.
@@ -103,7 +103,7 @@ Plan: `docs/PHASE_1_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
   - Domain rules live in `app/services/` (e.g. `tracking_rules.py`) and are shared by the REST routes and sync.
   - Every incoming timestamp is converted to UTC (`app/schemas/common.py`).
   - `scripts/export_openapi.py` feeds `just api-types`.
-- **Frontend** (`frontend/`), 290 tests:
+- **Frontend** (`frontend/`), 305 tests:
   - Vite, React, TypeScript, Tailwind v4, TanStack Router and Query, Dexie with dexie-react-hooks, and vite-plugin-pwa. The shell, fonts and icons are precached, so the app opens offline.
   - Design foundation:
     - `src/styles/tokens.css` (generated from `design-system.md` and test-checked)
@@ -129,12 +129,13 @@ Plan: `docs/PHASE_1_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
     - the Sisyphus loader (`features/loader/`, 14 verified quotes)
     - "Coming in a later phase" Brain, Journal, Goals and Review
     - More
+    - Metric history (`features/history/`): 30/90 days, summary, caption, inline SVG charts by type with a tooltip, table view, related metrics, levels footer
     - Quick capture (`features/capture/`): one sheet for thought, link, quick log and task, drafts, the "+" buttons, N and Cmd/Ctrl+N, and the Android share target (`public/share-target.js`)
     - Today (`features/today/`): header and day dial, companion note, path with "Still open", tracker panels with per-type controls, "Log more", "Log for yesterday", the dock's quick log
   - API types generated from OpenAPI (`src/lib/api-types.ts`, used through `src/lib/types.ts`).
   - Shared helpers: local days (`lib/dates.ts`), repeat rules (`lib/recurrence.ts`, checked against `lib/recurrence.cases.json` together with the backend), consistency and levels (`lib/stats.ts`, for P1-17 too).
   - The dock slot (`app/dock.ts`): a screen can put a row above the tab bar.
-- **Not built yet:** metric history and export.
+- **Not built yet:** export (P1-18).
 
 ### Follow-ups and known risks
 
@@ -153,14 +154,14 @@ Plan: `docs/PHASE_1_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
 
 ---
 
-## P1-17 briefing (Metric history)
+## P1-18 briefing (Export and backup)
 
-Spec: `SCREENS.md` §8, plus D-018, D-021 and the XP rule in PHASE_1_PLAN P1-17. What already exists to build on:
+Spec: PHASE_1_PLAN P1-18, D-031, ARCHITECTURE (export), and CLAUDE.md ("Real data lives in Postgres and in `EXPORT_DIR`, never in this repo"). What already exists to build on:
 
-- **Stats** (`lib/stats.ts`): `daysThisWeek`, `bestRun` (by cadence), `consistencyCaption`, `xpFor`, `levelFor` and `levelLabel`. Today already uses them (D-053), so history and Today will say the same thing.
-- **Entry points:** Today's tracker name and caption (`features/today/TrackerPanel.tsx`, TODO(P1-17)) and Track.
-- **Data:** every version of a metric counts (`supersedes`); `metric_log` events with `payload.status = "proposed"` don't count.
-- **Done when:** the numbers match a hand-checked SQL query for one metric.
+- **Settings** shows "Export everything" disabled until this exists (D-031, D-051): enable it, with "Needs the laptop" offline.
+- **APScheduler** is approved (D-037) for the nightly job in the API process.
+- **`pg_dump`:** Postgres runs in Docker (`spark-db`). Decide how the API reaches `pg_dump` (the container, or a local client) and ask before installing anything.
+- **Done when:** a fresh DB restores from the dump and the CSVs open cleanly.
 
 ## Handover notes for a new session
 
@@ -175,6 +176,7 @@ Spec: `SCREENS.md` §8, plus D-018, D-021 and the XP rule in PHASE_1_PLAN P1-17.
 - **Dev-only switches:**
   - On every screen: `?state=empty|offline|ai-working|error`.
   - On Today: `?day=yesterday` (backdating).
+  - Metric history: `/history/<metric id>?range=90&view=table`. For the SQL check, run `psql` inside `spark-db` and bucket days with `ts AT TIME ZONE '<browser tz>'`.
   - Testing the share target needs the service worker, so use a production build: `pnpm build`, then `pnpm exec vite preview --port 4173` (it proxies `/api` like dev), and post a multipart form to `/share-target`.
   - `?loader=show|still` forces the loader.
   - On `/styleguide`: `?sheet=open`, `?toast=show`, `?texture=off` and `?probe=paper`.
@@ -241,3 +243,4 @@ D-001 to D-023 were settled before the build. Recorded since (details in `docs/D
 | D-052 | Tracker builder: one-screen builder, sketch hidden, starter check-in, reordering, outbox ordering fix |
 | D-053 | Today: built from the device, shared repeat-rule fixture, one log per metric per day, Undo per edit, backdating proposal, consistency and levels |
 | D-054 | Quick capture: one sheet, Phase 1 types, drafts, openers and shortcuts, share target via the service worker, keyboard-aware sheet |
+| D-055 | Metric history: route, on-device computation, summary and caption rules, SVG charts, one XP rule, levels footer |

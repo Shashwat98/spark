@@ -283,4 +283,20 @@ Settled while building P1-08 (protocol in ARCHITECTURE §4):
 - **The sheet follows the visual viewport,** so the Save row stays above the on-screen keyboard. The sheet's open effect no longer re-runs when its parent re-renders, which used to move focus back to the first field.
 - **Toasts:** "Saved", or offline "Saved on this phone · {n} waiting to sync", both with Undo (a tombstone).
 
+**D-055 — Metric history as built (P1-17)** · 2026-10-22 · accepted
+- **Route** `/history/$metricId`, with `?range=90` and `?view=table` in the URL. It belongs to the Track tab. You open it from a tracker's name or caption on Today, and from the caption now shown under each tracker on Track (the first metric; the others are one tap away under "related").
+- **Computed on the device** (`lib/history.ts`). One value per day: the day's latest log, as on Today. A metric's history includes earlier versions of the same type. Proposed logs don't count.
+- **Summary sentence:** the middle half of the days (25th to 75th percentile) at the metric's own grain ("Most days fall between 7 and 8 h."). A scale reads "Mostly 3 to 4 out of 5.", yes/no "Yes on 12 of 20 logged days.", and a choice gives its most common answer. With no logs: "Nothing logged in the last 30 days." It never judges.
+- **Caption:** "{n} of the last 7 days logged · best run {n}", with the best run by cadence from `lib/stats.ts`. It says "days" even for sleep ("nights" would need to know what a metric measures). Any part that would be 0 is left out.
+- **Charts are inline SVG, no library.**
+  - Lines: 2 px for 30 days and 1.5 px for 90, broken at missing days, a lone day drawn as a 5 px dot.
+  - Three gridlines at round steps (1, 1.5, 2, 2.5, 3, 4 or 5 × 10ⁿ).
+  - Only a per-day aim is drawn, as a dashed "aim 7½" with a halo; a weekly aim isn't a line on a daily chart.
+  - The tooltip shows the date, the value and the tracker's other metrics that day. The crosshair follows the pointer, a tap, or the arrow keys.
+  - Calendars run Monday first, each cell its own hit target. "Not logged" is a dotted outline.
+  - The table view is a real `<table>` of the logged days, newest first.
+- **One XP rule**, `areaXp` in `lib/history.ts`, now also used by Today: +10 per live log and +20 per completed task in the area, counting only live trackers and metrics.
+- **Footer:** "Health · Level 5" (just the area name at level 0) and "Turn off levels for Health", which sets `gamified` off on the device with an Undo toast, "Levels off for Health". The footer is hidden when levels are off.
+- **Composed, flagged for review:** the "Back" link, the summary wording, "days" instead of "nights", the empty and removed-metric copy, the levels toast, the caption links on Track, and history living under the Track tab.
+
 Open design questions (memory confidence, companion note in Phase 1, recurring tasks in "Still open", and others) are tracked in `DESIGN_REVIEW.md` until answered; record the answers here as new entries.

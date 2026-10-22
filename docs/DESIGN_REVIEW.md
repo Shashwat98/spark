@@ -68,6 +68,14 @@ Tick each item once confirmed or changed. Items marked **Phase 1** block a Phase
 - [x] **`design-system.md` path fix:** loader files are referenced as `sisyphus/`; they actually live at `frontend/src/assets/sisyphus/`. Fixed in all docs (D-037).
 - [x] **`tools/make_frames.py` is missing.** → The key frames are final (D-037). `frontend/src/assets/sisyphus/README.md` refers to it. Either get it from Claude Design or treat the four key frames as final. Claude Code must not invent it.
 - [x] **Not designed, needed in Phase 1:** → Compose now, design properly later (D-037). login screen (one field), Track tab overview (list of areas and trackers), laptop/phone setup and first-run onboarding. **Proposal:** Claude Code composes these from `DESIGN.md` components, then you review screenshots. Or design them in Claude Design first.
+- [ ] **Composed in P1-17, review the screenshots (D-055):**
+  - The summary sentences.
+  - "days" rather than "nights" in the caption.
+  - Weekly aims not drawn on the daily chart.
+  - "Back" as the back link.
+  - The "Levels off for {Area}" toast, and only the area name at level 0.
+  - The caption link under each tracker on Track.
+  - History under the Track tab.
 - [ ] **Composed in P1-16, review the screenshots (D-054):**
   - Suggestions, "Suggest a time" and "Also save the PDF" are left out until Phase 2 rather than greyed.
   - The PDF type's "Coming in a later phase. For now, share the paper’s link and it’ll be kept."
