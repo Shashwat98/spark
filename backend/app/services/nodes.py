@@ -31,7 +31,7 @@ def check_url(url: str) -> str:
     return url
 
 
-def link_metadata(url: str) -> dict[str, Any]:
+def linkcapture_metadata(url: str) -> dict[str, Any]:
     """What can be told from the URL alone, without fetching it."""
     parts = urlsplit(url)
     host = parts.netloc.lower().removeprefix("www.").removeprefix("m.")
@@ -56,7 +56,7 @@ def derive_title(body: str | None, source_url: str | None) -> str:
     raise Invalid("A thought needs some text.")
 
 
-def _check_fields(node_type: str, source_url: str | None) -> str | None:
+def check_capture_fields(node_type: str, source_url: str | None) -> str | None:
     if node_type == "source":
         if source_url is None:
             raise Invalid("A link needs its web address (source_url).")
@@ -73,11 +73,13 @@ async def _check_area(session: AsyncSession, area_id: uuid.UUID | None) -> None:
             raise Invalid(f"Area {area_id} doesn't exist.")
 
 
-def _metadata(node_type: str, source_url: str | None, current: dict[str, Any]) -> dict[str, Any]:
+def capture_metadata(
+    node_type: str, source_url: str | None, current: dict[str, Any]
+) -> dict[str, Any]:
     metadata = {k: v for k, v in current.items() if k not in ("kind", "arxiv_id")}
     metadata["processed"] = False  # Phase 2 processes captures; nothing does yet (D-022)
     if node_type == "source" and source_url is not None:
-        metadata |= link_metadata(source_url)
+        metadata |= linkcapture_metadata(source_url)
     return metadata
 
 
@@ -106,7 +108,7 @@ async def get_node(session: AsyncSession, node_id: uuid.UUID) -> Node:
 
 
 async def create_node(session: AsyncSession, body: NodeCreate) -> Node:
-    source_url = _check_fields(body.type, body.source_url)
+    source_url = check_capture_fields(body.type, body.source_url)
     await _check_area(session, body.area_id)
     text = body.body.strip() if body.body else None
     node = Node(
@@ -114,7 +116,7 @@ async def create_node(session: AsyncSession, body: NodeCreate) -> Node:
         type=body.type,
         title=body.title or derive_title(text, source_url),
         body=text or None,
-        metadata_=_metadata(body.type, source_url, {}),
+        metadata_=capture_metadata(body.type, source_url, {}),
         area_id=body.area_id,
         private=body.private,
         source_url=source_url,
@@ -132,7 +134,9 @@ async def update_node(session: AsyncSession, node_id: uuid.UUID, patch: NodePatc
     if new_type != node.type and not {new_type, node.type} <= THOUGHT_TYPES:
         raise Invalid("A thought can switch between note and idea; a link stays a link.")
     if "source_url" in changes or new_type != node.type:
-        changes["source_url"] = _check_fields(new_type, changes.get("source_url", node.source_url))
+        changes["source_url"] = check_capture_fields(
+            new_type, changes.get("source_url", node.source_url)
+        )
     if "area_id" in changes:
         await _check_area(session, changes["area_id"])
     if "body" in changes and changes["body"] is not None:
@@ -140,7 +144,7 @@ async def update_node(session: AsyncSession, node_id: uuid.UUID, patch: NodePatc
 
     for field, value in changes.items():
         setattr(node, field, value)
-    node.metadata_ = _metadata(node.type, node.source_url, node.metadata_)
+    node.metadata_ = capture_metadata(node.type, node.source_url, node.metadata_)
     node.updated_at = patch.updated_at or now()
     await session.flush()
     return node

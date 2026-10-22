@@ -186,4 +186,13 @@ Settled while building P1-07:
 **D-044 — `rrule` (npm) approved for the frontend** · 2026-10-22 · accepted
 Today is built from local data offline (P1-12, P1-15), so the app expands repeat rules itself. It must match the backend's rules (D-042): day-level RFC 5545 rules with `starts_on` as DTSTART.
 
+**D-045 — Sync push and pull details** · 2026-10-22 · accepted
+Settled while building P1-08 (protocol in ARCHITECTURE §4):
+- **Cursor gap fixed by serialising writers.** The `server_seq` trigger takes a transaction-scoped advisory lock before `nextval()`, so writes to syncable tables commit in `server_seq` order. Chosen over transaction-id snapshots because it's simple and provably correct; with one user and short requests the wait is negligible. Revisit only if write contention ever shows up.
+- **Last-write-wins on `updated_at`.** Newer wins and bumps `server_seq`. Older loses and is logged to `sync_conflicts` (kept and discarded versions). Same age: the stored row stays; it's logged only if the content differs. Re-sending the same version does nothing, so pushes are idempotent. Losers count as accepted: the client clears them and pulls the winner.
+- **Per-change savepoints and reasons.** A bad change is rejected with a reason; the rest of the batch applies. Changes are applied parents first, stable within a table.
+- **Validation:** the REST rules, but parents need only exist; tombstones get structural checks only; a metric's type still can't change. `server_seq` and node `metadata` from clients are ignored.
+- **Synced tables in Phase 1:** areas, trackers, metrics, nodes, tasks, events. Edges, companion facts and attachments join with their APIs.
+- Batches up to 500 changes; pull pages up to 1000 rows.
+
 Open design questions (memory confidence, companion note in Phase 1, recurring tasks in "Still open", and others) are tracked in `DESIGN_REVIEW.md` until answered; record the answers here as new entries.

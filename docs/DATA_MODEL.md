@@ -16,7 +16,7 @@ This file is the reference. Alembic migrations are the source of truth for the a
 | `created_at` | `timestamptz` | Client time of creation. |
 | `updated_at` | `timestamptz` | Client time of last edit. Used for last-write-wins. |
 | `deleted_at` | `timestamptz null` | Tombstone. Rows are never hard-deleted while sync exists. |
-| `server_seq` | `bigint` | Assigned by the server on every insert/update from a single global sequence. The pull cursor. Implemented as the `server_seq` sequence plus a `BEFORE INSERT OR UPDATE` trigger (`set_server_seq()`) on every syncable table, so no code path can skip it and a client-sent value is always overwritten. |
+| `server_seq` | `bigint` | Assigned by the server on every insert/update from a single global sequence. The pull cursor. Implemented as the `server_seq` sequence plus a `BEFORE INSERT OR UPDATE` trigger (`set_server_seq()`) on every syncable table, so no code path can skip it and a client-sent value is always overwritten. The trigger first takes a transaction-scoped advisory lock (migration `0002`), so writes to syncable tables commit in `server_seq` order and a pull cursor never skips a row. |
 | `origin_device` | `text` | `web`, `phone`, or a device id. For debugging sync. |
 
 Syncable tables: `areas`, `trackers`, `metrics`, `tasks`, `events`, `nodes`, `edges`, `companion_facts`, `attachments` (Phase 2).

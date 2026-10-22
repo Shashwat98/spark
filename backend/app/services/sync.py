@@ -1,0 +1,275 @@
+"""Offline sync: push (row-level last-write-wins) and pull (by server_seq). ARCHITECTURE §4.
+
+Push applies each change in its own savepoint, so one bad change is rejected with a
+reason and the rest still apply. Rows are validated with the same rules as the REST API,
+except that a parent only has to exist (not be live): a phone may add a tracker to an
+area the laptop deleted meanwhile, and that data must not be lost. Tombstones get only
+structural checks, so an Undo never fails.
+"""
+
+import logging
+import uuid
+from collections.abc import Awaitable, Callable, Sequence
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+from typing import Any
+
+from pydantic import BaseModel, ValidationError
+from sqlalchemy import select
+from sqlalchemy.exc import DBAPIError
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.models import Area, Event, Metric, Node, SyncableMixin, SyncConflict, Task, Tracker
+from app.schemas.events import EventOut
+from app.schemas.nodes import NodeOut
+from app.schemas.sync import (
+    SERVER_OWNED_FIELDS,
+    AreaRow,
+    Change,
+    EventRow,
+    MetricRow,
+    NodeRow,
+    PulledRow,
+    PushResult,
+    Rejected,
+    TaskRow,
+    TrackerRow,
+)
+from app.schemas.tasks import TaskOut
+from app.schemas.tracking import AreaOut, MetricOut, TrackerOut
+from app.services.common import now
+from app.services.errors import Invalid
+from app.services.events import check_event
+from app.services.nodes import capture_metadata, check_capture_fields, derive_title
+from app.services.tasks import check_schedule
+from app.services.tracking_rules import check_cadence, check_metric_config
+
+log = logging.getLogger(__name__)
+
+MAX_CLOCK_SKEW = timedelta(hours=24)
+_TIME_FIELDS = ("created_at", "updated_at", "deleted_at")
+
+Columns = dict[str, Any]
+Validator = Callable[[AsyncSession, Any, Any], Awaitable[Columns]]
+
+
+@dataclass(frozen=True)
+class TableSpec:
+    model: type[SyncableMixin]
+    row: type[BaseModel]
+    out: Callable[[Any], dict[str, Any]]
+    validate: Validator
+
+
+def _columns(model: type[SyncableMixin], row: BaseModel) -> Columns:
+    """The row's values for the model's columns, as sent (structural only)."""
+    names = {attr.key for attr in model.__mapper__.column_attrs}  # type: ignore[attr-defined]
+    return {k: v for k, v in row.model_dump().items() if k in names and k != "server_seq"}
+
+
+# ---------------------------------------------------------------- per-table rules
+
+
+async def _area(_session: AsyncSession, row: AreaRow, _existing: Area | None) -> Columns:
+    return _columns(Area, row)
+
+
+async def _tracker(_session: AsyncSession, row: TrackerRow, _existing: Tracker | None) -> Columns:
+    return _columns(Tracker, row) | {"cadence_days": check_cadence(row.cadence, row.cadence_days)}
+
+
+async def _metric(_session: AsyncSession, row: MetricRow, existing: Metric | None) -> Columns:
+    if existing is not None and existing.type != row.type:
+        raise Invalid("A metric's type can't change; a type change is a new version (supersedes).")
+    unit, options, target = check_metric_config(row.type, row.unit, row.options, row.target)
+    return _columns(Metric, row) | {"unit": unit, "options": options, "target": target}
+
+
+async def _task(_session: AsyncSession, row: TaskRow, _existing: Task | None) -> Columns:
+    due_date, starts_on, rule = check_schedule(row.due_date, row.starts_on, row.rrule)
+    return _columns(Task, row) | {"due_date": due_date, "starts_on": starts_on, "rrule": rule}
+
+
+async def _event(session: AsyncSession, row: EventRow, _existing: Event | None) -> Columns:
+    return await check_event(session, row) | {"deleted_at": row.deleted_at}
+
+
+async def _node(_session: AsyncSession, row: NodeRow, existing: Node | None) -> Columns:
+    source_url = check_capture_fields(row.type, row.source_url)
+    body = row.body.strip() if row.body else None
+    return _columns(Node, row) | {
+        "title": row.title or derive_title(body, source_url),
+        "body": body or None,
+        "source_url": source_url,
+        "metadata_": capture_metadata(row.type, source_url, existing.metadata_ if existing else {}),
+    }
+
+
+def _node_out(node: Any) -> dict[str, Any]:
+    return NodeOut.from_node(node).model_dump(mode="json")
+
+
+def _out(schema: type[BaseModel]) -> Callable[[Any], dict[str, Any]]:
+    return lambda obj: schema.model_validate(obj).model_dump(mode="json")
+
+
+# Push applies changes in this order (stable within a table), so parents come first.
+TABLES: dict[str, TableSpec] = {
+    "areas": TableSpec(Area, AreaRow, _out(AreaOut), _area),
+    "trackers": TableSpec(Tracker, TrackerRow, _out(TrackerOut), _tracker),
+    "metrics": TableSpec(Metric, MetricRow, _out(MetricOut), _metric),
+    "nodes": TableSpec(Node, NodeRow, _node_out, _node),
+    "tasks": TableSpec(Task, TaskRow, _out(TaskOut), _task),
+    "events": TableSpec(Event, EventRow, _out(EventOut), _event),
+}
+# TODO(phase-2): edges, companion_facts and attachments join sync with their APIs.
+_RANK = {name: i for i, name in enumerate(TABLES)}
+
+
+def _tombstone_columns(spec: TableSpec, row: Any, existing: Any) -> Columns:
+    """Structural-only columns for a tombstone, so deletes (and Undo) always apply."""
+    columns = _columns(spec.model, row)
+    if spec.model is Node:
+        try:
+            title = row.title or derive_title(row.body, row.source_url)
+        except Invalid:
+            title = "Untitled"
+        columns |= {
+            "title": title,
+            "metadata_": existing.metadata_ if existing else {"processed": False},
+        }
+    if spec.model is Event and columns.get("ts") is None:
+        columns["ts"] = row.created_at
+    return columns
+
+
+# ---------------------------------------------------------------- push
+
+
+def _clamp_future_times(table: str, row: BaseModel, received: datetime) -> BaseModel:
+    """Clamp timestamps more than 24 h ahead of the server to the server's time."""
+    limit = received + MAX_CLOCK_SKEW
+    updates = {}
+    for field in _TIME_FIELDS:
+        value = getattr(row, field, None)
+        if value is not None and value > limit:
+            log.warning(
+                "Clamped %s.%s of %s from %s to %s (clock skew)",
+                table,
+                field,
+                getattr(row, "id", "?"),
+                value.isoformat(),
+                received.isoformat(),
+            )
+            updates[field] = received
+    return row.model_copy(update=updates) if updates else row
+
+
+def _first_error(exc: ValidationError) -> str:
+    err = exc.errors()[0]
+    where = ".".join(str(p) for p in err["loc"])
+    return f"{where}: {err['msg']}" if where else str(err["msg"])
+
+
+def _differs(existing: Any, columns: Columns) -> bool:
+    return any(getattr(existing, k) != v for k, v in columns.items() if k != "id")
+
+
+async def _apply(session: AsyncSession, change: Change, received: datetime) -> uuid.UUID:
+    spec = TABLES.get(change.table)
+    if spec is None:
+        raise Invalid(f"Table {change.table} isn't synced.")
+    data = {k: v for k, v in change.row.items() if k not in SERVER_OWNED_FIELDS}
+    try:
+        row: Any = spec.row.model_validate(data)
+    except ValidationError as exc:
+        raise Invalid(_first_error(exc)) from exc
+    row = _clamp_future_times(change.table, row, received)
+
+    existing: Any = await session.get(spec.model, row.id)
+    if row.deleted_at is not None:
+        columns = _tombstone_columns(spec, row, existing)
+    else:
+        columns = await spec.validate(session, row, existing)
+
+    if existing is None:
+        session.add(spec.model(**columns))
+    elif row.updated_at > existing.updated_at:
+        for key, value in columns.items():
+            if key != "id":
+                setattr(existing, key, value)
+    elif _differs(existing, columns):
+        # Last-write-wins: the stored row is newer (or the same age), so it stays.
+        session.add(
+            SyncConflict(
+                table_name=change.table,
+                row_id=row.id,
+                kept=spec.out(existing),
+                discarded=row.model_dump(mode="json"),
+                resolved_by="lww",
+            )
+        )
+    # else: the same version again, e.g. a re-sent batch. Nothing to do.
+    await session.flush()
+    return uuid.UUID(str(row.id))
+
+
+async def push(session: AsyncSession, changes: Sequence[Change]) -> PushResult:
+    """Apply a batch from a client's outbox. The caller commits."""
+    received = now()
+    order = sorted(range(len(changes)), key=lambda i: (_RANK.get(changes[i].table, len(_RANK)), i))
+    accepted: list[uuid.UUID] = []
+    rejected: list[Rejected] = []
+    for i in order:
+        change = changes[i]
+        try:
+            async with session.begin_nested():
+                accepted.append(await _apply(session, change, received))
+        except Invalid as exc:
+            rejected.append(_rejected(change, exc.detail))
+        except DBAPIError as exc:
+            rejected.append(_rejected(change, _database_reason(exc)))
+    # TODO(phase-2): enqueue LLM jobs (map_quick_log, embed, link_suggest) for new rows.
+    return PushResult(accepted=accepted, rejected=rejected)
+
+
+def _rejected(change: Change, reason: str) -> Rejected:
+    row_id = change.row.get("id")
+    return Rejected(table=change.table, id=None if row_id is None else str(row_id), reason=reason)
+
+
+def _database_reason(exc: DBAPIError) -> str:
+    text = str(exc.orig)
+    if "foreign key" in text:
+        return "It refers to something that doesn't exist on the laptop."
+    if "check constraint" in text:
+        return "Its values break a rule the database enforces."
+    return "The database refused it."
+
+
+# ---------------------------------------------------------------- pull
+
+
+async def pull(session: AsyncSession, cursor: int, limit: int) -> tuple[list[PulledRow], int, bool]:
+    """Rows with server_seq > cursor across all synced tables, oldest first.
+
+    Returns (changes, new cursor, has_more). Writes to synced tables are serialised by
+    the server_seq trigger (migration 0002), so no row can later appear below a cursor
+    a client has already been given.
+    """
+    candidates: list[tuple[int, str, Any]] = []
+    for table, spec in TABLES.items():
+        model: Any = spec.model
+        rows = await session.scalars(
+            select(model)
+            .where(model.server_seq > cursor)
+            .order_by(model.server_seq)
+            .limit(limit + 1)
+        )
+        candidates += [(row.server_seq, table, row) for row in rows]
+    candidates.sort(key=lambda item: item[0])
+
+    page = candidates[:limit]
+    changes = [PulledRow(table=table, row=TABLES[table].out(row)) for _, table, row in page]
+    new_cursor = page[-1][0] if page else cursor
+    return changes, new_cursor, len(candidates) > limit

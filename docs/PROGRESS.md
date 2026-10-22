@@ -16,10 +16,10 @@ Where Spark stands right now. **Read this first in a new session**, then the doc
 | --- | --- |
 | Current phase | **1** (core, tracker and design foundation) |
 | Last ticket merged | P1-06 Tasks API (PR #7) |
-| In review | P1-07 Nodes API (branch `p1-07-nodes`) |
-| Next ticket | **P1-08 Sync endpoints** (needs P1-04 to P1-07); the frontend track (P1-09) can also start |
+| In review | P1-07 Nodes API (branch `p1-07-nodes`) and P1-08 Sync endpoints (branch `p1-08-sync`, built on P1-07) |
+| Next ticket | **P1-09 Design tokens, fonts, papyrus texture** (frontend track); P1-18 Export can also start |
 | Blocked tickets | None. All Phase 1 design questions are answered (D-025 to D-039) |
-| Waiting on you | Merge the P1-07 PR |
+| Waiting on you | Merge P1-07, then P1-08 |
 
 ---
 
@@ -62,8 +62,8 @@ Plan: `docs/PHASE_1_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
 | P1-05 | Events API | B | ✅ | #6 | Rules in D-041 |
 | P1-06 | Tasks API | B | ✅ | #7 | Rules in D-042 |
 | P1-07 | Nodes API (unprocessed captures) | B | 🔄 | | Branch `p1-07-nodes`; rules in D-043 |
-| P1-08 | Sync endpoints | B | ⏳ | | Next. See follow-ups 1 and 2 |
-| P1-09 | Design tokens, fonts, papyrus texture | F | ⏳ | | Can start any time (needs only P1-01) |
+| P1-08 | Sync endpoints | B | 🔄 | | Branch `p1-08-sync`; details in D-045; cursor gap fixed (migration 0002) |
+| P1-09 | Design tokens, fonts, papyrus texture | F | ⏳ | | Next |
 | P1-10 | App shell, primitives, connection states | F | ⏳ | | Phone install needs Tailscale |
 | P1-11 | Sisyphus loader and quotes | F | ⏳ | | |
 | P1-12 | Offline store and sync engine | F | ⏳ | | |
@@ -84,7 +84,8 @@ Plan: `docs/PHASE_1_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
   - tables: `areas`, `trackers`, `metrics`, `events`, `tasks`, `nodes`, `edges`, `sync_conflicts`, `settings`, with `display_name` seeded as "Shash"
   - routes: `GET /health`, `POST /api/auth/login`, `GET /api/auth/session`, areas, trackers and metrics (P1-04), events (P1-05) and tasks with Today and "Still open" (P1-06) and node captures (P1-07) under `/api` (see ARCHITECTURE)
   - validation rules in `app/services/tracking_rules.py`, ready for sync to reuse
-  - 187 tests
+  - sync: `POST /api/sync/push` and `GET /api/sync/pull` (P1-08), with writers serialised so cursors never skip a row
+  - 206 tests
   - every incoming timestamp is converted to UTC (`app/schemas/common.py`)
 - **Frontend** (`frontend/`):
   - Vite + React + TypeScript + Tailwind v4, with a PWA stub
@@ -94,8 +95,8 @@ Plan: `docs/PHASE_1_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
 
 ### Follow-ups and known risks
 
-1. **Sync cursor gap (P1-08).** `server_seq` is one sequence. If two writes overlap, the one with the lower number can commit after a client has already pulled past it, and that row is never pulled. Propose a fix when planning P1-08 (for example, only hand out cursors below the oldest in-flight transaction).
-2. **Never copy `server_seq` from a client row.** The database trigger overwrites it, but the ORM object would keep the client's value (P1-08).
+1. ~~**Sync cursor gap (P1-08).**~~ Fixed: the `server_seq` trigger serialises writers with an advisory lock (migration 0002, D-045), proven by a two-connection test.
+2. ~~**Never copy `server_seq` from a client row.**~~ Done: sync drops `server_seq` (and node `metadata`) from pushed rows before applying them (D-045).
 3. **Undesigned screens** (login, Track overview, setup): composed from existing components in Phase 1 and designed properly later (D-037).
 4. **Mockups:** exported to `design/mockups/` on request when a screen needs a visual comparison (D-037).
 5. **Papyrus texture performance** on a mid-range Android phone: test early in P1-09.
@@ -144,3 +145,4 @@ D-001 to D-023 were settled before the build. Recorded since (details in `docs/D
 | D-042 | Tasks API rules: one-off vs repeating, day-level rules, completion, Today and Still open |
 | D-043 | Nodes API in Phase 1: notes, ideas and links, server-owned metadata, title from first line |
 | D-044 | `rrule` (npm) approved for repeat rules in the frontend |
+| D-045 | Sync: serialised writers, LWW rules, per-change savepoints, Phase 1 synced tables |

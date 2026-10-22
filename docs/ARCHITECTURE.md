@@ -138,10 +138,13 @@ Goal: the phone works fully for capture while the laptop is off, and reconnectin
 - Server upserts each row by `id`. If the row exists and the incoming `updated_at` is older than the stored one, the stored row wins; the discarded version goes to `sync_conflicts`.
 - Tombstones (`deleted_at` set) are ordinary updates.
 - Idempotent: re-sending the same batch is harmless (same ids, same timestamps).
-- Response returns accepted ids; the client clears those from the outbox.
+- Response returns accepted ids; the client clears those from the outbox. Changes that can't be applied come back as `rejected` with a reason (the client keeps them aside for the "needs a look" state, D-036).
+- Request: `{"changes": [{"table": "areas", "row": {…full row…}}]}`. Each change is applied in its own savepoint, so one bad change doesn't sink the batch. Changes are applied parents first (areas → trackers → metrics → nodes → tasks → events), keeping their order within a table.
+- Rows are checked with the same rules as the REST API, except a parent only has to exist, not be live: data made offline under something since deleted is kept. Tombstones get only structural checks, so a delete or Undo always applies. `server_seq` and node `metadata` sent by a client are ignored (server-owned).
 
 **Pull** — `GET /sync/pull?cursor=N`:
-- Returns rows from all syncable tables with `server_seq > N`, ordered by `server_seq`, paged (1000 rows), plus the new cursor.
+- Returns rows from all syncable tables with `server_seq > N`, ordered by `server_seq`, paged (1000 rows), plus the new cursor and `has_more`. Tombstones are included.
+- No row can appear below a cursor already handed out: the `server_seq` trigger serialises writers with an advisory lock (migration `0002`), so numbers become visible in order.
 - Client applies them with the same LWW rule (it may hold a newer unsynced local edit).
 
 **Loop:** push, then pull, then (server side) enqueue LLM jobs for rows that just arrived (`map_quick_log`, `embed`, `link_suggest`…). Triggered on app open, on `online` events, every 60 s while reachable, and from a manual "Sync now".
@@ -150,7 +153,7 @@ Goal: the phone works fully for capture while the laptop is off, and reconnectin
 
 **Conflict policy:** row-level last-write-wins on client `updated_at`. With one user, conflicts are rare; all are logged. If they become a problem, move to per-field LWW (see `DECISIONS.md`).
 
-**Clock skew:** the server records receipt time too; if a client timestamp is more than 24 h in the future, the server clamps it and logs it.
+**Clock skew:** if a client timestamp (`created_at`, `updated_at`, `deleted_at`) is more than 24 h ahead of the server's clock on arrival, the server clamps it to the arrival time and logs a warning.
 
 ---
 

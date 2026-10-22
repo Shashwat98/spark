@@ -89,9 +89,9 @@ Backend (B) and frontend foundation (F) tracks can run in parallel; screens (S) 
 **Done when:** a thought and a link can be created, edited and tombstoned; nothing tries to process them.
 
 ### P1-08 · Sync endpoints
-- [ ] `POST /sync/push`: batch upsert, LWW on `updated_at`, losers logged to `sync_conflicts`, tombstones honoured, idempotent
-- [ ] `GET /sync/pull?cursor=`: rows from all syncable tables with `server_seq > cursor`, paged, new cursor returned
-- [ ] Future-timestamp clamp (> 24 h ahead) with a log entry
+- [x] `POST /sync/push`: batch upsert, LWW on `updated_at`, losers logged to `sync_conflicts`, tombstones honoured, idempotent
+- [x] `GET /sync/pull?cursor=`: rows from all syncable tables with `server_seq > cursor`, paged, new cursor returned
+- [x] Future-timestamp clamp (> 24 h ahead) with a log entry
 
 **Done when:** tests prove: duplicate push is a no-op; older edit loses and is logged; tombstone propagates; pull pages are complete and ordered.
 

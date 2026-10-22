@@ -16,7 +16,8 @@ config = context.config
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.
 if config.config_file_name is not None:
-    fileConfig(config.config_file_name)
+    # Keep the app's loggers working when migrations run in-process (e.g. in tests).
+    fileConfig(config.config_file_name, disable_existing_loggers=False)
 
 # The URL comes from .env / the environment, never from alembic.ini.
 # "%" is escaped because the config parser treats it as interpolation.
