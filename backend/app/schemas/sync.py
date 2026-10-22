@@ -1,0 +1,113 @@
+"""Schemas for sync push and pull (ARCHITECTURE.md §4).
+
+A pushed row is the client's full copy of the row. Server-owned fields it may echo back
+from an earlier pull (`server_seq`, node `metadata`) are ignored, not rejected.
+"""
+
+import uuid
+from typing import Any
+
+from pydantic import BaseModel, ConfigDict, Field
+
+from app.schemas.common import UtcDatetime
+from app.schemas.events import EventCreate
+from app.schemas.nodes import NodeCreate, NodeStatus
+from app.schemas.tasks import TaskCreate, TaskStatus
+from app.schemas.tracking import AreaCreate, MetricCreate, TrackerCreate
+
+MAX_PUSH_BATCH = 500
+MAX_PULL_PAGE = 1000
+
+SERVER_OWNED_FIELDS = frozenset({"server_seq", "metadata"})
+
+
+# ---------------------------------------------------------------- full rows, per table
+# Times are required here: last-write-wins compares the client's updated_at.
+
+
+class AreaRow(AreaCreate):
+    created_at: UtcDatetime
+    updated_at: UtcDatetime
+    deleted_at: UtcDatetime | None = None
+    archived_at: UtcDatetime | None = None
+
+
+class TrackerRow(TrackerCreate):
+    created_at: UtcDatetime
+    updated_at: UtcDatetime
+    deleted_at: UtcDatetime | None = None
+    archived_at: UtcDatetime | None = None
+
+
+class MetricRow(MetricCreate):
+    created_at: UtcDatetime
+    updated_at: UtcDatetime
+    deleted_at: UtcDatetime | None = None
+    archived_at: UtcDatetime | None = None
+    version: int = Field(default=1, ge=1)
+    supersedes: uuid.UUID | None = None  # set when a type change made this version offline
+
+
+class TaskRow(TaskCreate):
+    created_at: UtcDatetime
+    updated_at: UtcDatetime
+    deleted_at: UtcDatetime | None = None
+    status: TaskStatus = "open"
+
+
+class EventRow(EventCreate):
+    created_at: UtcDatetime
+    updated_at: UtcDatetime
+    deleted_at: UtcDatetime | None = None
+
+
+class NodeRow(NodeCreate):
+    created_at: UtcDatetime
+    updated_at: UtcDatetime
+    deleted_at: UtcDatetime | None = None
+    status: NodeStatus = "active"
+
+
+# ---------------------------------------------------------------- push
+
+
+class Change(BaseModel):
+    """One outbox entry: a table name and the full row as the client has it."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    table: str
+    row: dict[str, Any]
+
+
+class PushRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    changes: list[Change] = Field(max_length=MAX_PUSH_BATCH)
+
+
+class Rejected(BaseModel):
+    table: str
+    id: str | None
+    reason: str
+
+
+class PushResult(BaseModel):
+    # Processed, including versions that lost last-write-wins: clear them from the outbox.
+    accepted: list[uuid.UUID]
+    # Couldn't be applied; keep them aside for the "needs a look" state (D-036).
+    rejected: list[Rejected]
+
+
+# ---------------------------------------------------------------- pull
+
+
+class PulledRow(BaseModel):
+    table: str
+    row: dict[str, Any]
+
+
+class PullResult(BaseModel):
+    changes: list[PulledRow]  # ordered by server_seq; tombstones included
+    cursor: int  # pass back as ?cursor= next time
+    has_more: bool
