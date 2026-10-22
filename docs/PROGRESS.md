@@ -17,9 +17,9 @@ Where Spark stands right now. **Read this first in a new session**, then the doc
 | Current phase | **1** (core, tracker and design foundation) |
 | Last ticket merged | P1-08 Sync endpoints (PR #9) |
 | In review | P1-09 Design tokens, fonts, papyrus texture (branch `p1-09-design-tokens`) |
-| Next ticket | **P1-10 App shell, primitives, connection states** (needs a routing decision, follow-up 8); P1-18 Export can also start |
+| Next ticket | **P1-10 App shell, primitives, connection states** (TanStack Router, D-047); P1-18 Export can also start |
 | Blocked tickets | None. All Phase 1 design questions are answered (D-025 to D-039) |
-| Waiting on you | Merge P1-09; pick a router for P1-10 (follow-up 8); decide on the taste skill (follow-up 9) |
+| Waiting on you | Merge P1-09 |
 
 ---
 
@@ -65,7 +65,7 @@ Plan: `docs/PHASE_1_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
 | P1-07 | Nodes API (unprocessed captures) | B | ✅ | #8 | Rules in D-043 |
 | P1-08 | Sync endpoints | B | ✅ | #9 | Details in D-045; cursor gap fixed (migration 0002) |
 | P1-09 | Design tokens, fonts, papyrus texture | F | 🔄 | | Branch `p1-09-design-tokens`; D-046; light ink-muted and line-strong darkened |
-| P1-10 | App shell, primitives, connection states | F | ⏳ | | Next. Needs a router (follow-up 8); phone install needs Tailscale |
+| P1-10 | App shell, primitives, connection states | F | ⏳ | | Next. TanStack Router (D-047); phone install needs Tailscale |
 | P1-11 | Sisyphus loader and quotes | F | ⏳ | | |
 | P1-12 | Offline store and sync engine | F | ⏳ | | |
 | P1-13 | Login and Settings (minimal) | S | ⏳ | | Login screen composed, designed later |
@@ -106,8 +106,8 @@ Plan: `docs/PHASE_1_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
 5. **Papyrus texture on a real phone (P1-19).** Measured with a 4× CPU throttle in P1-09: no scroll cost (D-046). Confirm on the phone once Tailscale is set up.
 6. **Repeat rules on the phone (P1-12/P1-15).** Today is built from local data offline, so the frontend expands RFC 5545 rules with `rrule` (npm, approved in D-044). The backend's rules (D-042) are the reference to match; test both against the same cases.
 7. **Loader SVG orbit colour (P1-11).** The original loader SVGs stroke the orbit in the old `#6B5638`; inline them with `var(--ink-muted)` so they pick up the new token.
-8. **Router for P1-10.** The app shell needs client-side routing and no router is on the approved list. Options: React Router, or TanStack Router (same family as TanStack Query). Decide before P1-10.
-9. **Taste skill.** DESIGN_WORKFLOW recommends `minimalist-ui` from taste-skill, but it no longer exists there; only `design-taste-frontend` (marked experimental) remains. Decide whether to install it, with its dials low, before the component work in P1-10.
+8. ~~**Router for P1-10.**~~ TanStack Router (D-047).
+9. ~~**Taste skill.**~~ Not used (D-047): the specs are precise enough on their own.
 
 ---
 
@@ -154,3 +154,4 @@ D-001 to D-023 were settled before the build. Recorded since (details in `docs/D
 | D-044 | `rrule` (npm) approved for repeat rules in the frontend |
 | D-045 | Sync: serialised writers, LWW rules, per-change savepoints, Phase 1 synced tables |
 | D-046 | Design foundation: darker light ink-muted and line-strong, live SVG texture, Latin fonts, resolved data-theme |
+| D-047 | TanStack Router for routing; no taste skill |

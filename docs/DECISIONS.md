@@ -202,4 +202,8 @@ Settled while building P1-08 (protocol in ARCHITECTURE §4):
 - **`data-theme` always holds the resolved theme** (light or dark, never absent), set before first paint by a small script in `index.html`. Tokens and Tailwind's `dark:` variant then agree, including when following the system.
 - `tokens.css` and the Tailwind theme are generated from `design-system.md`, and a test fails if they drift; the texture colours mirrored in TypeScript are checked the same way.
 
+**D-047 — TanStack Router; no taste skill** · 2026-10-22 · accepted
+- Client-side routing uses **TanStack Router**: same family as TanStack Query, with typed routes and typed search params (the `?state=` dev switch on every screen).
+- **No taste skill.** DESIGN_WORKFLOW recommended `minimalist-ui`, which no longer exists in taste-skill; the remaining `design-taste-frontend` is experimental. The specs (`SCREENS.md`, `design-system.md`, `DESIGN.md`) are precise enough on their own, so the build follows them directly.
+
 Open design questions (memory confidence, companion note in Phase 1, recurring tasks in "Still open", and others) are tracked in `DESIGN_REVIEW.md` until answered; record the answers here as new entries.

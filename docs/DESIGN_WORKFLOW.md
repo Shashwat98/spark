@@ -30,6 +30,8 @@ Claude Design is asked (in the brief) to produce `DESIGN.md` directly. Commit it
 
 ## Stage 3 — One taste skill
 
+> **Not used (D-047):** `minimalist-ui` no longer exists in taste-skill, and the specs are precise enough without one.
+
 [taste-skill](https://github.com/Leonxlnx/taste-skill) is a set of agent skills that push coding agents toward more distinctive frontend work. Install **one** of them. Several at once give the agent conflicting instructions.
 
 Recommended: **`minimalist-ui`** (editorial, restrained product UI), which matches the brief. The alternative is `high-end-visual-design`, but its spring motion conflicts with the brief's slow, calm motion. The default `design-taste-frontend` (v2) is marked experimental; if you try it, set its dials low for density and motion.
