@@ -37,13 +37,13 @@ Backend (B) and frontend foundation (F) tracks can run in parallel; screens (S) 
 ---
 
 ### P1-01 · Monorepo skeleton and tooling
-- [ ] `backend/` with uv, FastAPI, SQLAlchemy 2 (async, asyncpg), Alembic, pydantic-settings, ruff, mypy, pytest
-- [ ] `frontend/` with pnpm, Vite, React, TypeScript, **Tailwind v4**, ESLint, Vitest, vite-plugin-pwa. Keep the existing `frontend/src/sisyphus/` folder intact.
-- [ ] `GET /health` returns `{status: "ok", db: "ok"|"down"}`
-- [ ] Root `Makefile` with `dev`, `test`, `lint`, `migrate`
-- [ ] GitHub Actions: backend lint + tests, frontend lint + tests
+- [x] `backend/` with uv, FastAPI, SQLAlchemy 2 (async, asyncpg), Alembic, pydantic-settings, ruff, mypy, pytest
+- [x] `frontend/` with pnpm, Vite, React, TypeScript, **Tailwind v4**, ESLint, Vitest, vite-plugin-pwa. Keep the existing `frontend/src/sisyphus/` folder intact.
+- [x] `GET /health` returns `{status: "ok", db: "ok"|"down"}`
+- [x] Root `justfile` with `dev`, `test`, `lint`, `migrate` (replaces the Makefile; D-024)
+- [x] GitHub Actions: backend lint + tests, frontend lint + tests
 
-**Done when:** `make dev` starts API and Vite; `make test` passes locally and in CI.
+**Done when:** `just dev` starts API and Vite; `just test` passes locally and in CI.
 
 ### P1-02 · Database, migrations, syncable mixin
 - [ ] `docker compose up -d db`; `.env` wired via pydantic-settings

@@ -26,10 +26,11 @@ Runs entirely on my laptop (FastAPI, Postgres + pgvector, Ollama). The Android p
 
 ## Prerequisites (laptop)
 
-- Docker (for Postgres; SearXNG later)
+- Docker Desktop with the WSL2 backend (for Postgres; SearXNG later)
 - [Ollama](https://ollama.com) with one instruction model and one embedding model pulled
 - [uv](https://docs.astral.sh/uv/) and Python 3.12
 - Node 20+ and pnpm
+- [just](https://just.systems) (`winget install Casey.Just`), the task runner
 - [Tailscale](https://tailscale.com) on the laptop and the phone
 
 ## Getting started
@@ -39,14 +40,15 @@ Runs entirely on my laptop (FastAPI, Postgres + pgvector, Ollama). The Android p
 git clone git@github.com:<you>/spark.git && cd spark
 cp .env.example .env            # then fill in SPARK_API_TOKEN and EXPORT_DIR
 
-# 2. Database
-docker compose up -d db
+# 2. Dependencies and database
+just install
+just db
 
 # 3. Open the repo in VS Code and start Claude Code, then:
 #    "Read CLAUDE.md and the docs, then start ticket P1-01 from docs/PHASE_1_PLAN.md."
 ```
 
-After P1-01 exists: `make dev`, `make test`, `make lint`, `make migrate`.
+Then: `just dev`, `just test`, `just lint`, `just migrate` (run `just` to list every recipe).
 
 ## Putting this scaffold on GitHub
 

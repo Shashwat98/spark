@@ -36,5 +36,8 @@ coverage/
 .DS_Store
 Thumbs.db
 
+# Screenshots from the design pass (docs/DESIGN_WORKFLOW.md)
+artifacts/
+
 # Claude Code local settings
 .claude/settings.local.json
