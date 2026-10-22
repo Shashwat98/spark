@@ -7,6 +7,7 @@
 import { EmptyState } from "../../components/EmptyState";
 import type { IllustrationName } from "../../components/Illustrations";
 import { ScreenHeader } from "../../components/ScreenHeader";
+import { CaptureButton } from "../capture/CaptureButton";
 
 export type LaterArea = "brain" | "journal" | "goals" | "review";
 
@@ -37,7 +38,11 @@ export function ComingLater({ area }: { area: LaterArea }) {
   const copy = COPY[area];
   return (
     <>
-      <ScreenHeader title={copy.title} />
+      {/* SCREENS §3.1: Brain and Journal headers carry the capture "+" (desktop has the rail's). */}
+      <ScreenHeader
+        title={copy.title}
+        actions={area === "brain" || area === "journal" ? <CaptureButton className="lg:hidden" /> : undefined}
+      />
       <EmptyState illustration={copy.illustration} title="Coming in a later phase." body={copy.body} />
     </>
   );

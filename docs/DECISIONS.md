@@ -263,4 +263,24 @@ Settled while building P1-08 (protocol in ARCHITECTURE §4):
 - **Composed, flagged for review:** the first-run copy ("Start with a simple daily check-in, or build your own areas and trackers." / [Set up trackers], following D-052 since there's no sketch in Phase 1), "Log more · N", the "Other" duration field (an inline minutes field), and hiding level 0. Equal-width chip rows use 8 px side padding so "15 min" fits at 360 px.
 - **The capture "+"** focuses the quick-log field until P1-16 builds the sheet.
 
+**D-054 — Quick capture as built (P1-16)** · 2026-10-22 · accepted
+- **One sheet for the whole app**, mounted in the shell and opened through a small store (`features/capture/store.ts`). All the fields live in one draft, so switching type keeps the text in the new type's main field (lines are joined with a space when it moves to a one-line field).
+- **Types in Phase 1:**
+  - **Thought:** an `idea` (default) or `note` node, titled from its first line.
+  - **Link:** a `source` node with the shared title, the note as body, and the kind read from the URL. "example.org" gets `https://`.
+  - **Quick log:** a `quick_log` event, with `payload.tracker_id` when a tracker is chosen.
+  - **Task:** one-off (`due_date`), or repeating when days are picked (`starts_on` + `FREQ=WEEKLY;BYDAY=…`, or `FREQ=DAILY` for all seven).
+  - **PDF:** shows "Coming in a later phase" and can't be saved.
+
+  `features/capture/rules.ts` mirrors `nodes.py` (title, URL kind), tested on the backend's own URLs.
+- **Absent until Phase 2, not greyed:** companion suggestions, "Suggest a time" and "Also save the PDF". There's no LLM or file storage yet, so a disabled button would be a false promise (as with the sketch, D-052).
+- **Drafts** are kept on the device (`meta`) when the sheet closes with content, and come back with "Draft restored". Saving, or closing with nothing typed, discards the draft. A share replaces a waiting draft in the sheet.
+- **Openers:**
+  - Today's dock "+" and the desktop "+" beside the quick-log field (tap: Thought; long press, 500 ms: the last-used type).
+  - A "+" in the Track, Brain and Journal headers on phones and tablets, and one under the desktop rail.
+  - Plain **N** when focus isn't in a field, and Cmd/Ctrl+N, which we try to claim. The UI names only "N" ("Capture (N)"), since Cmd/Ctrl+N isn't confirmed to work in a browser tab (SCREENS §3.1).
+- **Share target:** `public/share-target.js` is added to the generated service worker with Workbox's `importScripts` (no new dependency). It reads the POST, keeps title, text, url and file names in Cache Storage, and redirects to "/". The app opens the sheet pre-filled on start and on returning to the front. A URL found inside the shared text counts as the link (how Chrome and YouTube share on Android), and a note that only repeats the title is dropped. Shares with no known source say "Shared with Spark" (flagged).
+- **The sheet follows the visual viewport,** so the Save row stays above the on-screen keyboard. The sheet's open effect no longer re-runs when its parent re-renders, which used to move focus back to the first field.
+- **Toasts:** "Saved", or offline "Saved on this phone · {n} waiting to sync", both with Undo (a tombstone).
+
 Open design questions (memory confidence, companion note in Phase 1, recurring tasks in "Still open", and others) are tracked in `DESIGN_REVIEW.md` until answered; record the answers here as new entries.

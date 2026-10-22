@@ -16,6 +16,9 @@ import { useLoadingGate } from "../features/loader/useLoadingGate";
 import { appReady } from "../lib/startup";
 import { getSyncEngine } from "../lib/sync";
 import { requestPersistentStorage } from "../lib/storage";
+import { CaptureButton } from "../features/capture/CaptureButton";
+import { CaptureSheet } from "../features/capture/CaptureSheet";
+import { useCaptureShortcuts, useShareTarget } from "../features/capture/openers";
 import { DockContext } from "./dock";
 
 // Dev-only switches: ?texture=off renders without the papyrus layer (to measure its cost);
@@ -34,6 +37,8 @@ export function AppShell() {
     engine.start();
     return () => engine.stop();
   }, []);
+  useCaptureShortcuts();
+  useShareTarget();
   const coldStart = useLoadingGate(appReady());
   const [forced, setForced] = useState(forcedLoader === "show" || forcedLoader === "still");
   const [dock, setDock] = useState<HTMLDivElement | null>(null);
@@ -61,6 +66,9 @@ export function AppShell() {
       <div className="lg:flex">
         <aside className="sticky top-0 hidden h-dvh shrink-0 border-r border-line lg:block">
           <Rail />
+          <div className="flex justify-center pt-4">
+            <CaptureButton />
+          </div>
         </aside>
         <main className="min-w-0 flex-1 px-gutter pb-[calc(62px+var(--dock-extra,0px)+env(safe-area-inset-bottom)+24px)] sm:px-10 lg:px-10 lg:pb-16 xl:px-14">
           <div className={`mx-auto lg:mx-0 ${wide ? "max-w-[680px] sm:max-w-[1040px]" : "max-w-[680px]"}`}>
@@ -73,6 +81,7 @@ export function AppShell() {
         <TabBar />
       </div>
       <ToastRegion />
+      <CaptureSheet />
     </DockContext.Provider>
   );
 }

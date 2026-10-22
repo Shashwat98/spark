@@ -6,7 +6,7 @@ Where Spark stands right now. **Read this first in a new session**, then the doc
 - Ticket detail and acceptance criteria live in `docs/PHASE_<N>_PLAN.md`; decisions live in `docs/DECISIONS.md`.
 - Update this file at the end of every ticket, in the same branch as the ticket.
 
-**Last updated:** 2026-10-22, P1-15 Today in review.
+**Last updated:** 2026-10-22, P1-16 Quick capture in review.
 
 ---
 
@@ -15,11 +15,11 @@ Where Spark stands right now. **Read this first in a new session**, then the doc
 | | |
 | --- | --- |
 | Current phase | **1** (core, tracker and design foundation) |
-| Last ticket merged | P1-14 Tracker builder and Track overview (PR #15) |
-| In review | **P1-15 Today** (branch `p1-15-today`, stacked on the docs PR #16) |
-| Next ticket | **P1-16 Quick capture sheet** once P1-15 merges. P1-17 Metric history and P1-18 Export are also unblocked |
+| Last ticket merged | P1-15 Today (PR #17) |
+| In review | **P1-16 Quick capture sheet** (branch `p1-16-quick-capture`) |
+| Next ticket | **P1-17 Metric history** (unblocked; reuse `lib/stats.ts`). P1-18 Export is also unblocked |
 | Blocked tickets | None. All Phase 1 design questions are answered (D-025 to D-052) |
-| Waiting on you | Merge PR #16, then the P1-15 PR. Confirm or change the backdating proposal and review the composed Today copy (`docs/DESIGN_REVIEW.md`, D-053), plus the earlier items (D-048, D-050 to D-052). Not blocking. Set up Tailscale before P1-19 |
+| Waiting on you | Merge the P1-16 PR. Confirm or change the backdating proposal (D-053) and review the composed Today and capture details (`docs/DESIGN_REVIEW.md`, D-053, D-054), plus the earlier items (D-048, D-050 to D-052). Not blocking. Set up Tailscale before P1-19 |
 
 ---
 
@@ -77,9 +77,9 @@ Plan: `docs/PHASE_1_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
 | P1-12 | Offline store and sync engine | F | ✅ | #13 | D-050; 10 offline logs → exactly 10 on the laptop |
 | P1-13 | Login and Settings (minimal) | S | ✅ | #14 | D-051; session survives API and browser restarts |
 | P1-14 | Tracker builder and Track overview | S | ✅ | #15 | D-052; built offline on a phone-size screen, synced intact; outbox ordering bug found and fixed |
-| P1-15 | Today | S | 🔄 | | D-053; a full day is 13 taps; backdating proposed and flagged |
-| P1-16 | Quick capture sheet | S | ⏳ | | **Next.** Wire the dock's "+" (`features/today/QuickLog.tsx`) |
-| P1-17 | Metric history | S | ⏳ | | Unblocked |
+| P1-15 | Today | S | ✅ | #17 | D-053; a full day is 13 taps; backdating proposed and flagged |
+| P1-16 | Quick capture sheet | S | 🔄 | | D-054; an offline share reached the laptop once, unprocessed (in Chrome; the phone waits for Tailscale) |
+| P1-17 | Metric history | S | ⏳ | | **Next.** Consistency and levels already live in `lib/stats.ts` (D-053) |
 | P1-18 | Export and backup | B | ⏳ | | Unblocked; Settings' "Export everything" waits for it |
 | P1-19 | Phone setup, offline test, screenshot pass, audit | — | ⏳ | | Needs Tailscale |
 
@@ -103,7 +103,7 @@ Plan: `docs/PHASE_1_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
   - Domain rules live in `app/services/` (e.g. `tracking_rules.py`) and are shared by the REST routes and sync.
   - Every incoming timestamp is converted to UTC (`app/schemas/common.py`).
   - `scripts/export_openapi.py` feeds `just api-types`.
-- **Frontend** (`frontend/`), 254 tests:
+- **Frontend** (`frontend/`), 290 tests:
   - Vite, React, TypeScript, Tailwind v4, TanStack Router and Query, Dexie with dexie-react-hooks, and vite-plugin-pwa. The shell, fonts and icons are precached, so the app opens offline.
   - Design foundation:
     - `src/styles/tokens.css` (generated from `design-system.md` and test-checked)
@@ -129,11 +129,12 @@ Plan: `docs/PHASE_1_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
     - the Sisyphus loader (`features/loader/`, 14 verified quotes)
     - "Coming in a later phase" Brain, Journal, Goals and Review
     - More
+    - Quick capture (`features/capture/`): one sheet for thought, link, quick log and task, drafts, the "+" buttons, N and Cmd/Ctrl+N, and the Android share target (`public/share-target.js`)
     - Today (`features/today/`): header and day dial, companion note, path with "Still open", tracker panels with per-type controls, "Log more", "Log for yesterday", the dock's quick log
   - API types generated from OpenAPI (`src/lib/api-types.ts`, used through `src/lib/types.ts`).
   - Shared helpers: local days (`lib/dates.ts`), repeat rules (`lib/recurrence.ts`, checked against `lib/recurrence.cases.json` together with the backend), consistency and levels (`lib/stats.ts`, for P1-17 too).
   - The dock slot (`app/dock.ts`): a screen can put a row above the tab bar.
-- **Not built yet:** the quick capture sheet, metric history and export.
+- **Not built yet:** metric history and export.
 
 ### Follow-ups and known risks
 
@@ -144,22 +145,22 @@ Plan: `docs/PHASE_1_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
 5. **Papyrus texture on a real phone (P1-19).** Fine with a 4× CPU throttle (D-046); confirm on the phone.
 6. ~~Repeat rules on the phone~~: done (D-053). `rrule` 2.8.1 installed; both sides are tested against one fixture. If a rule is ever added to it, regenerate the dates from `occurs_on`, never by hand.
 7. ~~Loader orbit colour~~, ~~router~~, ~~taste skill~~: done (D-047, D-049).
-8. **Install on Android (P1-10 done-when, P1-19).** Waits for Tailscale.
+8. **Install on Android (P1-10 done-when, P1-19).** Waits for Tailscale. P1-19 also checks the real share sheet: "Share → Spark" from YouTube and Chrome in airplane mode, and the sheet above the keyboard.
 9. **Export button.** Settings shows it disabled until P1-18 builds `POST /api/export` (D-031, D-051).
 10. **Rejected changes.** They're kept in the device's `rejected` table and counted in the pill ("2 changes need a look"), but there's no screen yet to review or retry them. Consider one with P1-19.
-11. **Tasks can't be created in the app yet.** Today shows tasks, but the only way to add one is the task type in quick capture (P1-16). Until then they come from the API or `window.spark.repo`.
+11. ~~Tasks can't be created in the app~~: done with quick capture's Task type (D-054). There's no way to edit or delete a task yet (task detail, below).
 12. **Task detail** (tapping a task's text, SCREENS §2.3) is out of scope in SCREENS; the text isn't interactive yet.
 
 ---
 
-## P1-16 briefing (Quick capture sheet)
+## P1-17 briefing (Metric history)
 
-Spec: `SCREENS.md` §3, plus D-022, D-028, D-032 and D-036. What already exists to build on:
+Spec: `SCREENS.md` §8, plus D-018, D-021 and the XP rule in PHASE_1_PLAN P1-17. What already exists to build on:
 
-- **Sheet** (`components/Sheet.tsx`): dialog semantics, focus trap, Esc/scrim/✕. Its TODO: keep it above the keyboard with `visualViewport`.
-- **Openers:** Today's dock "+" (`features/today/QuickLog.tsx`, which only focuses the field for now) and the desktop "+" beside the field at the top of Today; the rail "+" and "N" / Cmd/Ctrl+N don't exist yet.
-- **Writes:** nodes (thought → `idea`/`note`, link → `source`; D-043), `quick_log` events (with `payload.tracker_id`, D-028), tasks (one-off `due_date`, or `starts_on` + `rrule` from the repeat days; validate with `lib/recurrence.ts` `normaliseRrule`).
-- **Toasts:** "Saved" online, "Saved on this phone · {n} waiting to sync" offline, both with Undo.
+- **Stats** (`lib/stats.ts`): `daysThisWeek`, `bestRun` (by cadence), `consistencyCaption`, `xpFor`, `levelFor` and `levelLabel`. Today already uses them (D-053), so history and Today will say the same thing.
+- **Entry points:** Today's tracker name and caption (`features/today/TrackerPanel.tsx`, TODO(P1-17)) and Track.
+- **Data:** every version of a metric counts (`supersedes`); `metric_log` events with `payload.status = "proposed"` don't count.
+- **Done when:** the numbers match a hand-checked SQL query for one metric.
 
 ## Handover notes for a new session
 
@@ -174,6 +175,7 @@ Spec: `SCREENS.md` §3, plus D-022, D-028, D-032 and D-036. What already exists 
 - **Dev-only switches:**
   - On every screen: `?state=empty|offline|ai-working|error`.
   - On Today: `?day=yesterday` (backdating).
+  - Testing the share target needs the service worker, so use a production build: `pnpm build`, then `pnpm exec vite preview --port 4173` (it proxies `/api` like dev), and post a multipart form to `/share-target`.
   - `?loader=show|still` forces the loader.
   - On `/styleguide`: `?sheet=open`, `?toast=show`, `?texture=off` and `?probe=paper`.
   - `window.spark` exposes `{ repo, sync, db }` in dev, for offline tests (e.g. `window.spark.repo.create("events", …)`).
@@ -238,3 +240,4 @@ D-001 to D-023 were settled before the build. Recorded since (details in `docs/D
 | D-051 | Login and Settings: login doesn't gate the app, settings API, rows, composed parts flagged |
 | D-052 | Tracker builder: one-screen builder, sketch hidden, starter check-in, reordering, outbox ordering fix |
 | D-053 | Today: built from the device, shared repeat-rule fixture, one log per metric per day, Undo per edit, backdating proposal, consistency and levels |
+| D-054 | Quick capture: one sheet, Phase 1 types, drafts, openers and shortcuts, share target via the service worker, keyboard-aware sheet |

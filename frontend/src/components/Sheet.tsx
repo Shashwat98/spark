@@ -5,10 +5,12 @@
  *
  * role="dialog" + aria-modal, labelled by its title; focus moves in on open, is trapped
  * inside, and returns to the opener on close. Esc, the scrim and ✕ close it.
- * TODO(P1-16): keep it above the on-screen keyboard with visualViewport.
+ *
+ * When the on-screen keyboard opens, the sheet sits on top of it (SCREENS §3.2): it follows
+ * the visual viewport, so the footer (the Save row) stays visible above the keyboard.
  */
 
-import { type ReactNode, useEffect, useId, useRef } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useId, useRef, useState } from "react";
 
 import { IconButton } from "./Button";
 
@@ -21,15 +23,48 @@ interface SheetProps {
   footer?: ReactNode;
   /** Shown above the title, e.g. "Shared from YouTube". */
   caption?: ReactNode;
+  /** Extra keys while open, e.g. Cmd/Ctrl + Enter to save. */
+  onKeyDown?: (event: KeyboardEvent) => void;
+}
+
+/** How far the keyboard covers the bottom of the layout viewport, and the space left above it. */
+function useKeyboardInset(active: boolean): CSSProperties | undefined {
+  const [style, setStyle] = useState<CSSProperties>();
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!active || !vv) return;
+    const update = () => {
+      const covered = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+      setStyle(covered > 0 ? { bottom: covered, maxHeight: vv.height * 0.92 } : undefined);
+    };
+    update();
+    vv.addEventListener("resize", update);
+    vv.addEventListener("scroll", update);
+    return () => {
+      vv.removeEventListener("resize", update);
+      vv.removeEventListener("scroll", update);
+      setStyle(undefined);
+    };
+  }, [active]);
+  return style;
 }
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-export function Sheet({ open, onClose, title, children, footer, caption }: SheetProps) {
+export function Sheet({ open, onClose, title, children, footer, caption, onKeyDown }: SheetProps) {
   const titleId = useId();
   const panel = useRef<HTMLDivElement>(null);
   const opener = useRef<HTMLElement | null>(null);
+  const keyboard = useKeyboardInset(open);
+  // Kept in refs so a parent re-rendering (e.g. on every keystroke) doesn't re-run the
+  // open effect, which would move focus back to the first field.
+  const extraKeys = useRef(onKeyDown);
+  const closeRef = useRef(onClose);
+  useEffect(() => {
+    extraKeys.current = onKeyDown;
+    closeRef.current = onClose;
+  }, [onKeyDown, onClose]);
 
   useEffect(() => {
     if (!open) return;
@@ -39,9 +74,11 @@ export function Sheet({ open, onClose, title, children, footer, caption }: Sheet
     first?.focus();
 
     const onKey = (event: KeyboardEvent) => {
+      extraKeys.current?.(event);
+      if (event.defaultPrevented) return;
       if (event.key === "Escape") {
         event.stopPropagation();
-        onClose();
+        closeRef.current();
         return;
       }
       if (event.key !== "Tab" || !node) return;
@@ -61,7 +98,7 @@ export function Sheet({ open, onClose, title, children, footer, caption }: Sheet
       document.removeEventListener("keydown", onKey);
       opener.current?.focus();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
   return (
@@ -72,6 +109,7 @@ export function Sheet({ open, onClose, title, children, footer, caption }: Sheet
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
+        style={keyboard}
         className={
           "sheet relative flex max-h-[92dvh] w-full flex-col bg-surface-solid shadow-e1 " +
           "rounded-t-l sm:max-w-[560px] sm:rounded-l"
