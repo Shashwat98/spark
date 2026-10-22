@@ -68,6 +68,13 @@ Tick each item once confirmed or changed. Items marked **Phase 1** block a Phase
 - [x] **`design-system.md` path fix:** loader files are referenced as `sisyphus/`; they actually live at `frontend/src/assets/sisyphus/`. Fixed in all docs (D-037).
 - [x] **`tools/make_frames.py` is missing.** → The key frames are final (D-037). `frontend/src/assets/sisyphus/README.md` refers to it. Either get it from Claude Design or treat the four key frames as final. Claude Code must not invent it.
 - [x] **Not designed, needed in Phase 1:** → Compose now, design properly later (D-037). login screen (one field), Track tab overview (list of areas and trackers), laptop/phone setup and first-run onboarding. **Proposal:** Claude Code composes these from `DESIGN.md` components, then you review screenshots. Or design them in Claude Design first.
+- [ ] **Composed in P1-16, review the screenshots (D-054):**
+  - Suggestions, "Suggest a time" and "Also save the PDF" are left out until Phase 2 rather than greyed.
+  - The PDF type's "Coming in a later phase. For now, share the paper’s link and it’ll be kept."
+  - "Shared with Spark" for shares with no known source.
+  - The link preview card (shared title + domain; nothing is fetched in Phase 1).
+  - The "+" under the desktop rail, which sits alongside Today's "+" on desktop.
+  - The "Capture (N)" tooltip.
 - [ ] **Proposed in P1-15, confirm or change (D-053): backdating.** SCREENS doesn't say how "log for yesterday" works. As built: a "Log for yesterday" link at the end of the log section switches the path and panels to yesterday, under a line "Logging for yesterday, {date}", with "Back to today". Logs are stamped at midday local. Only yesterday, and the quick log always means now. Alternatives: a Today / Yesterday toggle in the header, or a date picker for any earlier day.
 - [ ] **Composed in P1-15, review the screenshots (D-053):** the seven canned companion lines (`features/today/companion.ts`), the first-run copy and its [Set up trackers] button, "Log more · N", the "Other" duration field, tapping a done task to reopen it, steppers starting from the last value, and levels hidden at level 0.
 - [ ] **Composed in P1-14, review the screenshots (D-052):** the Track overview/builder, the Phase 1 first-run copy and starter check-in, the metric editor sheet and Move up/down reordering.

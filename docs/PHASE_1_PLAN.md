@@ -159,13 +159,14 @@ _(P1-10: the offline start and every screenshot are done; the Android install it
 _(P1-15: a full day is 13 taps (7 logs, 2 tasks, a quick log; D-053). Screenshots at 360×800 and 1280×800, light and dark, in every dev state. Backdating is a proposal, flagged in `DESIGN_REVIEW.md`.)_
 
 ### P1-16 · Quick capture sheet
-- [ ] Per `SCREENS.md`, Phase 1 types: thought, link, quick log, task. PDF shows "Coming in a later phase" (D-022)
-- [ ] Thought has an Idea / Note toggle (default Idea); the "links to ideas/topics" field is hidden until Phase 2 (D-032). A quick log attached to a tracker stores `payload.tracker_id` (D-028)
-- [ ] Opens from every screen; desktop Cmd/Ctrl+N with plain "N" fallback, never while focus is in a text field, the editor or the quick-log box (D-036)
-- [ ] Android share target pre-fills a link or text capture; works offline (stored via the outbox)
-- [ ] Drafts per `SCREENS.md`
+- [x] Per `SCREENS.md`, Phase 1 types: thought, link, quick log, task. PDF shows "Coming in a later phase" (D-022)
+- [x] Thought has an Idea / Note toggle (default Idea); the "links to ideas/topics" field is hidden until Phase 2 (D-032). A quick log attached to a tracker stores `payload.tracker_id` (D-028)
+- [x] Opens from every screen; desktop Cmd/Ctrl+N with plain "N" fallback, never while focus is in a text field, the editor or the quick-log box (D-036)
+- [x] Android share target pre-fills a link or text capture; works offline (stored via the outbox)
+- [x] Drafts per `SCREENS.md`
 
 **Done when:** sharing a link from YouTube or Chrome on the phone in airplane mode lands as an unprocessed node on the laptop after reconnect.
+_(P1-16: proven in Chrome against the production build. The share was posted to `/share-target` offline, the service worker kept it, it was saved from the pre-filled sheet, and after reconnecting it was on the laptop once as `source`, `kind: video`, `processed: false` (D-054). The same check on the phone itself waits for Tailscale (P1-19).)_
 
 ### P1-17 · Metric history
 - [ ] Per `SCREENS.md`: 30/90-day views, gaps instead of interpolation, table view, moon phases for scales
