@@ -14,6 +14,7 @@ Runs entirely on my laptop (FastAPI, Postgres + pgvector, Ollama). The Android p
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Topology, repo layout, API, offline sync, job queue, LLM layer, ingestion, research radar |
 | [`docs/DATA_MODEL.md`](docs/DATA_MODEL.md) | Tables, columns and rules |
 | [`docs/ROADMAP.md`](docs/ROADMAP.md) | Phases and usage gates |
+| [`docs/PROGRESS.md`](docs/PROGRESS.md) | Status board: what's done, what's next, open follow-ups. Start here |
 | [`docs/PHASE_1_PLAN.md`](docs/PHASE_1_PLAN.md) | Ordered tickets for Phase 1 |
 | [`docs/DECISIONS.md`](docs/DECISIONS.md) | Decision log |
 | [`docs/DESIGN_BRIEF.md`](docs/DESIGN_BRIEF.md) | Brief for UI design in Claude Design |

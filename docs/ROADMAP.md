@@ -4,15 +4,15 @@ Five phases, each ending in a **usage gate**. Don't start the next phase until t
 
 Order rationale: tracking comes first because an untracked day is gone for good, while notes and journal entries can be imported later. The second brain comes next because connecting ideas to research is the main reason the brain exists.
 
-Detailed tickets live in `PHASE_<N>_PLAN.md`, written at the start of each phase. Only `PHASE_1_PLAN.md` exists now.
+Detailed tickets live in `PHASE_<N>_PLAN.md`, written at the start of each phase. Only `PHASE_1_PLAN.md` exists now. Current status is in `PROGRESS.md`.
 
 ---
 
 ## Phase 0 — Repo and local environment
 
-- [ ] GitHub repo created (private), this scaffold committed
+- [x] GitHub repo created (private), this scaffold committed
 - [ ] Docker, Ollama, Tailscale, uv, Node + pnpm installed on the laptop
-- [ ] `docker compose up -d db` runs Postgres with pgvector
+- [x] `docker compose up -d db` runs Postgres with pgvector
 - [ ] Ollama serves at least one instruction model and one embedding model
 - [ ] Tailscale installed on laptop and phone; `tailscale serve` works
 
