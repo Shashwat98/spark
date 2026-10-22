@@ -195,4 +195,15 @@ Settled while building P1-08 (protocol in ARCHITECTURE §4):
 - **Synced tables in Phase 1:** areas, trackers, metrics, nodes, tasks, events. Edges, companion facts and attachments join with their APIs.
 - Batches up to 500 changes; pull pages up to 1000 rows.
 
+**D-046 — Design foundation as built (P1-09)** · 2026-10-22 · accepted
+- **Light `--ink-muted` and `--line-strong` darkened** (`#6B5638` → `#5E4B31`, `#86704C` → `#796545`), along their own hue. Measured on the rendered paper, the age mottling pulled them below 4.5:1 and 3:1; they now pass on 99% of paper pixels at 360 and 1280 px. Dark theme unchanged. Numbers and method in `design-system.md` §1.
+- **Texture stays a live SVG layer**, not pre-rendered WebP. It's fixed, so scrolling never repaints it: with a 4× CPU throttle at 360×800, scrolling showed no difference with or without it (p95 frame 11 ms, no frame over 33 ms), and a theme switch repaints in about two frames either way. Re-check on the real phone in P1-19.
+- **Fonts: Latin only**, from the fontsource packages: Fraunces "full" (opsz, wght, SOFT, WONK; 121 KB + 150 KB italic) and Commissioner weight (37 KB). Preloaded and precached by the service worker.
+- **`data-theme` always holds the resolved theme** (light or dark, never absent), set before first paint by a small script in `index.html`. Tokens and Tailwind's `dark:` variant then agree, including when following the system.
+- `tokens.css` and the Tailwind theme are generated from `design-system.md`, and a test fails if they drift; the texture colours mirrored in TypeScript are checked the same way.
+
+**D-047 — TanStack Router; no taste skill** · 2026-10-22 · accepted
+- Client-side routing uses **TanStack Router**: same family as TanStack Query, with typed routes and typed search params (the `?state=` dev switch on every screen).
+- **No taste skill.** DESIGN_WORKFLOW recommended `minimalist-ui`, which no longer exists in taste-skill; the remaining `design-taste-frontend` is experimental. The specs (`SCREENS.md`, `design-system.md`, `DESIGN.md`) are precise enough on their own, so the build follows them directly.
+
 Open design questions (memory confidence, companion note in Phase 1, recurring tasks in "Still open", and others) are tracked in `DESIGN_REVIEW.md` until answered; record the answers here as new entries.
