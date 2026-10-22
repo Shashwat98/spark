@@ -69,9 +69,9 @@ Backend (B) and frontend foundation (F) tracks can run in parallel; screens (S) 
 **Done when:** tests cover create, rename, archive, version chain, type-change rejection and cadence validation.
 
 ### P1-05 · Events API
-- [ ] `POST /events` validates values against the metric's type (boolean 0/1, scale 1–5, duration in seconds, choice in options)
-- [ ] `kind='quick_log'` accepts raw text with no metric
-- [ ] `GET /events?metric_id&from&to` and `GET /events?kind=quick_log`
+- [x] `POST /events` validates values against the metric's type (boolean 0/1, scale 1–5, duration in seconds, choice in options)
+- [x] `kind='quick_log'` accepts raw text with no metric
+- [x] `GET /events?metric_id&from&to` and `GET /events?kind=quick_log`
 
 **Done when:** invalid values are rejected with clear messages; backdated logs work.
 

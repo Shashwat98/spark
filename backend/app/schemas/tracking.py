@@ -9,12 +9,13 @@ from datetime import datetime
 from typing import Annotated, Any, ClassVar, Literal, Self
 
 from pydantic import (
-    AwareDatetime,
     BaseModel,
     ConfigDict,
     StringConstraints,
     model_validator,
 )
+
+from app.schemas.common import UtcDatetime
 
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
 ShortText = Annotated[str, StringConstraints(strip_whitespace=True, max_length=200)]
@@ -28,8 +29,8 @@ class SyncableCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     id: uuid.UUID
-    created_at: AwareDatetime | None = None  # defaults to now
-    updated_at: AwareDatetime | None = None  # defaults to created_at
+    created_at: UtcDatetime | None = None  # defaults to now
+    updated_at: UtcDatetime | None = None  # defaults to created_at
     origin_device: Annotated[str, StringConstraints(min_length=1, max_length=64)] = "web"
 
 
@@ -40,7 +41,7 @@ class SyncablePatch(BaseModel):
     # Fields that may be omitted but never set to null.
     NOT_NULL: ClassVar[frozenset[str]] = frozenset()
 
-    updated_at: AwareDatetime | None = None  # defaults to now
+    updated_at: UtcDatetime | None = None  # defaults to now
 
     @model_validator(mode="after")
     def _no_null_for_required(self) -> Self:
@@ -83,7 +84,7 @@ class AreaPatch(SyncablePatch):
     icon: ShortText | None = None
     gamified: bool | None = None
     sort_order: int | None = None
-    archived_at: AwareDatetime | None = None
+    archived_at: UtcDatetime | None = None
 
 
 class AreaOut(SyncableOut):
@@ -116,7 +117,7 @@ class TrackerPatch(SyncablePatch):
     cadence: Cadence | None = None
     cadence_days: list[int] | None = None
     sort_order: int | None = None
-    archived_at: AwareDatetime | None = None
+    archived_at: UtcDatetime | None = None
 
 
 class TrackerOut(SyncableOut):
@@ -152,7 +153,7 @@ class MetricPatch(SyncablePatch):
     options: dict[str, Any] | None = None
     target: dict[str, Any] | None = None
     sort_order: int | None = None
-    archived_at: AwareDatetime | None = None
+    archived_at: UtcDatetime | None = None
 
 
 class MetricNewVersion(SyncableCreate):

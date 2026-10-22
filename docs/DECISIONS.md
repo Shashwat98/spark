@@ -157,4 +157,13 @@ Settled while building P1-04, following SCREENS §7.3:
 - A create with an id that already exists returns 409. Timestamps default to now when the client leaves them out.
 - Validation lives in `app/services/tracking_rules.py` so sync (P1-08) applies exactly the same rules.
 
+**D-041 — Events API rules** · 2026-10-22 · accepted
+Settled while building P1-05:
+- Phase 1 accepts `metric_log` and `quick_log` events; task events arrive with the tasks API (P1-06), the other kinds in later phases.
+- Values follow the metric's type: boolean 0 or 1, scale a whole number 1–5, duration seconds ≥ 0, number any finite value (negatives allowed), choice one of the metric's choices exactly, text non-empty. Text is trimmed and capped at 5000 characters.
+- Archived metrics still take logs (a phone may log against a version superseded while it was offline); deleted ones don't.
+- A quick log is text only; `payload.tracker_id`, if present, must be an existing tracker (D-028).
+- `ts` defaults to now; backdating is allowed. Listing filters on `ts` with `from` inclusive and `to` exclusive, oldest first, up to 10 000 rows.
+- Every timestamp a client sends must include a time zone and is stored and returned in UTC.
+
 Open design questions (memory confidence, companion note in Phase 1, recurring tasks in "Still open", and others) are tracked in `DESIGN_REVIEW.md` until answered; record the answers here as new entries.
