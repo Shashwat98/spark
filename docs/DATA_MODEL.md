@@ -253,7 +253,7 @@ sync_conflicts (
   created_at timestamptz not null default now()
 )
 
-settings (key text pk, value jsonb not null)   -- display_name ("Shash"), embedding model, export dir, feature flags
+settings (key text pk, value jsonb not null)   -- display_name ("Shash"), embedding model, feature flags (EXPORT_DIR lives in .env; D-056)
 ```
 
 `settings` is server-only: the phone reads `display_name` but edits it only while the laptop is reachable. Per-device preferences (theme, later "always dark in Journal") are stored on the device, not here (D-030).

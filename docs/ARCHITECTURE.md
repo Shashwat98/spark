@@ -251,6 +251,7 @@ The highest-value link is **my idea ↔ active research**. Everyday links matter
 - Nightly (and on demand): markdown per node (YAML front matter: id, type, dates, links as `[[title]]`), CSV per metric and for tasks, JSON for the tracker structure.
 - Written to `EXPORT_DIR` (outside the code repo). Optionally a separate **private** git repo for history.
 - `pg_dump` nightly to the same location. Restoring from `pg_dump` is the primary recovery path; the export is for portability.
+- As built (P1-18, D-056): `app/export/` (`service.py` reads one snapshot and writes the files, `render.py` formats them, `dump.py` runs `pg_dump` inside the `spark-db` container, `schedule.py` is the APScheduler job). `POST /api/export` runs it; `GET /api/export` returns the folder and the last result. Folder layout and restore steps: `docs/BACKUP.md`.
 
 ---
 

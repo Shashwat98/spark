@@ -177,10 +177,11 @@ _(P1-16: proven in Chrome against the production build. The share was posted to 
 _(P1-17: checked on a seeded "Hours" metric (90 days, with gaps). Postgres, bucketing days in the browser's time zone, gave 24 of 30 and 71 of 90 days logged, 5 of the last 7, a best run of 25 (gaps and islands), a middle half of 7 to 8 h (`percentile_cont`), and 3510 XP = level 5. The screen showed the same (D-055).)_
 
 ### P1-18 · Export and backup
-- [ ] `POST /export` and a nightly job (APScheduler in the API process)
-- [ ] Markdown per node and task, CSV per metric, JSON tracker structure, `pg_dump`, all to `EXPORT_DIR`
+- [x] `POST /export` and a nightly job (APScheduler in the API process)
+- [x] Markdown per node and task, CSV per metric, JSON tracker structure, `pg_dump`, all to `EXPORT_DIR`
 
 **Done when:** a fresh DB restores from the dump and the CSVs open cleanly.
+_(P1-18: a scheduled export of a seeded database (147 logs, tasks, captures) was restored with `pg_restore` into a fresh database: every table's rows hashed identical, with the same `server_seq` and migration head, and the restored triggers kept working. Every CSV parsed with a UTF-8 BOM and a constant column count. A test repeats the restore whenever `spark-db` is up. Restore steps: `docs/BACKUP.md` (D-056).)_
 
 ### P1-19 · Phone setup, offline test, screenshot pass, audit
 - [ ] `docs/SETUP_PHONE.md`: Tailscale on the phone, `tailscale serve` on the laptop, install the PWA, verify persistent storage

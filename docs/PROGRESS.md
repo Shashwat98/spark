@@ -6,7 +6,7 @@ Where Spark stands right now. **Read this first in a new session**, then the doc
 - Ticket detail and acceptance criteria live in `docs/PHASE_<N>_PLAN.md`; decisions live in `docs/DECISIONS.md`.
 - Update this file at the end of every ticket, in the same branch as the ticket.
 
-**Last updated:** 2026-10-22, paused with P1-17 in review (PR #19, CI green) and P1-18 waiting on one answer.
+**Last updated:** 2026-10-23, P1-18 built and in review (PR #20). P1-19 needs Tailscale.
 
 ---
 
@@ -15,11 +15,11 @@ Where Spark stands right now. **Read this first in a new session**, then the doc
 | | |
 | --- | --- |
 | Current phase | **1** (core, tracker and design foundation) |
-| Last ticket merged | P1-16 Quick capture sheet (PR #18) |
-| In review | **P1-17 Metric history**, PR #19 (branch `p1-17-metric-history`). Both CI jobs are green and it's ready to merge. It also carries the CI fix for installing `just` |
-| Next ticket | **P1-18 Export and backup**, once #19 merges and the `pg_dump` question below is answered. Then P1-19, which needs Tailscale |
-| Blocked tickets | **P1-18 is waiting on one answer:** may the export run `pg_dump` inside the `spark-db` container (`docker exec`), or should a Postgres client be installed on Windows? Claude recommends the container (nothing new to install). All Phase 1 design questions are answered |
-| Waiting on you | 1. Merge PR #19. 2. Answer the `pg_dump` question above. 3. When you have time (not blocking): confirm or change the backdating proposal (D-053), and review the composed details in `docs/DESIGN_REVIEW.md` (D-048, D-050 to D-055). 4. Set up Tailscale before P1-19 |
+| Last ticket merged | P1-17 Metric history (PR #19) |
+| In review | **P1-18 Export and backup**, PR #20 (branch `p1-18-export`). It also carries the handover update that missed #19's merge |
+| Next ticket | **P1-19 Phone setup, offline test, screenshot pass, audit**, the last Phase 1 ticket. It needs Tailscale on the laptop and the phone |
+| Blocked tickets | **P1-19 waits on Tailscale.** All Phase 1 design questions are answered |
+| Waiting on you | 1. Merge PR #20. 2. Set up Tailscale on the laptop and phone (P1-19 briefing below). 3. When you have time (not blocking): confirm or change the backdating proposal (D-053), and review the composed details in `docs/DESIGN_REVIEW.md` (D-048, D-050 to D-056) |
 
 ---
 
@@ -79,15 +79,15 @@ Plan: `docs/PHASE_1_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
 | P1-14 | Tracker builder and Track overview | S | ✅ | #15 | D-052; built offline on a phone-size screen, synced intact; outbox ordering bug found and fixed |
 | P1-15 | Today | S | ✅ | #17 | D-053; a full day is 13 taps; backdating proposed and flagged |
 | P1-16 | Quick capture sheet | S | ✅ | #18 | D-054; an offline share reached the laptop once, unprocessed (in Chrome; the phone waits for Tailscale) |
-| P1-17 | Metric history | S | 🔄 | #19 | D-055; numbers match a hand-checked SQL query; CI green, ready to merge |
-| P1-18 | Export and backup | B | ⏳ | | **Next.** Waiting on the `pg_dump` answer. Settings' "Export everything" waits for it |
-| P1-19 | Phone setup, offline test, screenshot pass, audit | — | ⏳ | | Needs Tailscale |
+| P1-17 | Metric history | S | ✅ | #19 | D-055; numbers match a hand-checked SQL query |
+| P1-18 | Export and backup | B | 🔄 | #20 | D-056; a scheduled export's dump restored into a fresh DB with identical rows; CSVs parse cleanly. Restore steps in `docs/BACKUP.md` |
+| P1-19 | Phone setup, offline test, screenshot pass, audit | — | ⏳ | | **Next.** Needs Tailscale |
 
 **Phase 1 gate:** logged on 14 of 14 days, some of it offline on the phone, with no lost or duplicated entries.
 
 ### What exists so far
 
-- **Backend** (`backend/`), 228 tests:
+- **Backend** (`backend/`), 259 tests:
   - FastAPI app factory, settings from the root `.env`, async SQLAlchemy 2, Alembic migrations `0001_core_tables` and `0002_serialise_server_seq`.
   - Tables: `areas`, `trackers`, `metrics`, `events`, `tasks`, `nodes`, `edges`, `sync_conflicts`, `settings` (`display_name` seeded as "Shash").
   - Routes: `GET /health`; under `/api` (D-038), all needing auth except login:
@@ -98,12 +98,14 @@ Plan: `docs/PHASE_1_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
     - nodes (captures)
     - settings
     - sync push and pull
+    - export (`POST /api/export` and `GET /api/export`)
 
     See ARCHITECTURE §3.
   - Domain rules live in `app/services/` (e.g. `tracking_rules.py`) and are shared by the REST routes and sync.
   - Every incoming timestamp is converted to UTC (`app/schemas/common.py`).
   - `scripts/export_openapi.py` feeds `just api-types`.
-- **Frontend** (`frontend/`), 305 tests:
+  - Export and backup (`app/export/`, D-056): Markdown, CSV and JSON plus a `pg_dump` run inside `spark-db`, written to `EXPORT_DIR` (`C:/Users/singh/spark-export`). Nightly (first chance after 03:00) via APScheduler in the API process, and from Settings. See `docs/BACKUP.md`.
+- **Frontend** (`frontend/`), 308 tests:
   - Vite, React, TypeScript, Tailwind v4, TanStack Router and Query, Dexie with dexie-react-hooks, and vite-plugin-pwa. The shell, fonts and icons are precached, so the app opens offline.
   - Design foundation:
     - `src/styles/tokens.css` (generated from `design-system.md` and test-checked)
@@ -125,7 +127,7 @@ Plan: `docs/PHASE_1_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
   - Screens:
     - Track: the builder and overview (`features/track/`)
     - Login (`features/auth/`)
-    - Settings (`features/settings/`)
+    - Settings (`features/settings/`), with "Export everything" and the last export (`lib/export.ts`)
     - the Sisyphus loader (`features/loader/`, 14 verified quotes)
     - "Coming in a later phase" Brain, Journal, Goals and Review
     - More
@@ -135,7 +137,7 @@ Plan: `docs/PHASE_1_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
   - API types generated from OpenAPI (`src/lib/api-types.ts`, used through `src/lib/types.ts`).
   - Shared helpers: local days (`lib/dates.ts`), repeat rules (`lib/recurrence.ts`, checked against `lib/recurrence.cases.json` together with the backend), consistency and levels (`lib/stats.ts`, for P1-17 too).
   - The dock slot (`app/dock.ts`): a screen can put a row above the tab bar.
-- **Not built yet:** export (P1-18).
+- **Not built yet:** everything in Phase 1 is built except P1-19 (phone setup and the final checks).
 
 ### Follow-ups and known risks
 
@@ -147,29 +149,34 @@ Plan: `docs/PHASE_1_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
 6. ~~Repeat rules on the phone~~: done (D-053). `rrule` 2.8.1 installed; both sides are tested against one fixture. If a rule is ever added to it, regenerate the dates from `occurs_on`, never by hand.
 7. ~~Loader orbit colour~~, ~~router~~, ~~taste skill~~: done (D-047, D-049).
 8. **Install on Android (P1-10 done-when, P1-19).** Waits for Tailscale. P1-19 also checks the real share sheet: "Share → Spark" from YouTube and Chrome in airplane mode, and the sheet above the keyboard.
-9. **Export button.** Settings shows it disabled until P1-18 builds `POST /api/export` (D-031, D-051).
+9. ~~Export button~~: done (D-056).
 10. **Rejected changes.** They're kept in the device's `rejected` table and counted in the pill ("2 changes need a look"), but there's no screen yet to review or retry them. Consider one with P1-19.
 11. ~~Tasks can't be created in the app~~: done with quick capture's Task type (D-054). There's no way to edit or delete a task yet (task detail, below).
 12. **Task detail** (tapping a task's text, SCREENS §2.3) is out of scope in SCREENS; the text isn't interactive yet.
 13. **CI installs a pinned `just`.** `extractions/setup-just` failed when its GitHub release lookup came back empty, so `.github/workflows/ci.yml` downloads `just` straight from its release (`JUST_VERSION: 1.59.0` at the top). To upgrade, change that value.
+14. **A failed nightly backup only shows in Settings.** If Docker isn't running at night, the files are still written and Settings shows "The database backup didn’t run: …" in the attention colour. The status pill doesn't show it; consider feeding `GET /api/export` into the pill's `problem` with P1-19 if backups matter enough to surface everywhere.
+15. **Exports and the dev database.** The first real export (2026-10-23, from Settings) wrote empty files and a 43 KB dump, because the dev database holds tombstones only. Real data arrives once you start logging.
 
 ---
 
-## P1-18 briefing (Export and backup)
+## P1-19 briefing (Phone setup, offline test, screenshot pass, audit)
 
-Spec: PHASE_1_PLAN P1-18, D-031, ARCHITECTURE (export), and CLAUDE.md ("Real data lives in Postgres and in `EXPORT_DIR`, never in this repo"). What already exists to build on:
+Spec: PHASE_1_PLAN P1-19, ARCHITECTURE §1 (Tailscale, HTTPS), and the follow-ups above (5, 8, 10, 14). It can't start until **Tailscale** runs on the laptop and the phone. Claude asks before installing anything on the machine.
 
-- **Settings** shows "Export everything" disabled until this exists (D-031, D-051): enable it, with "Needs the laptop" offline.
-- **APScheduler** is approved (D-037) for the nightly job in the API process.
-- **`pg_dump`:** Postgres runs in Docker (`spark-db`). **Open question to the owner, asked at the end of the last session:** run `pg_dump` inside the container (`docker exec spark-db pg_dump …`; recommended, nothing to install) or install a Postgres client on Windows. Don't start the dump part until it's answered.
-- **Done when:** a fresh DB restores from the dump and the CSVs open cleanly.
+- **`docs/SETUP_PHONE.md`:** Tailscale on the phone, `tailscale serve` on the laptop (HTTPS on the tailnet only; never a public port), install the PWA, check persistent storage.
+- **Offline checklist on the real phone:** logging offline, reconnect, a conflict (rename the same tracker on both devices), a tombstone, and a share-target capture in airplane mode ("Share → Spark" from YouTube and Chrome).
+- **Screenshot pass** of every Phase 1 screen and state with `playwright-cli` (360×800, 1280×800, light, dark), then the **`web-design-guidelines` audit**, fixing what doesn't conflict with the design docs.
+- **Also check on the phone:** the papyrus texture's scroll performance (D-046) and the capture sheet above the keyboard.
+- **Done when:** the checklist passes end to end and the audit's must-fix items are resolved. Then the Phase 1 gate: 14 of 14 days logged.
 
 ## Handover notes for a new session
 
-- **Where the last session stopped (2026-10-22):** P1-15, P1-16 and P1-17 are built. #17 and #18 are merged; #19 (P1-17) is green and waiting to merge. To resume:
-  1. Check that #19 is merged (`gh pr view 19`).
-  2. Branch `p1-18-export` from an up-to-date `main`.
-  3. Read the P1-18 briefing above, and get the `pg_dump` answer first.
+- **Where the last session stopped (2026-10-23):** P1-18 is built and in review (#20). To resume:
+  1. Check that #20 is merged (`gh pr view 20`).
+  2. Ask whether Tailscale is set up; P1-19 can't start without it.
+  3. Branch `p1-19-phone` from an up-to-date `main` and read the P1-19 briefing above.
+- **Push the PROGRESS update before the PR merges.** The handover commit after P1-17 was pushed after #19 merged and missed `main`; P1-18's branch carried it over.
+- **Testing the export:** run the API against a throwaway database (create `spark_e2e`, `alembic upgrade head` with `DATABASE_URL` pointing at it, start uvicorn with `DATABASE_URL` and `EXPORT_DIR` set to a scratchpad folder), seed through the API, then restore the dump as in `docs/BACKUP.md`. Drop the throwaway databases afterwards. Never seed the dev database just to fill an export.
 
 - **Tool paths in Claude's Bash shell.** They aren't on PATH there (the owner's VS Code terminal is fine). Prefix commands with:
   `export PATH="$PATH:/c/Users/singh/AppData/Local/Microsoft/WinGet/Links:/c/Program Files/Docker/Docker/resources/bin:/c/Users/singh/AppData/Roaming/npm"`
@@ -253,3 +260,4 @@ D-001 to D-023 were settled before the build. Recorded since (details in `docs/D
 | D-053 | Today: built from the device, shared repeat-rule fixture, one log per metric per day, Undo per edit, backdating proposal, consistency and levels |
 | D-054 | Quick capture: one sheet, Phase 1 types, drafts, openers and shortcuts, share target via the service worker, keyboard-aware sheet |
 | D-055 | Metric history: route, on-device computation, summary and caption rules, SVG charts, one XP rule, levels footer |
+| D-056 | Export and backup: `pg_dump` in the container, first chance after 03:00, staged files, failed backup reported not raised |

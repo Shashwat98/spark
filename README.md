@@ -17,6 +17,7 @@ Runs entirely on my laptop (FastAPI, Postgres + pgvector, Ollama). The Android p
 | [`docs/PROGRESS.md`](docs/PROGRESS.md) | Status board: what's done, what's next, open follow-ups. Start here |
 | [`docs/PHASE_1_PLAN.md`](docs/PHASE_1_PLAN.md) | Ordered tickets for Phase 1 |
 | [`docs/DECISIONS.md`](docs/DECISIONS.md) | Decision log |
+| [`docs/BACKUP.md`](docs/BACKUP.md) | What the nightly export writes, and how to restore the database |
 | [`docs/DESIGN_BRIEF.md`](docs/DESIGN_BRIEF.md) | Brief for UI design in Claude Design |
 | [`docs/DESIGN_WORKFLOW.md`](docs/DESIGN_WORKFLOW.md) | Design → build → screenshot → audit pipeline; loading screen and quote rules |
 | [`docs/DESIGN_REVIEW.md`](docs/DESIGN_REVIEW.md) | Design defaults to confirm, conflicts with earlier plans, gaps |
