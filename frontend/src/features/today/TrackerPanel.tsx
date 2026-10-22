@@ -4,6 +4,7 @@
  * chip or moon again clears it. A logged panel simply shows its values.
  */
 
+import { Link } from "@tanstack/react-router";
 import { type ReactNode, useId, useState } from "react";
 
 import { Chip, ChipGroup } from "../../components/Chip";
@@ -183,11 +184,26 @@ export function TrackerPanel({ tracker, day }: { tracker: TodayTracker; day: Day
   return (
     <Panel role="group" aria-labelledby={titleId}>
       <div className="flex items-baseline justify-between gap-3">
-        {/* TODO(P1-17): the name and caption open metric history. */}
+        {/* The name and the caption open metric history (SCREENS §8.1). */}
         <h3 id={titleId} className="type-title">
-          {tracker.name}
+          <Link
+            to="/history/$metricId"
+            params={{ metricId: tracker.metrics[0]!.id }}
+            className="inline-flex min-h-tap items-center underline-offset-4 [@media(hover:hover)]:hover:underline"
+          >
+            {tracker.name}
+          </Link>
         </h3>
-        {tracker.caption && <p className="type-caption text-right">{tracker.caption}</p>}
+        {tracker.caption && (
+          <Link
+            to="/history/$metricId"
+            params={{ metricId: tracker.metrics[0]!.id }}
+            aria-label={`${tracker.name} history: ${tracker.caption}`}
+            className="type-caption inline-flex min-h-tap items-center text-right"
+          >
+            {tracker.caption}
+          </Link>
+        )}
       </div>
       <div className="mt-2 space-y-3">
         {tracker.metrics.map((metric) => {
