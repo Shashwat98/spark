@@ -43,7 +43,7 @@ export function ChipGroup({ label, children, equal = false, className = "" }: Ch
     <div
       role="group"
       aria-label={label}
-      className={`flex flex-wrap gap-2 ${equal ? "[&>*]:flex-1" : ""} ${className}`}
+      className={`flex flex-wrap gap-2 ${equal ? "[&>*]:flex-1 [&>*]:px-2" : ""} ${className}`}
     >
       {children}
     </div>

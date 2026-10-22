@@ -4,7 +4,7 @@
  * The papyrus layer sits behind everything; the toast region is shared by every screen.
  */
 
-import { Outlet } from "@tanstack/react-router";
+import { Outlet, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
 import { PaperTexture } from "../components/PaperTexture";
@@ -16,6 +16,7 @@ import { useLoadingGate } from "../features/loader/useLoadingGate";
 import { appReady } from "../lib/startup";
 import { getSyncEngine } from "../lib/sync";
 import { requestPersistentStorage } from "../lib/storage";
+import { DockContext } from "./dock";
 
 // Dev-only switches: ?texture=off renders without the papyrus layer (to measure its cost);
 // ?loader=show or ?loader=still keeps the loader up until tapped (for screenshots and recordings).
@@ -35,6 +36,9 @@ export function AppShell() {
   }, []);
   const coldStart = useLoadingGate(appReady());
   const [forced, setForced] = useState(forcedLoader === "show" || forcedLoader === "still");
+  const [dock, setDock] = useState<HTMLDivElement | null>(null);
+  // Today is two columns from tablet width (DESIGN.md §8); reading screens stay at 680 px.
+  const wide = useRouterState({ select: (s) => s.location.pathname === "/" });
 
   if (coldStart.visible || forced) {
     return (
@@ -52,22 +56,23 @@ export function AppShell() {
   }
 
   return (
-    <>
+    <DockContext.Provider value={dock}>
       {texture && <PaperTexture />}
       <div className="lg:flex">
         <aside className="sticky top-0 hidden h-dvh shrink-0 border-r border-line lg:block">
           <Rail />
         </aside>
-        <main className="min-w-0 flex-1 px-gutter pb-[calc(62px+env(safe-area-inset-bottom)+24px)] sm:px-10 lg:px-10 lg:pb-16 xl:px-14">
-          <div className="mx-auto max-w-[680px] lg:mx-0">
+        <main className="min-w-0 flex-1 px-gutter pb-[calc(62px+var(--dock-extra,0px)+env(safe-area-inset-bottom)+24px)] sm:px-10 lg:px-10 lg:pb-16 xl:px-14">
+          <div className={`mx-auto lg:mx-0 ${wide ? "max-w-[680px] sm:max-w-[1040px]" : "max-w-[680px]"}`}>
             <Outlet />
           </div>
         </main>
       </div>
       <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-paper pb-[env(safe-area-inset-bottom)] lg:hidden">
+        <div ref={setDock} />
         <TabBar />
       </div>
       <ToastRegion />
-    </>
+    </DockContext.Provider>
   );
 }

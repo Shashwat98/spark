@@ -86,7 +86,7 @@
 
 /* The toast sits above the dock on phones and tablets, near the bottom on desktop. */
 .toast-region {
-  bottom: calc(62px + env(safe-area-inset-bottom) + 12px);
+  bottom: calc(62px + var(--dock-extra, 0px) + env(safe-area-inset-bottom) + 12px);
 }
 @media (min-width: 64rem) {
   .toast-region {
