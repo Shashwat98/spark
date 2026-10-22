@@ -1,0 +1,140 @@
+# Progress
+
+Where Spark stands right now. **Read this first in a new session**, then the docs listed in `CLAUDE.md`.
+
+- This file is the status board: what's done, what's next, what's waiting, and what's been flagged.
+- Ticket detail and acceptance criteria live in `docs/PHASE_<N>_PLAN.md`; decisions live in `docs/DECISIONS.md`.
+- Update this file at the end of every ticket, in the same branch as the ticket.
+
+**Last updated:** 2026-10-22
+
+---
+
+## Now
+
+| | |
+| --- | --- |
+| Current phase | **1** (core, tracker and design foundation) |
+| Last ticket merged | P1-03 Single-user auth (PR #4) |
+| In review | P1-04 Tracking structure API (branch `p1-04-tracking`) |
+| Next ticket | **P1-05 Events API** (needs P1-04). P1-06 Tasks and P1-07 Nodes need only P1-03 |
+| Blocked tickets | None. All Phase 1 design questions are answered (D-025 to D-039) |
+| Waiting on you | Merge the P1-04 PR |
+
+---
+
+## How we work
+
+- One branch per ticket (`p1-NN-short-name`), small conventional commits, then Claude pushes after you say so, CI runs, and you merge on GitHub.
+- Before calling a ticket done: `just lint` and `just test` pass, the ticket's boxes are ticked in the plan, and this file is updated.
+- Repo: https://github.com/Shashwat98/spark (private). CI runs backend (lint, migrate, tests against a pgvector service) and frontend (lint, typecheck, tests).
+- Commands: `just install`, `just db`, `just dev`, `just test`, `just lint`, `just migrate` (see `CLAUDE.md`).
+
+---
+
+## Phase 0 — Repo and local environment
+
+Not formally closed. Enough is in place for backend and frontend work; the phone can't be tested until Tailscale is set up (P1-19 needs it).
+
+| Item | Status |
+| --- | --- |
+| GitHub repo (private), scaffold committed | ✅ Done |
+| Docker Desktop (WSL2) | ✅ Installed; `just db` runs Postgres 16 + pgvector |
+| uv, Python 3.12 (via uv), Node 22, pnpm 10, just | ✅ Installed |
+| `.env` | ✅ `POSTGRES_PASSWORD`, `DATABASE_URL` and `SPARK_API_TOKEN` set |
+| Ollama | ⚠️ Installed (0.20.5); models not checked. Needed from Phase 2 |
+| Tailscale on laptop and phone, `tailscale serve` | ❌ Not installed. Needed for P1-10's phone install and P1-19 |
+| **Gate:** phone opens the laptop's tailnet URL on mobile data | ❌ Not yet |
+
+---
+
+## Phase 1 — Core, tracker and design foundation
+
+Plan: `docs/PHASE_1_PLAN.md`. Status key: ✅ merged · 🔄 in review or in progress · ⏳ not started.
+
+| # | Ticket | Track | Status | PR | Notes |
+| --- | --- | --- | --- | --- | --- |
+| P1-01 | Monorepo skeleton and tooling | — | ✅ | #1 | `just` replaces make (D-024); `.gitattributes` keeps LF |
+| — | Phase 1 decisions and doc cleanup | — | ✅ | #2 | D-025 to D-038; root duplicate docs removed; CI actions on Node 24 |
+| P1-02 | Database, migrations, syncable mixin | B | ✅ | #3 | `server_seq` set by trigger; tests use a separate `spark_test` DB |
+| P1-03 | Single-user auth | B | ✅ | #4 | Stateless signed cookie, 400 days (D-039) |
+| P1-04 | Tracking structure API | B | 🔄 | | Branch `p1-04-tracking`; API details in D-040 |
+| P1-05 | Events API | B | ⏳ | | Next |
+| P1-06 | Tasks API | B | ⏳ | | |
+| P1-07 | Nodes API (unprocessed captures) | B | ⏳ | | |
+| P1-08 | Sync endpoints | B | ⏳ | | See follow-up 1 |
+| P1-09 | Design tokens, fonts, papyrus texture | F | ⏳ | | Can start any time (needs only P1-01) |
+| P1-10 | App shell, primitives, connection states | F | ⏳ | | Phone install needs Tailscale |
+| P1-11 | Sisyphus loader and quotes | F | ⏳ | | |
+| P1-12 | Offline store and sync engine | F | ⏳ | | |
+| P1-13 | Login and Settings (minimal) | S | ⏳ | | Login screen composed, designed later |
+| P1-14 | Tracker builder and Track overview | S | ⏳ | | Track overview composed, designed later |
+| P1-15 | Today | S | ⏳ | | |
+| P1-16 | Quick capture sheet | S | ⏳ | | |
+| P1-17 | Metric history | S | ⏳ | | |
+| P1-18 | Export and backup | B | ⏳ | | |
+| P1-19 | Phone setup, offline test, screenshot pass, audit | — | ⏳ | | Needs Tailscale |
+
+**Phase 1 gate:** logged on 14 of 14 days, some of it offline on the phone, with no lost or duplicated entries.
+
+### What exists so far
+
+- **Backend** (`backend/`):
+  - FastAPI app factory, settings from the root `.env`, async SQLAlchemy, and Alembic with one migration (`0001_core_tables`)
+  - tables: `areas`, `trackers`, `metrics`, `events`, `tasks`, `nodes`, `edges`, `sync_conflicts`, `settings`, with `display_name` seeded as "Shash"
+  - routes: `GET /health`, `POST /api/auth/login`, `GET /api/auth/session`, and areas, trackers and metrics under `/api` (P1-04, see ARCHITECTURE)
+  - validation rules in `app/services/tracking_rules.py`, ready for sync to reuse
+  - 84 tests
+- **Frontend** (`frontend/`):
+  - Vite + React + TypeScript + Tailwind v4, with a PWA stub
+  - a placeholder page that shows `/health`
+  - the loader files, still untouched, in `src/assets/sisyphus/`
+- **Not started:** design tokens, the app shell, Dexie and sync, every screen, and export.
+
+### Follow-ups and known risks
+
+1. **Sync cursor gap (P1-08).** `server_seq` is one sequence. If two writes overlap, the one with the lower number can commit after a client has already pulled past it, and that row is never pulled. Propose a fix when planning P1-08 (for example, only hand out cursors below the oldest in-flight transaction).
+2. **Never copy `server_seq` from a client row.** The database trigger overwrites it, but the ORM object would keep the client's value (P1-08).
+3. **Undesigned screens** (login, Track overview, setup): composed from existing components in Phase 1 and designed properly later (D-037).
+4. **Mockups:** exported to `design/mockups/` on request when a screen needs a visual comparison (D-037).
+5. **Papyrus texture performance** on a mid-range Android phone: test early in P1-09.
+
+---
+
+## Phase 2 — Second brain, journal and research radar
+
+⏳ Not started. `docs/PHASE_2_PLAN.md` gets written once the Phase 1 gate passes. Needs Ollama models chosen by evals.
+
+## Phase 3 — Goal guide
+
+⏳ Not started.
+
+## Phase 4 — Reviews and companion
+
+⏳ Not started.
+
+---
+
+## Decisions made so far
+
+D-001 to D-023 were settled before the build. Recorded since (details in `docs/DECISIONS.md`):
+
+| ID | Decision |
+| --- | --- |
+| D-024 | `just` is the task runner (Windows dev machine) |
+| D-025 | Tracker cadence: daily, weekly, chosen days or whenever, with `cadence_days` |
+| D-026 | Today shows trackers due today, first 6 as panels, the rest under "Log more"; no pin flag |
+| D-027 | Per-type metric settings live in `metrics.options` |
+| D-028 | A quick log attached to a tracker stores `payload.tracker_id` |
+| D-029 | Recurring tasks get `starts_on`; only one-off tasks carry into "Still open" |
+| D-030 | `display_name` is editable only while the laptop is reachable; theme is per device |
+| D-031 | Phase 1 export is the laptop export ("Needs the laptop" offline) |
+| D-032 | Thought capture has an Idea/Note toggle; no linking until Phase 2 |
+| D-033 | Phase 1 day dial: ring and "now" only |
+| D-034 | Phase 1 companion note: canned lines plus "Welcome back" |
+| D-035 | Loader holds ~2.5 s once shown; quotes avoid the last 3 |
+| D-036 | Small UI rules: 5 s toasts, reduced motion, four connection states, error pill, placeholders, "N" shortcut |
+| D-037 | Housekeeping: sisyphus path, single copy of docs, key frames final, approved dependencies |
+| D-038 | REST endpoints live under `/api` |
+| D-039 | Single-user auth with a stateless signed session cookie |
+| D-040 | Tracking API details: units, targets, labels, tombstones, versioning once |

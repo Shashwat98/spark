@@ -3,12 +3,14 @@
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from fastapi import APIRouter, Depends, FastAPI
+from fastapi import APIRouter, Depends, FastAPI, Request
+from fastapi.responses import JSONResponse
 
-from app.api import auth, health
+from app.api import auth, health, tracking
 from app.auth import require_auth
 from app.config import get_settings
 from app.db import get_engine
+from app.services.errors import DomainError
 
 
 @asynccontextmanager
@@ -22,6 +24,11 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     await get_engine().dispose()
 
 
+async def _domain_error(_request: Request, exc: Exception) -> JSONResponse:
+    assert isinstance(exc, DomainError)
+    return JSONResponse({"detail": exc.detail}, status_code=exc.status_code)
+
+
 def create_app() -> FastAPI:
     dev = get_settings().app_env == "dev"
     app = FastAPI(
@@ -33,12 +40,16 @@ def create_app() -> FastAPI:
         redoc_url=None,
         openapi_url="/openapi.json" if dev else None,
     )
+    app.add_exception_handler(DomainError, _domain_error)
     app.include_router(health.router)
 
     # Every REST endpoint lives under /api (D-038) and requires auth, except login.
     app.include_router(auth.public_router, prefix="/api")
     api = APIRouter(prefix="/api", dependencies=[Depends(require_auth)])
     api.include_router(auth.router)
+    api.include_router(tracking.areas)
+    api.include_router(tracking.trackers)
+    api.include_router(tracking.metrics)
     app.include_router(api)
     return app
 

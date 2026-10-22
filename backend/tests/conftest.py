@@ -73,6 +73,16 @@ async def test_database() -> AsyncIterator[None]:
     _clear_caches()
 
 
+@pytest.fixture(autouse=True)
+async def _empty_tables_after_each_test(test_database: None) -> AsyncIterator[None]:
+    """API tests commit for real; start every test from empty tables (settings are kept)."""
+    yield
+    async with get_engine().begin() as conn:
+        await conn.execute(
+            text("TRUNCATE areas, trackers, metrics, events, tasks, nodes, edges, sync_conflicts")
+        )
+
+
 @pytest.fixture
 async def session() -> AsyncIterator[AsyncSession]:
     """A session whose work is rolled back after the test."""

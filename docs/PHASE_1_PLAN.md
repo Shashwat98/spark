@@ -60,11 +60,11 @@ Backend (B) and frontend foundation (F) tracks can run in parallel; screens (S) 
 **Done when:** unauthenticated requests get 401.
 
 ### P1-04 · Tracking structure API
-- [ ] CRUD for areas and trackers; PATCH-only for metrics (no DELETE route)
-- [ ] Metric `type` immutable: PATCH that changes type → 409 with a hint to version
-- [ ] `POST /metrics/{id}/new-version` archives the old metric, creates a new one with `supersedes` + `version + 1`
-- [ ] Per-type validation of `options`/`target` (D-027); **scale is fixed at 1–5** with optional labels (D-021)
-- [ ] Tracker `cadence` (`daily | weekly | days | whenever`) with `cadence_days` validated per cadence (D-025). No pin flag: Today picks trackers by cadence (D-026)
+- [x] CRUD for areas and trackers; PATCH-only for metrics (no DELETE route)
+- [x] Metric `type` immutable: PATCH that changes type → 409 with a hint to version
+- [x] `POST /metrics/{id}/new-version` archives the old metric, creates a new one with `supersedes` + `version + 1`
+- [x] Per-type validation of `options`/`target` (D-027); **scale is fixed at 1–5** with optional labels (D-021)
+- [x] Tracker `cadence` (`daily | weekly | days | whenever`) with `cadence_days` validated per cadence (D-025). No pin flag: Today picks trackers by cadence (D-026)
 
 **Done when:** tests cover create, rename, archive, version chain, type-change rejection and cadence validation.
 
