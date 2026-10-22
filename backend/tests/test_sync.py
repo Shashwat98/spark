@@ -238,6 +238,49 @@ async def test_one_bad_change_doesnt_sink_the_batch(auth_client: AsyncClient) ->
     assert len(result["rejected"]) == 4
 
 
+async def test_a_reference_later_in_the_same_batch_is_retried(auth_client: AsyncClient) -> None:
+    area = area_row()
+    tracker = {
+        "id": new_id(),
+        "area_id": area["id"],
+        "name": "Sleep",
+        "created_at": at(0),
+        "updated_at": at(0),
+    }
+    old = {
+        "id": new_id(),
+        "tracker_id": tracker["id"],
+        "name": "Felt",
+        "type": "choice",
+        "options": {"choices": ["a", "b"]},
+        "created_at": at(0),
+        "updated_at": at(2),
+        "archived_at": at(2),
+    }
+    successor = {
+        "id": new_id(),
+        "tracker_id": tracker["id"],
+        "name": "Felt",
+        "type": "scale",
+        "version": 2,
+        "supersedes": old["id"],
+        "created_at": at(1),
+        "updated_at": at(1),
+    }
+
+    # The new version arrives before the metric it supersedes (same table).
+    result = await push(
+        auth_client,
+        change("areas", area),
+        change("trackers", tracker),
+        change("metrics", successor),
+        change("metrics", old),
+    )
+
+    assert result["rejected"] == []
+    assert set(result["accepted"]) == {area["id"], tracker["id"], old["id"], successor["id"]}
+
+
 async def test_children_of_a_deleted_parent_are_kept(auth_client: AsyncClient) -> None:
     area = area_row()
     await push(auth_client, change("areas", area))

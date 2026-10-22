@@ -31,10 +31,17 @@ export function nextTimestamp(previous: string | null | undefined, now: Date = n
 }
 
 async function queue(db: SparkDB, table: SyncTable, row: SyncRow): Promise<void> {
-  // A newer edit of the same row replaces its older queued entry: rows sync whole (D-011).
-  await db.outbox.where("[table+row_id]").equals([table, row.id]).delete();
-  const entry: OutboxEntry = { table, row_id: row.id, op: "upsert", row, queued_at: new Date().toISOString() };
-  await db.outbox.add(entry);
+  const queued_at = new Date().toISOString();
+  const existing = await db.outbox.where("[table+row_id]").equals([table, row.id]).first();
+  if (existing) {
+    // A newer edit replaces the queued row in place (rows sync whole, D-011). Keeping its
+    // place matters: a metric's new version must reach the laptop after the metric it
+    // supersedes, so a row must never jump behind rows queued after it was created.
+    await db.outbox.update(existing.seq!, { row, queued_at });
+  } else {
+    const entry: OutboxEntry = { table, row_id: row.id, op: "upsert", row, queued_at };
+    await db.outbox.add(entry);
+  }
 }
 
 /** Create a row with a new client id and queue it. */

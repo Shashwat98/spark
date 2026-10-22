@@ -220,8 +220,22 @@ async def push(session: AsyncSession, changes: Sequence[Change]) -> PushResult:
     order = sorted(range(len(changes)), key=lambda i: (_RANK.get(changes[i].table, len(_RANK)), i))
     accepted: list[uuid.UUID] = []
     rejected: list[Rejected] = []
+    # A change that refers to a row later in the same batch (e.g. a metric's new version
+    # queued before the metric it supersedes) gets one more try after the rest.
+    deferred: list[Change] = []
     for i in order:
         change = changes[i]
+        try:
+            async with session.begin_nested():
+                accepted.append(await _apply(session, change, received))
+        except Invalid as exc:
+            rejected.append(_rejected(change, exc.detail))
+        except DBAPIError as exc:
+            if _is_missing_reference(exc):
+                deferred.append(change)
+            else:
+                rejected.append(_rejected(change, _database_reason(exc)))
+    for change in deferred:
         try:
             async with session.begin_nested():
                 accepted.append(await _apply(session, change, received))
@@ -236,6 +250,10 @@ async def push(session: AsyncSession, changes: Sequence[Change]) -> PushResult:
 def _rejected(change: Change, reason: str) -> Rejected:
     row_id = change.row.get("id")
     return Rejected(table=change.table, id=None if row_id is None else str(row_id), reason=reason)
+
+
+def _is_missing_reference(exc: DBAPIError) -> bool:
+    return "foreign key" in str(exc.orig)
 
 
 def _database_reason(exc: DBAPIError) -> str:

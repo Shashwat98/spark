@@ -142,6 +142,21 @@ describe("push", () => {
     expect(await db.outbox.count()).toBe(0);
   });
 
+  it("a re-queued row keeps its place, so a new version never goes before what it supersedes", async () => {
+    const old = await create("metrics", { name: "Felt", type: "choice" }, db);
+    await create("metrics", { name: "Felt", type: "scale", version: 2, supersedes: old.id }, db);
+    await update("metrics", old.id, { archived_at: "2026-10-22T10:00:00Z" }, db); // archive the old one
+
+    const transport = acceptAll();
+    await pushOutbox(db, transport);
+
+    const order = transport.pushes[0]!.map((c) => [c.row.type, c.row.archived_at ?? null]);
+    expect(order).toEqual([
+      ["choice", "2026-10-22T10:00:00Z"], // the old metric first, already archived (its latest version)
+      ["scale", null],
+    ]);
+  });
+
   it("moves rejected changes aside with their reason", async () => {
     const bad = await create("trackers", { name: "Bad", cadence: "weekly" }, db);
     const good = await create("areas", { name: "Good" }, db);
