@@ -40,16 +40,19 @@ Ask before adding a dependency outside this list.
 
 ## Commands
 
-These exist once ticket P1-01 is done:
+The task runner is `just` (D-024; install with `winget install Casey.Just`). Recipes live in the root `justfile` and run the same in PowerShell and in CI. Run them from the repo root.
 
 ```bash
-docker compose up -d db          # Postgres + pgvector
-make dev                         # API (uvicorn --reload) + Vite dev server
-make test                        # backend pytest + frontend vitest
-make lint                        # ruff, mypy, eslint, tsc
-make migrate                     # alembic upgrade head
-cd backend && uv run alembic revision --autogenerate -m "msg"
+just install                     # uv sync (backend) + pnpm install (frontend)
+just db                          # docker compose up -d db: Postgres + pgvector
+just dev                         # API (uvicorn --reload, :8000) + Vite dev server (:5173)
+just test                        # backend pytest + frontend vitest (test-backend / test-frontend)
+just lint                        # ruff, mypy, eslint, tsc (lint-backend / lint-frontend)
+just migrate                     # alembic upgrade head
+cd backend; uv run alembic revision --autogenerate -m "msg"
 ```
+
+Backend tests need Postgres running (`just db`).
 
 ## Conventions
 

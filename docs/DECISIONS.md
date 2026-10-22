@@ -79,4 +79,9 @@ So nothing captured during Phase 1 is lost. Chunking, embedding and linking run 
 **D-023 — "Do this when the laptop is back" actions are synced events** · 2026-10-20 · accepted
 For example a queued Distill is an event (`distill_requested`) that syncs like any other row; the server enqueues the job on arrival. The job queue itself stays server-only.
 
+---
+
+**D-024 — `just` as the task runner instead of `make`** · 2026-10-22 · accepted
+The dev machine is Windows, where `make` isn't available by default. `just` is one small binary (`winget install Casey.Just`), runs recipes in PowerShell on Windows and in bash on CI, so the same commands (`just dev`, `just test`, `just lint`, `just migrate`) work in both places. Recipes keep to one command per line so they behave the same in both shells.
+
 Open design questions (memory confidence, companion note in Phase 1, recurring tasks in "Still open", and others) are tracked in `DESIGN_REVIEW.md` until answered; record the answers here as new entries.
