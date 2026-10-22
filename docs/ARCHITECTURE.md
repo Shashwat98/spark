@@ -108,7 +108,7 @@ All endpoints below are served under the `/api` prefix (e.g. `POST /api/sync/pus
 | --- | --- | --- |
 | Tracking | `GET/POST /areas`, `GET/PATCH/DELETE /areas/{id}`, the same for `/trackers`; `GET/POST /metrics`, `GET/PATCH /metrics/{id}` (no DELETE on metrics; archive instead), `POST /metrics/{id}/new-version`, `GET /metrics/{id}/versions`. DELETE is a tombstone | 1 |
 | Events | `POST /events`, `GET /events?metric_id&kind&from&to&limit`, `GET /events/{id}` | 1 |
-| Tasks | `GET/POST/PATCH /tasks`, `POST /tasks/{id}/complete` | 1 |
+| Tasks | `GET/POST /tasks`, `GET/PATCH/DELETE /tasks/{id}`, `POST /tasks/{id}/complete`, `GET /tasks/today?date=` | 1 |
 | Sync | `POST /sync/push`, `GET /sync/pull?cursor=` | 1 |
 | Stats | `GET /stats/metric/{id}`, `GET /stats/area/{id}`, `GET /stats/today` | 1 |
 | Export | `POST /export` (also nightly) | 1 |

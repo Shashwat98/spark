@@ -166,4 +166,13 @@ Settled while building P1-05:
 - `ts` defaults to now; backdating is allowed. Listing filters on `ts` with `from` inclusive and `to` exclusive, oldest first, up to 10 000 rows.
 - Every timestamp a client sends must include a time zone and is stored and returned in UTC.
 
+**D-042 — Tasks API rules** · 2026-10-22 · accepted
+Settled while building P1-06:
+- A task is one-off (`due_date`, which may be empty for "someday") or repeating (`starts_on` + `rrule`, no `due_date`). Mixing them is refused.
+- Repeat rules are RFC 5545 without DTSTART, day-level only (daily, weekly, monthly, yearly; no hours or minutes), stored upper-case. Parsed with python-dateutil (3.x; `types-python-dateutil` for mypy).
+- Completing a one-off task writes a `task_done` event and sets the task to `done`. Completing a repeating task needs the `occurrence_date`, which must be a real occurrence; the task stays `open`. Completing twice (or the same occurrence twice) is a 409. The same checks apply to `task_done` events posted directly or via sync.
+- `GET /api/tasks/today?date=` returns `today` (one-off tasks due that day, open or done, plus repeating tasks occurring that day, each with `done`) and `still_open` (earlier one-off tasks still open, oldest first). Archived and deleted tasks never appear; repeating tasks never carry over (D-029). Without `date` it uses the laptop's date, so the app always sends its own.
+- Undo of a completion is the client tombstoning the event and, for one-off tasks, setting the task back to `open` (works offline; arrives via sync).
+- `task_skipped` events aren't accepted yet: no screen creates them.
+
 Open design questions (memory confidence, companion note in Phase 1, recurring tasks in "Still open", and others) are tracked in `DESIGN_REVIEW.md` until answered; record the answers here as new entries.

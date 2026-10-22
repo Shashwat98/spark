@@ -76,9 +76,9 @@ Backend (B) and frontend foundation (F) tracks can run in parallel; screens (S) 
 **Done when:** invalid values are rejected with clear messages; backdated logs work.
 
 ### P1-06 · Tasks API
-- [ ] CRUD; optional `area_id`, `due_date` (one-off), `starts_on` + `rrule` (recurring; validated with `dateutil.rrule`; D-029)
-- [ ] `POST /tasks/{id}/complete` writes a `task_done` event (with `occurrence_date` for recurring tasks)
-- [ ] `GET /tasks/today?date=` returns today's tasks plus **"Still open"**: earlier unfinished one-off tasks. Recurring tasks never carry over (D-029).
+- [x] CRUD; optional `area_id`, `due_date` (one-off), `starts_on` + `rrule` (recurring; validated with `dateutil.rrule`; D-029)
+- [x] `POST /tasks/{id}/complete` writes a `task_done` event (with `occurrence_date` for recurring tasks)
+- [x] `GET /tasks/today?date=` returns today's tasks plus **"Still open"**: earlier unfinished one-off tasks. Recurring tasks never carry over (D-029).
 
 **Done when:** a Mon/Wed/Fri task appears on those days only; completing one occurrence doesn't complete the others; an undone one-off task from Monday shows under "Still open" on Wednesday.
 

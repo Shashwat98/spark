@@ -15,11 +15,11 @@ Where Spark stands right now. **Read this first in a new session**, then the doc
 | | |
 | --- | --- |
 | Current phase | **1** (core, tracker and design foundation) |
-| Last ticket merged | P1-04 Tracking structure API (PR #5) |
-| In review | P1-05 Events API (branch `p1-05-events`) |
-| Next ticket | **P1-06 Tasks API** (needs P1-03). P1-07 Nodes is also unblocked |
+| Last ticket merged | P1-05 Events API (PR #6) |
+| In review | P1-06 Tasks API (branch `p1-06-tasks`) |
+| Next ticket | **P1-07 Nodes API** (needs P1-03); then P1-08 Sync |
 | Blocked tickets | None. All Phase 1 design questions are answered (D-025 to D-039) |
-| Waiting on you | Merge the P1-05 PR |
+| Waiting on you | Merge the P1-06 PR; decide on a frontend recurrence library (follow-up 6) |
 
 ---
 
@@ -59,9 +59,9 @@ Plan: `docs/PHASE_1_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
 | P1-02 | Database, migrations, syncable mixin | B | ✅ | #3 | `server_seq` set by trigger; tests use a separate `spark_test` DB |
 | P1-03 | Single-user auth | B | ✅ | #4 | Stateless signed cookie, 400 days (D-039) |
 | P1-04 | Tracking structure API | B | ✅ | #5 | API details in D-040 |
-| P1-05 | Events API | B | 🔄 | | Branch `p1-05-events`; rules in D-041 |
-| P1-06 | Tasks API | B | ⏳ | | Next |
-| P1-07 | Nodes API (unprocessed captures) | B | ⏳ | | |
+| P1-05 | Events API | B | ✅ | #6 | Rules in D-041 |
+| P1-06 | Tasks API | B | 🔄 | | Branch `p1-06-tasks`; rules in D-042 |
+| P1-07 | Nodes API (unprocessed captures) | B | ⏳ | | Next |
 | P1-08 | Sync endpoints | B | ⏳ | | See follow-up 1 |
 | P1-09 | Design tokens, fonts, papyrus texture | F | ⏳ | | Can start any time (needs only P1-01) |
 | P1-10 | App shell, primitives, connection states | F | ⏳ | | Phone install needs Tailscale |
@@ -82,9 +82,9 @@ Plan: `docs/PHASE_1_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
 - **Backend** (`backend/`):
   - FastAPI app factory, settings from the root `.env`, async SQLAlchemy, and Alembic with one migration (`0001_core_tables`)
   - tables: `areas`, `trackers`, `metrics`, `events`, `tasks`, `nodes`, `edges`, `sync_conflicts`, `settings`, with `display_name` seeded as "Shash"
-  - routes: `GET /health`, `POST /api/auth/login`, `GET /api/auth/session`, areas, trackers and metrics (P1-04) and events (P1-05) under `/api` (see ARCHITECTURE)
+  - routes: `GET /health`, `POST /api/auth/login`, `GET /api/auth/session`, areas, trackers and metrics (P1-04), events (P1-05) and tasks with Today and "Still open" (P1-06) under `/api` (see ARCHITECTURE)
   - validation rules in `app/services/tracking_rules.py`, ready for sync to reuse
-  - 121 tests
+  - 155 tests
   - every incoming timestamp is converted to UTC (`app/schemas/common.py`)
 - **Frontend** (`frontend/`):
   - Vite + React + TypeScript + Tailwind v4, with a PWA stub
@@ -99,6 +99,7 @@ Plan: `docs/PHASE_1_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
 3. **Undesigned screens** (login, Track overview, setup): composed from existing components in Phase 1 and designed properly later (D-037).
 4. **Mockups:** exported to `design/mockups/` on request when a screen needs a visual comparison (D-037).
 5. **Papyrus texture performance** on a mid-range Android phone: test early in P1-09.
+6. **Repeat rules on the phone (P1-12/P1-15).** Today is built from local data offline, so the frontend must expand RFC 5545 rules too. That needs a library such as `rrule` (npm), which isn't on the approved list yet; decide before P1-15. The backend's rules (D-042) are the reference to match.
 
 ---
 
@@ -140,3 +141,4 @@ D-001 to D-023 were settled before the build. Recorded since (details in `docs/D
 | D-039 | Single-user auth with a stateless signed session cookie |
 | D-040 | Tracking API details: units, targets, labels, tombstones, versioning once |
 | D-041 | Events API rules: accepted kinds, value checks, archived metrics, UTC timestamps |
+| D-042 | Tasks API rules: one-off vs repeating, day-level rules, completion, Today and Still open |
