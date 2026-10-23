@@ -79,7 +79,10 @@ async def _empty_tables_after_each_test(test_database: None) -> AsyncIterator[No
     yield
     async with get_engine().begin() as conn:
         await conn.execute(
-            text("TRUNCATE areas, trackers, metrics, events, tasks, nodes, edges, sync_conflicts")
+            text(
+                "TRUNCATE areas, trackers, metrics, events, tasks, nodes, edges, attachments, "
+                "chunks, jobs, radar_queries, sync_conflicts"
+            )
         )
 
 

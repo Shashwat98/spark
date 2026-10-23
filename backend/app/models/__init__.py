@@ -3,24 +3,30 @@
 from app.models.base import SERVER_SEQ_SEQUENCE, Base, SyncableMixin
 from app.models.events import Event
 from app.models.graph import Edge, Node
+from app.models.ingest import Attachment, Chunk
+from app.models.jobs import Job, RadarQuery
 from app.models.settings import Setting
 from app.models.sync import SyncConflict
 from app.models.tasks import Task
 from app.models.tracking import Area, Metric, Tracker
 
 SYNCABLE_MODELS: tuple[type[SyncableMixin], ...] = (
-    Area, Tracker, Metric, Task, Event, Node, Edge,
+    Area, Tracker, Metric, Task, Event, Node, Edge, Attachment,
 )  # fmt: skip
 
 __all__ = [
     "SERVER_SEQ_SEQUENCE",
     "SYNCABLE_MODELS",
     "Area",
+    "Attachment",
     "Base",
+    "Chunk",
     "Edge",
     "Event",
+    "Job",
     "Metric",
     "Node",
+    "RadarQuery",
     "Setting",
     "SyncConflict",
     "SyncableMixin",
