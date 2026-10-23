@@ -13,6 +13,7 @@ dependencies = [
     "pgvector>=0.5.1",
     "pydantic>=2.14.1",
     "pydantic-settings>=2.16.1",
+    "pymupdf>=1.28.2,<2",
     "python-dateutil>=3.0.0",
     "pyyaml>=6.0.3",
     "sqlalchemy[asyncio]>=2.1.6",
