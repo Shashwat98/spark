@@ -125,12 +125,25 @@ async def _node(_session: AsyncSession, row: NodeRow, existing: Node | None) -> 
     check_status(row.status, existing.status if existing else None)
     source_url = check_capture_fields(row.type, row.source_url)
     body = row.body.strip() if row.body else None
+    if existing is None:
+        content_changed, url_changed = True, False
+    else:
+        url_changed = existing.source_url != source_url
+        content_changed = (
+            url_changed or existing.body != (body or None) or existing.type != row.type
+        )
     return _columns(Node, row) | {
         "title": row.title or derive_title(body, source_url),
         "body": body or None,
         "source_url": source_url,
         "private": default_private(row.type, row.private),
-        "metadata_": capture_metadata(row.type, source_url, existing.metadata_ if existing else {}),
+        "metadata_": capture_metadata(
+            row.type,
+            source_url,
+            existing.metadata_ if existing else {},
+            content_changed=content_changed,
+            url_changed=url_changed,
+        ),
     }
 
 

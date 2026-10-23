@@ -13,6 +13,7 @@ from app.api import (
     events,
     export,
     health,
+    links,
     llm,
     nodes,
     settings,
@@ -74,6 +75,7 @@ def create_app(pwa_dist: Path | None = None) -> FastAPI:
     api.include_router(nodes.router)
     api.include_router(edges.router)
     api.include_router(edges.graph)
+    api.include_router(links.router)
     api.include_router(sync.router)
     api.include_router(settings.router)
     api.include_router(export.router)

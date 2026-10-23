@@ -117,7 +117,7 @@ All endpoints below are served under the `/api` prefix (e.g. `POST /api/sync/pus
 | Export | `POST /export` (also nightly) | 1 |
 | Nodes (captures) | `GET/POST /nodes`, `GET/PATCH/DELETE /nodes/{id}` for notes, ideas and links, stored unprocessed (D-043) | 1 |
 | Nodes / edges | All node types; `GET/POST /edges` (`?node_id&src&dst&type&status`; `dst=` lists backlinks), `GET/PATCH/DELETE /edges/{id}`, `POST /edges/{id}/keep`, `/dismiss`; `GET /graph/local/{node_id}?hops=1\|2&types=&area_id=&since=` (D-072) | 2 |
-| Ingest | `POST /ingest/url`, `/ingest/file`, `/ingest/journal-import`, `POST /share-target` | 2 |
+| Ingest | `GET /links/preview?url=` (title, source, year for the capture sheet; D-073), `POST /ingest/file`, `/ingest/journal-import`, `POST /share-target` | 2 |
 | Search | `GET /search?q=&mode=hybrid`, `POST /chat/notes` | 2 |
 | Journal | `POST /journal/{id}/distill`, `POST /journal/{id}/chat` | 2 |
 | Radar | `GET /radar/matches`, `POST /radar/run` | 2 |
@@ -198,6 +198,15 @@ Goal: the phone works fully for capture while the laptop is off, and reconnectin
 3. **Summarise** — map-reduce: summary per chunk (≤ 3 sentences), then a summary of summaries stored as a `summary` chunk and in `nodes.metadata.summary`.
 4. **Embed** — every `content`, `summary` and `research_form` chunk.
 5. **Link** — see §8.
+
+**As built (P2-07, D-073):** the `ingest_node` job (`app/worker/tasks/ingest_node.py`) reads each capture.
+- **Thoughts:** their body is their text.
+- **Links:** `app/ingest/links.py` reads them. arXiv papers come from the arXiv API, at least 3 s apart, with the abstract as text. YouTube comes from oEmbed (title and channel, no text). Other pages go through trafilatura to Markdown, with title, site, author and date. Plain text and Markdown are taken as they are.
+- **PDF links** wait for P2-09.
+- **Safety:** every fetch, redirect hops included, refuses non-public addresses; there's a 5 MB cap and a descriptive User-Agent (`app/ingest/fetch.py`).
+- **Failures:** gone or refused pages are parked with the site's answer; network trouble and 429/5xx are retried.
+- **Saving:** the result is saved only if the capture hasn't changed meanwhile. Text queues `chunk_node`.
+- **The backlog:** the worker sweeps captures that never had an ingest job, at start and then hourly. That's how Phase 1's captures are read.
 
 PDF caveat: scanned PDFs have no text layer. Detect (no extractable text) and park with "needs OCR" rather than silently storing nothing. OCR is out of scope until needed.
 

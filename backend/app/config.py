@@ -54,6 +54,8 @@ class Settings(BaseSettings):
     llm_routes: dict[str, LlmRoute] = {}
     llm_external_base_url: str | None = None
     llm_external_api_key: SecretStr | None = None
+    # Sent in the User-Agent when Spark reads pages and papers (ARCHITECTURE §8).
+    radar_contact_email: str | None = None
 
     @field_validator(
         "spark_api_token",
@@ -62,6 +64,7 @@ class Settings(BaseSettings):
         "embed_model",
         "llm_external_base_url",
         "llm_external_api_key",
+        "radar_contact_email",
         mode="before",
     )
     @classmethod
