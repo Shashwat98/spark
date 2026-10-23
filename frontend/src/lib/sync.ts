@@ -1,5 +1,6 @@
 /**
- * The sync engine (ARCHITECTURE.md §4, D-045): push the outbox, then pull what changed.
+ * The sync engine (ARCHITECTURE.md §4, D-045): push the outbox, pull what changed, then
+ * upload captured files whose rows the laptop now has (P2-09, lib/files.ts).
  * Runs on open, when the app comes back to the foreground, on `online`, every 60 s while
  * the laptop answers, and on "Sync now"; backs off while it doesn't. Feeds the status pill.
  *
@@ -9,6 +10,7 @@
 import { liveQuery } from "dexie";
 
 import { setConnection } from "./connection";
+import { type Upload, httpUpload, uploadFiles, waitingFiles } from "./files";
 import { SignedOut, apiJson, jsonBody } from "./http";
 import {
   type OutboxEntry,
@@ -42,6 +44,8 @@ export interface PullResult {
 export interface Transport {
   push(changes: { table: string; row: SyncRow }[]): Promise<PushResult>;
   pull(cursor: number): Promise<PullResult>;
+  /** Files (P2-09); a transport without it leaves them waiting. */
+  upload?: Upload;
 }
 
 export { SignedOut, Unreachable } from "./http";
@@ -50,6 +54,7 @@ export function httpTransport(fetchImpl?: typeof fetch): Transport {
   return {
     push: (changes) => apiJson<PushResult>("/api/sync/push", jsonBody({ changes }), fetchImpl),
     pull: (cursor) => apiJson<PullResult>(`/api/sync/pull?cursor=${cursor}`, {}, fetchImpl),
+    upload: httpUpload(fetchImpl),
   };
 }
 
@@ -172,7 +177,7 @@ export class SyncEngine {
   start(): void {
     if (!this.stopped) return;
     this.stopped = false;
-    const pending = liveQuery(() => this.db.outbox.count()).subscribe({
+    const pending = liveQuery(() => this.waiting()).subscribe({
       next: (count) => setConnection({ pending: count }),
     });
     const rejected = liveQuery(() => this.db.rejected.count()).subscribe({
@@ -207,6 +212,11 @@ export class SyncEngine {
     this.cleanups = [];
   }
 
+  /** Changes and files waiting to reach the laptop. */
+  private async waiting(): Promise<number> {
+    return (await this.db.outbox.count()) + (await waitingFiles(this.db));
+  }
+
   /** Push then pull, once; concurrent calls share the run in progress. */
   syncNow(): Promise<void> {
     this.running ??= this.run().finally(() => {
@@ -223,11 +233,12 @@ export class SyncEngine {
 
   private async run(): Promise<void> {
     if (this.timer) clearTimeout(this.timer);
-    const waiting = await this.db.outbox.count();
+    const waiting = await this.waiting();
     setConnection({ syncing: waiting > 0 });
     try {
       await pushOutbox(this.db, this.transport);
       await pullChanges(this.db, this.transport);
+      if (this.transport.upload) await uploadFiles(this.db, this.transport.upload);
       this.failures = 0;
       this.signedOut = false;
       setConnection({ laptopReachable: true, syncing: false, lastSyncedAt: new Date().toISOString() });

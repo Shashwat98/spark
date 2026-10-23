@@ -61,6 +61,8 @@ from app.services.jobs import Arrival, enqueue_for
 from app.services.nodes import (
     capture_metadata,
     check_capture_fields,
+    check_file_title,
+    check_source_change,
     check_status,
     check_type_change,
     default_private,
@@ -125,6 +127,9 @@ async def _node(_session: AsyncSession, row: NodeRow, existing: Node | None) -> 
     check_status(row.status, existing.status if existing else None)
     source_url = check_capture_fields(row.type, row.source_url)
     body = row.body.strip() if row.body else None
+    check_file_title(row.type, source_url, row.title, body)
+    if existing is not None and existing.type == "source" == row.type:
+        check_source_change(existing.source_url, source_url)
     if existing is None:
         content_changed, url_changed = True, False
     else:
@@ -143,6 +148,7 @@ async def _node(_session: AsyncSession, row: NodeRow, existing: Node | None) -> 
             existing.metadata_ if existing else {},
             content_changed=content_changed,
             url_changed=url_changed,
+            save_pdf=row.metadata.save_pdf,
         ),
     }
 

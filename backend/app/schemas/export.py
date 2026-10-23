@@ -15,6 +15,7 @@ class ExportCounts(BaseModel):
     tasks: int
     task_completions: int
     nodes: int
+    attachments: int = 0  # files in EXPORT_DIR/attachments (P2-09)
 
 
 class ExportOut(BaseModel):

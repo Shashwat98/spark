@@ -8,8 +8,17 @@
 
 Private nodes stay local (D-070). If the node is re-chunked meanwhile, the job starts over
 on the new chunks. The embedding of the summary chunk is queued at the end.
+
+A long document is summarised in slices: after SLICE_SECONDS of the map step the job
+yields (back to the queue at its own priority), so a 400-page PDF at the lowest priority
+doesn't hold the worker for hours while captures wait (D-075).
+
+A PDF's progress is kept on the node as `metadata.reading` (`{"page", "pages"}`, the page
+being summarised), for the AI queue row ("Reading page 120 of 400") and the note page
+(P2-09, D-075). It's removed when the summary is done.
 """
 
+import time
 import uuid
 from typing import Annotated, Any
 
@@ -22,12 +31,13 @@ from app.llm import prompts
 from app.llm.structured import generate_retrying
 from app.models import Chunk, Node
 from app.services import jobs as queue
-from app.worker.handlers import JobContext, handler
-from app.worker.tasks.chunk_node import embed_job
+from app.worker.handlers import JobContext, Yield, handler
+from app.worker.tasks.chunk_node import embed_job, pdf_pages
 
 MAX_SENTENCES = 3
 REDUCE_GROUP_TOKENS = 1500  # a reduce prompt stays short for a small local model
 MAX_RESTARTS = 3
+SLICE_SECONDS = 120.0  # then other jobs may go first (about 3 chunks on this laptop)
 
 
 def _at_most_three_sentences(text: str) -> str:
@@ -72,6 +82,27 @@ def _groups(summaries: list[str]) -> list[list[str]]:
     return groups
 
 
+def first_page(chunk: Chunk) -> int | None:
+    locator = chunk.locator or {}
+    if "page" in locator:
+        return int(locator["page"])
+    if "pages" in locator:
+        return int(locator["pages"][0])
+    return None
+
+
+async def _set_reading(node_id: uuid.UUID, reading: dict[str, int] | None) -> None:
+    """Record (or, with None, clear) which page of a PDF is being summarised."""
+    async with get_sessionmaker()() as session, session.begin():
+        node = await session.get(Node, node_id, with_for_update=True)
+        if node is None or node.metadata_.get("reading") == reading:
+            return
+        metadata = {k: v for k, v in node.metadata_.items() if k != "reading"}
+        if reading is not None:
+            metadata["reading"] = reading
+        node.metadata_ = metadata  # server-owned; updated_at stays the person's
+
+
 async def _reduce(ctx: JobContext, title: str, summaries: list[str], private: bool) -> str:
     prompt = prompts.load("summary_reduce")
     while len(summaries) > 1:
@@ -93,6 +124,7 @@ async def _reduce(ctx: JobContext, title: str, summaries: list[str], private: bo
 async def summarise_node(ctx: JobContext) -> dict[str, Any]:
     node_id = uuid.UUID(str(ctx.input["node_id"]))
     map_prompt = prompts.load("chunk_summary")
+    started = time.monotonic()
     for _ in range(MAX_RESTARTS):
         node, chunks = await _load(node_id)
         if node is None or node.deleted_at is not None:
@@ -100,11 +132,19 @@ async def summarise_node(ctx: JobContext) -> dict[str, Any]:
         if len(chunks) < 2:
             return {"skipped": "short"}  # a short text is its own summary
         chunked = node.metadata_.get("chunked", {}).get("sha256")
+        pages = pdf_pages(node)
 
         restarted = False
+        mapped = 0
         for chunk in chunks:
             if chunk.summary:
-                continue  # done before a restart
+                continue  # done before a restart or an earlier slice
+            if mapped and time.monotonic() - started > SLICE_SECONDS:  # one chunk at least
+                summarised = sum(1 for c in chunks if c.summary) + mapped
+                raise Yield(f"{summarised} of {len(chunks)} parts summarised")
+            page = first_page(chunk)
+            if pages and page is not None:
+                await _set_reading(node_id, {"page": page, "pages": pages})
             section = " › ".join((chunk.locator or {}).get("heading_path", [])) or "—"
             out = await generate_retrying(
                 ctx,
@@ -119,6 +159,7 @@ async def summarise_node(ctx: JobContext) -> dict[str, Any]:
                     restarted = True
                     break
                 current.summary = out.summary
+            mapped += 1
         if restarted:
             continue
 
@@ -143,7 +184,8 @@ async def summarise_node(ctx: JobContext) -> dict[str, Any]:
                     token_count=estimate_tokens(final),
                 )
             )
-            fresh.metadata_ = fresh.metadata_ | {"summary": final}
+            done = {k: v for k, v in fresh.metadata_.items() if k != "reading"}
+            fresh.metadata_ = done | {"summary": final}
             await queue.enqueue(session, embed_job(node_id))
         return {"chunks": len(chunks), "summary": final}
     return {"skipped": "kept changing"}

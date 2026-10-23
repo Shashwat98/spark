@@ -6,7 +6,8 @@ read and a short timeout) and ingestion (the whole text, a bigger read):
 - arXiv papers: the arXiv API gives title, authors, date and abstract; the abstract is the
   text. Requests are spaced at least 3 s apart (arXiv's guidance).
 - YouTube: oEmbed gives the title and channel; there's no text to read.
-- PDF links: nothing to read until PDFs arrive (P2-09); the result says so.
+- PDF links: `waiting_pdf`; ingestion downloads the PDF with `fetch_pdf` (P2-09), which
+  also fetches an arXiv paper's PDF for "Also save the PDF".
 - Other pages: trafilatura reads the main text as Markdown, plus title, site, author and
   date. Plain text and Markdown pages are taken as they are.
 """
@@ -22,7 +23,8 @@ from urllib.parse import quote, urlsplit
 
 import trafilatura
 
-from app.ingest.fetch import Fetched, Gone, fetch
+from app.ingest.fetch import Fetched, FetchError, Gone, Refused, fetch
+from app.models.ingest import MAX_ATTACHMENT_BYTES
 
 Status = Literal["ok", "no_text", "metadata_only", "waiting_pdf"]
 
@@ -30,6 +32,7 @@ PREVIEW_BYTES = 1_000_000
 PREVIEW_TIMEOUT = 6.0
 INGEST_BYTES = 5_000_000
 INGEST_TIMEOUT = 30.0
+PDF_TIMEOUT = 120.0  # up to 50 MB
 ARXIV_GAP_SECONDS = 3.0
 ATOM = "{http://www.w3.org/2005/Atom}"
 _YEAR = re.compile(r"\b(1[89]\d\d|2\d\d\d)\b")
@@ -66,17 +69,26 @@ _arxiv_lock = asyncio.Lock()
 _arxiv_last = 0.0
 
 
-async def arxiv_paper(arxiv_id: str, *, seconds: float) -> LinkInfo:
+async def _arxiv_fetch(url: str, *, max_bytes: int, seconds: float) -> Fetched:
+    """Fetch from arXiv, at least ARXIV_GAP_SECONDS after the last request there."""
     global _arxiv_last
-    url = f"https://export.arxiv.org/api/query?id_list={quote(arxiv_id)}"
     async with _arxiv_lock:
         wait = ARXIV_GAP_SECONDS - (time.monotonic() - _arxiv_last)
         if wait > 0:
             await asyncio.sleep(wait)
         try:
-            fetched = await fetch(url, max_bytes=PREVIEW_BYTES, seconds=seconds)
+            return await fetch(url, max_bytes=max_bytes, seconds=seconds)
         finally:
             _arxiv_last = time.monotonic()
+
+
+def arxiv_pdf_url(arxiv_id: str) -> str:
+    return f"https://arxiv.org/pdf/{quote(arxiv_id)}"
+
+
+async def arxiv_paper(arxiv_id: str, *, seconds: float) -> LinkInfo:
+    url = f"https://export.arxiv.org/api/query?id_list={quote(arxiv_id)}"
+    fetched = await _arxiv_fetch(url, max_bytes=PREVIEW_BYTES, seconds=seconds)
     entry = ET.fromstring(fetched.body).find(f"{ATOM}entry")
     title = entry.findtext(f"{ATOM}title") if entry is not None else None
     if entry is None or not title or entry.find(f"{ATOM}id") is None:
@@ -152,6 +164,25 @@ def read_page(fetched: Fetched, *, with_text: bool) -> LinkInfo:
         abstract=getattr(meta, "description", None) if meta is not None else None,
         text=page_text or None,
     )
+
+
+# ---------------------------------------------------------------- PDFs (P2-09)
+
+
+class PdfTooBig(FetchError):
+    """Over the 50 MB attachment limit (D-066)."""
+
+
+async def fetch_pdf(url: str, *, arxiv: bool = False) -> bytes:
+    """Download a PDF of at most 50 MB. Raises a FetchError (PdfTooBig, or Refused if what
+    came back isn't a PDF)."""
+    get = _arxiv_fetch if arxiv else fetch
+    fetched = await get(url, max_bytes=MAX_ATTACHMENT_BYTES, seconds=PDF_TIMEOUT)
+    if fetched.truncated:
+        raise PdfTooBig("The PDF is over 50 MB, so Spark keeps the link only.")
+    if b"%PDF-" not in fetched.body[:1024]:
+        raise Refused("The address didn't give Spark a PDF.")
+    return fetched.body
 
 
 async def describe(url: str, kind: str | None, arxiv_id: str | None, *, full: bool) -> LinkInfo:

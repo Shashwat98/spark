@@ -229,8 +229,8 @@ def _overlap(previous: Sequence[Piece]) -> list[Piece]:
     return carried
 
 
-def chunk(segments: str | Sequence[tuple[int, str]]) -> list[ChunkOut]:
-    """Chunks of a text, or of pages given as (page number, text)."""
+def chunk(segments: str | Sequence[tuple[int | None, str]]) -> list[ChunkOut]:
+    """Chunks of a text, or of pages given as (page number, text); None is no page."""
     pieces = (
         pieces_of(segments)
         if isinstance(segments, str)

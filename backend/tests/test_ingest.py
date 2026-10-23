@@ -334,17 +334,6 @@ async def test_a_busy_site_is_tried_again_later(
     assert job.error == "The site is busy or having trouble (503)."
 
 
-async def test_a_pdf_link_waits_for_pdf_reading(auth_client: AsyncClient) -> None:
-    node_id = await make_link(auth_client, f"http://{PUBLIC}/paper.pdf")
-
-    job = await ingest(node_id)
-
-    meta = (await node_of(node_id)).metadata_
-    assert job.status == "done" and meta["ingest"]["status"] == "waiting_pdf"
-    assert meta["processed"] is False
-    assert await kinds_queued() == []
-
-
 async def test_an_edit_during_the_read_wins(
     auth_client: AsyncClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -457,6 +446,7 @@ async def test_preview_gives_title_source_and_year(
         "site": "Space Notes",
         "year": 2024,
         "authors": ["A Writer"],
+        "pdf": False,
     }
     assert calls == 1  # cached
 

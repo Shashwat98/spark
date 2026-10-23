@@ -44,6 +44,24 @@ export interface paths {
         patch: operations["update_area_api_areas__area_id__patch"];
         trace?: never;
     };
+    "/api/attachments/{attachment_id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download File */
+        get: operations["download_file_api_attachments__attachment_id__file_get"];
+        /** Upload File */
+        put: operations["upload_file_api_attachments__attachment_id__file_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/login": {
         parameters: {
             query?: never;
@@ -725,6 +743,45 @@ export interface components {
             /** Updated At */
             updated_at?: string | null;
         };
+        /** AttachmentOut */
+        AttachmentOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Deleted At */
+            deleted_at: string | null;
+            /** Filename */
+            filename: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Mime Type */
+            mime_type: string;
+            /**
+             * Node Id
+             * Format: uuid
+             */
+            node_id: string;
+            /** Origin Device */
+            origin_device: string;
+            /** Server Seq */
+            server_seq: number;
+            /** Sha256 */
+            sha256: string;
+            /** Size Bytes */
+            size_bytes: number;
+            /** Storage Path */
+            storage_path: string | null;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
         /**
          * Change
          * @description One outbox entry: a table name and the full row as the client has it.
@@ -741,6 +798,7 @@ export interface components {
         CurrentJob: {
             /** Kind */
             kind: string;
+            progress?: components["schemas"]["JobProgress"] | null;
             /** Started At */
             started_at: string | null;
         };
@@ -921,6 +979,11 @@ export interface components {
         ExportCounts: {
             /** Areas */
             areas: number;
+            /**
+             * Attachments
+             * @default 0
+             */
+            attachments: number;
             /** Metric Logs */
             metric_logs: number;
             /** Metrics */
@@ -1048,6 +1111,16 @@ export interface components {
             /** Status */
             status: string;
         };
+        /**
+         * JobProgress
+         * @description How far a job has got through a PDF: "Reading page 120 of 400" (P2-09).
+         */
+        JobProgress: {
+            /** Page */
+            page: number;
+            /** Pages */
+            pages: number;
+        };
         /** LinkPreviewOut */
         LinkPreviewOut: {
             /**
@@ -1059,6 +1132,11 @@ export interface components {
             found: boolean;
             /** Kind */
             kind: string;
+            /**
+             * Pdf
+             * @default false
+             */
+            pdf: boolean;
             /** Site */
             site?: string | null;
             /** Title */
@@ -1881,6 +1959,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AreaOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    download_file_api_attachments__attachment_id__file_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                attachment_id: string;
+            };
+            cookie?: {
+                spark_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_file_api_attachments__attachment_id__file_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                attachment_id: string;
+            };
+            cookie?: {
+                spark_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttachmentOut"];
                 };
             };
             /** @description Validation Error */

@@ -25,11 +25,15 @@ export function aiFields(status: LlmStatus): Partial<ConnectionState> {
     aiAvailable: status.available,
     aiOff: status.available ? null : status.worker_running ? "ollama" : "worker",
     aiCurrent: status.current_job?.kind ?? null,
+    aiProgress: status.current_job?.progress ?? null,
   };
 }
 
+const same = (a: unknown, b: unknown) =>
+  a === b || (typeof a === "object" && typeof b === "object" && JSON.stringify(a) === JSON.stringify(b));
+
 function differs(patch: Partial<ConnectionState>, state: ConnectionState): boolean {
-  return (Object.keys(patch) as (keyof ConnectionState)[]).some((key) => patch[key] !== state[key]);
+  return (Object.keys(patch) as (keyof ConnectionState)[]).some((key) => !same(patch[key], state[key]));
 }
 
 /** Ask the laptop once, if it's reachable and this device is signed in. */
@@ -86,7 +90,8 @@ const JOB_LABELS: Record<string, string> = {
   propose_trackers: "Sketching trackers",
 };
 
-export function jobLabel(kind: string): string {
+export function jobLabel(kind: string, progress?: { page: number; pages: number } | null): string {
+  if (progress) return `Reading page ${progress.page} of ${progress.pages}`; // a PDF (P2-09, D-066)
   return JOB_LABELS[kind] ?? "Working";
 }
 
@@ -107,7 +112,8 @@ export function aiQueueLine(state: ConnectionState): AiQueueLine {
   if (state.signedOut) return { text: "Sign in to see it", dot: "none" };
   if (state.aiJobs > 0) {
     const jobs = `${state.aiJobs} ${state.aiJobs === 1 ? "job" : "jobs"}`;
-    return { text: state.aiCurrent ? `${jobs} · ${jobLabel(state.aiCurrent)}` : jobs, dot: "orbit" };
+    const doing = state.aiCurrent ? jobLabel(state.aiCurrent, state.aiProgress) : null;
+    return { text: doing ? `${jobs} · ${doing}` : jobs, dot: "orbit" };
   }
   const why = OFF_WHY[state.aiOff ?? "ollama"];
   const paused = state.aiPaused ?? 0;

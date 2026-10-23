@@ -146,12 +146,14 @@ Tracks: **L** (LLM, worker and processing), **B** (backend APIs and sync), **F**
 **Done (D-074):** `tests/test_chunker.py` (20 invariant tests) and `tests/test_pipeline.py`. The Wikipedia "Ion thruster" article became 31 chunks (404–762 tokens), all summarised and embedded, with a three-sentence summary, in 22 minutes on this laptop.
 
 ### P2-09 · PDFs and attachments
-- [ ] Upload API for attachments (50 MB limit; sha256 de-duplication; files under `DATA_DIR`, never in Postgres)
-- [ ] The capture sheet's PDF type turns on (it says "Coming in a later phase" today, D-054); offline, the file waits in IndexedDB until it uploads
-- [ ] `pymupdf` extraction with page numbers as locators; scanned PDFs (no text layer) are parked with "needs OCR"
-- [ ] "Also save the PDF" for arXiv links (SCREENS §3.3–3.4); big PDFs run at the lowest priority with progress ("Reading page 120 of 400")
+- [x] Upload API for attachments (50 MB limit; sha256 de-duplication; files under `DATA_DIR`, never in Postgres)
+- [x] The capture sheet's PDF type turns on (it says "Coming in a later phase" today, D-054); offline, the file waits in IndexedDB until it uploads
+- [x] `pymupdf` extraction with page numbers as locators; scanned PDFs (no text layer) are parked with "needs OCR"
+- [x] "Also save the PDF" for arXiv links (SCREENS §3.3–3.4); big PDFs run at the lowest priority with progress ("Reading page 120 of 400")
 
 **Done when:** a PDF shared offline on the phone arrives, uploads, and is chunked with page numbers.
+
+**Done (D-075):** checked on a throwaway database through the built PWA and its service worker. A 40-page PDF shared while offline opened the sheet ("40 pages · 26 KB"), was saved on the device, uploaded on reconnecting, and became 20 chunks with page locators; its summary ran at priority 200 with "Reading page 7 of 40" in Settings. "Attention Is All You Need" with "Also save the PDF" downloaded its real 2.2 MB PDF and was chunked by page (15 pages, 16 chunks). The real-phone share is for P2-25.
 
 ### P2-10 · Hybrid search and chat with notes
 - [ ] `GET /search?q=&mode=hybrid` (full-text + vector over chunks, merged ranking)

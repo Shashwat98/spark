@@ -16,6 +16,7 @@ Decisions: D-031, D-056.
 | `quick-logs.csv`, `tasks.csv`, `task-completions.csv` | Quick logs, all tasks, and every completion |
 | `trackers.json` | Areas → trackers → metrics, archived ones included |
 | `brain/<title>.md`, `tasks/<title>.md` | One Markdown file per note, idea, link and task, with YAML front matter |
+| `attachments/<sha256>.pdf` | A copy of every PDF in `DATA_DIR/attachments` (P2-09). Only new files are copied, and none is removed |
 | `export.json` | What the last export wrote (Settings shows it) |
 
 The readable files are rebuilt on every export, so something you deleted in the app disappears from them. Anything else you keep in the folder is left alone, so you can make it a private git repo (`git init` inside it) to keep history.

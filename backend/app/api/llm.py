@@ -10,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.config import get_settings
 from app.db import get_session
 from app.models import Job
-from app.schemas.jobs import CurrentJob, JobOut, JobStatus, LlmStatusOut
+from app.schemas.jobs import CurrentJob, JobOut, JobProgress, JobStatus, LlmStatusOut
 from app.services import ai_status
 from app.services.ollama import ollama_reachable
 
@@ -34,7 +34,13 @@ async def _ollama_ok() -> bool:
 async def llm_status(session: Annotated[AsyncSession, Depends(get_session)]) -> LlmStatusOut:
     s = await ai_status.status(session, await _ollama_ok())
     current = (
-        CurrentJob(kind=s.current_kind, started_at=s.current_started_at) if s.current_kind else None
+        CurrentJob(
+            kind=s.current_kind,
+            started_at=s.current_started_at,
+            progress=JobProgress(**s.current_progress) if s.current_progress else None,
+        )
+        if s.current_kind
+        else None
     )
     return LlmStatusOut(
         ollama_reachable=s.ollama_reachable,

@@ -10,6 +10,7 @@ const PAPER: LinkPreview = {
   site: "arXiv",
   year: 2017,
   authors: ["Ashish Vaswani", "Noam Shazeer", "Niki Parmar", "Jakob Uszkoreit"],
+  pdf: true,
 };
 
 describe("the link preview card (SCREENS §3.3–3.4)", () => {
@@ -44,7 +45,7 @@ describe("the link preview card (SCREENS §3.3–3.4)", () => {
   });
 
   it("nothing found keeps the plain card", () => {
-    const empty: LinkPreview = { url: PAPER.url, kind: "web", found: false, title: null, site: "x", year: null, authors: [] };
+    const empty: LinkPreview = { url: PAPER.url, kind: "web", found: false, title: null, site: "x", year: null, authors: [], pdf: false };
     expect(previewLines(null, "https://example.org/a", empty)).toEqual({
       title: "https://example.org/a",
       caption: "example.org",

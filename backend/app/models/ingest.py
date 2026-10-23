@@ -25,7 +25,7 @@ from app.models.base import Base, SyncableMixin, one_of
 EMBED_DIM = 768
 MAX_ATTACHMENT_BYTES = 50 * 1024 * 1024  # 50 MB (D-066)
 CHUNK_KINDS = ("content", "summary", "research_form")
-EXTRACT_FORMATS = ("markdown", "text")
+EXTRACT_FORMATS = ("markdown", "text", "pdf")  # pdf: pages apart with form feeds (P2-09)
 
 
 class Attachment(SyncableMixin, Base):

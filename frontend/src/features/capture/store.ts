@@ -2,14 +2,16 @@
  * Quick capture's state (SCREENS.md §3): one sheet for the whole app, opened from any
  * entry point with a type or a share pre-fill. The fields live in one draft object, so
  * switching type keeps the text (it moves to the new type's main field), and closing with
- * content keeps the draft on the device for next time.
+ * content keeps the draft on the device for next time. A PDF's file is kept beside the
+ * draft (`meta`) until it's saved, so a closed sheet keeps it too (P2-09).
  */
 
 import { useSyncExternalStore } from "react";
 
 import { getDB, getMeta, setMeta } from "../../lib/db";
 import { dayKey } from "../../lib/dates";
-import type { CaptureType, Prefill } from "./rules";
+import { MAX_FILE_BYTES, pdfPageCount } from "../../lib/files";
+import type { CaptureType, DraftFile, Prefill } from "./rules";
 
 export interface CaptureDraft {
   type: CaptureType;
@@ -28,6 +30,10 @@ export interface CaptureDraft {
   /** "Shared from YouTube". */
   source: string | null;
   fileName: string | null;
+  /** The PDF picked or shared (its bytes are kept with `stageFile`). */
+  file: DraftFile | null;
+  /** A link's "Also save the PDF"; null until changed (then the default applies). */
+  savePdf: boolean | null;
 }
 
 export function blankDraft(type: CaptureType = "thought"): CaptureDraft {
@@ -44,10 +50,12 @@ export function blankDraft(type: CaptureType = "thought"): CaptureDraft {
     repeatDays: [],
     source: null,
     fileName: null,
+    file: null,
+    savePdf: null,
   };
 }
 
-export const hasContent = (d: CaptureDraft) => d.main.trim() !== "" || d.note.trim() !== "";
+export const hasContent = (d: CaptureDraft) => d.main.trim() !== "" || d.note.trim() !== "" || d.file !== null;
 
 // ---------------------------------------------------------------- open / close
 
@@ -90,10 +98,30 @@ export function useCaptureRequest(): OpenCapture | null {
 // ---------------------------------------------------------------- drafts and the last-used type
 
 const DRAFT = "capture.draft";
+const DRAFT_FILE = "capture.draft_file";
 const LAST_TYPE = "capture.last_type";
 
+export interface StagedFile {
+  blob: Blob;
+  name: string;
+}
+
 export const loadDraft = () => getMeta<CaptureDraft>(getDB(), DRAFT);
-export const saveDraft = (draft: CaptureDraft | null) => setMeta(getDB(), DRAFT, draft);
+export async function saveDraft(draft: CaptureDraft | null): Promise<void> {
+  await setMeta(getDB(), DRAFT, draft);
+  if (!draft?.file) await setMeta(getDB(), DRAFT_FILE, null);
+}
+export const loadDraftFile = () => getMeta<StagedFile | null>(getDB(), DRAFT_FILE);
+
+/**
+ * Keep a picked or shared PDF on the device for the draft. One over 50 MB isn't kept: the
+ * sheet says so instead (D-066).
+ */
+export async function stageFile(blob: Blob, name: string): Promise<DraftFile> {
+  const tooBig = blob.size > MAX_FILE_BYTES;
+  await setMeta(getDB(), DRAFT_FILE, tooBig ? null : { blob, name });
+  return { name, size: blob.size, pages: tooBig ? null : await pdfPageCount(blob).catch(() => null) };
+}
 export const lastUsedType = async () => (await getMeta<CaptureType>(getDB(), LAST_TYPE)) ?? "thought";
 export const rememberType = (type: CaptureType) => setMeta(getDB(), LAST_TYPE, type);
 
@@ -102,7 +130,15 @@ export async function initialDraft(req: CaptureRequest): Promise<{ draft: Captur
   if (req.prefill) {
     const p = req.prefill;
     return {
-      draft: { ...blankDraft(p.type), main: p.main, note: p.note, title: p.title, source: p.source, fileName: p.fileName ?? null },
+      draft: {
+        ...blankDraft(p.type),
+        main: p.main,
+        note: p.note,
+        title: p.title,
+        source: p.source,
+        fileName: p.fileName ?? null,
+        file: p.file ?? null,
+      },
       restored: false,
     };
   }

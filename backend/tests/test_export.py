@@ -173,6 +173,7 @@ async def test_export_writes_every_file(
         "tasks": 2,
         "task_completions": 1,
         "nodes": 2,
+        "attachments": 0,
     }
     assert result["dump_error"] is None
     assert result["dump_file"] == f"db/{fake_dump[0].name}"

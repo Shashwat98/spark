@@ -8,11 +8,15 @@
       trackers.json                  areas → trackers → metrics
       export.json                    what the last export wrote (read by Settings)
       db/spark-YYYY-MM-DD-HHMM.dump  the newest 30 are kept
+      attachments/<sha256>.pdf       a copy of every file in DATA_DIR/attachments (P2-09)
 
 The readable files are rebuilt in a staging folder and then swapped in, so a deleted note
 disappears from the export and an export that fails part-way leaves the last good files.
 Only the names above are replaced; anything else in EXPORT_DIR (a `.git` folder for
 history, say) is left alone. Deleted (tombstoned) rows aren't exported; archived ones are.
+
+Attachments are mirrored, not rebuilt: files are named by their content, so only new ones
+are copied, and none is ever removed (D-075).
 """
 
 import asyncio
@@ -38,6 +42,7 @@ log = logging.getLogger(__name__)
 MANIFEST = "export.json"
 STAGING = ".export-staging"
 DB_FOLDER = "db"
+ATTACHMENTS_FOLDER = "attachments"
 # Everything the export owns at the top of EXPORT_DIR, apart from db/ (dumps accumulate).
 OWNED = (
     "brain", "tasks", "metrics", "tasks.csv", "task-completions.csv", "quick-logs.csv",
@@ -229,6 +234,30 @@ def write_export(snap: Snapshot, root: Path, exported_at: datetime) -> ExportCou
     return counts
 
 
+def mirror_attachments(data_dir: Path | None, root: Path) -> int:
+    """Copy attachment files that aren't in EXPORT_DIR/attachments yet (blocking). Returns
+    how many files the mirror holds."""
+    source = data_dir / ATTACHMENTS_FOLDER if data_dir is not None else None
+    if source is None or not source.is_dir():
+        return 0
+    dest = root / ATTACHMENTS_FOLDER
+    count = 0
+    try:
+        dest.mkdir(parents=True, exist_ok=True)
+        for file in sorted(source.iterdir()):
+            if not file.is_file():
+                continue  # .incoming: uploads still arriving
+            target = dest / file.name
+            if not target.is_file() or target.stat().st_size != file.stat().st_size:
+                partial = dest / (file.name + ".partial")
+                shutil.copyfile(file, partial)
+                partial.replace(target)
+            count += 1
+    except OSError as exc:
+        raise ExportFailed(f"Couldn’t copy attachments to {dest} ({exc.strerror or exc}).") from exc
+    return count
+
+
 def write_manifest(root: Path, result: ExportOut) -> None:
     partial = root / (MANIFEST + ".partial")
     partial.write_text(result.model_dump_json(indent=2) + "\n", encoding="utf-8")
@@ -251,6 +280,7 @@ async def run_export(
     *,
     trigger: ExportTrigger,
     dump: DumpTarget,
+    files: Path | None = None,
 ) -> ExportOut:
     """Export everything to `export_dir`. The readable files must succeed (else
     ExportFailed); the database backup is reported, not raised, if it fails."""
@@ -260,6 +290,7 @@ async def run_export(
         exported_at = datetime.now(UTC)
         snapshot = await read_snapshot(session)
         counts = await asyncio.to_thread(write_export, snapshot, export_dir, exported_at)
+        counts.attachments = await asyncio.to_thread(mirror_attachments, files, export_dir)
 
         dump_file: str | None = None
         dump_bytes: int | None = None

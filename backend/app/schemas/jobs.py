@@ -9,9 +9,17 @@ from pydantic import BaseModel, ConfigDict
 JobStatus = Literal["queued", "running", "done", "failed", "parked"]
 
 
+class JobProgress(BaseModel):
+    """How far a job has got through a PDF: "Reading page 120 of 400" (P2-09)."""
+
+    page: int
+    pages: int
+
+
 class CurrentJob(BaseModel):
     kind: str
     started_at: datetime | None
+    progress: JobProgress | None = None
 
 
 class LlmStatusOut(BaseModel):

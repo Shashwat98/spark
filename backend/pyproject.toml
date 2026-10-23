@@ -13,6 +13,7 @@ dependencies = [
     "pgvector>=0.5.1",
     "pydantic>=2.14.1",
     "pydantic-settings>=2.16.1",
+    "pymupdf>=1.28.2,<2",
     "python-dateutil>=3.0.0",
     "pyyaml>=6.0.3",
     "sqlalchemy[asyncio]>=2.1.6",
@@ -57,6 +58,12 @@ files = ["app", "tests", "alembic/env.py"]
 # APScheduler 3 ships without type hints (P1-18).
 module = ["apscheduler.*"]
 ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+# pymupdf 1.x is only partly typed (P2-09): treat it as untyped, used in app/ingest/pdf.py only.
+module = ["pymupdf", "pymupdf.*"]
+follow_imports = "skip"
+follow_untyped_imports = true
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

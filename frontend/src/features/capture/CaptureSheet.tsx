@@ -1,13 +1,14 @@
 /**
  * Quick capture (SCREENS.md §3): get anything into Spark in one motion, from anywhere,
- * even offline. One sheet for the whole app (mounted in the shell). Phase 1 types:
- * thought, link, quick log and task; PDF waits for Phase 2's file storage (D-022). A link's
- * preview comes from the laptop while it's reachable (P2-07, D-073).
- * Companion suggestions, "Suggest a time" and "Also save the PDF" need the laptop's AI
- * or file storage, so they're absent until Phase 2 rather than shown as false promises.
+ * even offline. One sheet for the whole app (mounted in the shell): thought, link, PDF,
+ * quick log and task. A link's preview comes from the laptop while it's reachable (P2-07,
+ * D-073). A PDF is kept on the device until it uploads, and a link to a paper or a PDF
+ * offers "Also save the PDF" (P2-09, D-075); both work offline.
+ * Companion suggestions and "Suggest a time" need the laptop's AI, so they're absent until
+ * their tickets rather than shown as false promises.
  */
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { useConnection } from "../../app/devState";
 import { Button } from "../../components/Button";
@@ -16,12 +17,14 @@ import { DayPicker } from "../../components/DayPicker";
 import { TextArea, TextField } from "../../components/Input";
 import { Panel } from "../../components/Panel";
 import { Sheet } from "../../components/Sheet";
+import { Switch } from "../../components/Switch";
 import { describeConnection } from "../../lib/connection";
 import { getDB } from "../../lib/db";
-import { previewLines, useLinkPreview } from "../../lib/linkPreview";
+import { MAX_FILE_BYTES, fileFacts, waitingFiles } from "../../lib/files";
+import { type LinkPreview, previewLines, useLinkPreview } from "../../lib/linkPreview";
 import { showToast } from "../../lib/toast";
 import { useStructure } from "../track/data";
-import { CAPTURE_TYPES, type CaptureType, normaliseUrl } from "./rules";
+import { CAPTURE_TYPES, type CaptureType, linkHasPdf, normaliseUrl } from "./rules";
 import { canSave, saveCapture } from "./save";
 import {
   type CaptureDraft,
@@ -31,15 +34,14 @@ import {
   initialDraft,
   rememberType,
   saveDraft,
+  stageFile,
   useCaptureRequest,
 } from "./store";
 
 const label = "type-meta mb-1.5 block";
 
 /** Title, source and year: the laptop's when it's reachable, else the shared title and domain. */
-function LinkPreviewCard({ url, sharedTitle }: { url: string; sharedTitle: string | null }) {
-  const connection = useConnection();
-  const preview = useLinkPreview(url, connection.laptopReachable === true && !connection.signedOut);
+function LinkPreviewCard({ url, sharedTitle, preview }: { url: string; sharedTitle: string | null; preview?: LinkPreview }) {
   const lines = previewLines(sharedTitle, url, preview);
   return (
     <Panel>
@@ -115,27 +117,8 @@ function Fields({ draft, set }: { draft: CaptureDraft; set: (patch: Partial<Capt
           <AreaChips value={draft.areaId} onChange={(areaId) => set({ areaId })} />
         </>
       );
-    case "link": {
-      const url = normaliseUrl(draft.main);
-      return (
-        <>
-          <TextField
-            id="capture-main"
-            data-autofocus
-            label="Link"
-            type="url"
-            inputMode="url"
-            autoComplete="off"
-            placeholder="https://"
-            value={draft.main}
-            onChange={(e) => set({ main: e.target.value })}
-          />
-          {url && <LinkPreviewCard url={url} sharedTitle={draft.title} />}
-          <TextArea label="Note (optional)" value={draft.note} onChange={(e) => set({ note: e.target.value })} rows={3} />
-          <AreaChips value={draft.areaId} onChange={(areaId) => set({ areaId })} />
-        </>
-      );
-    }
+    case "link":
+      return <LinkFields draft={draft} set={set} />;
     case "quick_log":
       return (
         <>
@@ -194,15 +177,80 @@ function Fields({ draft, set }: { draft: CaptureDraft; set: (patch: Partial<Capt
         </>
       );
     case "pdf":
-      return (
-        <Panel>
-          {draft.fileName && <p className="type-title break-words">{draft.fileName}</p>}
-          <p className="type-body-s text-ink-muted">
-            Coming in a later phase. For now, share the paper’s link and it’ll be kept.
-          </p>
-        </Panel>
-      );
+      return <PdfFields draft={draft} set={set} />;
   }
+}
+
+function LinkFields({ draft, set }: { draft: CaptureDraft; set: (patch: Partial<CaptureDraft>) => void }) {
+  const connection = useConnection();
+  const url = normaliseUrl(draft.main);
+  const preview = useLinkPreview(url, connection.laptopReachable === true && !connection.signedOut);
+  // "Shown only when a PDF exists" (SCREENS §3.3): an arXiv paper, a .pdf address, or a
+  // page the laptop found to be a PDF. Checked by default; the laptop fetches it later.
+  const hasPdf = url !== null && (linkHasPdf(url) || preview?.pdf === true);
+  return (
+    <>
+      <TextField
+        id="capture-main"
+        data-autofocus
+        label="Link"
+        type="url"
+        inputMode="url"
+        autoComplete="off"
+        placeholder="https://"
+        value={draft.main}
+        onChange={(e) => set({ main: e.target.value })}
+      />
+      {url && <LinkPreviewCard url={url} sharedTitle={draft.title} preview={preview} />}
+      {hasPdf && <Switch label="Also save the PDF" checked={draft.savePdf ?? true} onChange={(savePdf) => set({ savePdf })} />}
+      <TextArea label="Note (optional)" value={draft.note} onChange={(e) => set({ note: e.target.value })} rows={3} />
+      <AreaChips value={draft.areaId} onChange={(areaId) => set({ areaId })} />
+    </>
+  );
+}
+
+/** The PDF type (SCREENS §3.3): the file's name and page count; kept on this device until it syncs. */
+function PdfFields({ draft, set }: { draft: CaptureDraft; set: (patch: Partial<CaptureDraft>) => void }) {
+  const picker = useRef<HTMLInputElement>(null);
+  const file = draft.file;
+  const tooBig = file !== null && file.size > MAX_FILE_BYTES;
+  const pick = async (chosen: File | undefined) => {
+    if (chosen) set({ file: await stageFile(chosen, chosen.name), fileName: chosen.name, title: null });
+  };
+  return (
+    <>
+      {tooBig && (
+        <p role="status" className="type-body-s text-ink-muted">
+          This PDF is over 50 MB, so it can’t be kept. Saving its link works instead.
+        </p>
+      )}
+      {file && !tooBig && (
+        <Panel>
+          <p className="type-title break-words">{file.name}</p>
+          <p className="type-caption mt-0.5">{fileFacts(file.size, file.pages)}</p>
+        </Panel>
+      )}
+      {!file && draft.fileName && (
+        <p className="type-body-s text-ink-muted">“{draft.fileName}” didn’t come through. Choose it here instead.</p>
+      )}
+      <input
+        ref={picker}
+        type="file"
+        accept="application/pdf,.pdf"
+        className="sr-only"
+        tabIndex={-1}
+        aria-hidden="true"
+        onChange={(e) => void pick(e.target.files?.[0])}
+      />
+      <div>
+        <Button data-autofocus onClick={() => picker.current?.click()}>
+          {file ? "Choose another PDF" : "Choose a PDF"}
+        </Button>
+      </div>
+      <TextArea label="Note (optional)" value={draft.note} onChange={(e) => set({ note: e.target.value })} rows={3} />
+      <AreaChips value={draft.areaId} onChange={(areaId) => set({ areaId })} />
+    </>
+  );
 }
 
 /** Switching type keeps the text in the new type's main field (§3.3); single-line fields get it on one line. */
@@ -225,7 +273,8 @@ function CaptureForm({ request }: { request: OpenCapture }) {
 
   if (!state) return null;
   const { draft, restored } = state;
-  const set = (patch: Partial<CaptureDraft>) => setState({ draft: { ...draft, ...patch }, restored });
+  // Functional, so a patch that arrives after an await (a picked file) keeps what was typed meanwhile.
+  const set = (patch: Partial<CaptureDraft>) => setState((s) => s && { draft: { ...s.draft, ...patch }, restored: s.restored });
   const ready = canSave(draft);
 
   const close = () => {
@@ -238,7 +287,7 @@ function CaptureForm({ request }: { request: OpenCapture }) {
     const undo = await saveCapture(draft);
     await Promise.all([rememberType(draft.type), saveDraft(null)]);
     closeCapture();
-    const waiting = await getDB().outbox.count();
+    const waiting = (await getDB().outbox.count()) + (await waitingFiles(getDB())); // as the pill counts
     showToast(offline ? `Saved on this phone · ${waiting} waiting to sync` : "Saved", () => void undo());
   };
 
