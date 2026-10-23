@@ -29,5 +29,9 @@ async def export_everything(session: Session) -> ExportOut:
     no LLM is involved. A failed backup is reported in `dump_error`, not as an error."""
     settings = get_settings()
     return await run_export(
-        session, settings.export_dir, trigger="manual", dump=dump_target(settings)
+        session,
+        settings.export_dir,
+        trigger="manual",
+        dump=dump_target(settings),
+        files=settings.data_dir,
     )

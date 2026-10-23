@@ -42,6 +42,9 @@ class Settings(BaseSettings):
     docker_bin: str = "docker"
     # The nightly export (03:00, laptop time) runs in the API process.
     nightly_export: bool = True
+    # Attachments (P2-09): uploaded files live in DATA_DIR/attachments, outside the repo and
+    # never in Postgres. Unset means uploads wait on the device until it's set.
+    data_dir: Path | None = None
 
     # LLM (Phase 2, D-067). 127.0.0.1, not localhost: on Windows localhost tries IPv6 first
     # and costs ~2 s per request.
@@ -60,6 +63,7 @@ class Settings(BaseSettings):
     @field_validator(
         "spark_api_token",
         "export_dir",
+        "data_dir",
         "llm_model",
         "embed_model",
         "llm_external_base_url",

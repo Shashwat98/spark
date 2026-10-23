@@ -14,6 +14,7 @@ JOB_STATUSES = ("queued", "running", "done", "failed", "parked")
 PRIORITY_INTERACTIVE = 10
 PRIORITY_POST_SYNC = 50
 PRIORITY_BACKGROUND = 100
+PRIORITY_LOWEST = 200  # a big PDF's summaries (P2-09, D-066): after everything else
 
 
 class Job(Base):

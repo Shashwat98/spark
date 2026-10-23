@@ -59,6 +59,12 @@ files = ["app", "tests", "alembic/env.py"]
 module = ["apscheduler.*"]
 ignore_missing_imports = true
 
+[[tool.mypy.overrides]]
+# pymupdf 1.x is only partly typed (P2-09): treat it as untyped, used in app/ingest/pdf.py only.
+module = ["pymupdf", "pymupdf.*"]
+follow_imports = "skip"
+follow_untyped_imports = true
+
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "session"

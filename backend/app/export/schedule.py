@@ -53,7 +53,11 @@ async def export_if_due() -> None:
     try:
         async with get_sessionmaker()() as session:
             result = await run_export(
-                session, settings.export_dir, trigger="nightly", dump=dump_target(settings)
+                session,
+                settings.export_dir,
+                trigger="nightly",
+                dump=dump_target(settings),
+                files=settings.data_dir,
             )
         log.info("Nightly export written to %s", result.folder)
     except Exception:  # a failed night must not stop the scheduler; it retries in 15 min

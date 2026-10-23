@@ -82,13 +82,26 @@ def derive_title(body: str | None, source_url: str | None) -> str:
 
 
 def check_capture_fields(node_type: str, source_url: str | None) -> str | None:
+    """A source is a link (with its address) or a file such as a PDF (none, P2-09)."""
     if node_type == "source":
-        if source_url is None:
-            raise Invalid("A link needs its web address (source_url).")
-        return check_url(source_url)
+        return check_url(source_url) if source_url is not None else None
     if source_url is not None:
         raise Invalid("Only links have a source_url.")
     return None
+
+
+def check_file_title(
+    node_type: str, source_url: str | None, title: str | None, body: str | None
+) -> None:
+    """A file (a source without an address) has nothing to take a title from but its note."""
+    if node_type == "source" and source_url is None and not title and not (body or "").strip():
+        raise Invalid("A PDF needs a title, such as its file name.")
+
+
+def check_source_change(old_url: str | None, new_url: str | None) -> None:
+    """A link stays a link and a file stays a file (P2-09)."""
+    if (old_url is None) != (new_url is None):
+        raise Invalid("A link keeps a web address, and a PDF can't gain one.")
 
 
 async def _check_area(session: AsyncSession, area_id: uuid.UUID | None) -> None:
@@ -101,7 +114,13 @@ async def _check_area(session: AsyncSession, area_id: uuid.UUID | None) -> None:
 # What ingestion reads: changing any of these makes a capture unprocessed again (D-073).
 INGEST_FIELDS = frozenset({"body", "source_url", "type"})
 # What ingestion learned from a link's page; dropped when the address changes.
-LINK_FIELDS = ("site", "authors", "published_at", "year", "abstract", "fetched_title", "ingest")
+LINK_FIELDS = (
+    "site", "authors", "published_at", "year", "abstract", "fetched_title", "ingest", "pdf",
+    "reading",
+)  # fmt: skip
+# Metadata a device may set (everything else is the laptop's): on a link to a paper or a
+# PDF, whether to keep the PDF ("Also save the PDF", SCREENS §3.3, P2-09).
+DEVICE_METADATA = ("save_pdf",)
 
 
 def capture_metadata(
@@ -111,16 +130,21 @@ def capture_metadata(
     *,
     content_changed: bool = True,
     url_changed: bool = False,
+    save_pdf: bool | None = None,
 ) -> dict[str, Any]:
     """The server-owned metadata after a save. Only a change ingestion reads unprocesses it."""
     metadata = {k: v for k, v in current.items() if k not in ("kind", "arxiv_id")}
     if url_changed:
         for key in LINK_FIELDS:
             metadata.pop(key, None)
+    if save_pdf is not None and metadata.get("save_pdf") != save_pdf:
+        metadata["save_pdf"] = save_pdf
+        content_changed = True  # read again, to fetch (or stop keeping) the PDF
     if content_changed or "processed" not in metadata:
         metadata["processed"] = False  # ingestion (P2-07) processes it again (D-022)
-    if node_type == "source" and source_url is not None:
-        metadata |= linkcapture_metadata(source_url)
+    if node_type == "source":
+        # A source without an address is a file: a PDF until other files arrive (P2-09).
+        metadata |= linkcapture_metadata(source_url) if source_url else {"kind": "pdf"}
     return metadata
 
 
@@ -150,6 +174,7 @@ async def get_node(session: AsyncSession, node_id: uuid.UUID) -> Node:
 
 async def create_node(session: AsyncSession, body: NodeCreate) -> Node:
     source_url = check_capture_fields(body.type, body.source_url)
+    check_file_title(body.type, source_url, body.title, body.body)
     await _check_area(session, body.area_id)
     text = body.body.strip() if body.body else None
     node = Node(
@@ -178,6 +203,8 @@ async def update_node(session: AsyncSession, node_id: uuid.UUID, patch: NodePatc
         changes["source_url"] = check_capture_fields(
             new_type, changes.get("source_url", node.source_url)
         )
+        if node.type == "source" == new_type:
+            check_source_change(node.source_url, changes["source_url"])
     if "area_id" in changes:
         await _check_area(session, changes["area_id"])
     if "body" in changes and changes["body"] is not None:

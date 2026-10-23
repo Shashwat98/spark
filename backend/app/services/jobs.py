@@ -18,7 +18,7 @@ from sqlalchemy import Text, func, select, text, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models import Chunk, Job, Node
+from app.models import Attachment, Chunk, Job, Node
 from app.models.jobs import PRIORITY_BACKGROUND, PRIORITY_POST_SYNC
 from app.services.nodes import INGEST_FIELDS
 
@@ -207,7 +207,10 @@ def jobs_for(arrival: Arrival) -> list[JobSpec]:
         return []
     row_id = str(row.id)
     if arrival.table == "nodes" and row.type in CAPTURE_TYPES:
-        if arrival.created or arrival.changed & CONTENT_FIELDS:
+        # Metadata changes on a push only when the device changed what ingestion reads
+        # ("Also save the PDF"), and then the capture is unprocessed again.
+        unprocessed = "metadata_" in arrival.changed and not row.metadata_.get("processed")
+        if arrival.created or arrival.changed & CONTENT_FIELDS or unprocessed:
             return [JobSpec("ingest_node", {"node_id": row_id}, dedupe_key=f"ingest_node:{row_id}")]
     if arrival.table == "events" and arrival.created:
         if row.kind == "quick_log":
@@ -234,7 +237,9 @@ def jobs_for(arrival: Arrival) -> list[JobSpec]:
 async def sweep_unprocessed(session: AsyncSession) -> int:
     """Queue ingestion for captures that never had it: Phase 1's backlog, and anything a
     lost job left behind. A capture whose ingest already ran (even parked) is left alone;
-    an edit queues it again through sync. Returns how many were queued.
+    an edit queues it again through sync. Also, with no ingest of theirs open: links that
+    were left waiting for PDF reading (before P2-09), and PDF files that arrived but
+    weren't read. Returns how many were queued.
     """
     never_tried = (
         select(Node.id)
@@ -248,8 +253,38 @@ async def sweep_unprocessed(session: AsyncSession) -> int:
         )
         .order_by(Node.created_at)
     )
+    open_ingest = (
+        select(Job.id)
+        .where(
+            Job.kind == "ingest_node",
+            Job.status.in_(("queued", "running")),
+            Job.input["node_id"].astext == func.cast(Node.id, Text),
+        )
+        .exists()
+    )
+    file_arrived = (
+        select(Attachment.id)
+        .where(
+            Attachment.node_id == Node.id,
+            Attachment.deleted_at.is_(None),
+            Attachment.storage_path.is_not(None),
+        )
+        .exists()
+    )
+    ingest_status = Node.metadata_["ingest"]["status"].astext
+    waiting = (
+        select(Node.id)
+        .where(
+            Node.deleted_at.is_(None),
+            Node.type == "source",
+            Node.metadata_["processed"].as_boolean().is_(False),
+            (ingest_status == "waiting_pdf") | ((ingest_status == "waiting_file") & file_arrived),
+            ~open_ingest,
+        )
+        .order_by(Node.created_at)
+    )
     queued = 0
-    for node_id in await session.scalars(never_tried):
+    for node_id in [*await session.scalars(never_tried), *await session.scalars(waiting)]:
         key = f"ingest_node:{node_id}"
         spec = JobSpec("ingest_node", {"node_id": str(node_id)}, dedupe_key=key)
         queued += await enqueue(session, spec) is not None

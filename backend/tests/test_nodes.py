@@ -143,7 +143,7 @@ async def test_changing_the_url_updates_the_kind(auth_client: AsyncClient) -> No
     [
         ({"type": "note"}, "A thought needs some text."),
         ({"type": "note", "body": "   "}, "A thought needs some text."),
-        ({"type": "source"}, "A link needs its web address (source_url)."),
+        ({"type": "source"}, "A PDF needs a title, such as its file name."),
         (
             {"type": "source", "source_url": "example.com"},
             "A link needs a full web address starting with http:// or https://.",

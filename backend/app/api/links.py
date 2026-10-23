@@ -33,7 +33,8 @@ async def preview(url: Annotated[str, Query(min_length=1, max_length=2048)]) -> 
     if cached and time.monotonic() - cached[0] < CACHE_SECONDS:
         return cached[1]
     meta = linkcapture_metadata(url)
-    empty = LinkPreviewOut(url=url, kind=meta["kind"], site=site_of(url), found=False)
+    has_pdf = meta["kind"] == "pdf" or (meta["kind"] == "paper" and "arxiv_id" in meta)
+    empty = LinkPreviewOut(url=url, kind=meta["kind"], site=site_of(url), found=False, pdf=has_pdf)
     try:
         info = await describe(url, meta["kind"], meta.get("arxiv_id"), full=False)
     except (fetch.FetchError, Invalid, ValueError):
@@ -46,6 +47,7 @@ async def preview(url: Annotated[str, Query(min_length=1, max_length=2048)]) -> 
         site=info.site or site_of(url),
         year=info.year,
         authors=info.authors[:5],
+        pdf=has_pdf or info.status == "waiting_pdf",
     )
     if len(_cache) >= CACHE_SIZE:
         _cache.pop(next(iter(_cache)))

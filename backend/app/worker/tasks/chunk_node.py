@@ -1,12 +1,13 @@
 """`chunk_node`: cut a node's text into chunks (P2-08, D-074). No LLM.
 
-Reads `node_text` (a link's page plus your note, or a body), chunks it, and replaces the
-node's `content` and `summary` chunks. The same text again changes nothing (its hash is in
-`metadata.chunked`). Then it queues the embedding and, for anything longer than one
-chunk, the summary. Research-form chunks belong to P2-12 and are left alone.
+Reads `node_text` (a link's page plus your note, a PDF's pages, or a body), chunks it, and
+replaces the node's `content` and `summary` chunks. The same text again changes nothing
+(its hash is in `metadata.chunked`). Then it queues the embedding and, for anything
+longer than one chunk, the summary: a big PDF's at the lowest priority (D-066, D-075), so
+it's searchable within minutes and summarised after everything else. Research-form
+chunks belong to P2-12 and are left alone.
 """
 
-import hashlib
 import uuid
 from datetime import UTC, datetime
 from typing import Any
@@ -15,9 +16,9 @@ from sqlalchemy import delete, func, select
 
 from app.db import get_sessionmaker
 from app.ingest.chunker import chunk
-from app.ingest.text import node_text
+from app.ingest.text import fingerprint, node_text
 from app.models import Chunk, Node
-from app.models.jobs import PRIORITY_POST_SYNC
+from app.models.jobs import PRIORITY_BACKGROUND, PRIORITY_LOWEST, PRIORITY_POST_SYNC
 from app.services import jobs as queue
 from app.worker.handlers import JobContext, handler
 
@@ -28,9 +29,22 @@ def embed_job(node_id: uuid.UUID) -> queue.JobSpec:
     )
 
 
-def summarise_job(node_id: uuid.UUID) -> queue.JobSpec:
+# A PDF longer than this is big: its summaries wait for everything else (D-075).
+BIG_PDF_PAGES = 30
+
+
+def pdf_pages(node: Node) -> int:
+    pdf = node.metadata_.get("pdf")
+    return int(pdf.get("pages", 0)) if isinstance(pdf, dict) else 0
+
+
+def summarise_job(node: Node) -> queue.JobSpec:
+    big = pdf_pages(node) > BIG_PDF_PAGES
     return queue.JobSpec(
-        "summarise_node", {"node_id": str(node_id)}, dedupe_key=f"summarise_node:{node_id}"
+        "summarise_node",
+        {"node_id": str(node.id)},
+        PRIORITY_LOWEST if big else PRIORITY_BACKGROUND,
+        f"summarise_node:{node.id}",
     )
 
 
@@ -42,7 +56,7 @@ async def chunk_node(ctx: JobContext) -> dict[str, Any]:
         if node is None or node.deleted_at is not None:
             return {"skipped": "deleted"}
         text = await node_text(session, node)
-        sha = hashlib.sha256(text.encode()).hexdigest()
+        sha = fingerprint(text)
         existing = await session.scalar(
             select(func.count())
             .select_from(Chunk)
@@ -77,5 +91,5 @@ async def chunk_node(ctx: JobContext) -> dict[str, Any]:
         if pieces:
             await queue.enqueue(session, embed_job(node_id))
         if len(pieces) > 1:
-            await queue.enqueue(session, summarise_job(node_id))
+            await queue.enqueue(session, summarise_job(node))
     return {"chunks": len(pieces), "tokens": sum(p.token_count for p in pieces)}

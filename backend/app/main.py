@@ -8,6 +8,7 @@ from fastapi import APIRouter, Depends, FastAPI, Request
 from fastapi.responses import JSONResponse
 
 from app.api import (
+    attachments,
     auth,
     edges,
     events,
@@ -73,6 +74,7 @@ def create_app(pwa_dist: Path | None = None) -> FastAPI:
     api.include_router(events.router)
     api.include_router(tasks.router)
     api.include_router(nodes.router)
+    api.include_router(attachments.router)
     api.include_router(edges.router)
     api.include_router(edges.graph)
     api.include_router(links.router)

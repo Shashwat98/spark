@@ -8,6 +8,7 @@ Only jobs the worker can run count. A kind with no handler yet waits in the queu
 making the pill say "Finding connections…" forever (D-071).
 """
 
+import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -16,7 +17,7 @@ from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models import Job, Setting
+from app.models import Job, Node, Setting
 
 WORKER_KEY = "worker"
 ANNOUNCE_EVERY = timedelta(seconds=15)
@@ -68,12 +69,26 @@ class AiStatus:
     paused: int  # jobs the worker handles but can't run now (no worker, or no Ollama for LLM)
     current_kind: str | None
     current_started_at: datetime | None
+    current_progress: dict[str, int] | None  # a PDF's {"page", "pages"} (P2-09)
     parked: int  # jobs that need a person to look
 
     @property
     def available(self) -> bool:
         """Can LLM work run right now?"""
         return self.ollama_reachable and self.worker_running
+
+
+async def _progress(session: AsyncSession, job_input: dict[str, Any]) -> dict[str, int] | None:
+    """How far a running job has got through a PDF, from its node (`metadata.reading`)."""
+    try:
+        node_id = uuid.UUID(str(job_input.get("node_id")))
+    except ValueError:
+        return None
+    node = await session.get(Node, node_id)
+    reading = node.metadata_.get("reading") if node is not None else None
+    if isinstance(reading, dict) and {"page", "pages"} <= reading.keys():
+        return {"page": int(reading["page"]), "pages": int(reading["pages"])}
+    return None
 
 
 async def status(session: AsyncSession, ollama_reachable: bool) -> AiStatus:
@@ -95,12 +110,13 @@ async def status(session: AsyncSession, ollama_reachable: bool) -> AiStatus:
             paused += count
     current = (
         await session.execute(
-            select(Job.kind, Job.started_at)
+            select(Job.kind, Job.started_at, Job.input)
             .where(Job.status == "running")
             .order_by(Job.started_at.desc())
             .limit(1)
         )
     ).first()
+    progress = await _progress(session, current.input) if current and worker.running else None
     parked = await session.scalar(
         select(func.count()).select_from(Job).where(Job.status == "parked")
     )
@@ -111,5 +127,6 @@ async def status(session: AsyncSession, ollama_reachable: bool) -> AiStatus:
         paused=paused,
         current_kind=current.kind if current and worker.running else None,
         current_started_at=current.started_at if current and worker.running else None,
+        current_progress=progress,
         parked=parked or 0,
     )
