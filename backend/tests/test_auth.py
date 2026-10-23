@@ -63,13 +63,20 @@ async def test_wrong_bearer_token_gets_401(client: AsyncClient) -> None:
     assert response.status_code == 401
 
 
+def _tampered(session: str) -> str:
+    """The session with its signature's last hex digit changed. Always a different digit:
+    replacing it with a fixed one left the cookie valid whenever it already ended in that
+    digit (1 run in 16), which made this test flaky."""
+    return session[:-1] + ("1" if session[-1] == "0" else "0")
+
+
 @pytest.mark.parametrize(
     "cookie",
     [
         "garbage",
         "v1.123.deadbeef",
         "v2." + make_session(get_settings()).split(".", 1)[1],
-        make_session(get_settings())[:-1] + "0",
+        _tampered(make_session(get_settings())),
     ],
     ids=["garbage", "bad-signature", "wrong-version", "tampered"],
 )
