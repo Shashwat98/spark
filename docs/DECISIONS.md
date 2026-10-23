@@ -331,4 +331,59 @@ The owner wants the loader and its quote every time Spark opens, not only when o
 **D-059 — The cold-start loader holds 8 s** · 2026-10-23 · accepted · changes D-058
 After trying it, the owner wants longer with Sisyphus and the quote: the cold-start loader now holds until 8 s after its first frame (`COLD_START_HOLD_MS` in `frontend/src/lib/splash.ts`), still skippable with a tap and switchable off in Settings ("about 8 seconds").
 
+---
+
+## Phase 2 decisions (answers to PHASE_2_PLAN's "Decisions to settle", 2026-10-23)
+
+**D-060 — Phase 2 runs alongside the Phase 1 gate** · 2026-10-23 · accepted · changes ROADMAP's "don't start the next phase until the gate passes" for Phase 2 only
+The 14-day logging began on 2026-10-23. Waiting two weeks to build adds nothing, because the gate tests use, not code. So all of Phase 2 is built now, in the plan's order, while the logging carries on. Two guard rails:
+- a bug found while logging comes before the next Phase 2 ticket;
+- the Phase 2 gate can't count as passed until the Phase 1 gate has.
+
+**D-061 — Phase 2 model candidates** · 2026-10-23 · accepted
+The laptop is CPU only (i5-1340P, 16 GB), so the candidates are small.
+- **Instruction models:** `qwen3:4b` and `gemma3:4b` (or a newer model of the same size from either family, if the live Ollama library has one), with `llama3.1:8b` (already pulled) as the 8B reference.
+- **Embedding models:** `nomic-embed-text` (768 dimensions) and `qwen3-embedding:0.6b` (up to 1024).
+- About 6.7 GB to download. P2-01 checks the exact tags and sizes on ollama.com and asks before each pull, then benchmarks them. The embedding choice fixes `EMBED_DIM`; per-task models come from the evals (P2-24).
+
+**D-062 — Phase 2 dependencies** · 2026-10-23 · accepted · extends D-037's approved list
+Each is added by the ticket that first needs it.
+- **Backend:** `openai` (the OpenAI-compatible client for Ollama), `httpx` (moves from dev to runtime: the Ollama check, arXiv and Semantic Scholar), `pgvector`, `trafilatura`, `pymupdf` (AGPL, fine for personal use), `pyyaml` (prompt front matter), `python-multipart` (file uploads).
+- **Frontend:** `react-markdown`, plus `sigma`, `graphology` and `graphology-communities-louvain` (D-065).
+- **Not added:**
+  - an editor library, because edit mode is a plain Markdown textarea (SCREENS §6.4), so TipTap and CodeMirror leave ARCHITECTURE §9;
+  - a tokenizer, because the ~4 characters per token estimate packs chunks;
+  - nltk, because sentence splitting is our own, with tests;
+  - an XML library, because the standard library parses arXiv's Atom feed;
+  - `d3-force`, because collision nudging is our own;
+  - `remark-gfm`.
+
+**D-063 — Our own Postgres job queue** · 2026-10-23 · accepted · settles ARCHITECTURE §5's either/or
+No `procrastinate`. The `jobs` table gains three columns in P2-02:
+- `run_after`, for backoff;
+- `dedupe_key`, unique while a job is queued or running, so a re-sent sync can't enqueue the same work twice;
+- `lease_until`, so a job left `running` by a crashed worker returns to `queued`.
+
+Claims use `FOR UPDATE SKIP LOCKED`, ordered by priority, then age. One LLM job runs at a time, Ollama is checked before claiming, and the two retry policies from ARCHITECTURE §5 apply. All of it is our own code, fully tested.
+
+**D-064 — The worker is its own process, started with the app** · 2026-10-23 · accepted
+`python -m app.worker`, run alone with `just worker`. `just serve` and `just dev` start it beside the API with `concurrently`, so the phone's setup stays one command and a long job never slows the API or dies with an API restart. The worker owns the Phase 2 schedules (the nightly radar, fading suggested links after 30 days). The nightly export stays in the API (D-056). Starting with Windows comes later.
+
+**D-065 — The Brain graph renders with Sigma.js** · 2026-10-23 · accepted · confirms ARCHITECTURE §9
+Sigma.js (WebGL) and graphology, chosen by the owner over plain SVG.
+- The SCREENS §4 look (the six node shapes, dashed accent links, label backings) is built as Sigma node and edge programs.
+- The layout is ours: the deterministic radial layout, computed in tested pure functions with a light collision nudge before first paint.
+- Keyboard and screen-reader access (§4.6) comes from a DOM layer of real buttons over the nodes, plus the panel's Linked list.
+- Louvain (graphology-communities-louvain) clusters the "Everything" view.
+- Any `@sigma/*` add-on is asked about in P2-15.
+
+**D-066 — Phase 2 design defaults confirmed** · 2026-10-23 · accepted · resolves the Phase 2 items in DESIGN_REVIEW §A
+- **Journal always dark:** a per-device setting, on by default (D-030).
+- **Offline:** Think with me is hidden; Distill becomes "Distill when the laptop's back" and queues a `distill_requested` event (D-023, C5).
+- **Tracker sketch:** inline progress ("Sketching your trackers… this can take a minute"), never the full loader.
+- **PDFs:** 50 MB limit with a calm inline message. Big PDFs are read at the lowest queue priority, with progress ("Reading page 120 of 400"). Offline, the file waits on the phone until it uploads.
+- **Graph caps:** at most 12 labelled 1-hop nodes (kept first, then recency), then a "+n more" cluster; at most 16 faint 2-hop nodes.
+- **No push notifications** for research matches; they surface on Brain and in the weekly review.
+- **An unresolved `[[link]]`, when tapped,** creates an empty note with that title and opens it in Edit (SCREENS §6).
+
 Open design questions (memory confidence, companion note in Phase 1, recurring tasks in "Still open", and others) are tracked in `DESIGN_REVIEW.md` until answered; record the answers here as new entries.
