@@ -14,7 +14,8 @@ Runs entirely on my laptop (FastAPI, Postgres + pgvector, Ollama). The Android p
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Topology, repo layout, API, offline sync, job queue, LLM layer, ingestion, research radar |
 | [`docs/DATA_MODEL.md`](docs/DATA_MODEL.md) | Tables, columns and rules |
 | [`docs/ROADMAP.md`](docs/ROADMAP.md) | Phases and usage gates |
-| [`docs/PROGRESS.md`](docs/PROGRESS.md) | Status board: what's done, what's next, open follow-ups. Start here |
+| [`docs/PROGRESS_PHASE_2.md`](docs/PROGRESS_PHASE_2.md) | Phase 2 status board: what's done, what's next, open follow-ups. Start here |
+| [`docs/PROGRESS.md`](docs/PROGRESS.md) | Phases 0–1, how we work, and working notes for every phase |
 | [`docs/PHASE_1_PLAN.md`](docs/PHASE_1_PLAN.md) | Ordered tickets for Phase 1 |
 | [`docs/DECISIONS.md`](docs/DECISIONS.md) | Decision log |
 | [`docs/BACKUP.md`](docs/BACKUP.md) | What the nightly export writes, and how to restore the database |

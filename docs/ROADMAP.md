@@ -4,7 +4,7 @@ Five phases, each ending in a **usage gate**. Don't start the next phase until t
 
 Order rationale: tracking comes first because an untracked day is gone for good, while notes and journal entries can be imported later. The second brain comes next because connecting ideas to research is the main reason the brain exists.
 
-Detailed tickets live in `PHASE_<N>_PLAN.md`, written at the start of each phase. `PHASE_1_PLAN.md` is done; `PHASE_2_PLAN.md` is agreed and being built while the Phase 1 gate runs (D-060, an exception to the rule above for Phase 2 only; the Phase 2 gate can't pass before the Phase 1 gate has). Current status is in `PROGRESS.md`.
+Detailed tickets live in `PHASE_<N>_PLAN.md`, written at the start of each phase. `PHASE_1_PLAN.md` is done; `PHASE_2_PLAN.md` is agreed and being built while the Phase 1 gate runs (D-060, an exception to the rule above for Phase 2 only; the Phase 2 gate can't pass before the Phase 1 gate has). Current status is in `PROGRESS_PHASE_2.md` (Phase 2) and `PROGRESS.md` (Phases 0–1).
 
 ---
 

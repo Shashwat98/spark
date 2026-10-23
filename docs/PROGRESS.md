@@ -1,12 +1,12 @@
 # Progress
 
-Where Spark stands right now. **Read this first in a new session**, then the docs listed in `CLAUDE.md`.
+Where Spark stands: Phase 0 and Phase 1, the way we work, the working notes that apply to every phase, and the decisions up to D-059.
 
-- This file is the status board: what's done, what's next, what's waiting, and what's been flagged.
-- Ticket detail and acceptance criteria live in `docs/PHASE_<N>_PLAN.md`; decisions live in `docs/DECISIONS.md`.
-- Update this file at the end of every ticket, in the same branch as the ticket.
+- **Current work is Phase 2: read `docs/PROGRESS_PHASE_2.md` first in a new session.** It's the status board for Phase 2: what's done, what's next, what's waiting, and its own notes and decisions (D-060 on).
+- Ticket detail and acceptance criteria live in `docs/PHASE_<N>_PLAN.md`; decisions in `docs/DECISIONS.md`.
+- Update the current phase's tracker at the end of every ticket, in the same branch as the ticket. Update this file when something here changes (a working note, a Phase 1 follow-up).
 
-**Last updated:** 2026-10-23. P2-07 merged (#32, D-073). P2-08 is in review: the chunker, map-reduce summaries and embeddings (D-074). The Phase 1 gate (14 days of logging) runs alongside.
+**Last updated:** 2026-10-23. Phase 2's progress moved to `docs/PROGRESS_PHASE_2.md`.
 
 ---
 
@@ -14,13 +14,9 @@ Where Spark stands right now. **Read this first in a new session**, then the doc
 
 | | |
 | --- | --- |
-| Current phase | **2** (second brain, journal and research radar), built while the **Phase 1 gate** runs (D-060) |
-| Last ticket merged | P2-07 Ingestion and link previews (PR #32) |
-| In review | **P2-08** Chunker, summaries, embeddings (D-074), branch `p2-08-chunker` (PR #33) |
-| Next | **P2-09** PDFs and attachments |
-| Phase 1 gate | Day 1 of 14 (logging began 2026-10-23). A bug found while logging comes before the next Phase 2 ticket |
-| Blocked tickets | None. The Phase 2 design defaults are confirmed (D-066) |
-| Waiting on you | 1. Review and merge the P2-07 PR, then restart `just serve` (the dev database is already at `0004`): the worker reads your 2 unprocessed captures (an idea and a YouTube link) on start. Look at `artifacts/screens/p2-07/` for the capture sheet's preview. 2. When convenient: the P2-05 screenshots in `artifacts/screens/p2-05/` and its flagged copy in DESIGN_REVIEW; quitting Ollama with `just serve` running to see "Synced · AI paused" on the phone (P2-25 repeats this). 2. Run `just serve` whenever you want the phone to sync, and log daily. 3. If not done yet: reinstall Spark on the phone for the new icon, and rename the tracker "Check-in-Laptop-Rename" back to "Check-in". 4. When you have time (not blocking): the backdating proposal (D-053), the audit and loader questions (D-057, D-058) and the composed details in `docs/DESIGN_REVIEW.md` (D-048, D-050 to D-058) |
+| Current phase | **2** (second brain, journal and research radar): see **`docs/PROGRESS_PHASE_2.md`** |
+| Phase 1 | Built and merged (P1-01 to P1-19, PRs #1 to #23). Its **gate** runs alongside Phase 2 (D-060) |
+| Phase 1 gate | Day 1 of 14 (logging began 2026-10-23): log on 14 of 14 days, some offline on the phone, nothing lost or duplicated |
 
 ---
 
@@ -86,7 +82,10 @@ Plan: `docs/PHASE_1_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
 
 **Phase 1 gate:** logged on 14 of 14 days, some of it offline on the phone, with no lost or duplicated entries.
 
-### What exists so far
+### What exists after Phase 1
+
+Phase 2 adds to this: see `docs/PROGRESS_PHASE_2.md`, "What exists in Phase 2".
+
 
 - **Backend** (`backend/`), 269 tests:
   - FastAPI app factory, settings from the root `.env`, async SQLAlchemy 2, Alembic migrations `0001_core_tables` and `0002_serialise_server_seq`.
@@ -138,18 +137,10 @@ Plan: `docs/PHASE_1_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
   - API types generated from OpenAPI (`src/lib/api-types.ts`, used through `src/lib/types.ts`).
   - Shared helpers: local days (`lib/dates.ts`), repeat rules (`lib/recurrence.ts`, checked against `lib/recurrence.cases.json` together with the backend), consistency and levels (`lib/stats.ts`, for P1-17 too).
   - The dock slot (`app/dock.ts`): a screen can put a row above the tab bar.
-- **Phase 2 so far:**
-  - `backend/scripts/llm_bench.py` (P2-01).
-  - Migration `0003` (P2-02): `jobs`, `chunks` (`vector(768)`), `radar_queries`, `attachments`, and the `vector` extension. Models in `app/models/jobs.py` and `app/models/ingest.py`.
-  - Edges and attachments sync, with their rules in `app/services/sync.py`. The device store is Dexie version 2.
-  - The job queue (`app/services/jobs.py`) and worker (`app/worker/`, `just worker`), started by `just serve` and `just dev` (P2-03).
-  - The LLM layer (`app/llm/`: router with the private guard, client, prompts, structured output) and the first handler, `llm_check` (`app/worker/tasks/`). Prompts in `prompts/`, pinned by `prompts/released.json` (P2-04).
-  - AI status (P2-05): `GET /api/llm/status`, `GET /api/jobs`, the worker heartbeat (`app/services/ai_status.py`), `lib/aiStatus.ts` feeding the pill and Settings' AI queue row.
-  - Nodes of every type, the edges API, `GET /api/graph/local/{id}` (`app/services/graph.py`) and wikilinks (`app/services/wikilinks.py` ↔ `lib/wikilinks.ts`); keep/dismiss/link offline in `lib/links.ts` (P2-06).
-  - Ingestion (P2-07): `app/ingest/` (safe fetch, links), the `ingest_node` handler, the backlog sweep, the `extracts` table, `GET /api/links/preview` and the capture sheet's live preview (`lib/linkPreview.ts`).
-  - Chunks, summaries and embeddings (P2-08): `app/ingest/chunker.py`, the `chunk_node`, `summarise_node` and `embed_node` handlers, prompts `chunk_summary` and `summary_reduce`, `app/llm/embeddings.py`.
+### Follow-ups and known risks (Phase 1)
 
-### Follow-ups and known risks
+Phase 2's are in `docs/PROGRESS_PHASE_2.md`.
+
 
 1. ~~Sync cursor gap~~: fixed (migration 0002, D-045).
 2. ~~Never copy `server_seq` from a client row~~: done (D-045).
@@ -166,8 +157,6 @@ Plan: `docs/PHASE_1_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
 13. **CI installs a pinned `just`.** `extractions/setup-just` failed when its GitHub release lookup came back empty, so `.github/workflows/ci.yml` downloads `just` straight from its release (`JUST_VERSION: 1.59.0` at the top). To upgrade, change that value.
 14. **A failed nightly backup only shows in Settings.** If Docker isn't running at night, the files are still written and Settings shows "The database backup didn’t run: …" in the attention colour. The status pill doesn't show it; consider feeding `GET /api/export` into the pill's `problem` with P1-19 if backups matter enough to surface everywhere.
 15. **Exports and the dev database.** The first real export (2026-10-23, from Settings) wrote empty files and a 43 KB dump, because the dev database holds tombstones only. Real data arrives once you start logging.
-16. **Reference lists in summaries (P2-08).** A page's "References" or "External links" sections are chunked, summarised and embedded like the rest, and can colour the document summary. Consider dropping such sections before chunking (D-074).
-17. **Summaries are slow:** ~41 s per chunk on this laptop, so a 400-page PDF takes ~4½ hours (D-074). P2-09 should show progress and run big PDFs last.
 
 ---
 
@@ -181,32 +170,15 @@ Spec: PHASE_1_PLAN P1-19, ARCHITECTURE §1 (Tailscale, HTTPS), and the follow-up
 - **Also check on the phone:** the papyrus texture's scroll performance (D-046) and the capture sheet above the keyboard.
 - **Done when:** the checklist passes end to end and the audit's must-fix items are resolved. Then the Phase 1 gate: 14 of 14 days logged.
 
-## Handover notes for a new session
+## Working notes (every phase)
 
-- **Where the last session stopped (2026-10-23):** P2-08 is in review on `p2-08-chunker` (D-074). To resume:
-  1. Check that the P2-08 PR is merged (`gh pr list --state all --limit 3`).
-  2. Start **P2-09** (PDFs and attachments) on `p2-09-pdfs` from an up-to-date `main`. `pymupdf` and `python-multipart` are approved (D-062). Feed pages to `chunk([(page, text), …])` for page locators. PDF links already wait as `waiting_pdf` (D-073). Big PDFs need the lowest priority and visible progress (D-066). The capture sheet's PDF type and offline file storage are UI work (screenshots).
-- **Testing ingestion against real links:** use a throwaway database (`spark_e2e`, as in the export notes), an API on :8001, a worker with the same `DATABASE_URL`, and a second Vite on :5175 with `SPARK_API=http://127.0.0.1:8001`. Drop the database afterwards. `fetch.use_transport` mocks the network in tests.
-- **Wikilinks (P2-06):** any change to parsing goes into both `app/services/wikilinks.py` and `frontend/src/lib/wikilinks.ts`, with a case in `frontend/src/lib/wikilinks.cases.json`. Never change `MENTIONS_NAMESPACE`.
-- **Testing AI states without touching Ollama (P2-05):** run the API and worker with `OLLAMA_BASE_URL=http://127.0.0.1:11999/v1` (a dead port) and queue an `llm_check` job; restart without it to watch the job run. Delete test jobs afterwards. Use `?state=ai-paused` for screenshots.
-- **Writing an LLM task (from P2-04):**
-  1. Add `prompts/<task>/v1.md` and run `uv run python scripts/release_prompts.py`.
-  2. Add a handler module in `app/worker/tasks/` (import it in `tasks/__init__.py`).
-  3. Call `generate(ctx, prompts.load(task), variables, OutputModel, private=…)`.
+Phase 2's own notes (Ollama, LLM tasks, job handlers, testing against real links, wikilinks) are in `docs/PROGRESS_PHASE_2.md`.
 
-  Never edit a released prompt; add `v2`. Check against the real model with a script like `scripts/llm_smoke.py`.
-  3. The **Phase 1 gate** runs alongside (D-060): the owner logs on 14 of 14 days, some offline on the phone. Check it with SQL (days with a live `metric_log`; ids appear once). A bug found while logging comes before the next Phase 2 ticket.
-- **Ollama and the benchmark (P2-01):**
-  - Talk to Ollama on `127.0.0.1`, never `localhost`; on Windows `localhost` adds ~2 s per request (D-067).
-  - The model runner shows up as `llama-server` in Task Manager, not `ollama`.
-  - Rerun the benchmark with the command in `docs/evals/baseline.md`, with stderr sent to `artifacts/bench/bench.log` so the owner can watch it (`Get-Content artifactsenchench.log -Wait`).
-  - Benchmark prompts must differ per run, or Ollama's prompt cache fakes the prompt speed.
 - **Screenshots and tests vs. the cold-start loader:** every page load is a cold start, so Sisyphus covers the app for 8 s. Add `?loader=off` to URLs in playwright runs (or set `localStorage["spark.loaderOnOpen"] = "off"`).
 - **Copying files:** create the destination and check every copy (`cmp`) before removing anything; never delete a source folder in the same command. An icon set was lost that way once and the owner had to add it back.
 - **The phone's app** is `just serve` on :8000 behind `tailscale serve`. If it's not running, the phone shows "Laptop offline". `just dev` also uses :8000, so stop one before starting the other.
-- **Push the PROGRESS update before the PR merges.** The handover commit after P1-17 was pushed after #19 merged and missed `main`; P1-18's branch carried it over.
+- **Push the tracker update (and the PR number) before the PR merges.** The handover commit after P1-17 was pushed after #19 merged and missed `main`; P1-18's branch carried it over.
 - **Testing the export:** run the API against a throwaway database (create `spark_e2e`, `alembic upgrade head` with `DATABASE_URL` pointing at it, start uvicorn with `DATABASE_URL` and `EXPORT_DIR` set to a scratchpad folder), seed through the API, then restore the dump as in `docs/BACKUP.md`. Drop the throwaway databases afterwards. Never seed the dev database just to fill an export.
-
 - **Tool paths in Claude's Bash shell.** They aren't on PATH there (the owner's VS Code terminal is fine). Prefix commands with:
   `export PATH="$PATH:/c/Users/singh/AppData/Local/Microsoft/WinGet/Links:/c/Program Files/Docker/Docker/resources/bin:/c/Users/singh/AppData/Roaming/npm"`
   That covers `just`, `docker` and `playwright-cli`.
@@ -217,7 +189,7 @@ Spec: PHASE_1_PLAN P1-19, ARCHITECTURE §1 (Tailscale, HTTPS), and the follow-up
   - Run them as background tasks and stop them afterwards. A leftover uvicorn can keep port 8000 busy; find it with `Get-NetTCPConnection -LocalPort 8000`.
 - **Signing a test browser in:** `POST /api/auth/login` with `SPARK_API_TOKEN` read from `.env` inside a generated script. **Never print the token**, and delete the generated script afterwards.
 - **Dev-only switches:**
-  - On every screen: `?state=empty|offline|ai-working|error`.
+  - On every screen: `?state=empty|offline|ai-working|ai-paused|error` (`ai-paused` from P2-05).
   - On Today: `?day=yesterday` (backdating).
   - Metric history: `/history/<metric id>?range=90&view=table`. For the SQL check, run `psql` inside `spark-db` and bucket days with `ts AT TIME ZONE '<browser tz>'`.
   - Testing the share target needs the service worker, so use a production build: `pnpm build`, then `pnpm exec vite preview --port 4173` (it proxies `/api` like dev), and post a multipart form to `/share-target`.
@@ -226,7 +198,7 @@ Spec: PHASE_1_PLAN P1-19, ARCHITECTURE §1 (Tailscale, HTTPS), and the follow-up
   - `window.spark` exposes `{ repo, sync, db }` in dev, for offline tests (e.g. `window.spark.repo.create("events", …)`).
 - **Offline tests:** use playwright-cli's `run-code` with `page.context().setOffline(true|false)`. Locators: prefer `getByRole(..., { exact: true })`, because labels like "Choice 1" also match "Remove choice 1". `run-code` can't `import` Node modules, so inline any data.
 - **Screenshots** go in `artifacts/screens/<ticket>/` (gitignored). Full-page shots draw fixed elements (the tab bar) mid-page; that's a screenshot quirk, not a bug.
-- **Test data hygiene:** backend tests use a separate `spark_test` database, recreated on each run, and frontend tests use `fake-indexeddb`. Manual tests write to the owner's **dev** database, so tombstone anything created (`window.spark.repo.remove` + `syncNow`). Right now the dev database holds no live areas, trackers, metrics, tasks, nodes or events; tombstones only (checked after P1-17).
+- **Test data hygiene:** backend tests use a separate `spark_test` database, recreated on each run, and frontend tests use `fake-indexeddb`. Manual tests write to the owner's **dev** database, so tombstone anything created (`window.spark.repo.remove` + `syncNow`). Since the Phase 1 gate began (2026-10-23) the dev database holds the owner's **real** data: never seed it for tests; use a throwaway database (`spark_e2e`).
 - **After changing the API,** run `just api-types` and commit `src/lib/api-types.ts`.
 - **Shell quirks on this machine:**
   - Bash sometimes fails to parse long commands with several heredocs and mixed quotes. Use the Write tool for files, or one heredoc per command.
@@ -239,46 +211,7 @@ Spec: PHASE_1_PLAN P1-19, ARCHITECTURE §1 (Tailscale, HTTPS), and the follow-up
 
 ## Phase 2 — Second brain, journal and research radar
 
-Plan: `docs/PHASE_2_PLAN.md` (agreed 2026-10-23; 25 tickets). Built while the Phase 1 gate runs (D-060). The laptop is CPU only (i5-1340P, 16 GB, no NVIDIA GPU). Ollama 0.40.8 has `qwen3.5:4b` (default), `gemma4:e4b`, `llama3.1:8b`, `nomic-embed-text` (default embedder, 768) and `qwen3-embedding:0.6b` (D-067).
-
-**Settled before P2-01:**
-- **Models (D-061):** candidates `qwen3:4b`, `gemma3:4b`, `nomic-embed-text`, `qwen3-embedding:0.6b` (~6.7 GB), plus `llama3.1:8b` as the reference.
-- **Dependencies (D-062):** each is added by its ticket.
-- **Queue (D-063):** our own Postgres queue.
-- **Worker (D-064):** its own process, started by `just serve` and `just dev`.
-- **Graph (D-065):** Sigma.js.
-- **Design defaults (D-066):** all confirmed.
-
-| # | Ticket | Track | Status | PR | Notes |
-| --- | --- | --- | --- | --- | --- |
-| — | Phase 2 plan and decisions | — | ✅ | #25 | D-060 to D-066 |
-| P2-01 | Model baseline and embedding choice | L | ✅ | #26 | D-067; Ollama 0.40.8; `qwen3.5:4b` + `nomic-embed-text` (768); results in `docs/evals/baseline.md` |
-| P2-02 | Phase 2 schema: jobs, chunks, radar queries, attachments | B | ✅ | #27 | D-068; migration `0003` (pgvector); edges and attachments sync; Dexie v2 resets the pull cursor once |
-| P2-03 | Job queue and worker | L | ✅ | #28 | D-069; claim token (id, attempts), leases, advisory LLM lock, retries; `just serve` and `just dev` start the worker |
-| P2-04 | LLM layer: client, router, prompts, structured output | L | ✅ | #29 | D-070; private guard tested; thinking off locally; `llm_check` ran on the real Ollama |
-| P2-05 | AI status in the app | F | ✅ | #30 | D-071; worker heartbeat; only runnable work counts; pill "Synced · AI paused"; `?state=ai-paused`; 37 screenshots |
-| P2-06 | Nodes and edges API, edge sync, wikilinks | B | ✅ | #31 | D-072; mentions derived on laptop and device with UUIDv5 ids; local graph with caps; `lib/links.ts` keep/dismiss offline |
-| P2-07 | Ingestion: links and text | L | ✅ | #32 | D-073; `extracts` table (migration 0004); safe fetching; backlog sweep; `processed` fix; live link preview in the capture sheet |
-| P2-08 | Chunker, summaries, embeddings | L | 🔄 | #33 | D-074; pure chunker with invariant tests; resumable map-reduce (migration 0005); embeddings with nomic prefixes |
-| P2-09 | PDFs and attachments | B | ⏳ | | |
-| P2-10 | Hybrid search and chat with notes | L | ⏳ | | |
-| P2-11 | Suggested links | L | ⏳ | | |
-| P2-12 | Research form for ideas | L | ⏳ | | |
-| P2-13 | Research radar | L | ⏳ | | |
-| P2-14 | Note / idea page and editor | S | ⏳ | | |
-| P2-15 | Brain graph | S | ⏳ | | |
-| P2-16 | Research matches feed | S | ⏳ | | |
-| P2-17 | Journal: list and editor | S | ⏳ | | |
-| P2-18 | Journal import | L | ⏳ | | |
-| P2-19 | Think with me | S | ⏳ | | |
-| P2-20 | Distill to brain | S | ⏳ | | |
-| P2-21 | Quick-log mapping and capture suggestions | S | ⏳ | | |
-| P2-22 | Tracker sketch | S | ⏳ | | |
-| P2-23 | Today's companion note | S | ⏳ | | |
-| P2-24 | Model evals per task | L | ⏳ | | |
-| P2-25 | Phone pass, screenshot pass, audit | — | ⏳ | | |
-
-**Phase 2 gate:** 50+ notes in the brain (including imported journal entries), at least one research match found useful, more suggested links kept than dismissed; and the Phase 1 gate passed first (D-060).
+🔄 In progress: **`docs/PROGRESS_PHASE_2.md`** (tickets, what exists, follow-ups, notes, decisions D-060 on). Plan: `docs/PHASE_2_PLAN.md`.
 
 ## Phase 3 — Goal guide
 
@@ -292,7 +225,7 @@ Plan: `docs/PHASE_2_PLAN.md` (agreed 2026-10-23; 25 tickets). Built while the Ph
 
 ## Decisions made so far
 
-D-001 to D-023 were settled before the build. Recorded since (details in `docs/DECISIONS.md`):
+D-001 to D-023 were settled before the build. Recorded in Phase 1 (details in `docs/DECISIONS.md`); Phase 2's (D-060 on) are listed in `docs/PROGRESS_PHASE_2.md`:
 
 | ID | Decision |
 | --- | --- |
@@ -332,18 +265,3 @@ D-001 to D-023 were settled before the build. Recorded since (details in `docs/D
 | D-057 | Phone setup: Tailscale URL, `just serve` as one process, screenshot pass, audit fixes and open questions |
 | D-058 | Sisyphus on every cold start (first frame in `index.html`, Settings switch); new app icon "A · Literal" |
 | D-059 | The cold-start loader holds 8 s, not 4 |
-| D-060 | Phase 2 runs alongside the Phase 1 gate |
-| D-061 | Phase 2 model candidates (two 4B instruction models, two embedders) |
-| D-062 | Phase 2 dependencies |
-| D-063 | Our own Postgres job queue (`run_after`, `dedupe_key`, `lease_until`) |
-| D-064 | The worker is its own process, started with `just serve` / `just dev` |
-| D-065 | The Brain graph renders with Sigma.js |
-| D-066 | Phase 2 design defaults confirmed |
-| D-067 | Default models `qwen3.5:4b` and `nomic-embed-text` (768); Ollama 0.40.8 |
-| D-068 | Phase 2 schema as built: migration `0003`, edges and attachments sync, Dexie v2 |
-| D-069 | Job queue and worker as built: claim token, leases, advisory LLM lock, retries, jobs after sync |
-| D-070 | LLM layer as built: private guard, routes, thinking off locally, job-level retry, prompt format and pinning |
-| D-071 | AI status: worker heartbeat, only runnable work counts, "Synced · AI paused", "AI is off on the laptop" |
-| D-072 | Nodes, edges, local graph; wikilinks derived on laptop and device with the same ids |
-| D-073 | Ingestion and link previews: `extracts`, safe fetching, backlog sweep, `processed` fix |
-| D-074 | Chunker, map-reduce summaries kept per chunk, embeddings with model prefixes |
