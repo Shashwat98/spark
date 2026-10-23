@@ -13,7 +13,7 @@ Detailed tickets live in `PHASE_<N>_PLAN.md`, written at the start of each phase
 - [x] GitHub repo created (private), this scaffold committed
 - [ ] Docker, Ollama, Tailscale, uv, Node + pnpm installed on the laptop
 - [x] `docker compose up -d db` runs Postgres with pgvector
-- [ ] Ollama serves at least one instruction model and one embedding model
+- [x] Ollama serves at least one instruction model and one embedding model (D-067)
 - [ ] Tailscale installed on laptop and phone; `tailscale serve` works
 
 **Gate:** the phone can open `https://<laptop>.<tailnet>.ts.net` while on mobile data.
