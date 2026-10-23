@@ -7,7 +7,7 @@ Guidance for Claude Code working in this repository.
 **Spark** is a single-user, local-first AI companion for self-improvement: a second brain (knowledge graph linking my ideas to active research), a user-defined tracker, a journal, a goal guide, and a review layer, all on one shared Postgres core. The laptop runs everything (FastAPI, Postgres, Ollama); the Android phone runs an offline-first PWA that syncs over Tailscale.
 
 Before non-trivial work, read in this order:
-0. `docs/PROGRESS.md` — where things stand: last ticket merged, next ticket, open follow-ups
+0. `docs/PROGRESS_PHASE_2.md` — where Phase 2 stands: last ticket merged, next ticket (with its briefing), open follow-ups, Phase 2 notes. Then `docs/PROGRESS.md` for Phase 0–1, how we work, and the working notes for every phase (shell quirks, running the app, test hygiene)
 1. `docs/PRODUCT.md` — what and why
 2. `docs/ARCHITECTURE.md` — how
 3. `docs/DATA_MODEL.md` — tables and rules
@@ -88,7 +88,7 @@ Backend tests need Postgres running (`just db`). They never touch the dev databa
 
 - Start each session by stating which ticket you're on and its acceptance criteria.
 - If a ticket is ambiguous or conflicts with the docs, stop and ask instead of guessing.
-- When a ticket is done: run tests and lint, tick its box in the plan, update `docs/PROGRESS.md` (status, PR, notes, follow-ups) in the same branch, and summarise what changed and anything deferred.
+- When a ticket is done: run tests and lint, tick its box in the plan, update the current phase's tracker (`docs/PROGRESS_PHASE_2.md`: status, PR, notes, follow-ups, the next ticket's briefing) in the same branch, and summarise what changed and anything deferred.
 - Don't build ahead of the current phase. Leave a `# TODO(phase-N):` note instead.
 
 ## Environment notes
