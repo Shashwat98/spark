@@ -418,4 +418,25 @@ Measured on this laptop (`docs/evals/baseline.md`, `backend/scripts/llm_bench.py
 - **No new tables for research matches or dismiss memory.** A match is a suggested `source` node plus a suggested edge to the idea. A dismissed edge stays live as the memory that the pair is never suggested again.
 - **The phone's store is version 2** (`edges`, `attachments`). Its upgrade clears the pull cursor, so the device pulls everything once and gets any rows of the newly synced tables that the laptop already had. Last-write-wins makes the re-pull harmless.
 
+**D-069 — Job queue and worker as built (P2-03)** · 2026-10-23 · accepted · details in ARCHITECTURE §5
+- **The claim token is `(id, attempts)`.** Finishing, retrying or extending a lease only works while that claim is current, so a dead worker's late result is dropped. Nothing is lost (its lease expires and the job is requeued) and nothing is applied twice.
+- **Leases:** 2 minutes, extended every 40 s while a handler runs. Expired leases are recovered every 30 s. A job that has stopped the worker 4 times is parked, so a job that kills the worker can't loop forever.
+- **One LLM job at a time** through a Postgres advisory lock, which holds across worker processes too. Non-LLM jobs run around it.
+- **Ollama** is checked only when LLM work is waiting; while it's down the checks back off from 5 s to 5 min.
+- **Outcomes:**
+  - `InvalidOutput`: one retry with the error, then parked.
+  - Network errors and timeouts: retries after 30 s, 2 min and 10 min, then parked.
+  - `Park`: parked at once, with the reason.
+  - An unexpected exception: `failed` without retrying, because retrying a bug changes nothing.
+- **Ctrl+C** hands the running job back without counting the attempt.
+- **Jobs of kinds that have no handler yet stay queued,** so captures synced from now on wait and are processed once their handler exists (P2-07 onwards).
+- **After a sync push,** in the same transaction:
+  - new or edited captures queue `ingest_node` (priority 100; edits that change no text queue nothing);
+  - new quick logs queue `map_quick_log` (50);
+  - `distill_requested` queues `distill_journal` (50).
+
+  The dedupe key is per row.
+- **Processes:** `just worker`. `just serve` runs `serve-api` and `worker` together through `concurrently`, and `just dev` adds the worker to the API and Vite.
+- **Config:** `OLLAMA_BASE_URL` (default `http://127.0.0.1:11434/v1`), `LLM_MODEL`, `EMBED_MODEL` and `EMBED_DIM` are read by the settings. The worker warns if `EMBED_DIM` differs from the `chunks` column. `httpx` is now a runtime dependency (D-062).
+
 Open design questions (memory confidence, companion note in Phase 1, recurring tasks in "Still open", and others) are tracked in `DESIGN_REVIEW.md` until answered; record the answers here as new entries.

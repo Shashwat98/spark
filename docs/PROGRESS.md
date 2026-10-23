@@ -6,7 +6,7 @@ Where Spark stands right now. **Read this first in a new session**, then the doc
 - Ticket detail and acceptance criteria live in `docs/PHASE_<N>_PLAN.md`; decisions live in `docs/DECISIONS.md`.
 - Update this file at the end of every ticket, in the same branch as the ticket.
 
-**Last updated:** 2026-10-23. P2-01 merged (#26, D-067). P2-02 is in review: the Phase 2 schema, with edges and attachments syncing (D-068). The Phase 1 gate (14 days of logging) runs alongside.
+**Last updated:** 2026-10-23. P2-02 merged (#27, D-068). P2-03 is in review: the job queue and worker (D-069); `just serve` now starts the worker too. The Phase 1 gate (14 days of logging) runs alongside.
 
 ---
 
@@ -15,12 +15,12 @@ Where Spark stands right now. **Read this first in a new session**, then the doc
 | | |
 | --- | --- |
 | Current phase | **2** (second brain, journal and research radar), built while the **Phase 1 gate** runs (D-060) |
-| Last ticket merged | P2-01 Model baseline and embedding choice (PR #26) |
-| In review | **P2-02** Phase 2 schema (D-068), branch `p2-02-schema` (PR #27) |
-| Next | **P2-03** Job queue and worker |
+| Last ticket merged | P2-02 Phase 2 schema (PR #27) |
+| In review | **P2-03** Job queue and worker (D-069), branch `p2-03-worker` |
+| Next | **P2-04** LLM layer: client, router, prompts, structured output |
 | Phase 1 gate | Day 1 of 14 (logging began 2026-10-23). A bug found while logging comes before the next Phase 2 ticket |
 | Blocked tickets | None. The Phase 2 design defaults are confirmed (D-066) |
-| Waiting on you | 1. Review and merge the P2-02 PR. The dev database is already migrated to `0003`. 2. Run `just serve` whenever you want the phone to sync, and log daily. 3. If not done yet: reinstall Spark on the phone for the new icon, and rename the tracker "Check-in-Laptop-Rename" back to "Check-in". 4. When you have time (not blocking): the backdating proposal (D-053), the audit and loader questions (D-057, D-058) and the composed details in `docs/DESIGN_REVIEW.md` (D-048, D-050 to D-058) |
+| Waiting on you | 1. Review and merge the P2-03 PR. After it, `just serve` starts the worker too; captures synced from then on queue jobs that wait for their handlers (P2-07 onwards). 2. Run `just serve` whenever you want the phone to sync, and log daily. 3. If not done yet: reinstall Spark on the phone for the new icon, and rename the tracker "Check-in-Laptop-Rename" back to "Check-in". 4. When you have time (not blocking): the backdating proposal (D-053), the audit and loader questions (D-057, D-058) and the composed details in `docs/DESIGN_REVIEW.md` (D-048, D-050 to D-058) |
 
 ---
 
@@ -142,6 +142,7 @@ Plan: `docs/PHASE_1_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
   - `backend/scripts/llm_bench.py` (P2-01).
   - Migration `0003` (P2-02): `jobs`, `chunks` (`vector(768)`), `radar_queries`, `attachments`, and the `vector` extension. Models in `app/models/jobs.py` and `app/models/ingest.py`.
   - Edges and attachments sync, with their rules in `app/services/sync.py`. The device store is Dexie version 2.
+  - The job queue (`app/services/jobs.py`) and worker (`app/worker/`, `just worker`), started by `just serve` and `just dev` (P2-03). No handlers yet, so jobs wait in the queue.
 
 ### Follow-ups and known risks
 
@@ -175,9 +176,9 @@ Spec: PHASE_1_PLAN P1-19, ARCHITECTURE §1 (Tailscale, HTTPS), and the follow-up
 
 ## Handover notes for a new session
 
-- **Where the last session stopped (2026-10-23):** P2-02 is in review on `p2-02-schema` (D-068). To resume:
-  1. Check that the P2-02 PR is merged (`gh pr list --state all --limit 3`).
-  2. Start **P2-03** (job queue and worker) on `p2-03-worker` from an up-to-date `main`. The `jobs` table and its indexes exist (`app/models/jobs.py`). `just serve` and `just dev` must start the worker too (D-064).
+- **Where the last session stopped (2026-10-23):** P2-03 is in review on `p2-03-worker` (D-069). To resume:
+  1. Check that the P2-03 PR is merged (`gh pr list --state all --limit 3`).
+  2. Start **P2-04** (LLM layer) on `p2-04-llm-layer` from an up-to-date `main`. Handlers register with `@handler(kind, uses_llm=...)` in `app/worker/handlers.py`; `ctx.record_prompt(...)` records the prompt and model; raising `InvalidOutput` gives the one retry with `ctx.previous_error`. `openai` and `pyyaml` are approved (D-062). The private-routing guard needs its test.
   3. The **Phase 1 gate** runs alongside (D-060): the owner logs on 14 of 14 days, some offline on the phone. Check it with SQL (days with a live `metric_log`; ids appear once). A bug found while logging comes before the next Phase 2 ticket.
 - **Ollama and the benchmark (P2-01):**
   - Talk to Ollama on `127.0.0.1`, never `localhost`; on Windows `localhost` adds ~2 s per request (D-067).
@@ -236,8 +237,8 @@ Plan: `docs/PHASE_2_PLAN.md` (agreed 2026-10-23; 25 tickets). Built while the Ph
 | --- | --- | --- | --- | --- | --- |
 | — | Phase 2 plan and decisions | — | ✅ | #25 | D-060 to D-066 |
 | P2-01 | Model baseline and embedding choice | L | ✅ | #26 | D-067; Ollama 0.40.8; `qwen3.5:4b` + `nomic-embed-text` (768); results in `docs/evals/baseline.md` |
-| P2-02 | Phase 2 schema: jobs, chunks, radar queries, attachments | B | 🔄 | #27 | D-068; migration `0003` (pgvector); edges and attachments sync; Dexie v2 resets the pull cursor once |
-| P2-03 | Job queue and worker | L | ⏳ | | |
+| P2-02 | Phase 2 schema: jobs, chunks, radar queries, attachments | B | ✅ | #27 | D-068; migration `0003` (pgvector); edges and attachments sync; Dexie v2 resets the pull cursor once |
+| P2-03 | Job queue and worker | L | 🔄 | | D-069; claim token (id, attempts), leases, advisory LLM lock, retries; `just serve` and `just dev` start the worker |
 | P2-04 | LLM layer: client, router, prompts, structured output | L | ⏳ | | |
 | P2-05 | AI status in the app | F | ⏳ | | |
 | P2-06 | Nodes and edges API, edge sync, wikilinks | B | ⏳ | | |
@@ -324,3 +325,4 @@ D-001 to D-023 were settled before the build. Recorded since (details in `docs/D
 | D-066 | Phase 2 design defaults confirmed |
 | D-067 | Default models `qwen3.5:4b` and `nomic-embed-text` (768); Ollama 0.40.8 |
 | D-068 | Phase 2 schema as built: migration `0003`, edges and attachments sync, Dexie v2 |
+| D-069 | Job queue and worker as built: claim token, leases, advisory LLM lock, retries, jobs after sync |

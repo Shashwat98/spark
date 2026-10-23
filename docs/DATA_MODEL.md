@@ -244,7 +244,7 @@ Only `confirmed` facts are injected into LLM context. (The design suggested lett
 ```sql
 jobs (
   id uuid pk default gen_random_uuid(),
-  kind text not null,          -- embed, chunk_summarise, research_form, link_suggest, map_quick_log,
+  kind text not null,          -- ingest_node, embed, chunk_summarise, research_form, link_suggest, map_quick_log,
                                -- distill_journal, propose_trackers, plan_goal, radar_fetch, radar_match, review_narrate
   priority int not null default 100,        -- lower = sooner: 10 interactive, 50 post-sync, 100 background
   status text not null default 'queued' check (status in ('queued','running','done','failed','parked')),
@@ -258,6 +258,8 @@ jobs (
 )
 create unique index uq_jobs_dedupe_key_open on jobs (dedupe_key) where status in ('queued','running');
 create index ix_jobs_claim on jobs (priority, created_at) where status = 'queued';
+-- status: done; parked = needs a look (validation twice, network 4 times, "needs OCR", or the
+-- worker died mid-job 4 times); failed = a bug (no retry). D-069.
 
 radar_queries (
   id uuid pk default gen_random_uuid(),

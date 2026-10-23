@@ -86,14 +86,16 @@ Tracks: **L** (LLM, worker and processing), **B** (backend APIs and sync), **F**
 **Done (D-068):** migration `0003`; no new tables were needed for research matches or dismiss memory; the phone's store is version 2.
 
 ### P2-03 · Job queue and worker
-- [ ] Postgres queue: enqueue, claim with `FOR UPDATE SKIP LOCKED`, priorities (10 interactive, 50 post-sync, 100 background), one LLM job at a time; embedding jobs may batch
-- [ ] Retries per ARCHITECTURE §5: schema-validation failure → one retry with the error, then `parked`; network/timeouts → up to 3 with backoff
-- [ ] Before claiming LLM jobs, check Ollama (`GET /api/tags`); unreachable → wait with backoff, jobs stay `queued`
-- [ ] Our own queue (D-063): `dedupe_key` stops duplicate work; an expired `lease_until` returns a crashed worker's job to `queued`; backoff through `run_after`
-- [ ] `python -m app.worker` and `just worker`; `just serve` and `just dev` start it beside the API with `concurrently` (D-064). The worker owns the Phase 2 schedules (radar, fading suggestions); Windows start-up later
-- [ ] After a sync push, enqueue processing for rows that just arrived (D-023: `distill_requested` and friends are events)
+- [x] Postgres queue: enqueue, claim with `FOR UPDATE SKIP LOCKED`, priorities (10 interactive, 50 post-sync, 100 background), one LLM job at a time; embedding jobs may batch
+- [x] Retries per ARCHITECTURE §5: schema-validation failure → one retry with the error, then `parked`; network/timeouts → up to 3 with backoff
+- [x] Before claiming LLM jobs, check Ollama (`GET /api/tags`); unreachable → wait with backoff, jobs stay `queued`
+- [x] Our own queue (D-063): `dedupe_key` stops duplicate work; an expired `lease_until` returns a crashed worker's job to `queued`; backoff through `run_after`
+- [x] `python -m app.worker` and `just worker`; `just serve` and `just dev` start it beside the API with `concurrently` (D-064). The worker owns the Phase 2 schedules (radar, fading suggestions); Windows start-up later
+- [x] After a sync push, enqueue processing for rows that just arrived (D-023: `distill_requested` and friends are events)
 
 **Done when:** tests prove priority order, single LLM concurrency, retry → parked, and that nothing is lost when the worker restarts mid-job.
+
+**Done (D-069):** `tests/test_worker.py`. The radar and fade schedules are left as TODOs in the loop for P2-13 and P2-11.
 
 ### P2-04 · LLM layer
 - [ ] `llm/client.py` (one OpenAI-compatible client, base URL and model per task from config), `llm/router.py` (task → provider, model, allow_external)
