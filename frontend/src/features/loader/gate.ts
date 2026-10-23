@@ -1,6 +1,6 @@
 /**
  * When the loader shows (D-035, D-058, SCREENS.md §1, design-system §6):
- * - on a cold start, at once (`showNow`), held until 4 s after its first frame appeared
+ * - on a cold start, at once (`showNow`), held until 8 s after its first frame appeared
  *   (D-058; the first frame is painted by index.html before the app loads);
  * - for any other wait, only if it's still going after ~400 ms, then at least ~2.5 s, so
  *   the quote can be read and it doesn't flash;

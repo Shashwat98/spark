@@ -210,7 +210,7 @@ function AppearanceSection() {
       <div className="mt-4 max-w-[420px]">
         <Switch
           label="Sisyphus when Spark opens"
-          description="A quote and a few steps, about 4 seconds. Tap to skip."
+          description="A quote and a few steps, about 8 seconds. Tap to skip."
           checked={sisyphus}
           onChange={(on) => {
             setSisyphus(on);

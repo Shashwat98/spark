@@ -175,7 +175,7 @@ Spec: PHASE_1_PLAN P1-19, ARCHITECTURE §1 (Tailscale, HTTPS), and the follow-up
   1. Check that the loader-and-icons PR is merged (`gh pr list --state all --limit 3`).
   2. Phase 1 is now the **gate**: the owner logs on 14 of 14 days, some offline on the phone, with nothing lost or duplicated. Check it with SQL (days with a live `metric_log`; ids appear once). Until it passes, only fix bugs and answer the open items in `docs/DESIGN_REVIEW.md`.
   3. When it passes, write `docs/PHASE_2_PLAN.md` (Ollama models chosen by evals).
-- **Screenshots and tests vs. the cold-start loader:** every page load is a cold start, so Sisyphus covers the app for 4 s. Add `?loader=off` to URLs in playwright runs (or set `localStorage["spark.loaderOnOpen"] = "off"`).
+- **Screenshots and tests vs. the cold-start loader:** every page load is a cold start, so Sisyphus covers the app for 8 s. Add `?loader=off` to URLs in playwright runs (or set `localStorage["spark.loaderOnOpen"] = "off"`).
 - **Copying files:** create the destination and check every copy (`cmp`) before removing anything; never delete a source folder in the same command. An icon set was lost that way once and the owner had to add it back.
 - **The phone's app** is `just serve` on :8000 behind `tailscale serve`. If it's not running, the phone shows "Laptop offline". `just dev` also uses :8000, so stop one before starting the other.
 - **Push the PROGRESS update before the PR merges.** The handover commit after P1-17 was pushed after #19 merged and missed `main`; P1-18's branch carried it over.
@@ -265,4 +265,5 @@ D-001 to D-023 were settled before the build. Recorded since (details in `docs/D
 | D-055 | Metric history: route, on-device computation, summary and caption rules, SVG charts, one XP rule, levels footer |
 | D-056 | Export and backup: `pg_dump` in the container, first chance after 03:00, staged files, failed backup reported not raised |
 | D-057 | Phone setup: Tailscale URL, `just serve` as one process, screenshot pass, audit fixes and open questions |
-| D-058 | Sisyphus on every cold start (4 s, first frame in `index.html`, Settings switch); new app icon "A · Literal" |
+| D-058 | Sisyphus on every cold start (first frame in `index.html`, Settings switch); new app icon "A · Literal" |
+| D-059 | The cold-start loader holds 8 s, not 4 |

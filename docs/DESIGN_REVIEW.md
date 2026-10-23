@@ -70,7 +70,7 @@ Tick each item once confirmed or changed. Items marked **Phase 1** block a Phase
 - [x] **Not designed, needed in Phase 1:** → Compose now, design properly later (D-037). login screen (one field), Track tab overview (list of areas and trackers), laptop/phone setup and first-run onboarding. **Proposal:** Claude Code composes these from `DESIGN.md` components, then you review screenshots. Or design them in Claude Design first.
 - [ ] **From the loader change (D-058), decide:**
   - The "Tap anywhere to continue" hint uses `--ink-dim`, below 4.5:1 by design. Keep, or use `--ink-muted` at caption size?
-  - A share from another app ("Share → Spark") that cold-starts Spark now waits behind Sisyphus for 4 s (or a tap) before the pre-filled sheet. Skip the loader for shares?
+  - A share from another app ("Share → Spark") that cold-starts Spark now waits behind Sisyphus for 8 s (or a tap) before the pre-filled sheet. Skip the loader for shares?
   - Where should the in-app logo (`spark-mark-mono.svg`) appear, if anywhere: the login screen, the top of the loader (the mockup shows "Spark" there), the desktop rail?
 - [ ] **From the P1-19 audit (D-057), decide:**
   - Secondary buttons and chips have no hover state on desktop (only the ghost button's underline is specified). Proposal: a `--surface` fill on hover for pointer devices.
