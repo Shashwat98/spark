@@ -226,7 +226,7 @@ async def test_one_bad_change_doesnt_sink_the_batch(auth_client: AsyncClient) ->
         change("areas", good),
         change("trackers", bad_cadence),
         change("trackers", orphan),
-        change("edges", {"id": new_id()}),
+        change("companion_facts", {"id": new_id()}),
         change("areas", {"name": "no id or times"}),
     )
 
@@ -234,7 +234,7 @@ async def test_one_bad_change_doesnt_sink_the_batch(auth_client: AsyncClient) ->
     reasons = {r["id"]: r["reason"] for r in result["rejected"]}
     assert reasons[bad_cadence["id"]] == "A weekly tracker needs exactly one day."
     assert reasons[orphan["id"]] == "It refers to something that doesn't exist on the laptop."
-    assert "edges isn't synced" in " ".join(reasons.values())
+    assert "companion_facts isn't synced" in " ".join(reasons.values())
     assert len(result["rejected"]) == 4
 
 

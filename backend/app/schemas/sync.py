@@ -1,7 +1,9 @@
 """Schemas for sync push and pull (ARCHITECTURE.md §4).
 
 A pushed row is the client's full copy of the row. Server-owned fields it may echo back
-from an earlier pull (`server_seq`, node `metadata`) are ignored, not rejected.
+from an earlier pull are ignored, not rejected: `server_seq`, node `metadata`, an edge's
+`reason`, `score` and `expires_at` (written with a suggestion), and an attachment's
+`storage_path` (set when the file arrives).
 """
 
 import uuid
@@ -9,16 +11,20 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.schemas.attachments import Filename, MimeType, Sha256, SizeBytes
 from app.schemas.common import UtcDatetime
+from app.schemas.edges import EdgeStatus, EdgeType
 from app.schemas.events import EventCreate
 from app.schemas.nodes import NodeCreate, NodeStatus
 from app.schemas.tasks import TaskCreate, TaskStatus
-from app.schemas.tracking import AreaCreate, MetricCreate, TrackerCreate
+from app.schemas.tracking import AreaCreate, MetricCreate, SyncableCreate, TrackerCreate
 
 MAX_PUSH_BATCH = 500
 MAX_PULL_PAGE = 1000
 
-SERVER_OWNED_FIELDS = frozenset({"server_seq", "metadata"})
+SERVER_OWNED_FIELDS = frozenset(
+    {"server_seq", "metadata", "reason", "score", "expires_at", "storage_path"}
+)
 
 
 # ---------------------------------------------------------------- full rows, per table
@@ -66,6 +72,27 @@ class NodeRow(NodeCreate):
     updated_at: UtcDatetime
     deleted_at: UtcDatetime | None = None
     status: NodeStatus = "active"
+
+
+class EdgeRow(SyncableCreate):
+    created_at: UtcDatetime
+    updated_at: UtcDatetime
+    deleted_at: UtcDatetime | None = None
+    src: uuid.UUID
+    dst: uuid.UUID
+    type: EdgeType
+    status: EdgeStatus = "manual"
+
+
+class AttachmentRow(SyncableCreate):
+    created_at: UtcDatetime
+    updated_at: UtcDatetime
+    deleted_at: UtcDatetime | None = None
+    node_id: uuid.UUID
+    filename: Filename
+    mime_type: MimeType
+    size_bytes: SizeBytes
+    sha256: Sha256
 
 
 # ---------------------------------------------------------------- push
