@@ -119,11 +119,13 @@ Tracks: **L** (LLM, worker and processing), **B** (backend APIs and sync), **F**
 **Done (D-071):** checked in a browser at phone and laptop sizes against a dead Ollama port, then the real one. Still to do on the real phone: stop Ollama on the laptop and look at the pill and Settings (P2-25's phone pass).
 
 ### P2-06 · Nodes and edges API, edge sync, wikilinks
-- [ ] All node types (ARCHITECTURE §3), `GET/POST/PATCH/DELETE /edges`, `POST /edges/{id}/keep` and `/dismiss`, `GET /graph/local/{node_id}?hops=`
-- [ ] Edges sync like any other row; keep/dismiss work offline
-- [ ] `[[Title]]` in a body creates `mentions` edges (resolved) and remembers unresolved ones; backlinks come from edges
+- [x] All node types (ARCHITECTURE §3), `GET/POST/PATCH/DELETE /edges`, `POST /edges/{id}/keep` and `/dismiss`, `GET /graph/local/{node_id}?hops=`
+- [x] Edges sync like any other row; keep/dismiss work offline
+- [x] `[[Title]]` in a body creates `mentions` edges (resolved) and remembers unresolved ones; backlinks come from edges
 
 **Done when:** tests cover the local-graph query (1–2 hops, caps), wikilink resolution and offline keep/dismiss.
+
+**Done (D-072):** mentions are derived on the laptop and the device with the same ids; `tests/test_wikilinks.py`, `tests/test_edges_graph.py`, `frontend/src/lib/wikilinks.test.ts`.
 
 ### P2-07 · Ingestion: links and text
 - [ ] Web extraction (`trafilatura`), plain text and Markdown as is

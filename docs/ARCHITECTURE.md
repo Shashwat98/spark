@@ -116,7 +116,7 @@ All endpoints below are served under the `/api` prefix (e.g. `POST /api/sync/pus
 | Settings | `GET/PATCH /settings` (display name; D-051) | 1 |
 | Export | `POST /export` (also nightly) | 1 |
 | Nodes (captures) | `GET/POST /nodes`, `GET/PATCH/DELETE /nodes/{id}` for notes, ideas and links, stored unprocessed (D-043) | 1 |
-| Nodes / edges | All node types, edges, `POST /edges/{id}/keep`, `/dismiss`, `GET /graph/local/{node_id}?hops=` | 2 |
+| Nodes / edges | All node types; `GET/POST /edges` (`?node_id&src&dst&type&status`; `dst=` lists backlinks), `GET/PATCH/DELETE /edges/{id}`, `POST /edges/{id}/keep`, `/dismiss`; `GET /graph/local/{node_id}?hops=1\|2&types=&area_id=&since=` (D-072) | 2 |
 | Ingest | `POST /ingest/url`, `/ingest/file`, `/ingest/journal-import`, `POST /share-target` | 2 |
 | Search | `GET /search?q=&mode=hybrid`, `POST /chat/notes` | 2 |
 | Journal | `POST /journal/{id}/distill`, `POST /journal/{id}/chat` | 2 |

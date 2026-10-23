@@ -479,4 +479,30 @@ Measured on this laptop (`docs/evals/baseline.md`, `backend/scripts/llm_bench.py
 - **The pill's dot is a shared `StatusDot`**, also used by the row. **New dev state `?state=ai-paused`.**
 - **Checked without stopping the owner's Ollama:** the API and worker ran against a dead Ollama port with one `llm_check` job queued. They showed "Synced · AI paused" and the paused row at 360 and 1280, light and dark, with Sync now, Save and Export still enabled. Restarted against the real Ollama, the waiting job ran on its first try and the row went back to "Idle".
 
+**D-072 — Nodes, edges, the local graph and wikilinks (P2-06)** · 2026-10-23 · accepted
+- **Wikilinks are derived on both sides with the same ids (the owner's choice).**
+  - The laptop derives `mentions` edges on every save: REST, sync and later imports. The device derives the same ones when a note is saved offline (`lib/wikilinks.ts`), so Linked and the graph update at once.
+  - The edge id is a UUIDv5 of (src, dst), and its times are the note's own save time, so the phone's copy and the laptop's are the same row: no duplicates, and no LWW conflicts. A test pushes both and checks for one row and no conflict.
+  - `frontend/src/lib/wikilinks.cases.json` holds parsing, normalising and id cases that both test suites check.
+- **Parsing:** `[[Title]]`, `[[Title|label]]` and `[[Title#Section]]`, ignoring code spans and fenced code. Titles compare after NFC, collapsed spacing and lower case.
+- **Resolution:**
+  - A link resolves to the oldest live page with that title (never the note itself, never an unkept radar paper).
+  - Unresolved titles are kept in `metadata.unresolved_links`.
+  - A new page, a rename or a delete relinks the notes that point (or pointed) at it.
+  - Removing the text tombstones the edge; restoring it brings back the same row.
+- **Mentions belong to the text:** neither the API nor a device can make or delete one by hand (except a device writing a derived one with its proper id). Hand-made links are `manual`.
+- **Edge rules** (`services/edges.py`) are shared by REST and sync:
+  - no self-links;
+  - ends and type never change;
+  - only the laptop suggests, Undo can put a suggestion back, and only suggestions are kept or dismissed;
+  - keeping a kept link again changes nothing.
+- **Every node type can be created.** Journal entries are private unless said otherwise. A node changes type only among note, idea, topic and person. Devices can't make anything `suggested`.
+- **The local graph** (`services/graph.py`, SCREENS §4.2):
+  - 1-hop order: up to 3 live suggestions, best score first (they take 12 o'clock); then kept links; then other links, newest first; then any further suggestions.
+  - At most 12 labelled neighbours, then a "+n more" count. With `hops=2`, at most 16 second-hop nodes, reached through labelled linked neighbours only (not through suggestions), with their `via` ids.
+  - Hidden: deleted and archived nodes, dismissed and expired suggestions, and unkept radar papers unless they're the centre's own suggestion.
+  - Filters (`types`, `area_id`, `since`) apply to both hops and never hide the centre. The response lists every edge between the shown nodes.
+- **On the device:** `lib/links.ts` keeps, dismisses and restores suggestions and links or unlinks by hand, all through the repository (offline, queued). `repo.putDerived` writes a derived row with its fixed id and times.
+- **Open for P2-07:** `capture_metadata` still resets `processed` to false on every edit, even one that changes no text. Ingestion should own that flag.
+
 Open design questions (memory confidence, companion note in Phase 1, recurring tasks in "Still open", and others) are tracked in `DESIGN_REVIEW.md` until answered; record the answers here as new entries.

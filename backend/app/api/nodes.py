@@ -1,4 +1,4 @@
-"""Nodes (P1-07): thoughts and links as unprocessed captures. Rules live in app.services."""
+"""Nodes (P1-07, P2-06): every node type. Rules live in app.services."""
 
 import uuid
 from typing import Annotated
@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, Query, Response, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db import get_session
-from app.schemas.nodes import CaptureType, NodeCreate, NodeOut, NodePatch, NodeStatus
+from app.schemas.nodes import NodeCreate, NodeOut, NodePatch, NodeStatus, NodeType
 from app.services import nodes as service
 
 Session = Annotated[AsyncSession, Depends(get_session)]
@@ -18,7 +18,7 @@ router = APIRouter(prefix="/nodes", tags=["nodes"])
 @router.get("")
 async def list_nodes(
     session: Session,
-    type: CaptureType | None = None,
+    type: NodeType | None = None,
     area_id: uuid.UUID | None = None,
     status: NodeStatus = "active",
     limit: Annotated[int, Query(ge=1, le=1000)] = 200,
@@ -32,7 +32,7 @@ async def list_nodes(
 
 @router.post("", status_code=status.HTTP_201_CREATED)
 async def create_node(body: NodeCreate, session: Session) -> NodeOut:
-    """Capture a thought (note or idea) or a link. Stored unprocessed; nothing is fetched."""
+    """Create a node of any type. Captures are stored unprocessed; nothing is fetched here."""
     node = await service.create_node(session, body)
     await session.commit()
     return NodeOut.from_node(node)
