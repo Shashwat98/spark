@@ -16,7 +16,7 @@ Where Spark stands right now. **Read this first in a new session**, then the doc
 | --- | --- |
 | Current phase | **2** (second brain, journal and research radar), built while the **Phase 1 gate** runs (D-060) |
 | Last ticket merged | Phase 2 plan and decisions (PR #25) |
-| In review | **P2-01** Model baseline and embedding choice (D-067), branch `p2-01-model-baseline` |
+| In review | **P2-01** Model baseline and embedding choice (D-067), branch `p2-01-model-baseline` (PR #26) |
 | Next | **P2-02** Phase 2 schema: jobs, chunks (`vector(768)`), radar queries, attachments |
 | Phase 1 gate | Day 1 of 14 (logging began 2026-10-23). A bug found while logging comes before the next Phase 2 ticket |
 | Blocked tickets | None. The Phase 2 design defaults are confirmed (D-066) |
@@ -232,7 +232,7 @@ Plan: `docs/PHASE_2_PLAN.md` (agreed 2026-10-23; 25 tickets). Built while the Ph
 | # | Ticket | Track | Status | PR | Notes |
 | --- | --- | --- | --- | --- | --- |
 | — | Phase 2 plan and decisions | — | ✅ | #25 | D-060 to D-066 |
-| P2-01 | Model baseline and embedding choice | L | 🔄 | | D-067; Ollama 0.40.8; `qwen3.5:4b` + `nomic-embed-text` (768); results in `docs/evals/baseline.md` |
+| P2-01 | Model baseline and embedding choice | L | 🔄 | #26 | D-067; Ollama 0.40.8; `qwen3.5:4b` + `nomic-embed-text` (768); results in `docs/evals/baseline.md` |
 | P2-02 | Phase 2 schema: jobs, chunks, radar queries, attachments | B | ⏳ | | |
 | P2-03 | Job queue and worker | L | ⏳ | | |
 | P2-04 | LLM layer: client, router, prompts, structured output | L | ⏳ | | |
