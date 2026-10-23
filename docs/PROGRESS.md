@@ -16,7 +16,7 @@ Where Spark stands right now. **Read this first in a new session**, then the doc
 | --- | --- |
 | Current phase | **2** (second brain, journal and research radar), built while the **Phase 1 gate** runs (D-060) |
 | Last ticket merged | P1-19 Phone setup, offline test, screenshot pass, audit (PR #21); then the loader changes (#22 D-058, #23 D-059) |
-| In review | **Phase 2 plan agreed** (D-060 to D-066), branch `docs/phase-2-plan` |
+| In review | **Phase 2 plan agreed** (D-060 to D-066), branch `docs/phase-2-decisions` (PR #25) |
 | Next | **P2-01** Model baseline and embedding choice (pulls models only with your go-ahead) |
 | Phase 1 gate | Day 1 of 14 (logging began 2026-10-23). A bug found while logging comes before the next Phase 2 ticket |
 | Blocked tickets | None. The Phase 2 design defaults are confirmed (D-066) |
@@ -172,7 +172,7 @@ Spec: PHASE_1_PLAN P1-19, ARCHITECTURE §1 (Tailscale, HTTPS), and the follow-up
 
 ## Handover notes for a new session
 
-- **Where the last session stopped (2026-10-23):** the Phase 2 plan is agreed (D-060 to D-066) on branch `docs/phase-2-plan`. To resume:
+- **Where the last session stopped (2026-10-23):** the Phase 2 plan is agreed (D-060 to D-066) on branch `docs/phase-2-decisions` (PR #25). To resume:
   1. Check that the plan PR is merged (`gh pr list --state all --limit 3`).
   2. Start **P2-01** on `p2-01-model-baseline` from an up-to-date `main`. Check the D-061 tags and sizes on ollama.com and **ask before each `ollama pull`**.
   3. The **Phase 1 gate** runs alongside (D-060): the owner logs on 14 of 14 days, some offline on the phone. Check it with SQL (days with a live `metric_log`; ids appear once). A bug found while logging comes before the next Phase 2 ticket.
@@ -226,7 +226,7 @@ Plan: `docs/PHASE_2_PLAN.md` (agreed 2026-10-23; 25 tickets). Built while the Ph
 
 | # | Ticket | Track | Status | PR | Notes |
 | --- | --- | --- | --- | --- | --- |
-| — | Phase 2 plan and decisions | — | 🔄 | | D-060 to D-066 |
+| — | Phase 2 plan and decisions | — | 🔄 | #25 | D-060 to D-066 |
 | P2-01 | Model baseline and embedding choice | L | ⏳ | | |
 | P2-02 | Phase 2 schema: jobs, chunks, radar queries, attachments | B | ⏳ | | |
 | P2-03 | Job queue and worker | L | ⏳ | | |
