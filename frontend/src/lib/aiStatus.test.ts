@@ -33,6 +33,12 @@ describe("the laptop's AI status (D-071)", () => {
     expect(aiUnavailableReason(state)).toBeNull();
   });
 
+  it("a big PDF shows the page being read (P2-09, D-066)", () => {
+    const current = { kind: "summarise_node", started_at: null, progress: { page: 120, pages: 400 } };
+    const state = { ...BASE, ...aiFields({ ...STATUS, working: 1, current_job: current }) };
+    expect(aiQueueLine(state)).toEqual({ text: "1 job · Reading page 120 of 400", dot: "orbit" });
+  });
+
   it("with Ollama stopped, waiting AI work pauses and AI actions say why", () => {
     const state = { ...BASE, ...aiFields({ ...STATUS, ollama_reachable: false, available: false, paused: 4 }) };
     expect(describeConnection(state)).toEqual({ text: "Synced · AI paused", tone: "quiet", dot: "outline" });

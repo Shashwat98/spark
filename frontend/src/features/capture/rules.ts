@@ -41,6 +41,18 @@ export function normaliseUrl(text: string): string | null {
 
 const hostOf = (url: string) => new URL(url).hostname.toLowerCase().replace(/^www\./, "").replace(/^m\./, "");
 
+/** A PDF's title: its file name without ".pdf" (SCREENS.md §3.4). */
+export function fileTitle(name: string): string {
+  const title = name.replace(/\.pdf$/i, "").trim() || name;
+  return title.length <= TITLE_LENGTH ? title : `${title.slice(0, TITLE_LENGTH - 1)}…`;
+}
+
+/** Whether a link has a PDF to save (an arXiv paper or a .pdf address), from the URL alone. */
+export function linkHasPdf(url: string): boolean {
+  const meta = linkMetadata(url);
+  return meta.kind === "pdf" || (meta.kind === "paper" && "arxiv_id" in meta);
+}
+
 /** What the URL alone says (nodes.py `linkcapture_metadata`). */
 export function linkMetadata(url: string): Record<string, unknown> {
   const host = hostOf(url);
@@ -63,6 +75,13 @@ export interface SharedData {
   files?: { name: string; type: string; size: number }[];
 }
 
+/** A PDF in the capture sheet: its name, size and page count (null when unknown). */
+export interface DraftFile {
+  name: string;
+  size: number;
+  pages: number | null;
+}
+
 export interface Prefill {
   type: CaptureType;
   main: string;
@@ -71,6 +90,8 @@ export interface Prefill {
   /** "Shared from YouTube", shown above the sheet's title. */
   source: string;
   fileName?: string;
+  /** The shared PDF, once it's kept on the device (openers.ts). */
+  file?: DraftFile;
 }
 
 const URL_IN_TEXT = /https?:\/\/[^\s<>"]+/i;
@@ -87,7 +108,7 @@ export function prefillFromShare(shared: SharedData): Prefill {
   const text = shared.text?.trim() ?? "";
   const pdf = shared.files?.find((f) => f.type === "application/pdf" || f.name.toLowerCase().endsWith(".pdf"));
   if (pdf) {
-    return { type: "pdf", main: "", note: "", title: pdf.name.replace(/\.pdf$/i, ""), source: "Shared with Spark", fileName: pdf.name };
+    return { type: "pdf", main: "", note: "", title: fileTitle(pdf.name), source: "Shared with Spark", fileName: pdf.name };
   }
   // Android apps often put the link inside the text rather than in `url`.
   const url = normaliseUrl(shared.url ?? "") ?? normaliseUrl(URL_IN_TEXT.exec(text)?.[0] ?? "");

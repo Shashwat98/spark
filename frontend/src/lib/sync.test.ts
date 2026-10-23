@@ -318,11 +318,39 @@ describe("upgrading the device store", () => {
 
     const upgraded = new SparkDB(name);
     await upgraded.open();
-    expect(upgraded.verno).toBe(2);
+    expect(upgraded.verno).toBe(3);
     expect(await pullCursor(upgraded)).toBe(0);
     expect((await upgraded.areas.get("a1"))?.name).toBe("Music");
     expect((await upgraded.meta.get("origin_device"))?.value).toBe("phone-abc123");
     expect(await upgraded.edges.count()).toBe(0);
+    upgraded.close();
+    await upgraded.delete();
+  });
+
+  it("version 3 adds the files store and keeps the pull cursor", async () => {
+    const name = `upgrade-${++n}`;
+    const v2 = new Dexie(name);
+    v2.version(2).stores({
+      areas: "id, sort_order, updated_at",
+      trackers: "id, area_id, sort_order, updated_at",
+      metrics: "id, tracker_id, supersedes, updated_at",
+      nodes: "id, type, status, created_at, updated_at",
+      edges: "id, src, dst, status, updated_at",
+      attachments: "id, node_id, updated_at",
+      tasks: "id, due_date, starts_on, status, updated_at",
+      events: "id, ts, kind, metric_id, task_id, [metric_id+ts], updated_at",
+      outbox: "++seq, [table+row_id]",
+      rejected: "++seq",
+      meta: "key",
+    });
+    await v2.open();
+    await v2.table("meta").put({ key: PULL_CURSOR_KEY, value: 42 });
+    v2.close();
+
+    const upgraded = new SparkDB(name);
+    await upgraded.open();
+    expect(await pullCursor(upgraded)).toBe(42);
+    expect(await upgraded.files.count()).toBe(0);
     upgraded.close();
     await upgraded.delete();
   });

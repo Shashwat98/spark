@@ -78,7 +78,7 @@ describe("export everything (P1-18)", () => {
     exported_at: "2026-10-23T03:00:00Z",
     trigger: "nightly",
     folder: "/home/me/spark-export",
-    counts: { areas: 1, trackers: 1, metrics: 2, metric_logs: 9, quick_logs: 0, tasks: 3, task_completions: 1, nodes: 4 },
+    counts: { areas: 1, trackers: 1, metrics: 2, metric_logs: 9, quick_logs: 0, tasks: 3, task_completions: 1, nodes: 4, attachments: 0 },
     dump_file: "db/spark-2026-10-23-0300.dump",
     dump_bytes: 52_000,
     dump_error: null,

@@ -1,9 +1,11 @@
 /**
  * The on-device store (ARCHITECTURE.md §4): Dexie mirrors of the synced tables, the outbox
- * of local writes waiting to sync, a few keys in `meta` (the pull cursor, this device's
- * id), and changes the laptop refused, kept aside for the "needs a look" state (D-036).
+ * of local writes waiting to sync, captured files waiting to upload (P2-09), a few keys in
+ * `meta` (the pull cursor, this device's id), and changes the laptop refused, kept aside
+ * for the "needs a look" state (D-036).
  *
- * Only the repository layer (repo.ts) and the sync engine (sync.ts) write here.
+ * Only the repository layer (repo.ts), the sync engine (sync.ts) and its file uploads
+ * (files.ts) write here.
  */
 
 import { Dexie, type Table } from "dexie";
@@ -51,6 +53,16 @@ export interface RejectedChange {
   rejected_at: string;
 }
 
+/** A captured file waiting to upload (lib/files.ts, P2-09), keyed by its attachment's id. */
+export interface StoredFile {
+  id: string;
+  blob: Blob;
+  name: string;
+  added_at: string;
+  /** Why the laptop refused it (it's in `rejected` too, and isn't retried). */
+  refused?: string;
+}
+
 export interface MetaEntry {
   key: string;
   value: unknown;
@@ -68,6 +80,7 @@ export class SparkDB extends Dexie {
   attachments!: Table<SyncRow, string>;
   tasks!: Table<SyncRow, string>;
   events!: Table<SyncRow, string>;
+  files!: Table<StoredFile, string>;
   outbox!: Table<OutboxEntry, number>;
   rejected!: Table<RejectedChange, number>;
   meta!: Table<MetaEntry, string>;
@@ -94,6 +107,8 @@ export class SparkDB extends Dexie {
         attachments: "id, node_id, updated_at",
       })
       .upgrade((tx) => tx.table("meta").delete(PULL_CURSOR_KEY));
+    // P2-09: captured files wait here until they upload (lib/files.ts).
+    this.version(3).stores({ files: "id" });
   }
 
   table_(name: SyncTable): Table<SyncRow, string> {

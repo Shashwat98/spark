@@ -25,6 +25,8 @@ export interface ConnectionState {
   aiOff?: "ollama" | "worker" | null;
   /** The kind of the job running now, for Settings' AI queue row. */
   aiCurrent?: string | null;
+  /** How far it has got through a PDF ("Reading page 120 of 400", P2-09). */
+  aiProgress?: { page: number; pages: number } | null;
   /** A rare system problem (sync conflict needing a look, export failed). */
   problem: string | null;
   /** The laptop answered 401: syncing needs this device to sign in (P1-13). */
@@ -86,7 +88,14 @@ export function aiUnavailableReason(state: ConnectionState): string | null {
 }
 
 /** The AI fields while nothing is known (the laptop is offline or hasn't answered). */
-export const AI_UNKNOWN = { aiJobs: 0, aiPaused: 0, aiAvailable: null, aiOff: null, aiCurrent: null } as const;
+export const AI_UNKNOWN = {
+  aiJobs: 0,
+  aiPaused: 0,
+  aiAvailable: null,
+  aiOff: null,
+  aiCurrent: null,
+  aiProgress: null,
+} as const;
 
 /** Apply the dev `?state=` switch. */
 export function withDevState(state: ConnectionState, dev: DevState | undefined): ConnectionState {
@@ -103,7 +112,8 @@ export function withDevState(state: ConnectionState, dev: DevState | undefined):
         aiPaused: 0,
         aiAvailable: true,
         aiOff: null,
-        aiCurrent: "ingest_node",
+        aiCurrent: "summarise_node",
+        aiProgress: { page: 120, pages: 400 }, // a big PDF (P2-09)
       };
     case "ai-paused":
       return {
@@ -116,6 +126,7 @@ export function withDevState(state: ConnectionState, dev: DevState | undefined):
         aiAvailable: false,
         aiOff: "ollama",
         aiCurrent: null,
+        aiProgress: null,
       };
     case "error":
       return {

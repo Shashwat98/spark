@@ -7,7 +7,8 @@ import { occursOn } from "../../lib/recurrence";
 import { opensCapture } from "./openers";
 import { deriveTitle, linkMetadata, normaliseUrl, prefillFromShare } from "./rules";
 import { canSave, repeatRule, rowFor, saveCapture, startDay } from "./save";
-import { type CaptureDraft, blankDraft, initialDraft, rememberType, saveDraft } from "./store";
+import { type CaptureDraft, blankDraft, initialDraft, loadDraftFile, rememberType, saveDraft, stageFile } from "./store";
+import { MAX_FILE_BYTES, sha256Hex } from "../../lib/files";
 
 const THU = "2026-10-22";
 const draft = (patch: Partial<CaptureDraft>): CaptureDraft => ({ ...blankDraft(), ...patch });
@@ -90,10 +91,11 @@ describe("share pre-fill (SCREENS §3.4)", () => {
     });
   });
 
-  it("a PDF opens on PDF, with its name", () => {
-    expect(prefillFromShare({ files: [{ name: "paper.pdf", type: "application/pdf", size: 10 }] })).toMatchObject({
+  it("a PDF opens on PDF, titled from its name", () => {
+    expect(prefillFromShare({ files: [{ name: "Solar sails.pdf", type: "application/pdf", size: 10 }] })).toMatchObject({
       type: "pdf",
-      fileName: "paper.pdf",
+      title: "Solar sails",
+      fileName: "Solar sails.pdf",
     });
   });
 });
@@ -101,12 +103,23 @@ describe("share pre-fill (SCREENS §3.4)", () => {
 // ---------------------------------------------------------------- what gets saved
 
 describe("saving (SCREENS §3.3, §3.6)", () => {
-  it("Save waits for the required field; PDF can't be saved in Phase 1", () => {
+  it("Save waits for the required field; a PDF needs a file of at most 50 MB", () => {
     expect(canSave(draft({ type: "thought", main: "  " }))).toBe(false);
     expect(canSave(draft({ type: "thought", main: "Sails" }))).toBe(true);
     expect(canSave(draft({ type: "link", main: "not a link" }))).toBe(false);
     expect(canSave(draft({ type: "link", main: "example.org" }))).toBe(true);
     expect(canSave(draft({ type: "pdf", main: "x" }))).toBe(false);
+    expect(canSave(draft({ type: "pdf", file: { name: "a.pdf", size: 2048, pages: 3 } }))).toBe(true);
+    expect(canSave(draft({ type: "pdf", file: { name: "a.pdf", size: MAX_FILE_BYTES + 1, pages: null } }))).toBe(false);
+  });
+
+  it("a paper or a PDF link says whether to keep the PDF; checked unless changed (SCREENS §3.4)", () => {
+    const meta = (patch: Partial<CaptureDraft>) => rowFor(draft({ type: "link", ...patch })).fields.metadata;
+    expect(meta({ main: "https://arxiv.org/abs/2401.00001" })).toMatchObject({ kind: "paper", save_pdf: true });
+    expect(meta({ main: "https://e.org/a.pdf", savePdf: false })).toMatchObject({ kind: "pdf", save_pdf: false });
+    expect(meta({ main: "https://e.org/post" })).toEqual({ processed: false, kind: "web" });
+    // A page the laptop found to be a PDF: only once the switch was shown and changed.
+    expect(meta({ main: "https://e.org/post", savePdf: false })).toMatchObject({ save_pdf: false });
   });
 
   it("a thought is an unprocessed idea (default) or note, titled from its first line (D-022, D-032)", () => {
@@ -168,6 +181,59 @@ describe("saving (SCREENS §3.3, §3.6)", () => {
 });
 
 // ---------------------------------------------------------------- drafts and openers
+
+describe("PDFs (SCREENS §3.3, P2-09)", () => {
+  const pdf = () => new Blob(["%PDF-1.7\n1 0 obj << /Type /Page >> endobj\n2 0 obj << /Type /Page >> endobj"], { type: "application/pdf" });
+
+  it("a PDF is a source with no address, its attachment and the kept file; Undo drops all three", async () => {
+    const blob = pdf();
+    const file = await stageFile(blob, "Solar sails.pdf");
+    expect(file).toEqual({ name: "Solar sails.pdf", size: blob.size, pages: 2 });
+
+    const undo = await saveCapture(draft({ type: "pdf", file, note: "For the sails idea" }));
+
+    const db = getDB();
+    const [node] = await db.nodes.toArray();
+    const [attachment] = await db.attachments.toArray();
+    expect(node).toMatchObject({
+      type: "source",
+      title: "Solar sails",
+      body: "For the sails idea",
+      source_url: null,
+      metadata: { processed: false, kind: "pdf" },
+    });
+    expect(attachment).toMatchObject({
+      node_id: node!.id,
+      filename: "Solar sails.pdf",
+      mime_type: "application/pdf",
+      size_bytes: blob.size,
+      sha256: await sha256Hex(blob),
+    });
+    expect((await db.files.get(attachment!.id))?.name).toBe("Solar sails.pdf");
+    expect((await db.outbox.toArray()).map((e) => e.table)).toEqual(["nodes", "attachments"]);
+
+    await undo();
+    expect((await db.nodes.get(node!.id))?.deleted_at).not.toBeNull();
+    expect((await db.attachments.get(attachment!.id))?.deleted_at).not.toBeNull();
+    expect(await db.files.count()).toBe(0);
+  });
+
+  it("a closed sheet keeps the file with the draft; saving something else lets it go", async () => {
+    const file = await stageFile(pdf(), "a.pdf");
+    await saveDraft(draft({ type: "pdf", file }));
+    expect((await loadDraftFile())?.name).toBe("a.pdf");
+    expect((await initialDraft({})).draft.file).toEqual(file);
+
+    await saveDraft(null);
+    expect(await loadDraftFile()).toBeNull();
+  });
+
+  it("a file over 50 MB isn't kept", async () => {
+    const big = { size: MAX_FILE_BYTES + 1 } as Blob;
+    expect(await stageFile(big, "big.pdf")).toEqual({ name: "big.pdf", size: MAX_FILE_BYTES + 1, pages: null });
+    expect(await loadDraftFile()).toBeNull();
+  });
+});
 
 describe("drafts and the last-used type (SCREENS §3.1, §3.6)", () => {
   it("opens on the asked type when there's no draft", async () => {

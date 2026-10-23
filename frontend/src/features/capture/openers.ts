@@ -5,13 +5,14 @@
  * - Plain "N", but only when focus isn't in a text field, the editor or the quick-log box,
  *   so typing an "n" never opens anything. The UI names this one ("Capture (N)").
  * - An Android share: the service worker (public/share-target.js) keeps what was shared
- *   and sends the app to "/"; the app picks it up here and opens the sheet pre-filled.
+ *   and sends the app to "/"; the app picks it up here and opens the sheet pre-filled. A
+ *   shared PDF's bytes move from Cache Storage to the draft (P2-09).
  */
 
 import { useEffect } from "react";
 
 import { type SharedData, prefillFromShare } from "./rules";
-import { openCapture, useCaptureRequest } from "./store";
+import { openCapture, stageFile, useCaptureRequest } from "./store";
 
 const TYPING = 'input, textarea, select, [contenteditable=""], [contenteditable="true"]';
 
@@ -45,15 +46,30 @@ export function useCaptureShortcuts(): void {
 
 export const SHARE_CACHE = "spark-share";
 export const SHARE_KEY = "/share-target/pending";
+export const SHARE_FILE_KEY = "/share-target/file";
+
+export interface Share {
+  data: SharedData;
+  /** A shared PDF's bytes and name. */
+  file: { blob: Blob; name: string } | null;
+}
 
 /** Take what the service worker kept from a share, if anything (once). */
-export async function takeShare(): Promise<SharedData | null> {
+export async function takeShare(): Promise<Share | null> {
   if (typeof caches === "undefined") return null;
   const cache = await caches.open(SHARE_CACHE);
   const response = await cache.match(SHARE_KEY);
   if (!response) return null;
-  await cache.delete(SHARE_KEY);
-  return (await response.json()) as SharedData;
+  const fileResponse = await cache.match(SHARE_FILE_KEY);
+  const data = (await response.json()) as SharedData;
+  const file = fileResponse
+    ? {
+        blob: await fileResponse.blob(),
+        name: decodeURIComponent(fileResponse.headers.get("x-file-name") ?? "") || "Shared.pdf",
+      }
+    : null;
+  await Promise.all([cache.delete(SHARE_KEY), cache.delete(SHARE_FILE_KEY)]);
+  return { data, file };
 }
 
 /** On start and whenever the app comes back to the front, open anything shared to it. */
@@ -61,7 +77,12 @@ export function useShareTarget(): void {
   useEffect(() => {
     const check = async () => {
       const shared = await takeShare().catch(() => null);
-      if (shared) openCapture({ prefill: prefillFromShare(shared) });
+      if (!shared) return;
+      const prefill = prefillFromShare(shared.data);
+      if (prefill.type === "pdf" && shared.file) {
+        prefill.file = await stageFile(shared.file.blob, shared.file.name);
+      }
+      openCapture({ prefill });
     };
     void check();
     const onVisible = () => {
