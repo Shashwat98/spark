@@ -16,7 +16,7 @@ Where Spark stands right now. **Read this first in a new session**, then the doc
 | --- | --- |
 | Current phase | **2** (second brain, journal and research radar), built while the **Phase 1 gate** runs (D-060) |
 | Last ticket merged | P2-06 Nodes and edges API, local graph, wikilinks (PR #31) |
-| In review | **P2-07** Ingestion and link previews (D-073), branch `p2-07-ingestion` |
+| In review | **P2-07** Ingestion and link previews (D-073), branch `p2-07-ingestion` (PR #32) |
 | Next | **P2-08** Chunker, summaries, embeddings |
 | Phase 1 gate | Day 1 of 14 (logging began 2026-10-23). A bug found while logging comes before the next Phase 2 ticket |
 | Blocked tickets | None. The Phase 2 design defaults are confirmed (D-066) |
@@ -255,7 +255,7 @@ Plan: `docs/PHASE_2_PLAN.md` (agreed 2026-10-23; 25 tickets). Built while the Ph
 | P2-04 | LLM layer: client, router, prompts, structured output | L | ✅ | #29 | D-070; private guard tested; thinking off locally; `llm_check` ran on the real Ollama |
 | P2-05 | AI status in the app | F | ✅ | #30 | D-071; worker heartbeat; only runnable work counts; pill "Synced · AI paused"; `?state=ai-paused`; 37 screenshots |
 | P2-06 | Nodes and edges API, edge sync, wikilinks | B | ✅ | #31 | D-072; mentions derived on laptop and device with UUIDv5 ids; local graph with caps; `lib/links.ts` keep/dismiss offline |
-| P2-07 | Ingestion: links and text | L | 🔄 | | D-073; `extracts` table (migration 0004); safe fetching; backlog sweep; `processed` fix; live link preview in the capture sheet |
+| P2-07 | Ingestion: links and text | L | 🔄 | #32 | D-073; `extracts` table (migration 0004); safe fetching; backlog sweep; `processed` fix; live link preview in the capture sheet |
 | P2-08 | Chunker, summaries, embeddings | L | ⏳ | | |
 | P2-09 | PDFs and attachments | B | ⏳ | | |
 | P2-10 | Hybrid search and chat with notes | L | ⏳ | | |
