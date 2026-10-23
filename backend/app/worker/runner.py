@@ -22,6 +22,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncSession, async_sessionmaker
 
 from app.models import Job
+from app.services import ai_status
 from app.services import jobs as queue
 from app.worker.handlers import HANDLERS, HandlerSpec, InvalidOutput, JobContext, Park, Transient
 
@@ -206,6 +207,23 @@ class Worker:
                 if not await queue.extend_lease(session, job.id, job.attempts, self.lease):
                     return
 
+    # ------------------------------------------------------------ the heartbeat
+
+    async def announce(self, *, running: bool = True) -> None:
+        """Tell the API this worker is alive and which kinds it runs (D-071)."""
+        kinds = list(self.handlers)
+        llm_kinds = [k for k, spec in self.handlers.items() if spec.uses_llm]
+        async with self.sessionmaker() as session, session.begin():
+            await ai_status.announce(session, kinds, llm_kinds, running=running)
+
+    async def _announce_forever(self) -> None:
+        while True:
+            try:
+                await self.announce()
+            except Exception:  # a missed heartbeat only makes the status stale
+                log.warning("Couldn't announce the worker", exc_info=True)
+            await asyncio.sleep(ai_status.ANNOUNCE_EVERY.total_seconds())
+
     # ------------------------------------------------------------ the loop
 
     async def recover(self) -> int:
@@ -218,6 +236,7 @@ class Worker:
     async def run_forever(self, stop: asyncio.Event) -> None:
         """Run jobs until `stop` is set; idle, poll every few seconds."""
         next_recover = 0.0
+        heartbeat = asyncio.create_task(self._announce_forever())
         try:
             while not stop.is_set():
                 if self.clock() >= next_recover:
@@ -230,4 +249,9 @@ class Worker:
                     except TimeoutError:
                         pass
         finally:
+            heartbeat.cancel()
+            try:
+                await self.announce(running=False)
+            except Exception:
+                log.warning("Couldn't announce that the worker stopped", exc_info=True)
             await self.close()

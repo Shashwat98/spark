@@ -451,4 +451,32 @@ Measured on this laptop (`docs/evals/baseline.md`, `backend/scripts/llm_bench.py
   - `openai` 3.37 and `pyyaml` (D-062), with `types-pyyaml` as a dev type stub (like `types-python-dateutil`).
   - `openai` 3.x brings its own HTTP library, `httpx2`. The app uses it only through the SDK (`openai.DefaultAsyncHttpxClient`, `openai.Timeout`); the tests use its `MockTransport` to stand in for Ollama.
 
+**D-071 — AI status in the app (P2-05)** · 2026-10-23 · accepted
+- **The owner chose:**
+  - when AI work is waiting but the laptop's AI is off, the pill says **"Synced · AI paused"**;
+  - an AI action, with the laptop reachable but its AI off, says **"AI is off on the laptop"**. "Needs the laptop" stays for an offline laptop;
+  - the AI queue row names the current job with **plain verbs**.
+- **Only work that can run counts.** The worker announces itself every 15 s in `settings["worker"]`: last seen, and the kinds it has handlers for (and which use the LLM). It counts as stopped after 45 s of silence or when it says so on the way out. `/api/llm/status` counts only queued and running jobs of those kinds: working (can run now) and paused (no worker, or an LLM kind while Ollama is down). A kind without a handler (ingestion until P2-07) waits quietly, so the pill never says "Finding connections…" for work nothing will do.
+- **Endpoints:**
+  - `GET /api/llm/status` returns `ollama_reachable`, `worker_running`, `available`, `working`, `paused`, `current_job` and `parked`. The API checks Ollama's `/api/tags` itself, at most every 10 s.
+  - `GET /api/jobs?status=&limit=` lists jobs newest first, without their input or output.
+
+  Neither imports the worker or the LLM layer: the Ollama check moved to `app/services/ollama.py`, and the status lives in `app/services/ai_status.py`.
+- **The app** (`lib/aiStatus.ts`) polls every 10 s while the laptop is reachable and the device is signed in, and asks at once when that becomes true. Waiting for the first poll left the pill unsure for 10 s, which the screenshot pass caught.
+- **Two reasons, kept apart:**
+  - `aiUnavailableReason`: "Needs the laptop" or "AI is off on the laptop", for AI actions only;
+  - `laptopUnavailableReason`: "Needs the laptop", for sync, export, the display name and login.
+
+  Stopping the AI changes nothing else, and a test proves it.
+- **Settings' AI queue row:**
+  - "Idle";
+  - "{n} jobs · {label}", with the orbiting accent dot;
+  - "Paused · Ollama isn't running on the laptop · {n} waiting", or "the worker isn't running";
+  - "Off · …" when nothing waits;
+  - "Paused while the laptop is offline", "Sign in to see it" and "Checking…".
+
+  The paused and off lines and the labels are composed and flagged in DESIGN_REVIEW.
+- **The pill's dot is a shared `StatusDot`**, also used by the row. **New dev state `?state=ai-paused`.**
+- **Checked without stopping the owner's Ollama:** the API and worker ran against a dead Ollama port with one `llm_check` job queued. They showed "Synced · AI paused" and the paused row at 360 and 1280, light and dark, with Sync now, Save and Export still enabled. Restarted against the real Ollama, the waiting job ran on its first try and the row went back to "Idle".
+
 Open design questions (memory confidence, companion note in Phase 1, recurring tasks in "Still open", and others) are tracked in `DESIGN_REVIEW.md` until answered; record the answers here as new entries.

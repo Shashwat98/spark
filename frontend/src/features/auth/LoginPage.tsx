@@ -13,7 +13,7 @@ import { Button } from "../../components/Button";
 import { TextField } from "../../components/Input";
 import { Panel } from "../../components/Panel";
 import { ScreenHeader } from "../../components/ScreenHeader";
-import { aiUnavailableReason } from "../../lib/connection";
+import { laptopUnavailableReason } from "../../lib/connection";
 import { SignedOut, Unreachable, apiFetch, jsonBody } from "../../lib/http";
 import { SESSION_QUERY, checkSession } from "../../lib/session";
 import { getSyncEngine } from "../../lib/sync";
@@ -25,7 +25,7 @@ export function LoginPage() {
   const [busy, setBusy] = useState(false);
   const navigate = useNavigate();
   const queries = useQueryClient();
-  const offline = aiUnavailableReason(useConnection()); // "Needs the laptop" when unreachable
+  const offline = laptopUnavailableReason(useConnection()); // "Needs the laptop" when unreachable
   const session = useQuery({ queryKey: SESSION_QUERY, queryFn: checkSession, retry: false });
 
   const submit = async (event: FormEvent) => {

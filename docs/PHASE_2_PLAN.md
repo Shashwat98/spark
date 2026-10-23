@@ -110,11 +110,13 @@ Tracks: **L** (LLM, worker and processing), **B** (backend APIs and sync), **F**
 **Done (D-070):** `llm_check` ran on the real Ollama via `scripts/llm_smoke.py`; `tests/test_llm.py`. Streaming partial answers for interactive jobs comes with its first user (P2-10, P2-19).
 
 ### P2-05 · AI status in the app
-- [ ] `GET /api/llm/status` (Ollama reachable, queue depth, current job) and `GET /api/jobs?status=`
-- [ ] The pill's **AI working** state becomes real ("Finding connections…", orbiting dot; D-036); Settings gains the **AI queue** row (SCREENS §14.1)
-- [ ] AI actions are enabled or disabled by laptop *and* Ollama reachability, always with the inline reason ("Needs the laptop")
+- [x] `GET /api/llm/status` (Ollama reachable, queue depth, current job) and `GET /api/jobs?status=`
+- [x] The pill's **AI working** state becomes real ("Finding connections…", orbiting dot; D-036); Settings gains the **AI queue** row (SCREENS §14.1)
+- [x] AI actions are enabled or disabled by laptop *and* Ollama reachability, always with the inline reason ("Needs the laptop")
 
 **Done when:** stopping Ollama shows the right states on the phone and the laptop, and nothing else changes.
+
+**Done (D-071):** checked in a browser at phone and laptop sizes against a dead Ollama port, then the real one. Still to do on the real phone: stop Ollama on the laptop and look at the pill and Settings (P2-25's phone pass).
 
 ### P2-06 · Nodes and edges API, edge sync, wikilinks
 - [ ] All node types (ARCHITECTURE §3), `GET/POST/PATCH/DELETE /edges`, `POST /edges/{id}/keep` and `/dismiss`, `GET /graph/local/{node_id}?hops=`

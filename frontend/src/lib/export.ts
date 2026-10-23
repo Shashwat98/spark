@@ -6,7 +6,7 @@
 
 import type { components } from "./api-types";
 import type { ConnectionState } from "./connection";
-import { aiUnavailableReason } from "./connection";
+import { laptopUnavailableReason } from "./connection";
 import { apiJson } from "./http";
 import { timeAgo } from "./time";
 
@@ -23,7 +23,7 @@ export function runExport(): Promise<ExportResult> {
 
 /** Why "Export everything" can't run right now, or null when it can. */
 export function exportBlocker(connection: ConnectionState, status: ExportStatus | undefined): string | null {
-  const offline = aiUnavailableReason(connection);
+  const offline = laptopUnavailableReason(connection);
   if (offline) return offline;
   if (connection.signedOut) return "Sign in to export";
   if (status && status.folder === null) return "Set EXPORT_DIR in the laptop’s .env first";

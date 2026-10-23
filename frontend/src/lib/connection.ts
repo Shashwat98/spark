@@ -2,9 +2,9 @@
  * Connection state: is the laptop reachable, what's waiting to sync, is AI working
  * (SCREENS.md §0, D-036). Every screen shows it in the status pill.
  *
- * Reachability comes from polling `/health` (no auth). The sync engine (P1-12) will feed
- * `pending` and `syncing`; AI work (`aiJobs`) arrives in Phase 2. The dev `?state=` switch
- * overrides all of it, so each state can be screenshotted.
+ * Reachability comes from polling `/health` (no auth). The sync engine (P1-12) feeds
+ * `pending` and `syncing`; the AI fields come from `/api/llm/status` (lib/aiStatus.ts, P2-05).
+ * The dev `?state=` switch overrides all of it, so each state can be screenshotted.
  */
 
 import { useSyncExternalStore } from "react";
@@ -15,7 +15,16 @@ export interface ConnectionState {
   /** Local changes waiting in the outbox. */
   pending: number;
   syncing: boolean;
+  /** AI jobs that can run now (queued or running), for "Finding connections…". */
   aiJobs: number;
+  /** AI jobs waiting because the laptop's AI is off (D-071). */
+  aiPaused?: number;
+  /** Can the laptop's AI run now? null until known, or while the laptop is unreachable. */
+  aiAvailable?: boolean | null;
+  /** Why it can't: Ollama isn't answering, or the worker isn't running. */
+  aiOff?: "ollama" | "worker" | null;
+  /** The kind of the job running now, for Settings' AI queue row. */
+  aiCurrent?: string | null;
   /** A rare system problem (sync conflict needing a look, export failed). */
   problem: string | null;
   /** The laptop answered 401: syncing needs this device to sign in (P1-13). */
@@ -26,9 +35,9 @@ export interface ConnectionState {
   offlineSince?: string | null;
 }
 
-export type DevState = "empty" | "offline" | "ai-working" | "error";
+export type DevState = "empty" | "offline" | "ai-working" | "ai-paused" | "error";
 
-export const DEV_STATES: readonly DevState[] = ["empty", "offline", "ai-working", "error"];
+export const DEV_STATES: readonly DevState[] = ["empty", "offline", "ai-working", "ai-paused", "error"];
 
 export type PillTone = "quiet" | "ai" | "attention";
 
@@ -57,21 +66,57 @@ export function describeConnection(state: ConnectionState): PillView {
     return { text: `Syncing${count}…`, tone: "quiet", dot: "outline" };
   }
   if (state.aiJobs > 0) return { text: "Finding connections…", tone: "ai", dot: "orbit" };
+  if ((state.aiPaused ?? 0) > 0) return { text: "Synced · AI paused", tone: "quiet", dot: "outline" };
   return { text: "Synced", tone: "quiet", dot: "outline" };
 }
 
-/** Why an AI action can't run right now, or null when it can (SCREENS.md §15). */
-export function aiUnavailableReason(state: ConnectionState): string | null {
+/** Why something that needs the laptop (sync, export, settings) can't run, or null. */
+export function laptopUnavailableReason(state: ConnectionState): string | null {
   return state.laptopReachable === false ? "Needs the laptop" : null;
 }
+
+/**
+ * Why an AI action can't run right now, or null when it can (SCREENS.md §15, D-071):
+ * the laptop is offline, or it's reachable but its AI (Ollama or the worker) is off.
+ */
+export function aiUnavailableReason(state: ConnectionState): string | null {
+  if (state.laptopReachable === false) return "Needs the laptop";
+  if (state.aiAvailable === false) return "AI is off on the laptop";
+  return null;
+}
+
+/** The AI fields while nothing is known (the laptop is offline or hasn't answered). */
+export const AI_UNKNOWN = { aiJobs: 0, aiPaused: 0, aiAvailable: null, aiOff: null, aiCurrent: null } as const;
 
 /** Apply the dev `?state=` switch. */
 export function withDevState(state: ConnectionState, dev: DevState | undefined): ConnectionState {
   switch (dev) {
     case "offline":
-      return { ...state, laptopReachable: false, syncing: false, aiJobs: 0, pending: 3, problem: null };
+      return { ...state, laptopReachable: false, syncing: false, pending: 3, problem: null, ...AI_UNKNOWN };
     case "ai-working":
-      return { ...state, laptopReachable: true, syncing: false, aiJobs: 1, problem: null };
+      return {
+        ...state,
+        laptopReachable: true,
+        syncing: false,
+        problem: null,
+        aiJobs: 2,
+        aiPaused: 0,
+        aiAvailable: true,
+        aiOff: null,
+        aiCurrent: "ingest_node",
+      };
+    case "ai-paused":
+      return {
+        ...state,
+        laptopReachable: true,
+        syncing: false,
+        problem: null,
+        aiJobs: 0,
+        aiPaused: 4,
+        aiAvailable: false,
+        aiOff: "ollama",
+        aiCurrent: null,
+      };
     case "error":
       return {
         ...state,
@@ -114,13 +159,13 @@ export function getConnection(): ConnectionState {
   return current;
 }
 
-function subscribe(listener: () => void): () => void {
+export function subscribeConnection(listener: () => void): () => void {
   listeners.add(listener);
   return () => listeners.delete(listener);
 }
 
 export function useConnectionStore(): ConnectionState {
-  return useSyncExternalStore(subscribe, getConnection, getConnection);
+  return useSyncExternalStore(subscribeConnection, getConnection, getConnection);
 }
 
 // ---------------------------------------------------------------- reachability

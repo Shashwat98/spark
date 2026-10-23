@@ -6,7 +6,7 @@ Where Spark stands right now. **Read this first in a new session**, then the doc
 - Ticket detail and acceptance criteria live in `docs/PHASE_<N>_PLAN.md`; decisions live in `docs/DECISIONS.md`.
 - Update this file at the end of every ticket, in the same branch as the ticket.
 
-**Last updated:** 2026-10-23. P2-03 merged (#28, D-069). P2-04 is in review: the LLM layer (D-070), with the private guard and the first task, `llm_check`. The Phase 1 gate (14 days of logging) runs alongside.
+**Last updated:** 2026-10-23. P2-04 merged (#29, D-070). P2-05 is in review: AI status in the app (D-071): the pill, Settings' AI queue row, "AI is off on the laptop". The Phase 1 gate (14 days of logging) runs alongside.
 
 ---
 
@@ -15,12 +15,12 @@ Where Spark stands right now. **Read this first in a new session**, then the doc
 | | |
 | --- | --- |
 | Current phase | **2** (second brain, journal and research radar), built while the **Phase 1 gate** runs (D-060) |
-| Last ticket merged | P2-03 Job queue and worker (PR #28) |
-| In review | **P2-04** LLM layer (D-070), branch `p2-04-llm-layer` (PR #29) |
-| Next | **P2-05** AI status in the app (`/llm/status`, the pill, Settings) |
+| Last ticket merged | P2-04 LLM layer (PR #29) |
+| In review | **P2-05** AI status in the app (D-071), branch `p2-05-ai-status` (PR #30) |
+| Next | **P2-06** Nodes and edges API, edge sync, wikilinks |
 | Phase 1 gate | Day 1 of 14 (logging began 2026-10-23). A bug found while logging comes before the next Phase 2 ticket |
 | Blocked tickets | None. The Phase 2 design defaults are confirmed (D-066) |
-| Waiting on you | 1. Review and merge the P2-04 PR. `just serve` starts the worker; captures synced from now on queue jobs that wait for their handlers (P2-07 onwards). 2. Run `just serve` whenever you want the phone to sync, and log daily. 3. If not done yet: reinstall Spark on the phone for the new icon, and rename the tracker "Check-in-Laptop-Rename" back to "Check-in". 4. When you have time (not blocking): the backdating proposal (D-053), the audit and loader questions (D-057, D-058) and the composed details in `docs/DESIGN_REVIEW.md` (D-048, D-050 to D-058) |
+| Waiting on you | 1. Review and merge the P2-05 PR, and look at the screenshots in `artifacts/screens/p2-05/` (the composed AI queue lines are flagged in DESIGN_REVIEW). 2. When convenient: with `just serve` running, quit Ollama and check the phone shows "Synced · AI paused" only if AI work waits (P2-25 repeats this). 2. Run `just serve` whenever you want the phone to sync, and log daily. 3. If not done yet: reinstall Spark on the phone for the new icon, and rename the tracker "Check-in-Laptop-Rename" back to "Check-in". 4. When you have time (not blocking): the backdating proposal (D-053), the audit and loader questions (D-057, D-058) and the composed details in `docs/DESIGN_REVIEW.md` (D-048, D-050 to D-058) |
 
 ---
 
@@ -144,6 +144,7 @@ Plan: `docs/PHASE_1_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
   - Edges and attachments sync, with their rules in `app/services/sync.py`. The device store is Dexie version 2.
   - The job queue (`app/services/jobs.py`) and worker (`app/worker/`, `just worker`), started by `just serve` and `just dev` (P2-03).
   - The LLM layer (`app/llm/`: router with the private guard, client, prompts, structured output) and the first handler, `llm_check` (`app/worker/tasks/`). Prompts in `prompts/`, pinned by `prompts/released.json` (P2-04).
+  - AI status (P2-05): `GET /api/llm/status`, `GET /api/jobs`, the worker heartbeat (`app/services/ai_status.py`), `lib/aiStatus.ts` feeding the pill and Settings' AI queue row.
 
 ### Follow-ups and known risks
 
@@ -177,9 +178,10 @@ Spec: PHASE_1_PLAN P1-19, ARCHITECTURE §1 (Tailscale, HTTPS), and the follow-up
 
 ## Handover notes for a new session
 
-- **Where the last session stopped (2026-10-23):** P2-04 is in review on `p2-04-llm-layer` (D-070). To resume:
-  1. Check that the P2-04 PR is merged (`gh pr list --state all --limit 3`).
-  2. Start **P2-05** (AI status) on `p2-05-ai-status` from an up-to-date `main`. It's UI work: read SCREENS §0 and §14.1 and D-036 first, and screenshot at 360 and 1280, light and dark, every dev state, with `?loader=off`.
+- **Where the last session stopped (2026-10-23):** P2-05 is in review on `p2-05-ai-status` (D-071). To resume:
+  1. Check that the P2-05 PR is merged (`gh pr list --state all --limit 3`).
+  2. Start **P2-06** (nodes and edges API, wikilinks) on `p2-06-nodes-edges` from an up-to-date `main`. Edges already sync (D-068); the REST API, `/graph/local` and wikilinks are new.
+- **Testing AI states without touching Ollama (P2-05):** run the API and worker with `OLLAMA_BASE_URL=http://127.0.0.1:11999/v1` (a dead port) and queue an `llm_check` job; restart without it to watch the job run. Delete test jobs afterwards. Use `?state=ai-paused` for screenshots.
 - **Writing an LLM task (from P2-04):**
   1. Add `prompts/<task>/v1.md` and run `uv run python scripts/release_prompts.py`.
   2. Add a handler module in `app/worker/tasks/` (import it in `tasks/__init__.py`).
@@ -246,8 +248,8 @@ Plan: `docs/PHASE_2_PLAN.md` (agreed 2026-10-23; 25 tickets). Built while the Ph
 | P2-01 | Model baseline and embedding choice | L | ✅ | #26 | D-067; Ollama 0.40.8; `qwen3.5:4b` + `nomic-embed-text` (768); results in `docs/evals/baseline.md` |
 | P2-02 | Phase 2 schema: jobs, chunks, radar queries, attachments | B | ✅ | #27 | D-068; migration `0003` (pgvector); edges and attachments sync; Dexie v2 resets the pull cursor once |
 | P2-03 | Job queue and worker | L | ✅ | #28 | D-069; claim token (id, attempts), leases, advisory LLM lock, retries; `just serve` and `just dev` start the worker |
-| P2-04 | LLM layer: client, router, prompts, structured output | L | 🔄 | #29 | D-070; private guard tested; thinking off locally; `llm_check` ran on the real Ollama |
-| P2-05 | AI status in the app | F | ⏳ | | |
+| P2-04 | LLM layer: client, router, prompts, structured output | L | ✅ | #29 | D-070; private guard tested; thinking off locally; `llm_check` ran on the real Ollama |
+| P2-05 | AI status in the app | F | 🔄 | #30 | D-071; worker heartbeat; only runnable work counts; pill "Synced · AI paused"; `?state=ai-paused`; 37 screenshots |
 | P2-06 | Nodes and edges API, edge sync, wikilinks | B | ⏳ | | |
 | P2-07 | Ingestion: links and text | L | ⏳ | | |
 | P2-08 | Chunker, summaries, embeddings | L | ⏳ | | |
@@ -334,3 +336,4 @@ D-001 to D-023 were settled before the build. Recorded since (details in `docs/D
 | D-068 | Phase 2 schema as built: migration `0003`, edges and attachments sync, Dexie v2 |
 | D-069 | Job queue and worker as built: claim token, leases, advisory LLM lock, retries, jobs after sync |
 | D-070 | LLM layer as built: private guard, routes, thinking off locally, job-level retry, prompt format and pinning |
+| D-071 | AI status: worker heartbeat, only runnable work counts, "Synced · AI paused", "AI is off on the laptop" |
