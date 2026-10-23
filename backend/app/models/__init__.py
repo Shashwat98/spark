@@ -3,7 +3,7 @@
 from app.models.base import SERVER_SEQ_SEQUENCE, Base, SyncableMixin
 from app.models.events import Event
 from app.models.graph import Edge, Node
-from app.models.ingest import Attachment, Chunk
+from app.models.ingest import Attachment, Chunk, Extract
 from app.models.jobs import Job, RadarQuery
 from app.models.settings import Setting
 from app.models.sync import SyncConflict
@@ -23,6 +23,7 @@ __all__ = [
     "Chunk",
     "Edge",
     "Event",
+    "Extract",
     "Job",
     "Metric",
     "Node",

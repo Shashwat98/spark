@@ -25,6 +25,7 @@ from app.models.base import Base, SyncableMixin, one_of
 EMBED_DIM = 768
 MAX_ATTACHMENT_BYTES = 50 * 1024 * 1024  # 50 MB (D-066)
 CHUNK_KINDS = ("content", "summary", "research_form")
+EXTRACT_FORMATS = ("markdown", "text")
 
 
 class Attachment(SyncableMixin, Base):
@@ -44,6 +45,27 @@ class Attachment(SyncableMixin, Base):
     size_bytes: Mapped[int] = mapped_column(BigInteger)
     sha256: Mapped[str]  # de-duplication and integrity
     storage_path: Mapped[str | None]  # under DATA_DIR on the laptop; null until uploaded
+
+
+class Extract(Base):
+    """The text read from a link's page (server-only, P2-07): what the chunker reads for it.
+
+    Thoughts need no extract: their body is their text. Kept off the node so whole articles
+    never sync to the phone.
+    """
+
+    __tablename__ = "extracts"
+    __table_args__ = (CheckConstraint(one_of("format", EXTRACT_FORMATS), name="format"),)
+
+    node_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("nodes.id", ondelete="CASCADE"), primary_key=True
+    )
+    format: Mapped[str]
+    text: Mapped[str]
+    source_url: Mapped[str | None]  # the address actually read (after redirects)
+    content_sha256: Mapped[str]
+    char_count: Mapped[int]
+    fetched_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
 
 class Chunk(Base):

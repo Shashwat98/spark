@@ -20,7 +20,7 @@ This file is the reference. Alembic migrations are the source of truth for the a
 | `origin_device` | `text` | `web`, `phone`, or a device id. For debugging sync. |
 
 Syncable tables: `areas`, `trackers`, `metrics`, `tasks`, `events`, `nodes`, `edges`, `companion_facts`, `attachments`. Synced so far: the Phase 1 six plus `edges` and `attachments` (P2-02, D-068); `companion_facts` joins in Phase 4.
-Server-only tables (never synced, phone never writes): `chunks`, `jobs`, `radar_queries`, `sync_conflicts`, `settings`.
+Server-only tables (never synced, phone never writes): `chunks`, `extracts`, `jobs`, `radar_queries`, `sync_conflicts`, `settings`.
 
 **Enums** are Postgres enums or `text` with a check constraint; prefer `text + check` so adding values is a cheap migration.
 
@@ -179,7 +179,7 @@ Node types (D-072): every type can be created. Journal entries are `private` unl
 
 | type | metadata keys |
 | --- | --- |
-| source | `kind` (web/pdf/paper/video), `authors`, `published_at`, `arxiv_id`, `doi`, `s2_id`, `abstract`; from the radar also `radar` (`query_id`, `matched_at`) |
+| source | `kind` (web/pdf/paper/video), `authors`, `published_at`, `arxiv_id`, `doi`, `s2_id`, `abstract`; from the radar also `radar` (`query_id`, `matched_at`); from ingestion (D-073) `site`, `year`, `fetched_title` and `ingest` (`status`: ok / no_text / metadata_only / waiting_pdf, `at`) |
 | idea | `domain_tags` (e.g. ["propulsion","plasma"]) |
 | goal | `outcome`, `why`, `timeframe`, `weekly_minutes`, `plan_version` |
 | milestone / target | `goal_id`, `period_start`, `period_end`, `est_minutes` |
@@ -206,6 +206,23 @@ Rules (D-068):
 - `sha256` is 64 lower-case hex characters; `size_bytes` is 0 to 50 MB (D-066). Both are checked by the database as well as by sync.
 - `storage_path` belongs to the laptop: sync ignores it from devices, and it stays null until the file arrives (P2-09).
 - An attachment's `node_id`, `sha256` and `size_bytes` never change; a different file is a new attachment. Renaming (`filename`) is an ordinary edit.
+
+## Extracts (server-only, P2-07)
+
+```sql
+extracts (
+  node_id uuid pk references nodes on delete cascade,
+  format text not null check (format in ('markdown','text')),
+  text text not null,                      -- the page's readable text (an arXiv paper's abstract)
+  source_url text,                         -- the address actually read, after redirects
+  content_sha256 text not null,
+  char_count int not null,
+  fetched_at timestamptz not null default now()
+)
+```
+
+- One row per link that had text to read. The chunker (P2-08) reads it for links, and a node's `body` for thoughts. It's kept off the node so whole articles never sync to the phone (D-073).
+- `metadata.processed` becomes true once ingestion has read a capture. Only an edit to `body`, `source_url` or `type` makes it false again; a new address also drops the old page's `site`, `authors`, `year` and the rest.
 
 ## Chunks and embeddings (server-only)
 
