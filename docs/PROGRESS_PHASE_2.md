@@ -15,7 +15,7 @@ The status board for **Phase 2** (second brain, journal and research radar). **R
 | --- | --- |
 | Current phase | **2**, built while the **Phase 1 gate** runs (D-060) |
 | Last ticket merged | **P2-09** PDFs and attachments (PR #35) |
-| In review | This tracker update (docs only) |
+| In review | This tracker update (PR #36, docs only) |
 | Next | **P2-10** Hybrid search and chat with notes (briefing below) |
 | Phase 1 gate | Day 1 of 14 (logging began 2026-10-23). A bug found while logging comes before the next Phase 2 ticket |
 | Blocked tickets | None. The Phase 2 design defaults are confirmed (D-066) |
