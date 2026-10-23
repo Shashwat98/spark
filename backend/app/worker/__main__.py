@@ -7,6 +7,7 @@ import logging
 from app.config import get_settings
 from app.db import get_engine, get_sessionmaker
 from app.models.ingest import EMBED_DIM
+from app.worker import tasks  # noqa: F401 (registers the handlers)
 from app.worker.ollama import ollama_reachable
 from app.worker.runner import Worker
 
