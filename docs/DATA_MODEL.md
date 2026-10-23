@@ -19,7 +19,7 @@ This file is the reference. Alembic migrations are the source of truth for the a
 | `server_seq` | `bigint` | Assigned by the server on every insert/update from a single global sequence. The pull cursor. Implemented as the `server_seq` sequence plus a `BEFORE INSERT OR UPDATE` trigger (`set_server_seq()`) on every syncable table, so no code path can skip it and a client-sent value is always overwritten. The trigger first takes a transaction-scoped advisory lock (migration `0002`), so writes to syncable tables commit in `server_seq` order and a pull cursor never skips a row. |
 | `origin_device` | `text` | `web`, `phone`, or a device id. For debugging sync. |
 
-Syncable tables: `areas`, `trackers`, `metrics`, `tasks`, `events`, `nodes`, `edges`, `companion_facts`, `attachments` (Phase 2).
+Syncable tables: `areas`, `trackers`, `metrics`, `tasks`, `events`, `nodes`, `edges`, `companion_facts`, `attachments`. Synced so far: the Phase 1 six plus `edges` and `attachments` (P2-02, D-068); `companion_facts` joins in Phase 4.
 Server-only tables (never synced, phone never writes): `chunks`, `jobs`, `radar_queries`, `sync_conflicts`, `settings`.
 
 **Enums** are Postgres enums or `text` with a check constraint; prefer `text + check` so adding values is a cheap migration.
@@ -158,13 +158,20 @@ edges (
 create unique index on edges (src, dst, type) where deleted_at is null;
 ```
 
+Edge rules (D-068):
+- `src` ≠ `dst`. A link's `src`, `dst` and `type` never change; a different link is a new row. Only one live row per (`src`, `dst`, `type`).
+- **Status lifecycle:** devices create `manual` links. Only the laptop writes `suggested` ones, always with a `reason`. A device keeps (`kept`) or dismisses (`dismissed`) a suggestion, and Undo puts it back to `suggested`. A `manual` link never becomes `suggested`.
+- `reason`, `score` and `expires_at` belong to the laptop: sync ignores them from devices.
+- **A dismissed pair is never suggested again:** the dismissed row stays live (it isn't tombstoned), and suggestion jobs skip any pair, in either direction, that has a live `dismissed` edge.
+- **Research matches** (P2-13) need no table of their own. A match is a `source` node with `status = 'suggested'` and `metadata.radar`, plus a `suggested` edge from the paper to the idea, carrying the reason. Keep makes the node `active` and the edge `kept`; Dismiss makes the edge `dismissed`. Suggested papers stay out of the main graph until kept.
+
 `nodes.metadata` by type (validated by Pydantic, not the DB):
 
 All nodes: `processed` (bool). Thought and link captures made in Phase 1 are stored with `processed = false`; Phase 2 processes them (D-022).
 
 | type | metadata keys |
 | --- | --- |
-| source | `kind` (web/pdf/paper/video), `authors`, `published_at`, `arxiv_id`, `doi`, `s2_id`, `abstract` |
+| source | `kind` (web/pdf/paper/video), `authors`, `published_at`, `arxiv_id`, `doi`, `s2_id`, `abstract`; from the radar also `radar` (`query_id`, `matched_at`) |
 | idea | `domain_tags` (e.g. ["propulsion","plasma"]) |
 | goal | `outcome`, `why`, `timeframe`, `weekly_minutes`, `plan_version` |
 | milestone / target | `goal_id`, `period_start`, `period_end`, `est_minutes` |
@@ -187,6 +194,11 @@ attachments (
 
 On the phone, an offline PDF capture keeps the file in IndexedDB until it uploads. Files never live in Postgres.
 
+Rules (D-068):
+- `sha256` is 64 lower-case hex characters; `size_bytes` is 0 to 50 MB (D-066). Both are checked by the database as well as by sync.
+- `storage_path` belongs to the laptop: sync ignores it from devices, and it stays null until the file arrives (P2-09).
+- An attachment's `node_id`, `sha256` and `size_bytes` never change; a different file is a new attachment. Renaming (`filename`) is an ordinary edit.
+
 ## Chunks and embeddings (server-only)
 
 ```sql
@@ -198,16 +210,19 @@ chunks (
   text text not null,
   locator jsonb,                           -- {"page": 4} or {"heading_path": ["Methods","Setup"]}
   token_count int,
-  embedding vector(<EMBED_DIM>),           -- dimension fixed by the chosen embedding model
-  embedding_model text not null,
-  created_at timestamptz not null default now()
+  embedding vector(768),                   -- nomic-embed-text (D-067); null until embedded
+  embedding_model text,                    -- null until embedded
+  created_at timestamptz not null default now(),
+  unique (node_id, kind, seq)
 )
-create index on chunks using hnsw (embedding vector_cosine_ops);
-create index on chunks using gin (to_tsvector('english', text));
+create index ix_chunks_embedding_hnsw on chunks using hnsw (embedding vector_cosine_ops);
+create index ix_chunks_text_fts on chunks using gin (to_tsvector('english', text));
 ```
 
 - `research_form` chunks hold the LLM's rewrite of an idea into research language; the research radar and idea↔paper linking match against these.
-- Changing the embedding model means re-embedding everything; `embedding_model` makes a mixed state detectable.
+- Changing the embedding model means re-embedding everything; `embedding_model` makes a mixed state detectable. A model with a different dimension also needs a migration (`EMBED_DIM` in `app/models/ingest.py`).
+- A chunk is written first and embedded later (P2-08), so `embedding` and `embedding_model` are null until then.
+- Migration `0003` creates the `vector` extension; its downgrade drops it.
 
 ## Companion memory
 
@@ -231,20 +246,26 @@ jobs (
   id uuid pk default gen_random_uuid(),
   kind text not null,          -- embed, chunk_summarise, research_form, link_suggest, map_quick_log,
                                -- distill_journal, propose_trackers, plan_goal, radar_fetch, radar_match, review_narrate
-  priority int not null default 100,        -- lower = sooner; interactive work uses 10
+  priority int not null default 100,        -- lower = sooner: 10 interactive, 50 post-sync, 100 background
   status text not null default 'queued' check (status in ('queued','running','done','failed','parked')),
-  input jsonb not null, output jsonb,
+  input jsonb not null default '{}', output jsonb,
   attempts int not null default 0, error text,
   prompt_name text, prompt_version text, model text,
+  dedupe_key text,                           -- the same work can't be queued twice (D-063)
+  run_after timestamptz not null default now(),   -- backoff: not claimed before this
+  lease_until timestamptz,                   -- a running job past its lease goes back to queued
   created_at timestamptz not null default now(), started_at timestamptz, finished_at timestamptz
 )
+create unique index uq_jobs_dedupe_key_open on jobs (dedupe_key) where status in ('queued','running');
+create index ix_jobs_claim on jobs (priority, created_at) where status = 'queued';
 
 radar_queries (
   id uuid pk default gen_random_uuid(),
   idea_node_id uuid not null references nodes,
   query text not null,                       -- derived from the idea's research form
   sources text[] not null default '{arxiv,semantic_scholar}',
-  last_run_at timestamptz, active boolean not null default true
+  last_run_at timestamptz, active boolean not null default true,
+  created_at timestamptz not null default now()
 )
 
 sync_conflicts (

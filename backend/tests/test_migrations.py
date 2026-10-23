@@ -1,4 +1,4 @@
-"""The Phase 1 migration applies to an empty database and downgrades cleanly."""
+"""The migrations apply to an empty database and downgrade cleanly."""
 
 from typing import Any
 
@@ -13,10 +13,12 @@ from app.models import Base
 from tests.conftest import run_alembic
 from tests.factories import area, tracker
 
-EXPECTED_TABLES = {
+PHASE_1_TABLES = {
     "areas", "trackers", "metrics", "events", "tasks",
     "nodes", "edges", "sync_conflicts", "settings",
 }  # fmt: skip
+PHASE_2_TABLES = {"jobs", "chunks", "radar_queries", "attachments"}
+EXPECTED_TABLES = PHASE_1_TABLES | PHASE_2_TABLES
 
 
 async def _scalar(sql: str) -> Any:
@@ -42,6 +44,18 @@ async def test_downgrade_to_base_then_upgrade_again() -> None:
 
     await run_alembic("upgrade", "head")
     assert await _public_tables() == EXPECTED_TABLES
+
+
+async def test_phase_2_downgrades_to_phase_1_and_back() -> None:
+    await run_alembic("downgrade", "0002_serialise_server_seq")
+    assert await _public_tables() == PHASE_1_TABLES
+    assert await _scalar("SELECT count(*) FROM pg_extension WHERE extname = 'vector'") == 0
+
+    await run_alembic("upgrade", "head")
+    assert await _public_tables() == EXPECTED_TABLES
+    assert await _scalar("SELECT count(*) FROM pg_extension WHERE extname = 'vector'") == 1
+    assert await _scalar("SELECT to_regclass('ix_chunks_embedding_hnsw')") is not None
+    assert await _scalar("SELECT to_regclass('ix_chunks_text_fts')") is not None
 
 
 async def test_display_name_is_seeded() -> None:

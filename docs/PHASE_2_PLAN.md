@@ -77,11 +77,13 @@ Tracks: **L** (LLM, worker and processing), **B** (backend APIs and sync), **F**
 **Done when:** the numbers are written down and the owner has agreed the default models.
 
 ### P2-02 · Phase 2 schema
-- [ ] Migration per DATA_MODEL: `jobs` (plus `run_after`, `dedupe_key` unique while queued or running, and `lease_until`; D-063), `chunks` (with `vector(EMBED_DIM)`, HNSW and full-text indexes), `radar_queries`, `attachments` (syncable, 50 MB check)
-- [ ] `edges` and `attachments` join the synced tables (D-045's list grows); the Dexie schema gains them
-- [ ] Anything new that the plan needs (e.g. a `match` record for research matches, keep/dismiss memory so a dismissed pair is never suggested again) is designed here and written into `DATA_MODEL.md` in the same commit
+- [x] Migration per DATA_MODEL: `jobs` (plus `run_after`, `dedupe_key` unique while queued or running, and `lease_until`; D-063), `chunks` (with `vector(EMBED_DIM)`, HNSW and full-text indexes), `radar_queries`, `attachments` (syncable, 50 MB check)
+- [x] `edges` and `attachments` join the synced tables (D-045's list grows); the Dexie schema gains them
+- [x] Anything new that the plan needs (e.g. a `match` record for research matches, keep/dismiss memory so a dismissed pair is never suggested again) is designed here and written into `DATA_MODEL.md` in the same commit
 
 **Done when:** migrations apply and downgrade cleanly; sync tests cover edges and attachments.
+
+**Done (D-068):** migration `0003`; no new tables were needed for research matches or dismiss memory; the phone's store is version 2.
 
 ### P2-03 · Job queue and worker
 - [ ] Postgres queue: enqueue, claim with `FOR UPDATE SKIP LOCKED`, priorities (10 interactive, 50 post-sync, 100 background), one LLM job at a time; embedding jobs may batch

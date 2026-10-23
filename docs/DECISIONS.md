@@ -402,4 +402,20 @@ Measured on this laptop (`docs/evals/baseline.md`, `backend/scripts/llm_bench.py
 - **Prompt processing (~40 tokens a second) is the bottleneck,** so prompts stay short. Chat with notes and Think with me take tens of seconds before the first word, and they stream.
 - **The benchmark talks to `127.0.0.1`, not `localhost`.** On Windows, `localhost` tries IPv6 first and costs ~2 s per request. The LLM client config (P2-04) uses `http://127.0.0.1:11434` for the same reason.
 
+**D-068 — Phase 2 schema as built (P2-02)** · 2026-10-23 · accepted
+- **Migration `0003`** adds:
+  - `jobs`, with D-063's `run_after`, `dedupe_key` and `lease_until`, a unique index on `dedupe_key` while queued or running, and a claim index;
+  - `chunks`: `vector(768)`, HNSW cosine and GIN full-text indexes, unique (`node_id`, `kind`, `seq`);
+  - `radar_queries`, with `created_at`;
+  - `attachments`: syncable, with the 50 MB and sha256 checks in the database.
+
+  It creates the `vector` extension and drops it on downgrade. `pgvector` 0.5.1 is the Python package (D-062); it works without numpy.
+- **Chunks are written before they're embedded,** so `embedding` and `embedding_model` are nullable (DATA_MODEL said `not null`).
+- **`edges` and `attachments` sync** (D-045's list grows). Push applies them after nodes and before tasks.
+  - **Server-owned and ignored from devices:** an edge's `reason`, `score` and `expires_at`, and an attachment's `storage_path`.
+  - **Edges:** devices make `manual` links and keep or dismiss suggestions; Undo puts a suggestion back. A device can't create a suggestion or turn its own link into one. A link's ends and type never change, and a link can't point at its own node. A duplicate live link is refused with "Those two are already linked that way."
+  - **Attachments:** the file (`node_id`, `sha256`, `size_bytes`) never changes; renaming is fine.
+- **No new tables for research matches or dismiss memory.** A match is a suggested `source` node plus a suggested edge to the idea. A dismissed edge stays live as the memory that the pair is never suggested again.
+- **The phone's store is version 2** (`edges`, `attachments`). Its upgrade clears the pull cursor, so the device pulls everything once and gets any rows of the newly synced tables that the laptop already had. Last-write-wins makes the re-pull harmless.
+
 Open design questions (memory confidence, companion note in Phase 1, recurring tasks in "Still open", and others) are tracked in `DESIGN_REVIEW.md` until answered; record the answers here as new entries.

@@ -19,13 +19,28 @@ from sqlalchemy import select
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models import Area, Event, Metric, Node, SyncableMixin, SyncConflict, Task, Tracker
+from app.models import (
+    Area,
+    Attachment,
+    Edge,
+    Event,
+    Metric,
+    Node,
+    SyncableMixin,
+    SyncConflict,
+    Task,
+    Tracker,
+)
+from app.schemas.attachments import AttachmentOut
+from app.schemas.edges import EdgeOut
 from app.schemas.events import EventOut
 from app.schemas.nodes import NodeOut
 from app.schemas.sync import (
     SERVER_OWNED_FIELDS,
     AreaRow,
+    AttachmentRow,
     Change,
+    EdgeRow,
     EventRow,
     MetricRow,
     NodeRow,
@@ -105,6 +120,36 @@ async def _node(_session: AsyncSession, row: NodeRow, existing: Node | None) -> 
     }
 
 
+async def _edge(_session: AsyncSession, row: EdgeRow, existing: Edge | None) -> Columns:
+    if row.src == row.dst:
+        raise Invalid("A note can't link to itself.")
+    if existing is not None and (existing.src, existing.dst, existing.type) != (
+        row.src,
+        row.dst,
+        row.type,
+    ):
+        raise Invalid("A link's ends and type can't change; make a new link instead.")
+    # A device may put a suggestion back (Undo of Keep or Dismiss), but can't turn its own
+    # link into one. Suggestions are the laptop's and always carry a reason.
+    if row.status == "suggested" and (existing is None or existing.reason is None):
+        raise Invalid("Only the laptop suggests links.")
+    # reason, score and expires_at are the laptop's (SERVER_OWNED_FIELDS), so they're
+    # not in the row and stay as stored.
+    return _columns(Edge, row)
+
+
+async def _attachment(
+    _session: AsyncSession, row: AttachmentRow, existing: Attachment | None
+) -> Columns:
+    if existing is not None and (existing.node_id, existing.sha256, existing.size_bytes) != (
+        row.node_id,
+        row.sha256,
+        row.size_bytes,
+    ):
+        raise Invalid("An attachment's file can't change; attach the new file instead.")
+    return _columns(Attachment, row)
+
+
 def _node_out(node: Any) -> dict[str, Any]:
     return NodeOut.from_node(node).model_dump(mode="json")
 
@@ -119,10 +164,12 @@ TABLES: dict[str, TableSpec] = {
     "trackers": TableSpec(Tracker, TrackerRow, _out(TrackerOut), _tracker),
     "metrics": TableSpec(Metric, MetricRow, _out(MetricOut), _metric),
     "nodes": TableSpec(Node, NodeRow, _node_out, _node),
+    "edges": TableSpec(Edge, EdgeRow, _out(EdgeOut), _edge),
+    "attachments": TableSpec(Attachment, AttachmentRow, _out(AttachmentOut), _attachment),
     "tasks": TableSpec(Task, TaskRow, _out(TaskOut), _task),
     "events": TableSpec(Event, EventRow, _out(EventOut), _event),
 }
-# TODO(phase-2): edges, companion_facts and attachments join sync with their APIs.
+# TODO(phase-4): companion_facts join sync with their API.
 _RANK = {name: i for i, name in enumerate(TABLES)}
 
 
@@ -260,6 +307,8 @@ def _database_reason(exc: DBAPIError) -> str:
     text = str(exc.orig)
     if "foreign key" in text:
         return "It refers to something that doesn't exist on the laptop."
+    if "uq_edges_src_dst_type_live" in text:
+        return "Those two are already linked that way."
     if "check constraint" in text:
         return "Its values break a rule the database enforces."
     return "The database refused it."

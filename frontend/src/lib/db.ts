@@ -8,8 +8,17 @@
 
 import { Dexie, type Table } from "dexie";
 
-/** The tables the phone can write and that sync in Phase 1 (D-045). */
-export const SYNC_TABLES = ["areas", "trackers", "metrics", "nodes", "tasks", "events"] as const;
+/** The tables the phone can write and that sync (D-045; edges and attachments from P2-02). */
+export const SYNC_TABLES = [
+  "areas",
+  "trackers",
+  "metrics",
+  "nodes",
+  "edges",
+  "attachments",
+  "tasks",
+  "events",
+] as const;
 export type SyncTable = (typeof SYNC_TABLES)[number];
 
 /** A synced row as stored on the device: the server's columns, with times as ISO strings. */
@@ -47,11 +56,16 @@ export interface MetaEntry {
   value: unknown;
 }
 
+/** The `meta` key holding the pull cursor (lib/sync.ts). */
+export const PULL_CURSOR_KEY = "pull_cursor";
+
 export class SparkDB extends Dexie {
   areas!: Table<SyncRow, string>;
   trackers!: Table<SyncRow, string>;
   metrics!: Table<SyncRow, string>;
   nodes!: Table<SyncRow, string>;
+  edges!: Table<SyncRow, string>;
+  attachments!: Table<SyncRow, string>;
   tasks!: Table<SyncRow, string>;
   events!: Table<SyncRow, string>;
   outbox!: Table<OutboxEntry, number>;
@@ -71,6 +85,15 @@ export class SparkDB extends Dexie {
       rejected: "++seq",
       meta: "key",
     });
+    // Phase 2: links and attachment metadata sync too. The pull cursor starts over, so rows
+    // of the newly synced tables that the laptop already had come down; re-pulling the rest
+    // is harmless (last-write-wins).
+    this.version(2)
+      .stores({
+        edges: "id, src, dst, status, updated_at",
+        attachments: "id, node_id, updated_at",
+      })
+      .upgrade((tx) => tx.table("meta").delete(PULL_CURSOR_KEY));
   }
 
   table_(name: SyncTable): Table<SyncRow, string> {
