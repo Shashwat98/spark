@@ -6,7 +6,7 @@ Work through tickets **in dependency order**, one per Claude Code session where 
 
 **UI sources of truth:** `SCREENS.md` and `design-system.md` > `DESIGN.md` > mockups > guessing (never; ask). Open questions marked **Phase 2** in `docs/DESIGN_REVIEW.md` must be answered before the ticket that needs them.
 
-**Status (2026-10-23): draft.** Written at the end of Phase 1. ROADMAP says Phase 2 starts once the **Phase 1 gate** passes (14 of 14 days logged, some offline on the phone, nothing lost or duplicated; logging began 2026-10-23). Before P2-01, review this plan with the owner and settle the decisions below.
+**Status (2026-10-23): agreed.** Written at the end of Phase 1 and reviewed with the owner; the decisions below are settled as D-060 to D-066. Phase 2 is built while the **Phase 1 gate** runs (14 of 14 days logged, some offline on the phone, nothing lost or duplicated; logging began 2026-10-23; D-060).
 
 ---
 
@@ -20,17 +20,15 @@ Work through tickets **in dependency order**, one per Claude Code session where 
 ### Already done in Phase 1
 ROADMAP lists the **Android share target** under Phase 2; it was built in P1-16 (D-054) and checked on the phone in P1-19. Thought and link captures have been stored unprocessed since Phase 1 (D-022), so P2-07 starts with a backlog.
 
-### Decisions to settle with the owner (record each as a `D-0NN`)
-1. **Gate:** start Phase 2 only after the 14-day gate passes (ROADMAP), or start the backend-only tickets (P2-01 to P2-04) in parallel with the gate. Building ahead of the gate is a change to ROADMAP and needs a decision entry.
-2. **Models to pull** for P2-01 (each is a download of 0.3–5 GB; ask before pulling): candidate instruction models in the 3–8B range alongside `llama3.1:8b`, and candidate embedding models (e.g. `nomic-embed-text`, 768 dimensions). The embedding model fixes `EMBED_DIM` for the `chunks` migration, so it's chosen first.
-3. **New dependencies** (CLAUDE.md: ask before adding anything not on the approved list). Likely needed:
-   - Backend: an OpenAI-compatible client (`openai`, or `httpx` promoted from dev to runtime), `pgvector` (SQLAlchemy vector type), `trafilatura` (web extraction), `pymupdf` (PDF text with page numbers; AGPL, fine for personal use), `pyyaml` (prompt front matter).
-   - Frontend: `sigma` and `graphology` are approved (D-037); also `graphology-communities-louvain` (topic clusters), a Markdown renderer (e.g. `react-markdown`), and possibly `d3-force` for the light collision nudging SCREENS §4.3 allows.
-4. **Job queue:** our own Postgres queue (`SELECT … FOR UPDATE SKIP LOCKED`, ARCHITECTURE §5) or the `procrastinate` library. Recommendation: our own, small and fully tested.
-5. **Worker process:** a separate `just worker` (ARCHITECTURE §1) started alongside `just serve`, or one process. Recommendation: separate, so a long LLM job never slows the API.
-6. **Graph rendering:** SCREENS §4 asks for a calm, deterministic radial layout of at most ~40 elements. Sigma.js (WebGL) is approved; plain SVG would also do at that size. Decide in P2-15.
-7. **Open design defaults** in `docs/DESIGN_REVIEW.md` §A that Phase 2 screens rely on: Journal always dark; Think with me hidden offline while Distill can be queued (C5); the tracker sketch's inline progress; the 50 MB PDF limit (and low queue priority with progress for big PDFs); max 12 labelled graph nodes; no push notifications for research matches. Mark them **Phase 2** and confirm each before its ticket.
-8. **From Phase 1, still open** (not blocking Phase 2 backend work): backdating (D-053), the audit questions (D-057), the loader questions (D-058), and where the in-app logo goes.
+### Decisions settled with the owner (2026-10-23)
+1. **Gate (D-060):** all of Phase 2 is built now, in this plan's order, while the 14-day logging carries on. A bug found while logging comes before the next Phase 2 ticket; the Phase 2 gate can't pass before the Phase 1 gate has.
+2. **Models (D-061):** instruction candidates `qwen3:4b` and `gemma3:4b` (or a newer same-size model from either family), with `llama3.1:8b` as the 8B reference; embedding candidates `nomic-embed-text` (768) and `qwen3-embedding:0.6b` (up to 1024). About 6.7 GB; P2-01 confirms exact tags and sizes and asks before each pull.
+3. **Dependencies (D-062):** backend `openai`, `httpx` (runtime), `pgvector`, `trafilatura`, `pymupdf`, `pyyaml`, `python-multipart`; frontend `react-markdown`, `sigma`, `graphology`, `graphology-communities-louvain`. Each is added by the ticket that first needs it. Not added: an editor library (plain textarea), a tokenizer, nltk, an XML library, `d3-force`, `remark-gfm`.
+4. **Job queue (D-063):** our own on Postgres, with `run_after`, `dedupe_key` and `lease_until` added to `jobs`.
+5. **Worker (D-064):** its own process (`python -m app.worker`, `just worker`), started beside the API by `just serve` and `just dev`. It owns the radar and fade schedules.
+6. **Graph rendering (D-065):** Sigma.js with custom node and edge programs, our own radial layout, and a DOM layer for keyboard and screen readers.
+7. **Design defaults (D-066):** all confirmed as written: Journal always dark; Think with me hidden offline, Distill queued; the sketch's inline progress; 50 MB PDFs at the lowest priority with progress; graph caps 12 / 16; no push notifications; an unresolved `[[link]]` creates a note on tap.
+8. **From Phase 1, still open** (not blocking Phase 2): backdating (D-053), the audit questions (D-057), the loader questions (D-058), and where the in-app logo goes. They're in `docs/DESIGN_REVIEW.md` §C.
 
 ---
 
@@ -69,15 +67,15 @@ Tracks: **L** (LLM, worker and processing), **B** (backend APIs and sync), **F**
 ---
 
 ### P2-01 · Model baseline and embedding choice
-- [ ] With the owner's go-ahead, pull 2–3 candidate instruction models (3–8B, Q4) and 2 embedding models
-- [ ] `backend/scripts/llm_bench.py`: tokens per second (prompt and generation), time to first token, RAM in use, embedding throughput (chunks per second), on this laptop, with nothing else heavy running
+- [ ] Check the exact tags and sizes of the D-061 candidates on ollama.com (`qwen3:4b`, `gemma3:4b` or a newer same-size model, `nomic-embed-text`, `qwen3-embedding:0.6b`); with the owner's go-ahead, pull them. `llama3.1:8b` is already there as the 8B reference
+- [ ] `backend/scripts/llm_bench.py` (standard library only; no new dependency yet): tokens per second (prompt and generation), time to first token, RAM in use, embedding throughput (chunks per second), on this laptop, with nothing else heavy running
 - [ ] Choose the **embedding model** (fixes `EMBED_DIM`) and a **default instruction model**; the final per-task choice comes from evals in P2-24
 - [ ] `.env`: `LLM_MODEL`, `EMBED_MODEL`, `EMBED_DIM`; results in `docs/evals/baseline.md`
 
 **Done when:** the numbers are written down and the owner has agreed the default models.
 
 ### P2-02 · Phase 2 schema
-- [ ] Migration per DATA_MODEL: `jobs`, `chunks` (with `vector(EMBED_DIM)`, HNSW and full-text indexes), `radar_queries`, `attachments` (syncable, 50 MB check)
+- [ ] Migration per DATA_MODEL: `jobs` (plus `run_after`, `dedupe_key` unique while queued or running, and `lease_until`; D-063), `chunks` (with `vector(EMBED_DIM)`, HNSW and full-text indexes), `radar_queries`, `attachments` (syncable, 50 MB check)
 - [ ] `edges` and `attachments` join the synced tables (D-045's list grows); the Dexie schema gains them
 - [ ] Anything new that the plan needs (e.g. a `match` record for research matches, keep/dismiss memory so a dismissed pair is never suggested again) is designed here and written into `DATA_MODEL.md` in the same commit
 
@@ -87,7 +85,8 @@ Tracks: **L** (LLM, worker and processing), **B** (backend APIs and sync), **F**
 - [ ] Postgres queue: enqueue, claim with `FOR UPDATE SKIP LOCKED`, priorities (10 interactive, 50 post-sync, 100 background), one LLM job at a time; embedding jobs may batch
 - [ ] Retries per ARCHITECTURE §5: schema-validation failure → one retry with the error, then `parked`; network/timeouts → up to 3 with backoff
 - [ ] Before claiming LLM jobs, check Ollama (`GET /api/tags`); unreachable → wait with backoff, jobs stay `queued`
-- [ ] `just worker` (and how it runs beside `just serve`; Windows start-up later)
+- [ ] Our own queue (D-063): `dedupe_key` stops duplicate work; an expired `lease_until` returns a crashed worker's job to `queued`; backoff through `run_after`
+- [ ] `python -m app.worker` and `just worker`; `just serve` and `just dev` start it beside the API with `concurrently` (D-064). The worker owns the Phase 2 schedules (radar, fading suggestions); Windows start-up later
 - [ ] After a sync push, enqueue processing for rows that just arrived (D-023: `distill_requested` and friends are events)
 
 **Done when:** tests prove priority order, single LLM concurrency, retry → parked, and that nothing is lost when the worker restarts mid-job.
@@ -173,6 +172,7 @@ Tracks: **L** (LLM, worker and processing), **B** (backend APIs and sync), **F**
 **Done when:** a note can be read, edited, linked and unlinked offline on the phone; screenshots match SCREENS §6.
 
 ### P2-15 · Brain graph
+- [ ] Sigma.js (D-065): node programs for the six shapes, an edge program for dashed suggested links, label backings; the radial layout as tested pure functions with a light collision nudge before first paint (no `d3-force`); a DOM button layer over the nodes for keyboard and screen readers. Ask before adding any `@sigma/*` package
 - [ ] Per SCREENS §4: opens "Around this" on the newest idea, radial and deterministic, ≤ 12 labelled 1-hop nodes and a "+n more" cluster, ≤ 16 faint 2-hop nodes, suggested nodes at 12 o'clock
 - [ ] Filters (type, area, time), search, "Everything" view with topic clusters, keyboard and screen-reader access (§4.6)
 - [ ] Mobile bottom sheet with three snap points; desktop right panel (§4.8)

@@ -15,7 +15,7 @@ Before non-trivial work, read in this order:
 5. `docs/ROADMAP.md` and the current `docs/PHASE_<N>_PLAN.md` — what to build next
 6. For any UI work: `SCREENS.md`, `design-system.md`, `DESIGN.md` (repo root), `frontend/src/assets/sisyphus/README.md`, and `docs/DESIGN_REVIEW.md` for open design questions
 
-**Current phase: 1.** Work from `docs/PHASE_1_PLAN.md`, one ticket at a time, following its build-order table. Before a ticket that depends on an unanswered **Phase 1** item in `docs/DESIGN_REVIEW.md`, stop and ask.
+**Current phase: 2** (built while the Phase 1 gate's 14 days of logging run; D-060). Work from `docs/PHASE_2_PLAN.md`, one ticket at a time, following its build-order table. Before a ticket that depends on an unanswered **Phase 2** item in `docs/DESIGN_REVIEW.md`, stop and ask.
 
 ## Non-negotiables
 
@@ -35,7 +35,8 @@ Before non-trivial work, read in this order:
 - DB: Postgres 16 + pgvector (Docker)
 - Frontend: React + TypeScript + Vite, vite-plugin-pwa, Dexie, TanStack Query, Tailwind v4 (theme from `design-system.md`), Vitest, pnpm
 - LLM: Ollama (native) via an OpenAI-compatible client
-- Graph view (Phase 2): Sigma.js + graphology
+- Graph view (Phase 2): Sigma.js + graphology, with graphology-communities-louvain (D-065)
+- Phase 2 (D-062), each added by the ticket that first needs it: openai, httpx (runtime), pgvector, trafilatura, pymupdf, pyyaml, python-multipart; react-markdown
 - Also approved (D-024, D-037, D-044, D-047, D-050): python-dateutil, APScheduler, `@fontsource-variable/fraunces`, `@fontsource-variable/commissioner`, openapi-typescript, uuidv7, rrule (npm), TanStack Router (D-047), dexie-react-hooks, fake-indexeddb (dev only) (D-050), ESLint, concurrently, just
 
 Ask before adding a dependency outside this list.

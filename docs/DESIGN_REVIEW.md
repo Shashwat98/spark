@@ -7,20 +7,28 @@ Folded in from the Claude Design handoff (Direction D · Small Planet). The thre
 3. Claude Design canvas mockups (reference only; the specs win where they differ)
 4. Guessing: never. Ask instead.
 
-Tick each item once confirmed or changed. Items marked **Phase 1** block a Phase 1 ticket; the rest can wait until their phase starts.
+Tick each item once confirmed or changed. Items marked **Phase 1** or **Phase 2** block a ticket in that phase; the rest can wait until their phase starts. The Phase 2 defaults were confirmed on 2026-10-23 (D-066); C4 (unconfirmed memories) waits for Phase 4.
 
 ---
 
 ## A. Defaults chosen in the design chat (marked "Decision" in SCREENS.md)
 
-- [ ] **Journal always dark** (setting, on by default). *No concern.* It overrides the system theme for the journal only.
-- [ ] **Think with me hidden while offline; Distill can be queued offline.** *Fine, with one implementation change:* see conflict C5.
-- [ ] **Tracker sketch shows inline progress** instead of the full loader. *No concern.* Matches the non-blocking AI rule.
+- [x] **Journal always dark** (setting, on by default). **Phase 2.** *No concern.* It overrides the system theme for the journal only.
+  → **Confirmed (D-066).**
+- [x] **Think with me hidden while offline; Distill can be queued offline.** **Phase 2.** *Fine, with one implementation change:* see conflict C5.
+  → **Confirmed (D-066),** with C5's synced `distill_requested` event.
+- [x] **Tracker sketch shows inline progress** instead of the full loader. **Phase 2.** *No concern.* Matches the non-blocking AI rule.
+  → **Confirmed (D-066).**
 - [x] **Max 6 tracker panels on Today.** **Phase 1.** Needs a rule for the 7th and beyond. Proposal: you pin up to 6 to Today; the rest are one tap away under "More trackers". Check whether SCREENS.md already defines this.
   → **Decided (D-026):** no pin flag. Today shows trackers due today in builder order; first 6 as panels, the rest and "whenever" trackers under "Log more".
-- [ ] **50 MB PDF limit.** *Concern:* a large text PDF (hundreds of pages) means hundreds or thousands of chunks, so the summarise step can take hours on your GPU. That's acceptable since slow is fine, but large PDFs should run at the lowest queue priority, with progress visible ("Reading page 120 of 400"). Offline on the phone, a 50 MB file also sits in browser storage until sync.
-- [ ] **Max 12 labelled graph nodes.** *No concern.*
-- [ ] **No push notifications for research matches.** *No concern.* Matches the calm tone; matches surface on Brain and in the weekly review.
+- [x] **50 MB PDF limit.** *Concern:* a large text PDF (hundreds of pages) means hundreds or thousands of chunks, so the summarise step can take hours on your GPU. That's acceptable since slow is fine, but large PDFs should run at the lowest queue priority, with progress visible ("Reading page 120 of 400"). Offline on the phone, a 50 MB file also sits in browser storage until sync.
+  → **Phase 2. Confirmed (D-066):** 50 MB limit, lowest queue priority, page progress; offline the file waits on the phone.
+- [x] **Max 12 labelled graph nodes.** **Phase 2.** *No concern.*
+  → **Confirmed (D-066):** 12 labelled 1-hop nodes, then "+n more"; at most 16 faint 2-hop nodes.
+- [x] **No push notifications for research matches.** **Phase 2.** *No concern.* Matches the calm tone; matches surface on Brain and in the weekly review.
+  → **Confirmed (D-066).**
+- [x] **Tapping an unresolved `[[link]]` creates an empty note and opens it in Edit** (SCREENS §6). **Phase 2.**
+  → **Confirmed (D-066).**
 - [ ] **Weekly review answers saved as a journal entry.** *Fine.* Stored as a `journal_entry` linked to the week's `review` node (which holds the stats). The answers are therefore private by default.
 - [ ] **Goal guide caps the companion at 6 questions.** *No concern.*
 - [ ] **Unconfirmed memories influence suggestions only lightly.** **Recommend changing.** See conflict C4.
