@@ -33,8 +33,9 @@ Where this file decides something the mockups don't show, it says **Decision**. 
 Fully specified in `design-system.md` §6 and `frontend/src/assets/sisyphus/README.md` (treadmill loop, key frames, quote rules).
 
 Screen rules:
-- **Show only when needed:** cold start that takes more than ~400 ms, sync after a long offline period, or waiting on a slow AI response that the user explicitly asked for. Never an artificial delay before it appears; once shown, it stays at least ~2.5 s so it doesn't flash (D-035).
-- **Tap anywhere** dismisses to whatever has loaded. Once dismissed, the app never re-shows it for the same wait.
+- **Every cold start (D-058):** shown at once and held for 4 s from its first frame (longer only if the app is still loading), unless "Sisyphus when Spark opens" is off in Settings (per device, on by default). Its first frame is painted by `index.html` before the app loads, so Android's splash hands straight over to him. Returning to the app from the background isn't a cold start.
+- **Other waits:** sync after a long offline period, or a slow AI response the user explicitly asked for (and cold starts with the switch off): only when the wait passes ~400 ms, then at least ~2.5 s so it doesn't flash (D-035).
+- **Tap anywhere** dismisses to whatever has loaded, including on the first frame before the app has loaded. Once dismissed, the app never re-shows it for the same wait. The "Tap anywhere to continue" hint is very light (`type-caption`, `--ink-dim`; D-058).
 - **Status line** (accent, `type-meta`) names the real reason: "Waking the laptop…", "Syncing 24 changes…", "Opening your brain…".
 - **Quote:** rotate per launch; never repeat any of the last 3.
 

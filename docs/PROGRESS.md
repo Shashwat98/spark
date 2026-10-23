@@ -6,7 +6,7 @@ Where Spark stands right now. **Read this first in a new session**, then the doc
 - Ticket detail and acceptance criteria live in `docs/PHASE_<N>_PLAN.md`; decisions live in `docs/DECISIONS.md`.
 - Update this file at the end of every ticket, in the same branch as the ticket.
 
-**Last updated:** 2026-10-23, P1-19 built and in review (PR #21). Every Phase 1 ticket is built; the Phase 1 gate (14 days of logging) has started.
+**Last updated:** 2026-10-23, Phase 1 is built (P1-19 merged in #21). In review: the cold-start loader and new app icon (D-058). The Phase 1 gate (14 days of logging) has started.
 
 ---
 
@@ -15,11 +15,11 @@ Where Spark stands right now. **Read this first in a new session**, then the doc
 | | |
 | --- | --- |
 | Current phase | **1** (core, tracker and design foundation) |
-| Last ticket merged | P1-18 Export and backup (PR #20) |
-| In review | **P1-19 Phone setup, offline test, screenshot pass, audit**, PR #21 (branch `p1-19-phone`) |
+| Last ticket merged | P1-19 Phone setup, offline test, screenshot pass, audit (PR #21) |
+| In review | **Sisyphus on every cold start, and the new app icon** (D-058), branch `loader-and-icons` |
 | Next | The **Phase 1 gate**: log on 14 of 14 days, some of it offline on the phone. Then `PHASE_2_PLAN.md` |
 | Blocked tickets | None. All Phase 1 design questions are answered |
-| Waiting on you | 1. Merge PR #21. 2. Run `just serve` in your own terminal whenever you want the phone to sync, and log daily. 3. Rename the tracker "Check-in-Laptop-Rename" back to "Check-in" (left over from the conflict test). 4. When you have time (not blocking): the backdating proposal (D-053), the three audit questions (D-057) and the composed details in `docs/DESIGN_REVIEW.md` (D-048, D-050 to D-057) |
+| Waiting on you | 1. Review and merge the loader-and-icons PR, then reinstall Spark on the phone to pick up the new icon (remove it from the home screen, open the URL in Chrome, install again). 2. Run `just serve` in your own terminal whenever you want the phone to sync, and log daily. 3. Rename the tracker "Check-in-Laptop-Rename" back to "Check-in" (left over from the conflict test). 4. When you have time (not blocking): the backdating proposal (D-053), the audit and loader questions (D-057, D-058) and the composed details in `docs/DESIGN_REVIEW.md` (D-048, D-050 to D-058) |
 
 ---
 
@@ -81,7 +81,7 @@ Plan: `docs/PHASE_1_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
 | P1-16 | Quick capture sheet | S | ✅ | #18 | D-054; an offline share reached the laptop once, unprocessed (in Chrome; the phone waits for Tailscale) |
 | P1-17 | Metric history | S | ✅ | #19 | D-055; numbers match a hand-checked SQL query |
 | P1-18 | Export and backup | B | ✅ | #20 | D-056; a scheduled export's dump restored into a fresh DB with identical rows; CSVs parse cleanly. Restore steps in `docs/BACKUP.md` |
-| P1-19 | Phone setup, offline test, screenshot pass, audit | — | 🔄 | #21 | D-057; installed on the phone; entries arrive exactly once; the conflict test logged and resolved; 268 screenshots; audit fixes in |
+| P1-19 | Phone setup, offline test, screenshot pass, audit | — | ✅ | #21 | D-057; installed on the phone; entries arrive exactly once; the conflict test logged and resolved; 268 screenshots; audit fixes in |
 
 **Phase 1 gate:** logged on 14 of 14 days, some of it offline on the phone, with no lost or duplicated entries.
 
@@ -171,10 +171,12 @@ Spec: PHASE_1_PLAN P1-19, ARCHITECTURE §1 (Tailscale, HTTPS), and the follow-up
 
 ## Handover notes for a new session
 
-- **Where the last session stopped (2026-10-23):** P1-19 is in review (#21). Every Phase 1 ticket is built. To resume:
-  1. Check that #21 is merged (`gh pr view 21`).
+- **Where the last session stopped (2026-10-23):** Phase 1 is built. The cold-start loader and new icon (D-058) are in review. To resume:
+  1. Check that the loader-and-icons PR is merged (`gh pr list --state all --limit 3`).
   2. Phase 1 is now the **gate**: the owner logs on 14 of 14 days, some offline on the phone, with nothing lost or duplicated. Check it with SQL (days with a live `metric_log`; ids appear once). Until it passes, only fix bugs and answer the open items in `docs/DESIGN_REVIEW.md`.
   3. When it passes, write `docs/PHASE_2_PLAN.md` (Ollama models chosen by evals).
+- **Screenshots and tests vs. the cold-start loader:** every page load is a cold start, so Sisyphus covers the app for 4 s. Add `?loader=off` to URLs in playwright runs (or set `localStorage["spark.loaderOnOpen"] = "off"`).
+- **Copying files:** create the destination and check every copy (`cmp`) before removing anything; never delete a source folder in the same command. An icon set was lost that way once and the owner had to add it back.
 - **The phone's app** is `just serve` on :8000 behind `tailscale serve`. If it's not running, the phone shows "Laptop offline". `just dev` also uses :8000, so stop one before starting the other.
 - **Push the PROGRESS update before the PR merges.** The handover commit after P1-17 was pushed after #19 merged and missed `main`; P1-18's branch carried it over.
 - **Testing the export:** run the API against a throwaway database (create `spark_e2e`, `alembic upgrade head` with `DATABASE_URL` pointing at it, start uvicorn with `DATABASE_URL` and `EXPORT_DIR` set to a scratchpad folder), seed through the API, then restore the dump as in `docs/BACKUP.md`. Drop the throwaway databases afterwards. Never seed the dev database just to fill an export.
@@ -263,3 +265,4 @@ D-001 to D-023 were settled before the build. Recorded since (details in `docs/D
 | D-055 | Metric history: route, on-device computation, summary and caption rules, SVG charts, one XP rule, levels footer |
 | D-056 | Export and backup: `pg_dump` in the container, first chance after 03:00, staged files, failed backup reported not raised |
 | D-057 | Phone setup: Tailscale URL, `just serve` as one process, screenshot pass, audit fixes and open questions |
+| D-058 | Sisyphus on every cold start (4 s, first frame in `index.html`, Settings switch); new app icon "A · Literal" |

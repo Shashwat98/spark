@@ -118,7 +118,7 @@ The sleep arc and duration arcs need a sleep metric and start times that don't e
 **D-034 — Today's companion note in Phase 1: canned lines** · 2026-10-22 · accepted · resolves DESIGN_REVIEW C3
 The canned, non-numeric local set from SCREENS §2.2, plus the "Welcome back" line after 3+ days away. No stat templates; the LLM writes the note from Phase 2.
 
-**D-035 — Loader timing and quotes** · 2026-10-22 · accepted
+**D-035 — Loader timing and quotes** · 2026-10-22 · accepted · cold-start timing superseded by D-058
 Appears only after ~400 ms of waiting; once shown it holds ~2.5 s so it doesn't flash; tap skips. Quotes never repeat any of the last 3 and use the schema in `DESIGN_WORKFLOW.md` (`author`, `work`, `locator`, `translator`, `edition`, `verified`).
 
 **D-036 — Small UI rules** · 2026-10-22 · accepted · resolves DESIGN_REVIEW C9
@@ -206,7 +206,7 @@ Settled while building P1-08 (protocol in ARCHITECTURE §4):
 - Client-side routing uses **TanStack Router**: same family as TanStack Query, with typed routes and typed search params (the `?state=` dev switch on every screen).
 - **No taste skill.** DESIGN_WORKFLOW recommended `minimalist-ui`, which no longer exists in taste-skill; the remaining `design-taste-frontend` is experimental. The specs (`SCREENS.md`, `design-system.md`, `DESIGN.md`) are precise enough on their own, so the build follows them directly.
 
-**D-048 — App shell as built (P1-10)** · 2026-10-22 · accepted
+**D-048 — App shell as built (P1-10)** · 2026-10-22 · accepted · app icon superseded by D-058
 - **Composed, not designed, and flagged for review:** the app icon (the loader's planet arc, boulder and moon on paper; `frontend/public/icons/icon.svg`), the More screen (list rows), and the "Coming in a later phase" copy for Brain, Journal, Goals and Review.
 - **Navigation:** a bottom tab bar on phones and tablets, an 88 px left rail from 1024 px. Breakpoints follow DESIGN.md §8: Tailwind's `sm` is redefined to 600 px; `lg` is 1024 px. Reading content is capped at 680 px.
 - **Laptop reachability** is a `/health` poll (every 30 s, and on `online`/`offline` events) until the sync engine (P1-12) also reports pending changes. Before the first answer the pill reads "Waking the laptop…" (the loader's own status copy).
@@ -318,5 +318,14 @@ Settled while building P1-08 (protocol in ARCHITECTURE §4):
 - **Setup and checklist** are in `docs/SETUP_PHONE.md`. The checklist uses a throwaway **Test** area, archived afterwards, so test entries don't mix with real tracking.
 - **Screenshot pass:** 268 screenshots of every Phase 1 screen (Today, yesterday, Track, history for each metric type and 30/90/table, Brain, Journal, More, Goals, Review, Settings, Login, the capture sheet's five types, the loader) at 360×800 and 1280×800, light and dark, in all five dev states, against a throwaway seeded database (a second Vite on :5174 with `SPARK_API` pointing at an API on :8001).
 - **`web-design-guidelines` audit** (the guideline list fetched from vercel-labs/web-interface-guidelines; the skill itself wasn't installed). Fixed: a "Skip to content" link; `touch-action: manipulation` and an ink-tinted tap highlight on controls; `overscroll-behavior: contain` in sheets; the `theme-color` meta now follows a theme chosen in Settings, so Android's status bar matches. Already passing: labels, focus rings, no `transition: all`, no clickable divs, safe-area insets, zoom allowed, paste allowed, reduced motion, curly quotes and ellipses, Intl dates. Not applied because the design docs win: Title Case (sentence case, DESIGN §3) and confirmation dialogs (Undo, D-018). Left for review (DESIGN_REVIEW): hover feedback on secondary buttons and chips, the "aim 7½" label crossing the line near the chart's edge, and long choice labels ("home-cooked") breaking inside equal-width chips at 360 px.
+
+**D-058 — Sisyphus on every cold start; new app icon** · 2026-10-23 · accepted · supersedes the cold-start part of D-035 and the icon in D-048
+The owner wants the loader and its quote every time Spark opens, not only when opening is slow. On the phone the app was ready within 400 ms, so the loader never showed; what showed was Android's splash with the old boulder icon.
+- **Every cold start:** shown at once and held 4 s from its first frame (longer only if the app is still loading). Tap anywhere skips. Returning from the background isn't a cold start. Other waits keep D-035 (after ~400 ms, at least ~2.5 s).
+- **No gap after Android's splash:** `index.html` paints frame 1 (`sisyphus-frame-1-contact.svg`, inlined at build time by a Vite plugin, colours turned into theme tokens) before any JavaScript runs. The loader replaces it in the same place on its first render: the drawing doesn't fade, only the quote and hint do, and the animation starts from that exact pose. Measured: frame at ~30 ms, loader at ~40 ms, app at ~4.04 s.
+- **Settings → Appearance → "Sisyphus when Spark opens"**, per device and on by default (stored like the theme, D-030; `index.html` reads it before first paint). Off: cold starts follow D-035 again. `?loader=off` skips it for screenshots and tests.
+- **The hint is very light:** "Tap anywhere to continue" in `type-caption` and `--ink-dim`. `--ink-dim` is meant for disabled text, so this falls below 4.5:1 on purpose; it's a hint (the whole screen is the tap target, and the real button stays focused for keyboards and screen readers). Flagged.
+- **New app icon "A · Literal"** (a diamond, an inner square and an Egyptian-blue four-point star): the set from Claude Design lives in `frontend/public/icons/`, and the `<head>` tags and manifest icons are exactly as in its README (`design/icons/README.md`, with the generator in `design/icons/tools/`). Android 13+ gets a monochrome themed icon. The old boulder icon and `favicon.svg` are deleted. The star's blue is the brand mark, an exception to D-016's "blue is only the companion".
+- **In-app logo:** nothing in the app UI showed a logo, so `spark-mark-mono.svg` isn't used yet; it's ready for wherever one is wanted.
 
 Open design questions (memory confidence, companion note in Phase 1, recurring tasks in "Still open", and others) are tracked in `DESIGN_REVIEW.md` until answered; record the answers here as new entries.

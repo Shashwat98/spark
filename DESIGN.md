@@ -160,7 +160,7 @@ There are only two levels.
    - Legs follow the 2.73s IK keyframes (linear, second leg at −1.365s).
    - The upper body bobs 1px every 1.365s.
    - Leg morphing: interpolate the keyframes in JS with `requestAnimationFrame` instead of relying on CSS `d: path()`, which Safari doesn't support reliably.
-   - Show it only when loading really takes time (more than ~400ms), never as an artificial delay. Tap anywhere dismisses it. Under reduced motion it's a still frame.
+   - Show it on every cold start for 4s, starting from a first frame inlined in `index.html` (D-058; a Settings switch turns it off). Other waits show it only when they pass ~400ms. Tap anywhere dismisses it. Under reduced motion it's a still frame.
 6. **Connection states are mandatory, not polish.** Every screen with an AI action must render three states:
    - **Normal:** the action is available.
    - **Laptop offline:** the action is disabled with an inline reason, and capture still works.

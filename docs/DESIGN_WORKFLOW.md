@@ -76,9 +76,9 @@ Install commands for skills change often; if one fails, check the repo's README.
 ## The Sisyphus loading screen
 
 **When it shows**
-- Only when loading actually takes time: show it if the app isn't ready within ~400 ms (cold start, long sync, waiting on a slow AI answer). Never add an artificial delay.
-- Once shown, keep it at least ~2.5 s so the quote can be read and it doesn't flash; tap anywhere to skip.
-- Android shows its own PWA splash (icon on the manifest's `background_color`) before the app runs, and that splash can't be animated. Set `background_color` to the loading screen's background so the handoff is seamless.
+- **Every cold start** (D-058, superseding the cold-start part of D-035): at once, for 4 s, unless switched off in Settings. `index.html` paints frame 1 before the app loads, so Android's splash (the app icon on the manifest's `background_color`, which can't be animated) hands straight over to him.
+- **Other waits** (long sync, a slow AI answer, and cold starts with the switch off): only if they pass ~400 ms, then at least ~2.5 s so the quote can be read; tap anywhere to skip.
+- `background_color` is the loading screen's paper, so the handoff from the splash is seamless.
 
 **Animation** (superseded by the design handoff; `frontend/src/assets/sisyphus/README.md` is authoritative)
 - It's a **treadmill**: Sisyphus stays fixed mid-slope, walking and pushing, while the small planet and its shrubs turn right to left beneath him. He never arrives (D-017).
