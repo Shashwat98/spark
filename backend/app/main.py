@@ -7,7 +7,19 @@ from pathlib import Path
 from fastapi import APIRouter, Depends, FastAPI, Request
 from fastapi.responses import JSONResponse
 
-from app.api import auth, events, export, health, llm, nodes, settings, sync, tasks, tracking
+from app.api import (
+    auth,
+    edges,
+    events,
+    export,
+    health,
+    llm,
+    nodes,
+    settings,
+    sync,
+    tasks,
+    tracking,
+)
 from app.auth import require_auth
 from app.config import get_settings
 from app.db import get_engine
@@ -60,6 +72,8 @@ def create_app(pwa_dist: Path | None = None) -> FastAPI:
     api.include_router(events.router)
     api.include_router(tasks.router)
     api.include_router(nodes.router)
+    api.include_router(edges.router)
+    api.include_router(edges.graph)
     api.include_router(sync.router)
     api.include_router(settings.router)
     api.include_router(export.router)

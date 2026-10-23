@@ -15,7 +15,7 @@ from app.schemas.attachments import Filename, MimeType, Sha256, SizeBytes
 from app.schemas.common import UtcDatetime
 from app.schemas.edges import EdgeStatus, EdgeType
 from app.schemas.events import EventCreate
-from app.schemas.nodes import NodeCreate, NodeStatus
+from app.schemas.nodes import NodeCreate, SyncedNodeStatus
 from app.schemas.tasks import TaskCreate, TaskStatus
 from app.schemas.tracking import AreaCreate, MetricCreate, SyncableCreate, TrackerCreate
 
@@ -71,7 +71,7 @@ class NodeRow(NodeCreate):
     created_at: UtcDatetime
     updated_at: UtcDatetime
     deleted_at: UtcDatetime | None = None
-    status: NodeStatus = "active"
+    status: SyncedNodeStatus = "active"
 
 
 class EdgeRow(SyncableCreate):

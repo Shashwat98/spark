@@ -171,9 +171,37 @@ async def test_invalid_captures(
     assert response.json()["detail"] == message
 
 
-@pytest.mark.parametrize("node_type", ["goal", "journal_entry", "topic"])
-async def test_only_phase_1_types_can_be_captured(auth_client: AsyncClient, node_type: str) -> None:
-    assert (await capture(auth_client, type=node_type, body="x")).status_code == 422
+@pytest.mark.parametrize("node_type", ["topic", "person", "goal", "journal_entry", "review"])
+async def test_every_node_type_can_be_made(auth_client: AsyncClient, node_type: str) -> None:
+    """Phase 2 (P2-06, D-072): every type; Phase 1 made captures only."""
+    response = await capture(auth_client, type=node_type, body="Orbital mechanics")
+
+    assert response.status_code == 201
+    assert response.json()["type"] == node_type
+
+
+async def test_journal_entries_are_private_unless_said_otherwise(auth_client: AsyncClient) -> None:
+    entry = (await capture(auth_client, type="journal_entry", body="Tonight")).json()
+    shared = (await capture(auth_client, type="journal_entry", body="x", private=False)).json()
+    note = (await capture(auth_client, type="note", body="x")).json()
+
+    assert (entry["private"], shared["private"], note["private"]) == (True, False, False)
+
+
+async def test_an_unknown_type_is_refused(auth_client: AsyncClient) -> None:
+    assert (await capture(auth_client, type="planet", body="x")).status_code == 422
+
+
+async def test_topics_and_people_can_change_type_but_goals_cant(auth_client: AsyncClient) -> None:
+    topic = await make_node(auth_client, type="topic", body="Plasma physics")
+    goal = await make_node(auth_client, type="goal", body="Run 10 km")
+
+    assert (
+        await auth_client.patch(f"/api/nodes/{topic['id']}", json={"type": "note"})
+    ).status_code == 200
+    refused = await auth_client.patch(f"/api/nodes/{goal['id']}", json={"type": "idea"})
+    assert refused.status_code == 422
+    assert "keep theirs" in refused.json()["detail"]
 
 
 @pytest.mark.parametrize(

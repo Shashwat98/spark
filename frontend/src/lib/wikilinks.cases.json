@@ -1,0 +1,92 @@
+{
+  "_about": "Wikilink cases shared by backend/tests/test_wikilinks.py and frontend/src/lib/wikilinks.test.ts (D-072). Both parsers must agree on every case.",
+  "parse": [
+    {
+      "body": "See [[Solar sails]] and [[Photon pressure]].",
+      "links": [
+        "Solar sails",
+        "Photon pressure"
+      ]
+    },
+    {
+      "body": "[[Solar sails|sails]] then [[solar  SAILS]] again",
+      "links": [
+        "Solar sails"
+      ]
+    },
+    {
+      "body": "[[Ion drives#Erosion]] and [[Hall thrusters#]]",
+      "links": [
+        "Ion drives",
+        "Hall thrusters"
+      ]
+    },
+    {
+      "body": "  [[  spaced   out  ]]  ",
+      "links": [
+        "spaced out"
+      ]
+    },
+    {
+      "body": "Code `[[not a link]]` and ``[[also not]]`` stay text, [[this is]].",
+      "links": [
+        "this is"
+      ]
+    },
+    {
+      "body": "```\n[[fenced]]\n```\nafter [[outside]]",
+      "links": [
+        "outside"
+      ]
+    },
+    {
+      "body": "~~~md\n[[tilde fence]]\n~~~\n[[after tilde]]",
+      "links": [
+        "after tilde"
+      ]
+    },
+    {
+      "body": "[[]] [[ ]] [[a[b]] [[line\nbreak]] [single]",
+      "links": []
+    },
+    {
+      "body": "[[Café au lait]] and [[CAFÉ AU LAIT]]",
+      "links": [
+        "Café au lait"
+      ]
+    },
+    {
+      "body": "[[First]][[Second]]",
+      "links": [
+        "First",
+        "Second"
+      ]
+    },
+    {
+      "body": null,
+      "links": []
+    }
+  ],
+  "normalise": [
+    {
+      "title": "  Solar   Sails ",
+      "key": "solar sails"
+    },
+    {
+      "title": "CAFÉ",
+      "key": "café"
+    },
+    {
+      "title": "Café",
+      "key": "café",
+      "note": "decomposed: e followed by U+0301 (combining acute); NFC makes it the same as é"
+    }
+  ],
+  "ids": [
+    {
+      "src": "0192f3a0-0000-7000-8000-000000000001",
+      "dst": "0192f3a0-0000-7000-8000-000000000002",
+      "id": "e86e0087-0a60-539c-8ae5-43a038dc1cab"
+    }
+  ]
+}

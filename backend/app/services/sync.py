@@ -52,11 +52,20 @@ from app.schemas.sync import (
 )
 from app.schemas.tasks import TaskOut
 from app.schemas.tracking import AreaOut, MetricOut, TrackerOut
+from app.services import wikilinks
 from app.services.common import now
+from app.services.edges import check_edge
 from app.services.errors import Invalid
 from app.services.events import check_event
 from app.services.jobs import Arrival, enqueue_for
-from app.services.nodes import capture_metadata, check_capture_fields, derive_title
+from app.services.nodes import (
+    capture_metadata,
+    check_capture_fields,
+    check_status,
+    check_type_change,
+    default_private,
+    derive_title,
+)
 from app.services.tasks import check_schedule
 from app.services.tracking_rules import check_cadence, check_metric_config
 
@@ -111,29 +120,22 @@ async def _event(session: AsyncSession, row: EventRow, _existing: Event | None) 
 
 
 async def _node(_session: AsyncSession, row: NodeRow, existing: Node | None) -> Columns:
+    if existing is not None:
+        check_type_change(existing.type, row.type)
+    check_status(row.status, existing.status if existing else None)
     source_url = check_capture_fields(row.type, row.source_url)
     body = row.body.strip() if row.body else None
     return _columns(Node, row) | {
         "title": row.title or derive_title(body, source_url),
         "body": body or None,
         "source_url": source_url,
+        "private": default_private(row.type, row.private),
         "metadata_": capture_metadata(row.type, source_url, existing.metadata_ if existing else {}),
     }
 
 
 async def _edge(_session: AsyncSession, row: EdgeRow, existing: Edge | None) -> Columns:
-    if row.src == row.dst:
-        raise Invalid("A note can't link to itself.")
-    if existing is not None and (existing.src, existing.dst, existing.type) != (
-        row.src,
-        row.dst,
-        row.type,
-    ):
-        raise Invalid("A link's ends and type can't change; make a new link instead.")
-    # A device may put a suggestion back (Undo of Keep or Dismiss), but can't turn its own
-    # link into one. Suggestions are the laptop's and always carry a reason.
-    if row.status == "suggested" and (existing is None or existing.reason is None):
-        raise Invalid("Only the laptop suggests links.")
+    check_edge(row.id, row.src, row.dst, row.type, row.status, existing)
     # reason, score and expires_at are the laptop's (SERVER_OWNED_FIELDS), so they're
     # not in the row and stay as stored.
     return _columns(Edge, row)
@@ -308,10 +310,26 @@ async def push(session: AsyncSession, changes: Sequence[Change]) -> PushResult:
             rejected.append(_rejected(change, exc.detail))
         except DBAPIError as exc:
             rejected.append(_rejected(change, _database_reason(exc)))
-    # Then the laptop's work on what arrived (ingest, quick-log mapping, distill), in the
-    # same transaction, so a pushed row and its job commit together.
+    # Wikilinks: nodes that arrived get their mentions (after the batch's own edges, so a
+    # device's identical mentions are already there), then the laptop's work on what
+    # arrived (ingest, quick-log mapping, distill), in the same transaction.
+    for arrival in arrivals:
+        if arrival.table == "nodes":
+            await _relink_safely(session, arrival)
     await enqueue_for(session, arrivals)
     return PushResult(accepted=accepted, rejected=rejected)
+
+
+async def _relink_safely(session: AsyncSession, arrival: Arrival) -> None:
+    """Update mentions for a node that arrived; a failure here never loses the push."""
+    node = arrival.row
+    try:
+        async with session.begin_nested():
+            await wikilinks.after_node_saved(
+                session, node, created=arrival.created, changed=arrival.changed, at=node.updated_at
+            )
+    except Exception:
+        log.exception("Couldn't update the [[links]] of node %s", node.id)
 
 
 def _rejected(change: Change, reason: str) -> Rejected:

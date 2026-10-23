@@ -1,8 +1,14 @@
-"""Nodes, Phase 1: thoughts and links captured as unprocessed nodes (P1-07, D-022).
+"""Nodes: every type (P1-07, P2-06, D-072); captures are stored unprocessed (D-022).
 
 Nothing here fetches or processes anything. `metadata` is set by the server:
 `processed: false`, plus for links the kind of URL (and the arXiv id) read from the URL
-itself, which Phase 2's processing and SCREENS §3.4's share pre-fill rely on.
+itself, which Phase 2's processing and SCREENS §3.4's share pre-fill rely on, and the
+unresolved [[links]] (services/wikilinks.py).
+
+- Journal entries are private unless said otherwise; other nodes aren't.
+- A node can change type among note, idea, topic and person; other types stay as made.
+- `suggested` belongs to the radar: a device can keep a suggested paper (active) or
+  archive it, but never make something suggested.
 """
 
 import re
@@ -16,11 +22,30 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import Area, Node
 from app.schemas.nodes import NodeCreate, NodePatch
+from app.services import wikilinks
 from app.services.common import get_live, insert, now, stamps, tombstone
 from app.services.errors import Invalid
 
 TITLE_LENGTH = 120
-THOUGHT_TYPES = {"note", "idea"}
+# Types a node may switch between ("Change type" on a page, SCREENS §6.2).
+CHANGEABLE_TYPES = {"note", "idea", "topic", "person"}
+PRIVATE_BY_DEFAULT = {"journal_entry"}
+
+
+def default_private(node_type: str, private: bool | None) -> bool:
+    return node_type in PRIVATE_BY_DEFAULT if private is None else private
+
+
+def check_type_change(old: str, new: str) -> None:
+    if new != old and not {old, new} <= CHANGEABLE_TYPES:
+        raise Invalid("A note, idea, topic or person can change type; other nodes keep theirs.")
+
+
+def check_status(new: str, old: str | None) -> None:
+    if new == "suggested" and old != "suggested":
+        raise Invalid("Only the research radar suggests papers.")
+
+
 _ARXIV_ID = re.compile(r"/(?:abs|pdf)/([^/?#]+?)(?:v\d+)?(?:\.pdf)?/?$")
 
 
@@ -118,11 +143,12 @@ async def create_node(session: AsyncSession, body: NodeCreate) -> Node:
         body=text or None,
         metadata_=capture_metadata(body.type, source_url, {}),
         area_id=body.area_id,
-        private=body.private,
+        private=default_private(body.type, body.private),
         source_url=source_url,
         status="active",
     )
     await insert(session, node)
+    await wikilinks.after_node_saved(session, node, created=True, changed=(), at=node.updated_at)
     return node
 
 
@@ -131,8 +157,7 @@ async def update_node(session: AsyncSession, node_id: uuid.UUID, patch: NodePatc
     changes = patch.changes()
 
     new_type = changes.get("type", node.type)
-    if new_type != node.type and not {new_type, node.type} <= THOUGHT_TYPES:
-        raise Invalid("A thought can switch between note and idea; a link stays a link.")
+    check_type_change(node.type, new_type)
     if "source_url" in changes or new_type != node.type:
         changes["source_url"] = check_capture_fields(
             new_type, changes.get("source_url", node.source_url)
@@ -142,13 +167,22 @@ async def update_node(session: AsyncSession, node_id: uuid.UUID, patch: NodePatc
     if "body" in changes and changes["body"] is not None:
         changes["body"] = changes["body"].strip() or None
 
+    changed = {field for field, value in changes.items() if getattr(node, field) != value}
     for field, value in changes.items():
         setattr(node, field, value)
     node.metadata_ = capture_metadata(node.type, node.source_url, node.metadata_)
     node.updated_at = patch.updated_at or now()
     await session.flush()
+    await wikilinks.after_node_saved(
+        session, node, created=False, changed=changed, at=node.updated_at
+    )
     return node
 
 
 async def delete_node(session: AsyncSession, node_id: uuid.UUID) -> None:
     await tombstone(session, Node, node_id)
+    node = await session.get(Node, node_id)
+    assert node is not None
+    await wikilinks.after_node_saved(
+        session, node, created=False, changed={"deleted_at"}, at=node.updated_at
+    )
