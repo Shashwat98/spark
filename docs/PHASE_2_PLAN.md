@@ -128,11 +128,13 @@ Tracks: **L** (LLM, worker and processing), **B** (backend APIs and sync), **F**
 **Done (D-072):** mentions are derived on the laptop and the device with the same ids; `tests/test_wikilinks.py`, `tests/test_edges_graph.py`, `frontend/src/lib/wikilinks.test.ts`.
 
 ### P2-07 · Ingestion: links and text
-- [ ] Web extraction (`trafilatura`), plain text and Markdown as is
-- [ ] Process the unprocessed Phase 1 captures (`metadata.processed = false`, D-022) and every new one after sync
-- [ ] Link metadata for the capture sheet's preview (title, source, year), filled in on the laptop (SCREENS §3.3)
+- [x] Web extraction (`trafilatura`), plain text and Markdown as is
+- [x] Process the unprocessed Phase 1 captures (`metadata.processed = false`, D-022) and every new one after sync
+- [x] Link metadata for the capture sheet's preview (title, source, year), filled in on the laptop (SCREENS §3.3)
 
 **Done when:** every Phase 1 capture is processed once, idempotently, with failures parked and visible.
+
+**Done (D-073):** checked on a throwaway database with real links (arXiv, YouTube, Wikipedia, a dead page, a PDF link); your own 2 captures are read when the merged worker first starts.
 
 ### P2-08 · Chunker, summaries, embeddings
 - [ ] Structure-aware chunker per ARCHITECTURE §6: headings → paragraphs → sentences, never mid-sentence, ~600 tokens (400–800), ~12% overlap, `locator` and `seq`; short inputs stay whole. **Must have tests** (CLAUDE.md)

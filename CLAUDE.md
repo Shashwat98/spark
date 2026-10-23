@@ -36,7 +36,7 @@ Before non-trivial work, read in this order:
 - Frontend: React + TypeScript + Vite, vite-plugin-pwa, Dexie, TanStack Query, Tailwind v4 (theme from `design-system.md`), Vitest, pnpm
 - LLM: Ollama (native) via an OpenAI-compatible client
 - Graph view (Phase 2): Sigma.js + graphology, with graphology-communities-louvain (D-065)
-- Phase 2 (D-062), each added by the ticket that first needs it: openai, httpx (runtime), pgvector, trafilatura, pymupdf, pyyaml, python-multipart; react-markdown
+- Phase 2 (D-062), each added by the ticket that first needs it: openai, httpx (runtime), pgvector, trafilatura, pymupdf, pyyaml, python-multipart; react-markdown. Already added: openai, httpx, pgvector, pyyaml, trafilatura
 - Also approved (D-024, D-037, D-044, D-047, D-050): python-dateutil, APScheduler, `@fontsource-variable/fraunces`, `@fontsource-variable/commissioner`, openapi-typescript, uuidv7, rrule (npm), TanStack Router (D-047), dexie-react-hooks, fake-indexeddb (dev only) (D-050), ESLint, concurrently, just
 
 Ask before adding a dependency outside this list.
