@@ -7,7 +7,7 @@ from pathlib import Path
 from fastapi import APIRouter, Depends, FastAPI, Request
 from fastapi.responses import JSONResponse
 
-from app.api import auth, events, export, health, nodes, settings, sync, tasks, tracking
+from app.api import auth, events, export, health, llm, nodes, settings, sync, tasks, tracking
 from app.auth import require_auth
 from app.config import get_settings
 from app.db import get_engine
@@ -63,6 +63,7 @@ def create_app(pwa_dist: Path | None = None) -> FastAPI:
     api.include_router(sync.router)
     api.include_router(settings.router)
     api.include_router(export.router)
+    api.include_router(llm.router)
     app.include_router(api)
     if pwa_dist is not None:
         mount_pwa(app, pwa_dist)  # last, so the API's routes win

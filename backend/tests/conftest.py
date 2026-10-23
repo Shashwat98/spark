@@ -84,6 +84,7 @@ async def _empty_tables_after_each_test(test_database: None) -> AsyncIterator[No
                 "chunks, jobs, radar_queries, sync_conflicts"
             )
         )
+        await conn.execute(text("DELETE FROM settings WHERE key = 'worker'"))
 
 
 @pytest.fixture

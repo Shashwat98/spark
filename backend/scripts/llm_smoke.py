@@ -20,9 +20,9 @@ from app.db import get_engine, get_sessionmaker
 from app.models import Job
 from app.services import jobs as queue
 from app.services.jobs import JobSpec
+from app.services.ollama import ollama_reachable
 from app.worker import tasks  # noqa: F401 (registers the handlers)
 from app.worker.handlers import HANDLERS
-from app.worker.ollama import ollama_reachable
 from app.worker.runner import Worker
 
 
