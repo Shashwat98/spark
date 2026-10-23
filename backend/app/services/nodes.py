@@ -98,11 +98,27 @@ async def _check_area(session: AsyncSession, area_id: uuid.UUID | None) -> None:
             raise Invalid(f"Area {area_id} doesn't exist.")
 
 
+# What ingestion reads: changing any of these makes a capture unprocessed again (D-073).
+INGEST_FIELDS = frozenset({"body", "source_url", "type"})
+# What ingestion learned from a link's page; dropped when the address changes.
+LINK_FIELDS = ("site", "authors", "published_at", "year", "abstract", "fetched_title", "ingest")
+
+
 def capture_metadata(
-    node_type: str, source_url: str | None, current: dict[str, Any]
+    node_type: str,
+    source_url: str | None,
+    current: dict[str, Any],
+    *,
+    content_changed: bool = True,
+    url_changed: bool = False,
 ) -> dict[str, Any]:
+    """The server-owned metadata after a save. Only a change ingestion reads unprocesses it."""
     metadata = {k: v for k, v in current.items() if k not in ("kind", "arxiv_id")}
-    metadata["processed"] = False  # Phase 2 processes captures; nothing does yet (D-022)
+    if url_changed:
+        for key in LINK_FIELDS:
+            metadata.pop(key, None)
+    if content_changed or "processed" not in metadata:
+        metadata["processed"] = False  # ingestion (P2-07) processes it again (D-022)
     if node_type == "source" and source_url is not None:
         metadata |= linkcapture_metadata(source_url)
     return metadata
@@ -170,7 +186,13 @@ async def update_node(session: AsyncSession, node_id: uuid.UUID, patch: NodePatc
     changed = {field for field, value in changes.items() if getattr(node, field) != value}
     for field, value in changes.items():
         setattr(node, field, value)
-    node.metadata_ = capture_metadata(node.type, node.source_url, node.metadata_)
+    node.metadata_ = capture_metadata(
+        node.type,
+        node.source_url,
+        node.metadata_,
+        content_changed=bool(changed & INGEST_FIELDS),
+        url_changed="source_url" in changed,
+    )
     node.updated_at = patch.updated_at or now()
     await session.flush()
     await wikilinks.after_node_saved(

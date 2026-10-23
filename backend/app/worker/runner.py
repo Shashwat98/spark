@@ -31,6 +31,8 @@ log = logging.getLogger(__name__)
 LEASE = timedelta(minutes=2)
 POLL_SECONDS = 2.0
 RECOVER_EVERY_SECONDS = 30.0
+# Captures that never had ingestion (Phase 1's backlog) are queued at start, then hourly.
+SWEEP_EVERY_SECONDS = 3600.0
 # Transient errors: retried after these delays, then parked (1 try + 3 retries).
 TRANSIENT_DELAYS = (timedelta(seconds=30), timedelta(minutes=2), timedelta(minutes=10))
 # Validation errors: one retry with the error, then parked.
@@ -233,15 +235,25 @@ class Worker:
             log.info("Put %d job(s) from a stopped worker back in the queue", count)
         return count
 
+    async def sweep(self) -> int:
+        async with self.sessionmaker() as session, session.begin():
+            count = await queue.sweep_unprocessed(session)
+        if count:
+            log.info("Queued %d capture(s) that hadn't been read yet", count)
+        return count
+
     async def run_forever(self, stop: asyncio.Event) -> None:
         """Run jobs until `stop` is set; idle, poll every few seconds."""
-        next_recover = 0.0
+        next_recover = next_sweep = 0.0
         heartbeat = asyncio.create_task(self._announce_forever())
         try:
             while not stop.is_set():
                 if self.clock() >= next_recover:
                     await self.recover()
                     next_recover = self.clock() + RECOVER_EVERY_SECONDS
+                if "ingest_node" in self.handlers and self.clock() >= next_sweep:
+                    await self.sweep()
+                    next_sweep = self.clock() + SWEEP_EVERY_SECONDS
                 # TODO(phase-2): the nightly radar (P2-13) and fading suggestions (P2-11).
                 if not await self.run_once():
                     try:

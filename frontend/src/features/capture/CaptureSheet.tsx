@@ -1,7 +1,8 @@
 /**
  * Quick capture (SCREENS.md §3): get anything into Spark in one motion, from anywhere,
  * even offline. One sheet for the whole app (mounted in the shell). Phase 1 types:
- * thought, link, quick log and task; PDF waits for Phase 2's file storage (D-022).
+ * thought, link, quick log and task; PDF waits for Phase 2's file storage (D-022). A link's
+ * preview comes from the laptop while it's reachable (P2-07, D-073).
  * Companion suggestions, "Suggest a time" and "Also save the PDF" need the laptop's AI
  * or file storage, so they're absent until Phase 2 rather than shown as false promises.
  */
@@ -17,6 +18,7 @@ import { Panel } from "../../components/Panel";
 import { Sheet } from "../../components/Sheet";
 import { describeConnection } from "../../lib/connection";
 import { getDB } from "../../lib/db";
+import { previewLines, useLinkPreview } from "../../lib/linkPreview";
 import { showToast } from "../../lib/toast";
 import { useStructure } from "../track/data";
 import { CAPTURE_TYPES, type CaptureType, normaliseUrl } from "./rules";
@@ -33,6 +35,20 @@ import {
 } from "./store";
 
 const label = "type-meta mb-1.5 block";
+
+/** Title, source and year: the laptop's when it's reachable, else the shared title and domain. */
+function LinkPreviewCard({ url, sharedTitle }: { url: string; sharedTitle: string | null }) {
+  const connection = useConnection();
+  const preview = useLinkPreview(url, connection.laptopReachable === true && !connection.signedOut);
+  const lines = previewLines(sharedTitle, url, preview);
+  return (
+    <Panel>
+      <p className="type-title break-words">{lines.title}</p>
+      <p className="type-caption mt-0.5">{lines.caption}</p>
+      {lines.authors && <p className="type-caption mt-0.5">{lines.authors}</p>}
+    </Panel>
+  );
+}
 
 function AreaChips({ value, onChange }: { value: string | null; onChange: (id: string | null) => void }) {
   const areas = useStructure()?.areas ?? [];
@@ -114,12 +130,7 @@ function Fields({ draft, set }: { draft: CaptureDraft; set: (patch: Partial<Capt
             value={draft.main}
             onChange={(e) => set({ main: e.target.value })}
           />
-          {url && (
-            <Panel>
-              <p className="type-title break-words">{draft.title || url}</p>
-              <p className="type-caption mt-0.5">{new URL(url).hostname.replace(/^www\./, "")}</p>
-            </Panel>
-          )}
+          {url && <LinkPreviewCard url={url} sharedTitle={draft.title} />}
           <TextArea label="Note (optional)" value={draft.note} onChange={(e) => set({ note: e.target.value })} rows={3} />
           <AreaChips value={draft.areaId} onChange={(areaId) => set({ areaId })} />
         </>

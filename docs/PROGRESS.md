@@ -6,7 +6,7 @@ Where Spark stands right now. **Read this first in a new session**, then the doc
 - Ticket detail and acceptance criteria live in `docs/PHASE_<N>_PLAN.md`; decisions live in `docs/DECISIONS.md`.
 - Update this file at the end of every ticket, in the same branch as the ticket.
 
-**Last updated:** 2026-10-23. P2-05 merged (#30, D-071). P2-06 is in review: nodes and edges API, the local graph, and wikilinks derived on both sides with the same ids (D-072). The Phase 1 gate (14 days of logging) runs alongside.
+**Last updated:** 2026-10-23. P2-06 merged (#31, D-072). P2-07 is in review: ingestion (links and text, Phase 1's backlog) and the capture sheet's live link preview (D-073). The Phase 1 gate (14 days of logging) runs alongside.
 
 ---
 
@@ -15,12 +15,12 @@ Where Spark stands right now. **Read this first in a new session**, then the doc
 | | |
 | --- | --- |
 | Current phase | **2** (second brain, journal and research radar), built while the **Phase 1 gate** runs (D-060) |
-| Last ticket merged | P2-05 AI status in the app (PR #30) |
-| In review | **P2-06** Nodes and edges API, local graph, wikilinks (D-072), branch `p2-06-nodes-edges` (PR #31) |
-| Next | **P2-07** Ingestion: links and text, processing Phase 1 captures |
+| Last ticket merged | P2-06 Nodes and edges API, local graph, wikilinks (PR #31) |
+| In review | **P2-07** Ingestion and link previews (D-073), branch `p2-07-ingestion` (PR #32) |
+| Next | **P2-08** Chunker, summaries, embeddings |
 | Phase 1 gate | Day 1 of 14 (logging began 2026-10-23). A bug found while logging comes before the next Phase 2 ticket |
 | Blocked tickets | None. The Phase 2 design defaults are confirmed (D-066) |
-| Waiting on you | 1. Review and merge the P2-06 PR. 2. When convenient: the P2-05 screenshots in `artifacts/screens/p2-05/` and its flagged copy in DESIGN_REVIEW; quitting Ollama with `just serve` running to see "Synced · AI paused" on the phone (P2-25 repeats this). 2. Run `just serve` whenever you want the phone to sync, and log daily. 3. If not done yet: reinstall Spark on the phone for the new icon, and rename the tracker "Check-in-Laptop-Rename" back to "Check-in". 4. When you have time (not blocking): the backdating proposal (D-053), the audit and loader questions (D-057, D-058) and the composed details in `docs/DESIGN_REVIEW.md` (D-048, D-050 to D-058) |
+| Waiting on you | 1. Review and merge the P2-07 PR, then restart `just serve` (the dev database is already at `0004`): the worker reads your 2 unprocessed captures (an idea and a YouTube link) on start. Look at `artifacts/screens/p2-07/` for the capture sheet's preview. 2. When convenient: the P2-05 screenshots in `artifacts/screens/p2-05/` and its flagged copy in DESIGN_REVIEW; quitting Ollama with `just serve` running to see "Synced · AI paused" on the phone (P2-25 repeats this). 2. Run `just serve` whenever you want the phone to sync, and log daily. 3. If not done yet: reinstall Spark on the phone for the new icon, and rename the tracker "Check-in-Laptop-Rename" back to "Check-in". 4. When you have time (not blocking): the backdating proposal (D-053), the audit and loader questions (D-057, D-058) and the composed details in `docs/DESIGN_REVIEW.md` (D-048, D-050 to D-058) |
 
 ---
 
@@ -146,6 +146,7 @@ Plan: `docs/PHASE_1_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
   - The LLM layer (`app/llm/`: router with the private guard, client, prompts, structured output) and the first handler, `llm_check` (`app/worker/tasks/`). Prompts in `prompts/`, pinned by `prompts/released.json` (P2-04).
   - AI status (P2-05): `GET /api/llm/status`, `GET /api/jobs`, the worker heartbeat (`app/services/ai_status.py`), `lib/aiStatus.ts` feeding the pill and Settings' AI queue row.
   - Nodes of every type, the edges API, `GET /api/graph/local/{id}` (`app/services/graph.py`) and wikilinks (`app/services/wikilinks.py` ↔ `lib/wikilinks.ts`); keep/dismiss/link offline in `lib/links.ts` (P2-06).
+  - Ingestion (P2-07): `app/ingest/` (safe fetch, links), the `ingest_node` handler, the backlog sweep, the `extracts` table, `GET /api/links/preview` and the capture sheet's live preview (`lib/linkPreview.ts`).
 
 ### Follow-ups and known risks
 
@@ -179,9 +180,10 @@ Spec: PHASE_1_PLAN P1-19, ARCHITECTURE §1 (Tailscale, HTTPS), and the follow-up
 
 ## Handover notes for a new session
 
-- **Where the last session stopped (2026-10-23):** P2-06 is in review on `p2-06-nodes-edges` (D-072). To resume:
-  1. Check that the P2-06 PR is merged (`gh pr list --state all --limit 3`).
-  2. Start **P2-07** (ingestion) on `p2-07-ingestion` from an up-to-date `main`. `trafilatura` is approved (D-062). Register an `ingest_node` handler (`app/worker/tasks/`); jobs for synced captures are already queued (D-069). Fix `capture_metadata` resetting `processed` on edits that change no text (D-072 note).
+- **Where the last session stopped (2026-10-23):** P2-07 is in review on `p2-07-ingestion` (D-073). To resume:
+  1. Check that the P2-07 PR is merged (`gh pr list --state all --limit 3`).
+  2. Start **P2-08** (chunker, summaries, embeddings) on `p2-08-chunker` from an up-to-date `main`. `chunk_node` jobs are already queued by ingestion. Read text from `extracts` for links and `body` for thoughts. The chunker **must have tests** (CLAUDE.md). Embeddings use `nomic-embed-text` with its `search_document:` prefix (D-067); summaries are LLM jobs (`generate`, D-070).
+- **Testing ingestion against real links:** use a throwaway database (`spark_e2e`, as in the export notes), an API on :8001, a worker with the same `DATABASE_URL`, and a second Vite on :5175 with `SPARK_API=http://127.0.0.1:8001`. Drop the database afterwards. `fetch.use_transport` mocks the network in tests.
 - **Wikilinks (P2-06):** any change to parsing goes into both `app/services/wikilinks.py` and `frontend/src/lib/wikilinks.ts`, with a case in `frontend/src/lib/wikilinks.cases.json`. Never change `MENTIONS_NAMESPACE`.
 - **Testing AI states without touching Ollama (P2-05):** run the API and worker with `OLLAMA_BASE_URL=http://127.0.0.1:11999/v1` (a dead port) and queue an `llm_check` job; restart without it to watch the job run. Delete test jobs afterwards. Use `?state=ai-paused` for screenshots.
 - **Writing an LLM task (from P2-04):**
@@ -252,8 +254,8 @@ Plan: `docs/PHASE_2_PLAN.md` (agreed 2026-10-23; 25 tickets). Built while the Ph
 | P2-03 | Job queue and worker | L | ✅ | #28 | D-069; claim token (id, attempts), leases, advisory LLM lock, retries; `just serve` and `just dev` start the worker |
 | P2-04 | LLM layer: client, router, prompts, structured output | L | ✅ | #29 | D-070; private guard tested; thinking off locally; `llm_check` ran on the real Ollama |
 | P2-05 | AI status in the app | F | ✅ | #30 | D-071; worker heartbeat; only runnable work counts; pill "Synced · AI paused"; `?state=ai-paused`; 37 screenshots |
-| P2-06 | Nodes and edges API, edge sync, wikilinks | B | 🔄 | #31 | D-072; mentions derived on laptop and device with UUIDv5 ids; local graph with caps; `lib/links.ts` keep/dismiss offline |
-| P2-07 | Ingestion: links and text | L | ⏳ | | |
+| P2-06 | Nodes and edges API, edge sync, wikilinks | B | ✅ | #31 | D-072; mentions derived on laptop and device with UUIDv5 ids; local graph with caps; `lib/links.ts` keep/dismiss offline |
+| P2-07 | Ingestion: links and text | L | 🔄 | #32 | D-073; `extracts` table (migration 0004); safe fetching; backlog sweep; `processed` fix; live link preview in the capture sheet |
 | P2-08 | Chunker, summaries, embeddings | L | ⏳ | | |
 | P2-09 | PDFs and attachments | B | ⏳ | | |
 | P2-10 | Hybrid search and chat with notes | L | ⏳ | | |
@@ -340,3 +342,4 @@ D-001 to D-023 were settled before the build. Recorded since (details in `docs/D
 | D-070 | LLM layer as built: private guard, routes, thinking off locally, job-level retry, prompt format and pinning |
 | D-071 | AI status: worker heartbeat, only runnable work counts, "Synced · AI paused", "AI is off on the laptop" |
 | D-072 | Nodes, edges, local graph; wikilinks derived on laptop and device with the same ids |
+| D-073 | Ingestion and link previews: `extracts`, safe fetching, backlog sweep, `processed` fix |

@@ -81,7 +81,7 @@ async def _empty_tables_after_each_test(test_database: None) -> AsyncIterator[No
         await conn.execute(
             text(
                 "TRUNCATE areas, trackers, metrics, events, tasks, nodes, edges, attachments, "
-                "chunks, jobs, radar_queries, sync_conflicts"
+                "chunks, extracts, jobs, radar_queries, sync_conflicts"
             )
         )
         await conn.execute(text("DELETE FROM settings WHERE key = 'worker'"))

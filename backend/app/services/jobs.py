@@ -14,12 +14,13 @@ from dataclasses import dataclass, field
 from datetime import timedelta
 from typing import Any
 
-from sqlalchemy import func, select, text, update
+from sqlalchemy import Text, func, select, text, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models import Job
+from app.models import Job, Node
 from app.models.jobs import PRIORITY_BACKGROUND, PRIORITY_POST_SYNC
+from app.services.nodes import INGEST_FIELDS
 
 # A crashed or killed worker's job is retried this many times in all, then parked.
 MAX_CRASH_ATTEMPTS = 4
@@ -186,7 +187,7 @@ async def recover_expired(session: AsyncSession) -> int:
 # ---------------------------------------------------------------- work for synced rows
 
 CAPTURE_TYPES = frozenset({"note", "idea", "source"})
-CONTENT_FIELDS = frozenset({"title", "body", "source_url", "type"})
+CONTENT_FIELDS = INGEST_FIELDS  # an edit to these is read again (D-073)
 
 
 @dataclass(frozen=True)
@@ -228,6 +229,31 @@ def jobs_for(arrival: Arrival) -> list[JobSpec]:
                 )
             ]
     return []
+
+
+async def sweep_unprocessed(session: AsyncSession) -> int:
+    """Queue ingestion for captures that never had it: Phase 1's backlog, and anything a
+    lost job left behind. A capture whose ingest already ran (even parked) is left alone;
+    an edit queues it again through sync. Returns how many were queued.
+    """
+    never_tried = (
+        select(Node.id)
+        .where(
+            Node.deleted_at.is_(None),
+            Node.type.in_(CAPTURE_TYPES),
+            Node.metadata_["processed"].as_boolean().is_(False),
+            ~select(Job.id)
+            .where(Job.dedupe_key == func.concat("ingest_node:", func.cast(Node.id, Text)))
+            .exists(),
+        )
+        .order_by(Node.created_at)
+    )
+    queued = 0
+    for node_id in await session.scalars(never_tried):
+        key = f"ingest_node:{node_id}"
+        spec = JobSpec("ingest_node", {"node_id": str(node_id)}, dedupe_key=key)
+        queued += await enqueue(session, spec) is not None
+    return queued
 
 
 async def enqueue_for(session: AsyncSession, arrivals: Sequence[Arrival]) -> int:

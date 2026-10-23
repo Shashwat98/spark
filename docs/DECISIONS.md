@@ -505,4 +505,31 @@ Measured on this laptop (`docs/evals/baseline.md`, `backend/scripts/llm_bench.py
 - **On the device:** `lib/links.ts` keeps, dismisses and restores suggestions and links or unlinks by hand, all through the repository (offline, queued). `repo.putDerived` writes a derived row with its fixed id and times.
 - **Open for P2-07:** `capture_metadata` still resets `processed` to false on every edit, even one that changes no text. Ingestion should own that flag.
 
+**D-073 — Ingestion and link previews (P2-07)** · 2026-10-23 · accepted · details in ARCHITECTURE §6
+- **The preview, both ways (the owner's choice):**
+  - Ingestion fills a saved link's title, source, year and authors into its metadata.
+  - The open capture sheet also asks `GET /api/links/preview` while the laptop is reachable: 500 ms after typing settles, a 6 s limit, cached for an hour.
+  - Anything that fails gives an empty preview and the card keeps the shared title or address. Saving never waits for it.
+- **Extracted text lives in a new server-only `extracts` table** (migration `0004`), not on the node, so articles never sync to the phone.
+- **What's read:**
+  - thoughts are their own text;
+  - arXiv: the API, with the abstract as text, 3 s apart;
+  - YouTube: oEmbed metadata only;
+  - pages: trafilatura Markdown plus metadata;
+  - plain text and Markdown as they are;
+  - PDF links wait for P2-09 (`waiting_pdf`, still unprocessed).
+
+  The fetched title replaces a link's title only when it had none (the URL); a title you gave is kept.
+- **Safe fetching:** http(s) only. Every hop, redirects included, is resolved and refused unless the address is public, so a shared link can't reach the laptop's own services or the home network. There's a 5 MB cap (1 MB for previews) and a User-Agent with `RADAR_CONTACT_EMAIL` when it's set.
+- **Outcomes:**
+  - 404 and 410 are parked ("The page is gone (404).");
+  - 401, 403 and other 4xx are parked ("The site didn't let Spark read it");
+  - timeouts, 429 and 5xx are retried with the D-069 backoff;
+  - an edit made while the page was read wins (the job ends "skipped: changed" and the edit's own job runs).
+- **Idempotent:** reading again overwrites the extract and metadata and never touches the node's `updated_at`. Each capture gets one ingest job: the worker's sweep (at start, then hourly) queues only captures that never had one. That reads Phase 1's backlog once; parked and PDF links are left alone until edited.
+- **`processed` is fixed:** only an edit to the body, address or type unprocesses a capture, and a new address drops the old page's metadata. Archiving or renaming no longer resets it.
+- **Next stage:** text queues `chunk_node`, which waits for its handler in P2-08.
+- **Checked for real** on a throwaway database: an idea, an arXiv paper ("Attention Is All You Need", 2017), a YouTube video, a Wikipedia article (67k characters), a dead page (parked, 404) and a PDF link (waiting). All six were found by the sweep and read once; a restart queued nothing more.
+- **Dependency:** trafilatura 2.3.1 (D-062).
+
 Open design questions (memory confidence, companion note in Phase 1, recurring tasks in "Still open", and others) are tracked in `DESIGN_REVIEW.md` until answered; record the answers here as new entries.
