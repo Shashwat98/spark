@@ -236,11 +236,17 @@ class Worker:
         return count
 
     async def sweep(self) -> int:
+        """Queue work nothing else will: unread captures, and chunks with no embedding."""
         async with self.sessionmaker() as session, session.begin():
-            count = await queue.sweep_unprocessed(session)
-        if count:
-            log.info("Queued %d capture(s) that hadn't been read yet", count)
-        return count
+            unread = await queue.sweep_unprocessed(session) if "ingest_node" in self.handlers else 0
+            unembedded = (
+                await queue.sweep_unembedded(session) if "embed_node" in self.handlers else 0
+            )
+        if unread:
+            log.info("Queued %d capture(s) that hadn't been read yet", unread)
+        if unembedded:
+            log.info("Queued embedding for %d node(s) with chunks left unembedded", unembedded)
+        return unread + unembedded
 
     async def run_forever(self, stop: asyncio.Event) -> None:
         """Run jobs until `stop` is set; idle, poll every few seconds."""
@@ -251,7 +257,7 @@ class Worker:
                 if self.clock() >= next_recover:
                     await self.recover()
                     next_recover = self.clock() + RECOVER_EVERY_SECONDS
-                if "ingest_node" in self.handlers and self.clock() >= next_sweep:
+                if self.clock() >= next_sweep:
                     await self.sweep()
                     next_sweep = self.clock() + SWEEP_EVERY_SECONDS
                 # TODO(phase-2): the nightly radar (P2-13) and fading suggestions (P2-11).
