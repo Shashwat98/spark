@@ -6,7 +6,7 @@ Where Spark stands right now. **Read this first in a new session**, then the doc
 - Ticket detail and acceptance criteria live in `docs/PHASE_<N>_PLAN.md`; decisions live in `docs/DECISIONS.md`.
 - Update this file at the end of every ticket, in the same branch as the ticket.
 
-**Last updated:** 2026-10-23, P1-19 in progress: the phone setup, screenshot pass and audit are done; the offline checklist on the phone is with the owner.
+**Last updated:** 2026-10-23, P1-19 built and in review (PR #21). Every Phase 1 ticket is built; the Phase 1 gate (14 days of logging) has started.
 
 ---
 
@@ -16,10 +16,10 @@ Where Spark stands right now. **Read this first in a new session**, then the doc
 | --- | --- |
 | Current phase | **1** (core, tracker and design foundation) |
 | Last ticket merged | P1-18 Export and backup (PR #20) |
-| In progress | **P1-19 Phone setup, offline test, screenshot pass, audit** (branch `p1-19-phone`). Done: serving the app over Tailscale, `docs/SETUP_PHONE.md`, the screenshot pass, the audit and its fixes. Left: the offline checklist on the phone |
+| In review | **P1-19 Phone setup, offline test, screenshot pass, audit**, PR #21 (branch `p1-19-phone`) |
 | Next | The **Phase 1 gate**: log on 14 of 14 days, some of it offline on the phone. Then `PHASE_2_PLAN.md` |
 | Blocked tickets | None. All Phase 1 design questions are answered |
-| Waiting on you | 1. Install Spark on the phone and run the offline checklist in `docs/SETUP_PHONE.md` (sections A–E); tell Claude after each section. 2. When you have time (not blocking): the backdating proposal (D-053), the three audit questions (D-057) and the composed details in `docs/DESIGN_REVIEW.md` (D-048, D-050 to D-057) |
+| Waiting on you | 1. Merge PR #21. 2. Run `just serve` in your own terminal whenever you want the phone to sync, and log daily. 3. Rename the tracker "Check-in-Laptop-Rename" back to "Check-in" (left over from the conflict test). 4. When you have time (not blocking): the backdating proposal (D-053), the three audit questions (D-057) and the composed details in `docs/DESIGN_REVIEW.md` (D-048, D-050 to D-057) |
 
 ---
 
@@ -52,7 +52,7 @@ Not formally closed. Enough is in place for backend and frontend work; the phone
 | playwright-cli | ✅ Installed globally (0.1.22); its skill is in `.claude/skills/playwright-cli` |
 | Ollama | ⚠️ Installed (0.20.5); models not checked. Needed from Phase 2 |
 | Tailscale on laptop and phone, `tailscale serve` | ✅ `spark` and `oneplus-nord-4`; https://spark.tail0f1784.ts.net serves `just serve` (D-057) |
-| **Gate:** phone opens the laptop's tailnet URL on mobile data | ⏳ Checked with the checklist (P1-19) |
+| **Gate:** phone opens the laptop's tailnet URL on mobile data | ✅ The phone installed and synced from https://spark.tail0f1784.ts.net (P1-19) |
 
 ---
 
@@ -81,13 +81,13 @@ Plan: `docs/PHASE_1_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
 | P1-16 | Quick capture sheet | S | ✅ | #18 | D-054; an offline share reached the laptop once, unprocessed (in Chrome; the phone waits for Tailscale) |
 | P1-17 | Metric history | S | ✅ | #19 | D-055; numbers match a hand-checked SQL query |
 | P1-18 | Export and backup | B | ✅ | #20 | D-056; a scheduled export's dump restored into a fresh DB with identical rows; CSVs parse cleanly. Restore steps in `docs/BACKUP.md` |
-| P1-19 | Phone setup, offline test, screenshot pass, audit | — | 🔄 | | D-057; served over Tailscale, 268 screenshots, audit fixes in. Offline checklist on the phone pending |
+| P1-19 | Phone setup, offline test, screenshot pass, audit | — | 🔄 | #21 | D-057; installed on the phone; entries arrive exactly once; the conflict test logged and resolved; 268 screenshots; audit fixes in |
 
 **Phase 1 gate:** logged on 14 of 14 days, some of it offline on the phone, with no lost or duplicated entries.
 
 ### What exists so far
 
-- **Backend** (`backend/`), 259 tests:
+- **Backend** (`backend/`), 269 tests:
   - FastAPI app factory, settings from the root `.env`, async SQLAlchemy 2, Alembic migrations `0001_core_tables` and `0002_serialise_server_seq`.
   - Tables: `areas`, `trackers`, `metrics`, `events`, `tasks`, `nodes`, `edges`, `sync_conflicts`, `settings` (`display_name` seeded as "Shash").
   - Routes: `GET /health`; under `/api` (D-038), all needing auth except login:
@@ -171,10 +171,10 @@ Spec: PHASE_1_PLAN P1-19, ARCHITECTURE §1 (Tailscale, HTTPS), and the follow-up
 
 ## Handover notes for a new session
 
-- **Where the last session stopped (2026-10-23):** P1-19 is on branch `p1-19-phone` (pushed, no PR yet). Everything but the phone checklist is done. To resume:
-  1. Ask which checklist sections (`docs/SETUP_PHONE.md`, A–E) passed.
-  2. Verify each on the laptop with SQL (rows exactly once by `origin_device` like `phone-%`; `sync_conflicts` for B; `deleted_at` for C; `source` nodes with `processed: false` for D).
-  3. Tick the checklist box in PHASE_1_PLAN, update this board, open the PR, wait for CI.
+- **Where the last session stopped (2026-10-23):** P1-19 is in review (#21). Every Phase 1 ticket is built. To resume:
+  1. Check that #21 is merged (`gh pr view 21`).
+  2. Phase 1 is now the **gate**: the owner logs on 14 of 14 days, some offline on the phone, with nothing lost or duplicated. Check it with SQL (days with a live `metric_log`; ids appear once). Until it passes, only fix bugs and answer the open items in `docs/DESIGN_REVIEW.md`.
+  3. When it passes, write `docs/PHASE_2_PLAN.md` (Ollama models chosen by evals).
 - **The phone's app** is `just serve` on :8000 behind `tailscale serve`. If it's not running, the phone shows "Laptop offline". `just dev` also uses :8000, so stop one before starting the other.
 - **Push the PROGRESS update before the PR merges.** The handover commit after P1-17 was pushed after #19 merged and missed `main`; P1-18's branch carried it over.
 - **Testing the export:** run the API against a throwaway database (create `spark_e2e`, `alembic upgrade head` with `DATABASE_URL` pointing at it, start uvicorn with `DATABASE_URL` and `EXPORT_DIR` set to a scratchpad folder), seed through the API, then restore the dump as in `docs/BACKUP.md`. Drop the throwaway databases afterwards. Never seed the dev database just to fill an export.

@@ -185,11 +185,12 @@ _(P1-18: a scheduled export of a seeded database (147 logs, tasks, captures) was
 
 ### P1-19 · Phone setup, offline test, screenshot pass, audit
 - [x] `docs/SETUP_PHONE.md`: Tailscale on the phone, `tailscale serve` on the laptop, install the PWA, verify persistent storage
-- [ ] Offline checklist: logging offline, reconnect, conflict (edit the same tracker name on both devices), tombstone, share-target capture offline
+- [x] Offline checklist: logging offline, reconnect, conflict (edit the same tracker name on both devices), tombstone, share-target capture offline
 - [x] `playwright-cli` screenshot pass of every Phase 1 screen and state (360×800, 1280×800, light, dark)
 - [x] `web-design-guidelines` audit of Phase 1 screens; fix what doesn't conflict with the design docs
 
 **Done when:** the checklist passes end to end and the audit's must-fix items are resolved.
+_(P1-19: installed on the OnePlus Nord 4 from https://spark.tail0f1784.ts.net. Checked in the laptop's database: 19 entries from the phone, each exactly once, no duplicate ids; a YouTube share as one unprocessed `video` link; an Undo as a tombstone; and the conflict (the same tracker renamed offline on the phone and then on the laptop) kept the newer laptop name on both devices and logged the phone's in `sync_conflicts`. The owner ran the rest of the checklist on the phone and reported it good. Audit must-fix items fixed (D-057).)_
 
 ---
 
