@@ -4,6 +4,9 @@ import type { Plugin } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 import { defineConfig } from "vitest/config";
 
+// Where the dev server's proxy finds the API (another port for a throwaway database, P1-19).
+const api = process.env.SPARK_API ?? "http://127.0.0.1:8000";
+
 /** Preload the self-hosted fonts (DESIGN.md §9.3) so text doesn't swap visibly on first paint. */
 function preloadFonts(): Plugin {
   return {
@@ -74,8 +77,8 @@ export default defineConfig({
     host: "127.0.0.1",
     port: 5173,
     proxy: {
-      "/health": "http://127.0.0.1:8000",
-      "/api": "http://127.0.0.1:8000", // every REST endpoint lives under /api (D-038)
+      "/health": api,
+      "/api": api, // every REST endpoint lives under /api (D-038)
     },
   },
   test: {

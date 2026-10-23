@@ -68,6 +68,10 @@ Tick each item once confirmed or changed. Items marked **Phase 1** block a Phase
 - [x] **`design-system.md` path fix:** loader files are referenced as `sisyphus/`; they actually live at `frontend/src/assets/sisyphus/`. Fixed in all docs (D-037).
 - [x] **`tools/make_frames.py` is missing.** → The key frames are final (D-037). `frontend/src/assets/sisyphus/README.md` refers to it. Either get it from Claude Design or treat the four key frames as final. Claude Code must not invent it.
 - [x] **Not designed, needed in Phase 1:** → Compose now, design properly later (D-037). login screen (one field), Track tab overview (list of areas and trackers), laptop/phone setup and first-run onboarding. **Proposal:** Claude Code composes these from `DESIGN.md` components, then you review screenshots. Or design them in Claude Design first.
+- [ ] **From the P1-19 audit (D-057), decide:**
+  - Secondary buttons and chips have no hover state on desktop (only the ghost button's underline is specified). Proposal: a `--surface` fill on hover for pointer devices.
+  - On metric history, the "aim 7½" label can sit on the line where the data crosses the aim near the right edge. Proposal: move the label to the left end when the last values are within a few pixels of it.
+  - Long choice labels ("home-cooked") break mid-word inside equal-width chips at 360 px. DESIGN §8 allows `body-s` at 360; proposal: wrap the row instead when a label doesn't fit.
 - [ ] **Composed in P1-18, review the screenshots (D-056):** the Your data section: its caption ("Markdown, CSV and JSON with a database backup, written on the laptop every night and when you ask."), "Exporting…" and the "Exported" toast, "Last export 2 min ago, overnight, to {folder}", "Sign in to export", "Set EXPORT_DIR in the laptop’s .env first", and "The database backup didn’t run: {reason}" in the attention colour. SCREENS §14.1 says export "works offline (exports local data)"; D-031 made it the laptop export, so offline it shows "Needs the laptop".
 - [ ] **Composed in P1-17, review the screenshots (D-055):**
   - The summary sentences.

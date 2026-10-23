@@ -30,6 +30,16 @@ api:
 web:
     pnpm dev
 
+# The phone's app: build the PWA, then serve it with the API on :8000 (no reload).
+# `tailscale serve` publishes :8000 on the tailnet over HTTPS (docs/SETUP_PHONE.md).
+serve: build-web
+    uv run --directory backend uvicorn app.serve:app --host 127.0.0.1 --port 8000
+
+# Build the PWA into frontend/dist
+[working-directory: 'frontend']
+build-web:
+    pnpm build
+
 # Backend and frontend tests
 test: test-backend test-frontend
 

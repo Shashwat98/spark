@@ -42,6 +42,8 @@ flowchart LR
 | SearXNG | Docker, `--profile search` | Phase 4 only |
 | Tailscale | host + phone | `tailscale serve` exposes the app over HTTPS on the tailnet only |
 
+**As built (D-057):** `just serve` runs the API and the built PWA as one process on `127.0.0.1:8000`; `tailscale serve` publishes it as `https://spark.tail0f1784.ts.net` on the tailnet. Setup: `docs/SETUP_PHONE.md`.
+
 **Why the PWA must be served over HTTPS:** service workers (offline mode) and persistent storage require a secure origin. `tailscale serve` provides a valid certificate for the laptop's tailnet name. On the laptop itself, `localhost` counts as secure.
 
 ---

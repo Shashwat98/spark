@@ -127,7 +127,7 @@ export function Sheet({ open, onClose, title, children, footer, caption, onKeyDo
           </div>
           <IconButton icon="close" label="Close" onClick={onClose} className="-mr-2 -mt-1" />
         </header>
-        <div className="min-h-0 flex-1 overflow-y-auto px-gutter pb-5 pt-3">{children}</div>
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-gutter pb-5 pt-3">{children}</div>
         {footer && (
           <footer className="flex items-center gap-3 border-t border-line px-gutter py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
             {footer}

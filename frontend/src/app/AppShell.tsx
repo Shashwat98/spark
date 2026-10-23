@@ -63,6 +63,12 @@ export function AppShell() {
   return (
     <DockContext.Provider value={dock}>
       {texture && <PaperTexture />}
+      <a
+        href="#main"
+        className="sr-only type-body-s focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-surface-solid focus:px-5 focus:py-3 focus:shadow-e1"
+      >
+        Skip to content
+      </a>
       <div className="lg:flex">
         <aside className="sticky top-0 hidden h-dvh shrink-0 border-r border-line lg:block">
           <Rail />
@@ -70,7 +76,7 @@ export function AppShell() {
             <CaptureButton />
           </div>
         </aside>
-        <main className="min-w-0 flex-1 px-gutter pb-[calc(62px+var(--dock-extra,0px)+env(safe-area-inset-bottom)+24px)] sm:px-10 lg:px-10 lg:pb-16 xl:px-14">
+        <main id="main" tabIndex={-1} className="min-w-0 flex-1 outline-none px-gutter pb-[calc(62px+var(--dock-extra,0px)+env(safe-area-inset-bottom)+24px)] sm:px-10 lg:px-10 lg:pb-16 xl:px-14">
           <div className={`mx-auto lg:mx-0 ${wide ? "max-w-[680px] sm:max-w-[1040px]" : "max-w-[680px]"}`}>
             <Outlet />
           </div>

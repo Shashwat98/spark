@@ -48,6 +48,7 @@ The task runner is `just` (D-024; install with `winget install Casey.Just`). Rec
 just install                     # uv sync (backend) + pnpm install (frontend)
 just db                          # docker compose up -d db: Postgres + pgvector
 just dev                         # API (uvicorn --reload, :8000) + Vite dev server (:5173)
+just serve                       # build the PWA and serve it with the API on :8000 (the phone's app; docs/SETUP_PHONE.md)
 just test                        # backend pytest + frontend vitest (test-backend / test-frontend)
 just lint                        # ruff, mypy, eslint, tsc (lint-backend / lint-frontend)
 just migrate                     # alembic upgrade head
