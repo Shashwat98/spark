@@ -386,4 +386,20 @@ Sigma.js (WebGL) and graphology, chosen by the owner over plain SVG.
 - **No push notifications** for research matches; they surface on Brain and in the weekly review.
 - **An unresolved `[[link]]`, when tapped,** creates an empty note with that title and opens it in Edit (SCREENS §6).
 
+**D-067 — Default models: `qwen3.5:4b` and `nomic-embed-text` (768)** · 2026-10-23 · accepted · from P2-01
+Measured on this laptop (`docs/evals/baseline.md`, `backend/scripts/llm_bench.py`):
+- **Ollama upgraded 0.20.5 → 0.40.8** (winget, with the owner's go-ahead), because the newer same-size models in D-061 need it. The candidates became `qwen3.5:4b` and `gemma4:e4b`.
+- **Embedding: `nomic-embed-text`, `EMBED_DIM=768`.**
+  - About 4× faster than `qwen3-embedding:0.6b` (1.19 vs 0.31 chunks a second at ~500 tokens).
+  - Best on the idea → abstract sniff test (8/8 vs 7/8).
+  - The smallest of the two.
+  - Documents and queries get its `search_document:` / `search_query:` prefixes.
+- **Default instruction model: `qwen3.5:4b`, with thinking off for background tasks.**
+  - Fastest at generating (8.7 tok/s), fastest to load (11 s), smallest in memory (3.4 GB resident).
+  - Level with the others on schema-constrained JSON.
+  - `gemma4:e4b` commits 7.7 GB for no measured gain; `llama3.1:8b` is the slowest everywhere.
+  - Both stay installed for the per-task evals (P2-24).
+- **Prompt processing (~40 tokens a second) is the bottleneck,** so prompts stay short. Chat with notes and Think with me take tens of seconds before the first word, and they stream.
+- **The benchmark talks to `127.0.0.1`, not `localhost`.** On Windows, `localhost` tries IPv6 first and costs ~2 s per request. The LLM client config (P2-04) uses `http://127.0.0.1:11434` for the same reason.
+
 Open design questions (memory confidence, companion note in Phase 1, recurring tasks in "Still open", and others) are tracked in `DESIGN_REVIEW.md` until answered; record the answers here as new entries.

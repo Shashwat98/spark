@@ -67,10 +67,12 @@ Tracks: **L** (LLM, worker and processing), **B** (backend APIs and sync), **F**
 ---
 
 ### P2-01 · Model baseline and embedding choice
-- [ ] Check the exact tags and sizes of the D-061 candidates on ollama.com (`qwen3:4b`, `gemma3:4b` or a newer same-size model, `nomic-embed-text`, `qwen3-embedding:0.6b`); with the owner's go-ahead, pull them. `llama3.1:8b` is already there as the 8B reference
-- [ ] `backend/scripts/llm_bench.py` (standard library only; no new dependency yet): tokens per second (prompt and generation), time to first token, RAM in use, embedding throughput (chunks per second), on this laptop, with nothing else heavy running
-- [ ] Choose the **embedding model** (fixes `EMBED_DIM`) and a **default instruction model**; the final per-task choice comes from evals in P2-24
-- [ ] `.env`: `LLM_MODEL`, `EMBED_MODEL`, `EMBED_DIM`; results in `docs/evals/baseline.md`
+- [x] Check the exact tags and sizes of the D-061 candidates on ollama.com (`qwen3:4b`, `gemma3:4b` or a newer same-size model, `nomic-embed-text`, `qwen3-embedding:0.6b`); with the owner's go-ahead, pull them. `llama3.1:8b` is already there as the 8B reference
+- [x] `backend/scripts/llm_bench.py` (standard library only; no new dependency yet): tokens per second (prompt and generation), time to first token, RAM in use, embedding throughput (chunks per second), on this laptop, with nothing else heavy running
+- [x] Choose the **embedding model** (fixes `EMBED_DIM`) and a **default instruction model**; the final per-task choice comes from evals in P2-24
+- [x] `.env`: `LLM_MODEL`, `EMBED_MODEL`, `EMBED_DIM`; results in `docs/evals/baseline.md`
+
+**Done (D-067):** `qwen3.5:4b` and `nomic-embed-text` (768) on Ollama 0.40.8.
 
 **Done when:** the numbers are written down and the owner has agreed the default models.
 

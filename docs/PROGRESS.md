@@ -6,7 +6,7 @@ Where Spark stands right now. **Read this first in a new session**, then the doc
 - Ticket detail and acceptance criteria live in `docs/PHASE_<N>_PLAN.md`; decisions live in `docs/DECISIONS.md`.
 - Update this file at the end of every ticket, in the same branch as the ticket.
 
-**Last updated:** 2026-10-23. Phase 1 is built and merged (through #23, the 8 s loader). The Phase 1 gate (14 days of logging) started today and runs alongside Phase 2 (D-060). `docs/PHASE_2_PLAN.md` is agreed (D-060 to D-066); next is P2-01.
+**Last updated:** 2026-10-23. Phase 2 has started (plan agreed in #25, D-060 to D-066). P2-01 is in review: default models `qwen3.5:4b` and `nomic-embed-text` (768), Ollama 0.40.8 (D-067). The Phase 1 gate (14 days of logging) runs alongside.
 
 ---
 
@@ -15,12 +15,12 @@ Where Spark stands right now. **Read this first in a new session**, then the doc
 | | |
 | --- | --- |
 | Current phase | **2** (second brain, journal and research radar), built while the **Phase 1 gate** runs (D-060) |
-| Last ticket merged | P1-19 Phone setup, offline test, screenshot pass, audit (PR #21); then the loader changes (#22 D-058, #23 D-059) |
-| In review | **Phase 2 plan agreed** (D-060 to D-066), branch `docs/phase-2-decisions` (PR #25) |
-| Next | **P2-01** Model baseline and embedding choice (pulls models only with your go-ahead) |
+| Last ticket merged | Phase 2 plan and decisions (PR #25) |
+| In review | **P2-01** Model baseline and embedding choice (D-067), branch `p2-01-model-baseline` |
+| Next | **P2-02** Phase 2 schema: jobs, chunks (`vector(768)`), radar queries, attachments |
 | Phase 1 gate | Day 1 of 14 (logging began 2026-10-23). A bug found while logging comes before the next Phase 2 ticket |
 | Blocked tickets | None. The Phase 2 design defaults are confirmed (D-066) |
-| Waiting on you | 1. Review and merge the Phase 2 plan PR. 2. Run `just serve` whenever you want the phone to sync, and log daily. 3. If not done yet: reinstall Spark on the phone for the new icon, and rename the tracker "Check-in-Laptop-Rename" back to "Check-in". 4. When you have time (not blocking): the backdating proposal (D-053), the audit and loader questions (D-057, D-058) and the composed details in `docs/DESIGN_REVIEW.md` (D-048, D-050 to D-058) |
+| Waiting on you | 1. Review and merge the P2-01 PR. 2. Run `just serve` whenever you want the phone to sync, and log daily. 3. If not done yet: reinstall Spark on the phone for the new icon, and rename the tracker "Check-in-Laptop-Rename" back to "Check-in". 4. When you have time (not blocking): the backdating proposal (D-053), the audit and loader questions (D-057, D-058) and the composed details in `docs/DESIGN_REVIEW.md` (D-048, D-050 to D-058) |
 
 ---
 
@@ -51,7 +51,7 @@ Not formally closed. Enough is in place for backend and frontend work; the phone
 | uv, Python 3.12 (via uv), Node 22, pnpm 10, just | ✅ Installed |
 | `.env` | ✅ `POSTGRES_PASSWORD`, `DATABASE_URL` and `SPARK_API_TOKEN` set |
 | playwright-cli | ✅ Installed globally (0.1.22); its skill is in `.claude/skills/playwright-cli` |
-| Ollama | ⚠️ Installed (0.20.5); models not checked. Needed from Phase 2 |
+| Ollama | ✅ 0.40.8 with an instruction model and an embedding model (D-067) |
 | Tailscale on laptop and phone, `tailscale serve` | ✅ `spark` and `oneplus-nord-4`; https://spark.tail0f1784.ts.net serves `just serve` (D-057) |
 | **Gate:** phone opens the laptop's tailnet URL on mobile data | ✅ The phone installed and synced from https://spark.tail0f1784.ts.net (P1-19) |
 
@@ -172,10 +172,15 @@ Spec: PHASE_1_PLAN P1-19, ARCHITECTURE §1 (Tailscale, HTTPS), and the follow-up
 
 ## Handover notes for a new session
 
-- **Where the last session stopped (2026-10-23):** the Phase 2 plan is agreed (D-060 to D-066) on branch `docs/phase-2-decisions` (PR #25). To resume:
-  1. Check that the plan PR is merged (`gh pr list --state all --limit 3`).
-  2. Start **P2-01** on `p2-01-model-baseline` from an up-to-date `main`. Check the D-061 tags and sizes on ollama.com and **ask before each `ollama pull`**.
+- **Where the last session stopped (2026-10-23):** P2-01 is in review on `p2-01-model-baseline` (D-067). To resume:
+  1. Check that the P2-01 PR is merged (`gh pr list --state all --limit 3`).
+  2. Start **P2-02** (schema) on `p2-02-schema` from an up-to-date `main`. `EMBED_DIM` is 768. `pgvector` (D-062) is the first new dependency; add it with this ticket.
   3. The **Phase 1 gate** runs alongside (D-060): the owner logs on 14 of 14 days, some offline on the phone. Check it with SQL (days with a live `metric_log`; ids appear once). A bug found while logging comes before the next Phase 2 ticket.
+- **Ollama and the benchmark (P2-01):**
+  - Talk to Ollama on `127.0.0.1`, never `localhost`; on Windows `localhost` adds ~2 s per request (D-067).
+  - The model runner shows up as `llama-server` in Task Manager, not `ollama`.
+  - Rerun the benchmark with the command in `docs/evals/baseline.md`, with stderr sent to `artifacts/bench/bench.log` so the owner can watch it (`Get-Content artifactsenchench.log -Wait`).
+  - Benchmark prompts must differ per run, or Ollama's prompt cache fakes the prompt speed.
 - **Screenshots and tests vs. the cold-start loader:** every page load is a cold start, so Sisyphus covers the app for 8 s. Add `?loader=off` to URLs in playwright runs (or set `localStorage["spark.loaderOnOpen"] = "off"`).
 - **Copying files:** create the destination and check every copy (`cmp`) before removing anything; never delete a source folder in the same command. An icon set was lost that way once and the owner had to add it back.
 - **The phone's app** is `just serve` on :8000 behind `tailscale serve`. If it's not running, the phone shows "Laptop offline". `just dev` also uses :8000, so stop one before starting the other.
@@ -214,7 +219,7 @@ Spec: PHASE_1_PLAN P1-19, ARCHITECTURE §1 (Tailscale, HTTPS), and the follow-up
 
 ## Phase 2 — Second brain, journal and research radar
 
-Plan: `docs/PHASE_2_PLAN.md` (agreed 2026-10-23; 25 tickets). Built while the Phase 1 gate runs (D-060). The laptop is CPU only (i5-1340P, 16 GB, no NVIDIA GPU); only `llama3.1:8b` is pulled so far.
+Plan: `docs/PHASE_2_PLAN.md` (agreed 2026-10-23; 25 tickets). Built while the Phase 1 gate runs (D-060). The laptop is CPU only (i5-1340P, 16 GB, no NVIDIA GPU). Ollama 0.40.8 has `qwen3.5:4b` (default), `gemma4:e4b`, `llama3.1:8b`, `nomic-embed-text` (default embedder, 768) and `qwen3-embedding:0.6b` (D-067).
 
 **Settled before P2-01:**
 - **Models (D-061):** candidates `qwen3:4b`, `gemma3:4b`, `nomic-embed-text`, `qwen3-embedding:0.6b` (~6.7 GB), plus `llama3.1:8b` as the reference.
@@ -226,8 +231,8 @@ Plan: `docs/PHASE_2_PLAN.md` (agreed 2026-10-23; 25 tickets). Built while the Ph
 
 | # | Ticket | Track | Status | PR | Notes |
 | --- | --- | --- | --- | --- | --- |
-| — | Phase 2 plan and decisions | — | 🔄 | #25 | D-060 to D-066 |
-| P2-01 | Model baseline and embedding choice | L | ⏳ | | |
+| — | Phase 2 plan and decisions | — | ✅ | #25 | D-060 to D-066 |
+| P2-01 | Model baseline and embedding choice | L | 🔄 | | D-067; Ollama 0.40.8; `qwen3.5:4b` + `nomic-embed-text` (768); results in `docs/evals/baseline.md` |
 | P2-02 | Phase 2 schema: jobs, chunks, radar queries, attachments | B | ⏳ | | |
 | P2-03 | Job queue and worker | L | ⏳ | | |
 | P2-04 | LLM layer: client, router, prompts, structured output | L | ⏳ | | |
@@ -314,3 +319,4 @@ D-001 to D-023 were settled before the build. Recorded since (details in `docs/D
 | D-064 | The worker is its own process, started with `just serve` / `just dev` |
 | D-065 | The Brain graph renders with Sigma.js |
 | D-066 | Phase 2 design defaults confirmed |
+| D-067 | Default models `qwen3.5:4b` and `nomic-embed-text` (768); Ollama 0.40.8 |
