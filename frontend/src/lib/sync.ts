@@ -12,6 +12,7 @@ import { setConnection } from "./connection";
 import { SignedOut, apiJson, jsonBody } from "./http";
 import {
   type OutboxEntry,
+  PULL_CURSOR_KEY,
   type SparkDB,
   SYNC_TABLES,
   type SyncRow,
@@ -25,7 +26,7 @@ export const PUSH_BATCH = 500;
 export const SYNC_INTERVAL_MS = 60_000;
 /** Waits between attempts while the laptop is unreachable, then the last one repeats. */
 export const BACKOFF_MS = [5_000, 15_000, 30_000, 60_000, 120_000, 300_000] as const;
-const CURSOR_KEY = "pull_cursor";
+const CURSOR_KEY = PULL_CURSOR_KEY;
 
 // ---------------------------------------------------------------- transport
 

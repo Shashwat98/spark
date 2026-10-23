@@ -3,7 +3,9 @@ import "fake-indexeddb/auto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { getConnection, setConnection } from "./connection";
-import { SparkDB, type SyncRow } from "./db";
+import { Dexie } from "dexie";
+
+import { PULL_CURSOR_KEY, SparkDB, type SyncRow } from "./db";
 import { create, get, nextTimestamp, remove, restore, update } from "./repo";
 import {
   BACKOFF_MS,
@@ -258,9 +260,71 @@ describe("pull and the cursor", () => {
   it("skips tables this phase doesn't sync", async () => {
     await pullChanges(
       db,
-      pages({ changes: [{ table: "edges", row: row("e1", "2026-10-20T08:00:00Z") }], cursor: 3, has_more: false }),
+      pages({
+        changes: [{ table: "companion_facts", row: row("f1", "2026-10-20T08:00:00Z") }],
+        cursor: 3,
+        has_more: false,
+      }),
     );
     expect(await pullCursor(db)).toBe(3);
+  });
+
+  it("stores links and attachments from the laptop (Phase 2)", async () => {
+    await pullChanges(
+      db,
+      pages({
+        changes: [
+          { table: "edges", row: row("e1", "2026-10-20T08:00:00Z", { src: "n1", dst: "n2", status: "suggested" }) },
+          { table: "attachments", row: row("a1", "2026-10-20T08:00:00Z", { node_id: "n1", sha256: "b".repeat(64) }) },
+        ],
+        cursor: 5,
+        has_more: false,
+      }),
+    );
+    expect((await db.edges.get("e1"))?.status).toBe("suggested");
+    expect((await db.attachments.get("a1"))?.node_id).toBe("n1");
+  });
+
+  it("keeping a suggested link offline queues the edge like any other row", async () => {
+    await db.edges.put(row("e1", "2026-10-20T08:00:00Z", { src: "n1", dst: "n2", status: "suggested" }));
+    await update("edges", "e1", { status: "kept" }, db);
+    const [entry] = await db.outbox.toArray();
+    expect([entry?.table, entry?.row.status]).toEqual(["edges", "kept"]);
+  });
+});
+
+describe("upgrading the device store", () => {
+  it("version 2 adds edges and attachments, keeps the data and pulls from the start again", async () => {
+    const name = `upgrade-${++n}`;
+    const v1 = new Dexie(name);
+    v1.version(1).stores({
+      areas: "id, sort_order, updated_at",
+      trackers: "id, area_id, sort_order, updated_at",
+      metrics: "id, tracker_id, supersedes, updated_at",
+      nodes: "id, type, status, created_at, updated_at",
+      tasks: "id, due_date, starts_on, status, updated_at",
+      events: "id, ts, kind, metric_id, task_id, [metric_id+ts], updated_at",
+      outbox: "++seq, [table+row_id]",
+      rejected: "++seq",
+      meta: "key",
+    });
+    await v1.open();
+    await v1.table("areas").put(row("a1", "2026-10-20T08:00:00Z", { name: "Music" }));
+    await v1.table("meta").bulkPut([
+      { key: PULL_CURSOR_KEY, value: 42 },
+      { key: "origin_device", value: "phone-abc123" },
+    ]);
+    v1.close();
+
+    const upgraded = new SparkDB(name);
+    await upgraded.open();
+    expect(upgraded.verno).toBe(2);
+    expect(await pullCursor(upgraded)).toBe(0);
+    expect((await upgraded.areas.get("a1"))?.name).toBe("Music");
+    expect((await upgraded.meta.get("origin_device"))?.value).toBe("phone-abc123");
+    expect(await upgraded.edges.count()).toBe(0);
+    upgraded.close();
+    await upgraded.delete();
   });
 });
 
