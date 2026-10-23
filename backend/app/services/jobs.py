@@ -18,7 +18,7 @@ from sqlalchemy import Text, func, select, text, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models import Job, Node
+from app.models import Chunk, Job, Node
 from app.models.jobs import PRIORITY_BACKGROUND, PRIORITY_POST_SYNC
 from app.services.nodes import INGEST_FIELDS
 
@@ -252,6 +252,28 @@ async def sweep_unprocessed(session: AsyncSession) -> int:
     for node_id in await session.scalars(never_tried):
         key = f"ingest_node:{node_id}"
         spec = JobSpec("ingest_node", {"node_id": str(node_id)}, dedupe_key=key)
+        queued += await enqueue(session, spec) is not None
+    return queued
+
+
+async def sweep_unembedded(session: AsyncSession) -> int:
+    """Queue embedding for nodes with chunks no job is embedding (a summary written as an
+    embed job finished, or a lost job). Returns how many were queued."""
+    open_jobs = select(Job.dedupe_key).where(
+        Job.kind == "embed_node", Job.status.in_(("queued", "running"))
+    )
+    missing = (
+        select(Chunk.node_id)
+        .join(Node, Node.id == Chunk.node_id)
+        .where(Chunk.embedding.is_(None), Node.deleted_at.is_(None))
+        .where(func.concat("embed_node:", func.cast(Chunk.node_id, Text)).not_in(open_jobs))
+        .distinct()
+    )
+    queued = 0
+    for node_id in await session.scalars(missing):
+        spec = JobSpec(
+            "embed_node", {"node_id": str(node_id)}, PRIORITY_POST_SYNC, f"embed_node:{node_id}"
+        )
         queued += await enqueue(session, spec) is not None
     return queued
 

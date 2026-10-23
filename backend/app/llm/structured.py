@@ -7,6 +7,8 @@ validate raises InvalidOutput: the worker retries the job once with the error in
 `ctx.previous_error`, which the prompt passes back to the model, then parks it (D-069).
 """
 
+from dataclasses import replace
+
 from pydantic import BaseModel, ValidationError
 
 from app.llm import client
@@ -53,3 +55,24 @@ async def generate[Output: BaseModel](
         return output.model_validate_json(raw)
     except ValidationError as exc:
         raise InvalidOutput(describe(exc, raw)) from exc
+
+
+async def generate_retrying[Output: BaseModel](
+    ctx: JobContext,
+    prompt: Prompt,
+    variables: dict[str, str],
+    output: type[Output],
+    *,
+    private: bool,
+) -> Output:
+    """`generate`, retried once at once with the error, for one step among many (a chunk of
+    a long document): one awkward step shouldn't use up the whole job's retry. If it fails
+    again, InvalidOutput goes to the worker's own retry as usual."""
+    try:
+        return await generate(ctx, prompt, variables, output, private=private)
+    except InvalidOutput as exc:
+        retry = replace(ctx, previous_error=f"The output didn't validate: {exc}")
+        try:
+            return await generate(retry, prompt, variables, output, private=private)
+        finally:
+            ctx.prompt = retry.prompt

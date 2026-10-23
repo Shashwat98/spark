@@ -97,6 +97,9 @@ class Chunk(Base):
     text: Mapped[str]
     locator: Mapped[dict[str, Any] | None]  # {"page": 4} or {"heading_path": ["Methods"]}
     token_count: Mapped[int | None]
+    # A content chunk's own summary (the map step, P2-08): kept, so a long document's
+    # summarising resumes where it stopped.
+    summary: Mapped[str | None]
     # Both null until the chunk is embedded (P2-08); embedding_model makes a mix detectable.
     embedding: Mapped[list[float] | None] = mapped_column(Vector(EMBED_DIM))
     embedding_model: Mapped[str | None]

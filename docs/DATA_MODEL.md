@@ -235,6 +235,7 @@ chunks (
   text text not null,
   locator jsonb,                           -- {"page": 4} or {"heading_path": ["Methods","Setup"]}
   token_count int,
+  summary text,                            -- a content chunk's own summary (map step; P2-08)
   embedding vector(768),                   -- nomic-embed-text (D-067); null until embedded
   embedding_model text,                    -- null until embedded
   created_at timestamptz not null default now(),
@@ -247,6 +248,10 @@ create index ix_chunks_text_fts on chunks using gin (to_tsvector('english', text
 - `research_form` chunks hold the LLM's rewrite of an idea into research language; the research radar and idea↔paper linking match against these.
 - Changing the embedding model means re-embedding everything; `embedding_model` makes a mixed state detectable. A model with a different dimension also needs a migration (`EMBED_DIM` in `app/models/ingest.py`).
 - A chunk is written first and embedded later (P2-08), so `embedding` and `embedding_model` are null until then.
+- **Content chunks** come from `chunk_node`, from the node's text (D-074): a link's `extracts.text` plus your note, or a body. New text replaces the node's content and summary chunks; research-form chunks stay.
+- **`summary`** (column) holds each content chunk's own summary, written one by one by `summarise_node`, so a long document resumes where it stopped.
+- **The `summary` chunk** (seq 0) is the summary of summaries, also kept in `nodes.metadata.summary`. Only documents of more than one chunk get one.
+- `nodes.metadata.chunked` (`sha256`, `count`, `at`) records what was last chunked, so the same text isn't chunked again.
 - Migration `0003` creates the `vector` extension; its downgrade drops it.
 
 ## Companion memory
@@ -269,8 +274,9 @@ Only `confirmed` facts are injected into LLM context. (The design suggested lett
 ```sql
 jobs (
   id uuid pk default gen_random_uuid(),
-  kind text not null,          -- ingest_node, embed, chunk_summarise, research_form, link_suggest, map_quick_log,
-                               -- distill_journal, propose_trackers, plan_goal, radar_fetch, radar_match, review_narrate
+  kind text not null,          -- ingest_node, chunk_node, summarise_node, embed_node, llm_check, research_form,
+                               -- link_suggest, map_quick_log, distill_journal, propose_trackers, plan_goal,
+                               -- radar_fetch, radar_match, review_narrate
   priority int not null default 100,        -- lower = sooner: 10 interactive, 50 post-sync, 100 background
   status text not null default 'queued' check (status in ('queued','running','done','failed','parked')),
   input jsonb not null default '{}', output jsonb,

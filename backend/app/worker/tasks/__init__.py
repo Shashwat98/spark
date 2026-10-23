@@ -1,5 +1,5 @@
 """Job handlers, one module per task. Importing this package registers them all."""
 
-from app.worker.tasks import ingest_node, llm_check
+from app.worker.tasks import chunk_node, embed_node, ingest_node, llm_check, summarise_node
 
-__all__ = ["ingest_node", "llm_check"]
+__all__ = ["chunk_node", "embed_node", "ingest_node", "llm_check", "summarise_node"]

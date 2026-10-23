@@ -137,11 +137,13 @@ Tracks: **L** (LLM, worker and processing), **B** (backend APIs and sync), **F**
 **Done (D-073):** checked on a throwaway database with real links (arXiv, YouTube, Wikipedia, a dead page, a PDF link); your own 2 captures are read when the merged worker first starts.
 
 ### P2-08 · Chunker, summaries, embeddings
-- [ ] Structure-aware chunker per ARCHITECTURE §6: headings → paragraphs → sentences, never mid-sentence, ~600 tokens (400–800), ~12% overlap, `locator` and `seq`; short inputs stay whole. **Must have tests** (CLAUDE.md)
-- [ ] Map-reduce summaries (≤ 3 sentences per chunk, then a summary of summaries into a `summary` chunk and `nodes.metadata.summary`)
-- [ ] Embed `content`, `summary` and `research_form` chunks; `embedding_model` recorded
+- [x] Structure-aware chunker per ARCHITECTURE §6: headings → paragraphs → sentences, never mid-sentence, ~600 tokens (400–800), ~12% overlap, `locator` and `seq`; short inputs stay whole. **Must have tests** (CLAUDE.md)
+- [x] Map-reduce summaries (≤ 3 sentences per chunk, then a summary of summaries into a `summary` chunk and `nodes.metadata.summary`)
+- [x] Embed `content`, `summary` and `research_form` chunks; `embedding_model` recorded
 
 **Done when:** chunker tests cover boundaries, overlap and locators; a long article ends up chunked, summarised and embedded.
+
+**Done (D-074):** `tests/test_chunker.py` (20 invariant tests) and `tests/test_pipeline.py`. The Wikipedia "Ion thruster" article became 31 chunks (404–762 tokens), all summarised and embedded, with a three-sentence summary, in 22 minutes on this laptop.
 
 ### P2-09 · PDFs and attachments
 - [ ] Upload API for attachments (50 MB limit; sha256 de-duplication; files under `DATA_DIR`, never in Postgres)

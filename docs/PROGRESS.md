@@ -6,7 +6,7 @@ Where Spark stands right now. **Read this first in a new session**, then the doc
 - Ticket detail and acceptance criteria live in `docs/PHASE_<N>_PLAN.md`; decisions live in `docs/DECISIONS.md`.
 - Update this file at the end of every ticket, in the same branch as the ticket.
 
-**Last updated:** 2026-10-23. P2-06 merged (#31, D-072). P2-07 is in review: ingestion (links and text, Phase 1's backlog) and the capture sheet's live link preview (D-073). The Phase 1 gate (14 days of logging) runs alongside.
+**Last updated:** 2026-10-23. P2-07 merged (#32, D-073). P2-08 is in review: the chunker, map-reduce summaries and embeddings (D-074). The Phase 1 gate (14 days of logging) runs alongside.
 
 ---
 
@@ -15,9 +15,9 @@ Where Spark stands right now. **Read this first in a new session**, then the doc
 | | |
 | --- | --- |
 | Current phase | **2** (second brain, journal and research radar), built while the **Phase 1 gate** runs (D-060) |
-| Last ticket merged | P2-06 Nodes and edges API, local graph, wikilinks (PR #31) |
-| In review | **P2-07** Ingestion and link previews (D-073), branch `p2-07-ingestion` (PR #32) |
-| Next | **P2-08** Chunker, summaries, embeddings |
+| Last ticket merged | P2-07 Ingestion and link previews (PR #32) |
+| In review | **P2-08** Chunker, summaries, embeddings (D-074), branch `p2-08-chunker` (PR #33) |
+| Next | **P2-09** PDFs and attachments |
 | Phase 1 gate | Day 1 of 14 (logging began 2026-10-23). A bug found while logging comes before the next Phase 2 ticket |
 | Blocked tickets | None. The Phase 2 design defaults are confirmed (D-066) |
 | Waiting on you | 1. Review and merge the P2-07 PR, then restart `just serve` (the dev database is already at `0004`): the worker reads your 2 unprocessed captures (an idea and a YouTube link) on start. Look at `artifacts/screens/p2-07/` for the capture sheet's preview. 2. When convenient: the P2-05 screenshots in `artifacts/screens/p2-05/` and its flagged copy in DESIGN_REVIEW; quitting Ollama with `just serve` running to see "Synced · AI paused" on the phone (P2-25 repeats this). 2. Run `just serve` whenever you want the phone to sync, and log daily. 3. If not done yet: reinstall Spark on the phone for the new icon, and rename the tracker "Check-in-Laptop-Rename" back to "Check-in". 4. When you have time (not blocking): the backdating proposal (D-053), the audit and loader questions (D-057, D-058) and the composed details in `docs/DESIGN_REVIEW.md` (D-048, D-050 to D-058) |
@@ -147,6 +147,7 @@ Plan: `docs/PHASE_1_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
   - AI status (P2-05): `GET /api/llm/status`, `GET /api/jobs`, the worker heartbeat (`app/services/ai_status.py`), `lib/aiStatus.ts` feeding the pill and Settings' AI queue row.
   - Nodes of every type, the edges API, `GET /api/graph/local/{id}` (`app/services/graph.py`) and wikilinks (`app/services/wikilinks.py` ↔ `lib/wikilinks.ts`); keep/dismiss/link offline in `lib/links.ts` (P2-06).
   - Ingestion (P2-07): `app/ingest/` (safe fetch, links), the `ingest_node` handler, the backlog sweep, the `extracts` table, `GET /api/links/preview` and the capture sheet's live preview (`lib/linkPreview.ts`).
+  - Chunks, summaries and embeddings (P2-08): `app/ingest/chunker.py`, the `chunk_node`, `summarise_node` and `embed_node` handlers, prompts `chunk_summary` and `summary_reduce`, `app/llm/embeddings.py`.
 
 ### Follow-ups and known risks
 
@@ -165,6 +166,8 @@ Plan: `docs/PHASE_1_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
 13. **CI installs a pinned `just`.** `extractions/setup-just` failed when its GitHub release lookup came back empty, so `.github/workflows/ci.yml` downloads `just` straight from its release (`JUST_VERSION: 1.59.0` at the top). To upgrade, change that value.
 14. **A failed nightly backup only shows in Settings.** If Docker isn't running at night, the files are still written and Settings shows "The database backup didn’t run: …" in the attention colour. The status pill doesn't show it; consider feeding `GET /api/export` into the pill's `problem` with P1-19 if backups matter enough to surface everywhere.
 15. **Exports and the dev database.** The first real export (2026-10-23, from Settings) wrote empty files and a 43 KB dump, because the dev database holds tombstones only. Real data arrives once you start logging.
+16. **Reference lists in summaries (P2-08).** A page's "References" or "External links" sections are chunked, summarised and embedded like the rest, and can colour the document summary. Consider dropping such sections before chunking (D-074).
+17. **Summaries are slow:** ~41 s per chunk on this laptop, so a 400-page PDF takes ~4½ hours (D-074). P2-09 should show progress and run big PDFs last.
 
 ---
 
@@ -180,9 +183,9 @@ Spec: PHASE_1_PLAN P1-19, ARCHITECTURE §1 (Tailscale, HTTPS), and the follow-up
 
 ## Handover notes for a new session
 
-- **Where the last session stopped (2026-10-23):** P2-07 is in review on `p2-07-ingestion` (D-073). To resume:
-  1. Check that the P2-07 PR is merged (`gh pr list --state all --limit 3`).
-  2. Start **P2-08** (chunker, summaries, embeddings) on `p2-08-chunker` from an up-to-date `main`. `chunk_node` jobs are already queued by ingestion. Read text from `extracts` for links and `body` for thoughts. The chunker **must have tests** (CLAUDE.md). Embeddings use `nomic-embed-text` with its `search_document:` prefix (D-067); summaries are LLM jobs (`generate`, D-070).
+- **Where the last session stopped (2026-10-23):** P2-08 is in review on `p2-08-chunker` (D-074). To resume:
+  1. Check that the P2-08 PR is merged (`gh pr list --state all --limit 3`).
+  2. Start **P2-09** (PDFs and attachments) on `p2-09-pdfs` from an up-to-date `main`. `pymupdf` and `python-multipart` are approved (D-062). Feed pages to `chunk([(page, text), …])` for page locators. PDF links already wait as `waiting_pdf` (D-073). Big PDFs need the lowest priority and visible progress (D-066). The capture sheet's PDF type and offline file storage are UI work (screenshots).
 - **Testing ingestion against real links:** use a throwaway database (`spark_e2e`, as in the export notes), an API on :8001, a worker with the same `DATABASE_URL`, and a second Vite on :5175 with `SPARK_API=http://127.0.0.1:8001`. Drop the database afterwards. `fetch.use_transport` mocks the network in tests.
 - **Wikilinks (P2-06):** any change to parsing goes into both `app/services/wikilinks.py` and `frontend/src/lib/wikilinks.ts`, with a case in `frontend/src/lib/wikilinks.cases.json`. Never change `MENTIONS_NAMESPACE`.
 - **Testing AI states without touching Ollama (P2-05):** run the API and worker with `OLLAMA_BASE_URL=http://127.0.0.1:11999/v1` (a dead port) and queue an `llm_check` job; restart without it to watch the job run. Delete test jobs afterwards. Use `?state=ai-paused` for screenshots.
@@ -255,8 +258,8 @@ Plan: `docs/PHASE_2_PLAN.md` (agreed 2026-10-23; 25 tickets). Built while the Ph
 | P2-04 | LLM layer: client, router, prompts, structured output | L | ✅ | #29 | D-070; private guard tested; thinking off locally; `llm_check` ran on the real Ollama |
 | P2-05 | AI status in the app | F | ✅ | #30 | D-071; worker heartbeat; only runnable work counts; pill "Synced · AI paused"; `?state=ai-paused`; 37 screenshots |
 | P2-06 | Nodes and edges API, edge sync, wikilinks | B | ✅ | #31 | D-072; mentions derived on laptop and device with UUIDv5 ids; local graph with caps; `lib/links.ts` keep/dismiss offline |
-| P2-07 | Ingestion: links and text | L | 🔄 | #32 | D-073; `extracts` table (migration 0004); safe fetching; backlog sweep; `processed` fix; live link preview in the capture sheet |
-| P2-08 | Chunker, summaries, embeddings | L | ⏳ | | |
+| P2-07 | Ingestion: links and text | L | ✅ | #32 | D-073; `extracts` table (migration 0004); safe fetching; backlog sweep; `processed` fix; live link preview in the capture sheet |
+| P2-08 | Chunker, summaries, embeddings | L | 🔄 | #33 | D-074; pure chunker with invariant tests; resumable map-reduce (migration 0005); embeddings with nomic prefixes |
 | P2-09 | PDFs and attachments | B | ⏳ | | |
 | P2-10 | Hybrid search and chat with notes | L | ⏳ | | |
 | P2-11 | Suggested links | L | ⏳ | | |
@@ -343,3 +346,4 @@ D-001 to D-023 were settled before the build. Recorded since (details in `docs/D
 | D-071 | AI status: worker heartbeat, only runnable work counts, "Synced · AI paused", "AI is off on the laptop" |
 | D-072 | Nodes, edges, local graph; wikilinks derived on laptop and device with the same ids |
 | D-073 | Ingestion and link previews: `extracts`, safe fetching, backlog sweep, `processed` fix |
+| D-074 | Chunker, map-reduce summaries kept per chunk, embeddings with model prefixes |

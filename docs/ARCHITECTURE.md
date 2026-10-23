@@ -208,6 +208,19 @@ Goal: the phone works fully for capture while the laptop is off, and reconnectin
 - **Saving:** the result is saved only if the capture hasn't changed meanwhile. Text queues `chunk_node`.
 - **The backlog:** the worker sweeps captures that never had an ingest job, at start and then hourly. That's how Phase 1's captures are read.
 
+**As built (P2-08, D-074):**
+- **`chunk_node`** (no LLM, `app/ingest/chunker.py`): the chunker is pure and tested.
+  - Headings make sections with their path, blank lines make paragraphs, and long paragraphs split into sentences (abbreviations, initials and decimals kept together).
+  - Pieces pack to ~600 tokens (400–800), never mid-sentence. The only exceptions: a single sentence over 800 tokens is cut between words, and a long code block between lines.
+  - A new section starts a chunk once the current one has 400 tokens; small sections merge.
+  - Overlap is ~12% (72–120 tokens) of whole sentences from the chunk before, within one section.
+  - Anything up to 800 tokens is one chunk. Pages (P2-09) give `{"page": n}` or `{"pages": [a, b]}`.
+- **`summarise_node`** (LLM, prompts `chunk_summary` and `summary_reduce`):
+  - Map: each chunk's summary of at most 3 sentences is saved on the chunk as it's written. A bad answer gets one immediate retry with the error, before the job-level retry.
+  - Reduce: summaries, in groups of ~1,500 tokens, are summarised again until one is left.
+- **`embed_node`** (Ollama): batches of 16, input `search_document: {title}\n\n{text}` for nomic, `embedding_model` recorded. It keeps going until no chunk is missing an embedding.
+- **The worker's hourly sweep** also queues embedding for chunks no job is embedding.
+
 PDF caveat: scanned PDFs have no text layer. Detect (no extractable text) and park with "needs OCR" rather than silently storing nothing. OCR is out of scope until needed.
 
 ---

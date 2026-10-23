@@ -532,4 +532,27 @@ Measured on this laptop (`docs/evals/baseline.md`, `backend/scripts/llm_bench.py
 - **Checked for real** on a throwaway database: an idea, an arXiv paper ("Attention Is All You Need", 2017), a YouTube video, a Wikipedia article (67k characters), a dead page (parked, 404) and a PDF link (waiting). All six were found by the sweep and read once; a restart queued nothing more.
 - **Dependency:** trafilatura 2.3.1 (D-062).
 
+**D-074 — Chunker, summaries and embeddings (P2-08)** · 2026-10-23 · accepted · details in ARCHITECTURE §6
+- **Three jobs:** `chunk_node` (no LLM) → `embed_node` (Ollama, priority 50) and, for more than one chunk, `summarise_node` (LLM, priority 100) → `embed_node` again for the summary. Ingestion queues `chunk_node` (D-073).
+- **The chunker is a pure function** (`app/ingest/chunker.py`), tested on invariants:
+  - nothing over 800 tokens, and nothing under 400 except the last chunk;
+  - never mid-sentence;
+  - every sentence once and in order, apart from the overlap;
+  - overlap is whole sentences from the end of the chunk before, 40–120 tokens, never across a section;
+  - plus heading paths, pages and stable output.
+
+  Tokens are estimated at 4 characters each, as D-062 settled.
+- **Chunk summaries are kept on their chunk** (migration `0005`, `chunks.summary`), so a 400-page PDF's summarising resumes after a restart instead of starting over. A changed text starts it over on the new chunks.
+- **One bad chunk doesn't park a document:** each map step is retried once at once with the error (`generate_retrying`), then the job-level retry applies (D-069).
+- **Summaries:** at most 3 sentences, at most 700 characters, checked with the chunker's own sentence splitter. Only documents longer than one chunk get a summary; a short note is its own. The summary is the `summary` chunk and `metadata.summary`.
+- **Embeddings:** the model's document prefix (`app/llm/embeddings.py`, also used for queries in P2-10) plus the node's title for context. Chunks embedded with another model are redone. A link's chunks are its page text plus "Your note".
+- **The AI queue labels** gain "Preparing a note", "Summarising" and "Indexing your notes" for the real job kinds.
+- **Checked for real** on a throwaway database with the Wikipedia "Ion thruster" article (67k characters), through ingest → chunk → summarise → embed:
+  - 31 chunks of 404–762 tokens (mean 570);
+  - every chunk summarised and embedded, plus the summary chunk;
+  - a faithful three-sentence document summary.
+  
+  Summarising took 22 minutes, about 41 s per chunk on `qwen3.5:4b`: slower than the benchmark's single prompt. A 400-page PDF would take about 4½ hours in the background.
+- **Follow-up:** reference lists (a page's "References" or "External links") are chunked and summarised like the rest, and showed up in the document summary ("also includes a bibliography"). Consider skipping such sections before chunking.
+
 Open design questions (memory confidence, companion note in Phase 1, recurring tasks in "Still open", and others) are tracked in `DESIGN_REVIEW.md` until answered; record the answers here as new entries.
