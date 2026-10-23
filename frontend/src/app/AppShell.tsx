@@ -5,7 +5,7 @@
  */
 
 import { Outlet, useRouterState } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 
 import { PaperTexture } from "../components/PaperTexture";
 import { Rail, TabBar } from "../components/TabBar";
@@ -13,6 +13,7 @@ import { ToastRegion } from "../components/Toast";
 import { watchLaptop } from "../lib/connection";
 import { LoadingScreen } from "../features/loader/LoadingScreen";
 import { useLoadingGate } from "../features/loader/useLoadingGate";
+import { COLD_START_HOLD_MS, coldStartSplash, removeSplash } from "../lib/splash";
 import { appReady } from "../lib/startup";
 import { getSyncEngine } from "../lib/sync";
 import { requestPersistentStorage } from "../lib/storage";
@@ -22,7 +23,8 @@ import { useCaptureShortcuts, useShareTarget } from "../features/capture/openers
 import { DockContext } from "./dock";
 
 // Dev-only switches: ?texture=off renders without the papyrus layer (to measure its cost);
-// ?loader=show or ?loader=still keeps the loader up until tapped (for screenshots and recordings).
+// ?loader=show or ?loader=still keeps the loader up until tapped (for screenshots and recordings);
+// ?loader=off skips the cold-start loader (index.html honours it in any build).
 const devParams = new URLSearchParams(import.meta.env.DEV ? location.search : "");
 const texture = devParams.get("texture") !== "off";
 const forcedLoader = devParams.get("loader");
@@ -39,7 +41,15 @@ export function AppShell() {
   }, []);
   useCaptureShortcuts();
   useShareTarget();
-  const coldStart = useLoadingGate(appReady());
+  // Sisyphus on every cold start, taking over from index.html's first frame (D-058). With
+  // "Sisyphus when Spark opens" off, he shows only if starting is slow (D-035).
+  const [splash] = useState(coldStartSplash);
+  const coldStart = useLoadingGate(
+    appReady(),
+    splash ? { immediate: { shownAt: splash.shownAt, holdMs: COLD_START_HOLD_MS } } : {},
+  );
+  // The first commit has drawn the loader (or the app) in the frame's place: drop the frame.
+  useLayoutEffect(removeSplash, []);
   const [forced, setForced] = useState(forcedLoader === "show" || forcedLoader === "still");
   const [dock, setDock] = useState<HTMLDivElement | null>(null);
   // Today is two columns from tablet width (DESIGN.md §8); reading screens stay at 680 px.
@@ -51,6 +61,7 @@ export function AppShell() {
         {texture && <PaperTexture />}
         <LoadingScreen
           still={forcedLoader === "still" ? true : undefined}
+          fromSplash={Boolean(splash)}
           onDismiss={() => {
             coldStart.dismiss();
             setForced(false);
