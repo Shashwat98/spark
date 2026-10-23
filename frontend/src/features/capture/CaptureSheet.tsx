@@ -20,7 +20,7 @@ import { Sheet } from "../../components/Sheet";
 import { Switch } from "../../components/Switch";
 import { describeConnection } from "../../lib/connection";
 import { getDB } from "../../lib/db";
-import { MAX_FILE_BYTES, fileFacts } from "../../lib/files";
+import { MAX_FILE_BYTES, fileFacts, waitingFiles } from "../../lib/files";
 import { type LinkPreview, previewLines, useLinkPreview } from "../../lib/linkPreview";
 import { showToast } from "../../lib/toast";
 import { useStructure } from "../track/data";
@@ -287,7 +287,7 @@ function CaptureForm({ request }: { request: OpenCapture }) {
     const undo = await saveCapture(draft);
     await Promise.all([rememberType(draft.type), saveDraft(null)]);
     closeCapture();
-    const waiting = await getDB().outbox.count();
+    const waiting = (await getDB().outbox.count()) + (await waitingFiles(getDB())); // as the pill counts
     showToast(offline ? `Saved on this phone · ${waiting} waiting to sync` : "Saved", () => void undo());
   };
 

@@ -24,7 +24,15 @@ from sqlalchemy.ext.asyncio import AsyncConnection, AsyncSession, async_sessionm
 from app.models import Job
 from app.services import ai_status
 from app.services import jobs as queue
-from app.worker.handlers import HANDLERS, HandlerSpec, InvalidOutput, JobContext, Park, Transient
+from app.worker.handlers import (
+    HANDLERS,
+    HandlerSpec,
+    InvalidOutput,
+    JobContext,
+    Park,
+    Transient,
+    Yield,
+)
 
 log = logging.getLogger(__name__)
 
@@ -168,6 +176,9 @@ class Worker:
         except Park as exc:
             log.info("Parked %s %s: %s", job.kind, job.id, exc)
             await self._settle(job, queue.stop, "parked", str(exc))
+        except Yield as exc:
+            log.info("Paused %s %s to let other work run: %s", job.kind, job.id, exc)
+            await self._settle(job, queue.release)
         except Exception as exc:
             log.exception("Job %s %s failed", job.kind, job.id)
             await self._settle(job, queue.stop, "failed", f"{type(exc).__name__}: {exc}")

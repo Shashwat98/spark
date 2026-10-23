@@ -640,3 +640,39 @@ async def test_the_ai_status_shows_the_page_being_read(
     response = await auth_client.get("/api/llm/status")
 
     assert response.json()["current_job"]["progress"] == {"page": 120, "pages": 400}
+
+
+async def test_a_long_summary_works_in_slices_back_in_the_queue_between_them(
+    ollama: FakeOllama,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(summarise_module, "SLICE_SECONDS", 0.0)
+    node_id = await chunked_pdf(12)
+    await finish_jobs()  # leave only the summary
+    async with get_sessionmaker()() as session, session.begin():
+        await queue.enqueue(session, queue.JobSpec("summarise_node", {"node_id": str(node_id)}))
+
+    async def up() -> bool:
+        return True
+
+    worker = Worker(get_sessionmaker(), up, {"summarise_node": HANDLERS["summarise_node"]})
+    assert await worker.run_once()
+    await worker.close()
+
+    async with get_sessionmaker()() as session:
+        job = await session.scalar(select(Job).where(Job.status != "done"))
+        from app.models import Chunk
+
+        summarised = await session.scalars(
+            select(Chunk.summary).where(Chunk.node_id == node_id, Chunk.kind == "content")
+        )
+        done = [s for s in summarised if s]
+    # Back in the queue after one part, untouched otherwise: it resumes where it stopped.
+    assert job is not None and (job.status, job.attempts) == ("queued", 0)
+    assert len(done) == 1
+    assert (await node_of(node_id)).metadata_["reading"]["pages"] == 12
+
+    jobs = await run_jobs("summarise_node")
+    assert {j.status for j in jobs} == {"done"}
+    assert (await node_of(node_id)).metadata_["summary"]
+    assert "reading" not in (await node_of(node_id)).metadata_

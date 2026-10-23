@@ -8,6 +8,9 @@ says what went wrong by raising:
 - Transient: the network or a timeout. Up to 3 retries with backoff, then parked.
   httpx transport errors and timeouts count as Transient without wrapping.
 - Park: the job can't be done as it stands (e.g. a scanned PDF needs OCR). Parked now.
+- Yield: more to do, but let more urgent work go first. The job goes back to the queue
+  at once (same row, same priority; the attempt doesn't count) and resumes when it's
+  claimed again. A long summary works in slices this way (P2-09, D-075).
 
 Anything else is a bug: the job fails at once with the error, for a person to look at.
 Handlers for each kind arrive with their tickets (P2-04 onwards); until a kind has one,
@@ -34,6 +37,10 @@ class Transient(JobError):
 
 class Park(JobError):
     """Can't be done as it stands; needs a person (the message says why)."""
+
+
+class Yield(JobError):
+    """Not finished: back to the queue now, so a more urgent job can be claimed first."""
 
 
 @dataclass
