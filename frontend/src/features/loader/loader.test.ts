@@ -161,12 +161,12 @@ describe("when the loader shows (D-035)", () => {
       return { log, visible: gate.isVisible() };
     }
 
-    it("is visible at once and holds until 4 s after the first frame appeared", () => {
-      expect(coldStart(40, 300)).toEqual({ log: [[4040, false]], visible: false });
+    it("is visible at once and holds until 8 s after the first frame appeared", () => {
+      expect(coldStart(40, 300)).toEqual({ log: [[8040, false]], visible: false });
     });
 
-    it("waits for a slow start beyond 4 s", () => {
-      expect(coldStart(40, 6000).log).toEqual([[6000, false]]);
+    it("waits for a slow start beyond 8 s", () => {
+      expect(coldStart(40, 9000).log).toEqual([[9000, false]]);
     });
 
     it("a tap skips it at once", () => {

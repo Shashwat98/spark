@@ -76,7 +76,7 @@ Install commands for skills change often; if one fails, check the repo's README.
 ## The Sisyphus loading screen
 
 **When it shows**
-- **Every cold start** (D-058, superseding the cold-start part of D-035): at once, for 4 s, unless switched off in Settings. `index.html` paints frame 1 before the app loads, so Android's splash (the app icon on the manifest's `background_color`, which can't be animated) hands straight over to him.
+- **Every cold start** (D-058, superseding the cold-start part of D-035): at once, for 8 s (D-059), unless switched off in Settings. `index.html` paints frame 1 before the app loads, so Android's splash (the app icon on the manifest's `background_color`, which can't be animated) hands straight over to him.
 - **Other waits** (long sync, a slow AI answer, and cold starts with the switch off): only if they pass ~400 ms, then at least ~2.5 s so the quote can be read; tap anywhere to skip.
 - `background_color` is the loading screen's paper, so the handoff from the splash is seamless.
 
