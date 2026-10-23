@@ -179,7 +179,7 @@ Node types (D-072): every type can be created. Journal entries are `private` unl
 
 | type | metadata keys |
 | --- | --- |
-| source | `kind` (web/pdf/paper/video), `authors`, `published_at`, `arxiv_id`, `doi`, `s2_id`, `abstract`; from the radar also `radar` (`query_id`, `matched_at`); from ingestion (D-073) `site`, `year`, `fetched_title` and `ingest` (`status`: ok / no_text / metadata_only / waiting_pdf, `at`) |
+| source | `kind` (web/pdf/paper/video), `authors`, `published_at`, `arxiv_id`, `doi`, `s2_id`, `abstract`; from the radar also `radar` (`query_id`, `matched_at`); from ingestion (D-073) `site`, `year`, `fetched_title` and `ingest` (`status`: ok / no_text / metadata_only / waiting_pdf / waiting_file / needs_ocr / unreadable / too_big, `at`, and `pdf`: why a paper kept its abstract instead of its PDF). PDFs (P2-09, D-075): `save_pdf` (the only key a device sets: "Also save the PDF"), `pdf` (`pages`), and `reading` (`page`, `pages`) while a PDF is being summarised. A source with no `source_url` is a file (a PDF) |
 | idea | `domain_tags` (e.g. ["propulsion","plasma"]) |
 | goal | `outcome`, `why`, `timeframe`, `weekly_minutes`, `plan_version` |
 | milestone / target | `goal_id`, `period_start`, `period_end`, `est_minutes` |
@@ -200,19 +200,22 @@ attachments (
 )
 ```
 
-On the phone, an offline PDF capture keeps the file in IndexedDB until it uploads. Files never live in Postgres.
+On the phone, an offline PDF capture keeps the file in IndexedDB (Dexie version 3, `files`) until it uploads. Files never live in Postgres: they're in `DATA_DIR/attachments/<sha256>.pdf`, one file per content (P2-09, D-075).
 
 Rules (D-068):
 - `sha256` is 64 lower-case hex characters; `size_bytes` is 0 to 50 MB (D-066). Both are checked by the database as well as by sync.
 - `storage_path` belongs to the laptop: sync ignores it from devices, and it stays null until the file arrives (P2-09).
 - An attachment's `node_id`, `sha256` and `size_bytes` never change; a different file is a new attachment. Renaming (`filename`) is an ordinary edit.
+- The file uploads with `PUT /api/attachments/{id}/file` after the row has synced, and must match the row's `sha256` and size. Setting `storage_path` then queues the node's ingestion (P2-09).
+- A PDF the laptop downloads itself (a PDF link, or an arXiv paper with `save_pdf`) gets an attachment with `origin_device = 'laptop'` and an id of uuid5(node id / sha256), so reading the link again never makes a second row.
+- A tombstoned attachment keeps its file (no hard deletes).
 
 ## Extracts (server-only, P2-07)
 
 ```sql
 extracts (
   node_id uuid pk references nodes on delete cascade,
-  format text not null check (format in ('markdown','text')),
+  format text not null check (format in ('markdown','text','pdf')),   -- pdf: migration 0006
   text text not null,                      -- the page's readable text (an arXiv paper's abstract)
   source_url text,                         -- the address actually read, after redirects
   content_sha256 text not null,
@@ -221,7 +224,8 @@ extracts (
 )
 ```
 
-- One row per link that had text to read. The chunker (P2-08) reads it for links, and a node's `body` for thoughts. It's kept off the node so whole articles never sync to the phone (D-073).
+- One row per link that had text to read. The chunker (P2-08) reads it for links, and a node's `body` for thoughts.
+- A `pdf` extract (P2-09) holds every page's text, empty pages included, separated by form feeds, so page n is the n-th part; the chunker gets `(page, text)` and gives chunks `{"page": n}` or `{"pages": [a, b]}`. It's for PDF files and for links whose PDF was read. It's kept off the node so whole articles never sync to the phone (D-073).
 - `metadata.processed` becomes true once ingestion has read a capture. Only an edit to `body`, `source_url` or `type` makes it false again; a new address also drops the old page's `site`, `authors`, `year` and the rest.
 
 ## Chunks and embeddings (server-only)

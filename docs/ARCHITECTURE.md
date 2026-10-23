@@ -202,7 +202,7 @@ Goal: the phone works fully for capture while the laptop is off, and reconnectin
 **As built (P2-07, D-073):** the `ingest_node` job (`app/worker/tasks/ingest_node.py`) reads each capture.
 - **Thoughts:** their body is their text.
 - **Links:** `app/ingest/links.py` reads them. arXiv papers come from the arXiv API, at least 3 s apart, with the abstract as text. YouTube comes from oEmbed (title and channel, no text). Other pages go through trafilatura to Markdown, with title, site, author and date. Plain text and Markdown are taken as they are.
-- **PDF links** wait for P2-09.
+- **PDF links** wait for P2-09 (now read; see below).
 - **Safety:** every fetch, redirect hops included, refuses non-public addresses; there's a 5 MB cap and a descriptive User-Agent (`app/ingest/fetch.py`).
 - **Failures:** gone or refused pages are parked with the site's answer; network trouble and 429/5xx are retried.
 - **Saving:** the result is saved only if the capture hasn't changed meanwhile. Text queues `chunk_node`.
@@ -222,6 +222,13 @@ Goal: the phone works fully for capture while the laptop is off, and reconnectin
 - **The worker's hourly sweep** also queues embedding for chunks no job is embedding.
 
 PDF caveat: scanned PDFs have no text layer. Detect (no extractable text) and park with "needs OCR" rather than silently storing nothing. OCR is out of scope until needed.
+
+**As built (P2-09, D-075):**
+- **Files:** a PDF captured on a device is a `source` node with no address plus an `attachments` row. The device keeps the file in IndexedDB; after its row syncs, the sync engine uploads it (`PUT /api/attachments/{id}/file`, streamed and checked against the row's sha256 and size) into `DATA_DIR/attachments/<sha256>.pdf`. Arrival queues `ingest_node` with its own dedupe key, so an ingest already running can't swallow it.
+- **Links:** a PDF link, or an arXiv paper with `save_pdf`, is downloaded (50 MB at most, arXiv requests 3 s apart) and kept as a laptop-made attachment unless `save_pdf` is off. A paper whose PDF can't be had keeps its abstract.
+- **Reading:** `app/ingest/pdf.py` (pymupdf 1.x) reads text blocks in order, runs each block's lines into a paragraph and joins hyphenated words; pages are kept apart in a `pdf` extract. Fewer than 20 characters a page on average means scanned pages: `needs_ocr`, parked. Locked or broken files are `unreadable`; over 50 MB is `too_big`.
+- **Big PDFs** (over 30 pages) are summarised at priority 200. Long summaries work in slices: after 2 minutes of the map step the job yields (`Yield`: back to the queue, same row, the attempt not counted), so new captures and embeddings go first. While a PDF is summarised, `metadata.reading` holds the page, and `/api/llm/status` reports it as `current_job.progress` ("Reading page 120 of 400").
+- **The sweep** also queues links left `waiting_pdf` before P2-09, and files that arrived but weren't read.
 
 ---
 
