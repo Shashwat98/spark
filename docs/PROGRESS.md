@@ -6,7 +6,7 @@ Where Spark stands right now. **Read this first in a new session**, then the doc
 - Ticket detail and acceptance criteria live in `docs/PHASE_<N>_PLAN.md`; decisions live in `docs/DECISIONS.md`.
 - Update this file at the end of every ticket, in the same branch as the ticket.
 
-**Last updated:** 2026-10-23, Phase 1 is built (P1-19 merged in #21). In review: the cold-start loader and new app icon (D-058). The Phase 1 gate (14 days of logging) has started.
+**Last updated:** 2026-10-23. Phase 1 is built and merged (through #23, the 8 s loader). The Phase 1 gate (14 days of logging) started today and runs alongside Phase 2 (D-060). `docs/PHASE_2_PLAN.md` is agreed (D-060 to D-066); next is P2-01.
 
 ---
 
@@ -14,22 +14,23 @@ Where Spark stands right now. **Read this first in a new session**, then the doc
 
 | | |
 | --- | --- |
-| Current phase | **1** (core, tracker and design foundation) |
-| Last ticket merged | P1-19 Phone setup, offline test, screenshot pass, audit (PR #21) |
-| In review | **Sisyphus on every cold start, and the new app icon** (D-058), branch `loader-and-icons` |
-| Next | The **Phase 1 gate**: log on 14 of 14 days, some of it offline on the phone. Then Phase 2 from `docs/PHASE_2_PLAN.md` (drafted) |
-| Blocked tickets | None. All Phase 1 design questions are answered |
-| Waiting on you | 1. Review and merge the loader-and-icons PR, then reinstall Spark on the phone to pick up the new icon (remove it from the home screen, open the URL in Chrome, install again). 2. Run `just serve` in your own terminal whenever you want the phone to sync, and log daily. 3. Rename the tracker "Check-in-Laptop-Rename" back to "Check-in" (left over from the conflict test). 4. When you have time (not blocking): the backdating proposal (D-053), the audit and loader questions (D-057, D-058) and the composed details in `docs/DESIGN_REVIEW.md` (D-048, D-050 to D-058) |
+| Current phase | **2** (second brain, journal and research radar), built while the **Phase 1 gate** runs (D-060) |
+| Last ticket merged | P1-19 Phone setup, offline test, screenshot pass, audit (PR #21); then the loader changes (#22 D-058, #23 D-059) |
+| In review | **Phase 2 plan agreed** (D-060 to D-066), branch `docs/phase-2-plan` |
+| Next | **P2-01** Model baseline and embedding choice (pulls models only with your go-ahead) |
+| Phase 1 gate | Day 1 of 14 (logging began 2026-10-23). A bug found while logging comes before the next Phase 2 ticket |
+| Blocked tickets | None. The Phase 2 design defaults are confirmed (D-066) |
+| Waiting on you | 1. Review and merge the Phase 2 plan PR. 2. Run `just serve` whenever you want the phone to sync, and log daily. 3. If not done yet: reinstall Spark on the phone for the new icon, and rename the tracker "Check-in-Laptop-Rename" back to "Check-in". 4. When you have time (not blocking): the backdating proposal (D-053), the audit and loader questions (D-057, D-058) and the composed details in `docs/DESIGN_REVIEW.md` (D-048, D-050 to D-058) |
 
 ---
 
 ## How we work
 
-- **One branch per ticket** (`p1-NN-short-name`) from an up-to-date `main`, small conventional commits.
+- **One branch per ticket** (`p2-NN-short-name`; `p1-NN` in Phase 1) from an up-to-date `main`, small conventional commits.
 - **Claude finishes a ticket by:**
   1. running `just lint` and `just test`;
   2. screenshotting UI work with `playwright-cli` (360×800 and 1280×800, light and dark, the dev states);
-  3. ticking the ticket in `docs/PHASE_1_PLAN.md`, adding a `D-0NN` entry to `docs/DECISIONS.md` for anything settled along the way, and updating this file;
+  3. ticking the ticket in the current `docs/PHASE_<N>_PLAN.md`, adding a `D-0NN` entry to `docs/DECISIONS.md` for anything settled along the way, and updating this file;
   4. pushing, then waiting for **both** CI jobs (backend and frontend) to finish green;
   5. reporting what changed, what was verified, and what needs the owner's review.
 - **The owner merges the PR on GitHub** and replies "Merged. Go ahead" to start the next ticket.
@@ -171,10 +172,10 @@ Spec: PHASE_1_PLAN P1-19, ARCHITECTURE §1 (Tailscale, HTTPS), and the follow-up
 
 ## Handover notes for a new session
 
-- **Where the last session stopped (2026-10-23):** Phase 1 is built. The cold-start loader and new icon (D-058) are in review. To resume:
-  1. Check that the loader-and-icons PR is merged (`gh pr list --state all --limit 3`).
-  2. Phase 1 is now the **gate**: the owner logs on 14 of 14 days, some offline on the phone, with nothing lost or duplicated. Check it with SQL (days with a live `metric_log`; ids appear once). Until it passes, only fix bugs and answer the open items in `docs/DESIGN_REVIEW.md`.
-  3. When it passes, write `docs/PHASE_2_PLAN.md` (Ollama models chosen by evals).
+- **Where the last session stopped (2026-10-23):** the Phase 2 plan is agreed (D-060 to D-066) on branch `docs/phase-2-plan`. To resume:
+  1. Check that the plan PR is merged (`gh pr list --state all --limit 3`).
+  2. Start **P2-01** on `p2-01-model-baseline` from an up-to-date `main`. Check the D-061 tags and sizes on ollama.com and **ask before each `ollama pull`**.
+  3. The **Phase 1 gate** runs alongside (D-060): the owner logs on 14 of 14 days, some offline on the phone. Check it with SQL (days with a live `metric_log`; ids appear once). A bug found while logging comes before the next Phase 2 ticket.
 - **Screenshots and tests vs. the cold-start loader:** every page load is a cold start, so Sisyphus covers the app for 8 s. Add `?loader=off` to URLs in playwright runs (or set `localStorage["spark.loaderOnOpen"] = "off"`).
 - **Copying files:** create the destination and check every copy (`cmp`) before removing anything; never delete a source folder in the same command. An icon set was lost that way once and the owner had to add it back.
 - **The phone's app** is `just serve` on :8000 behind `tailscale serve`. If it's not running, the phone shows "Laptop offline". `just dev` also uses :8000, so stop one before starting the other.
@@ -213,7 +214,46 @@ Spec: PHASE_1_PLAN P1-19, ARCHITECTURE §1 (Tailscale, HTTPS), and the follow-up
 
 ## Phase 2 — Second brain, journal and research radar
 
-⏳ Not started. **`docs/PHASE_2_PLAN.md` is drafted** (25 tickets, P2-01 to P2-25) and waits for the Phase 1 gate and the owner's answers to its "Decisions to settle" (gate timing, models to pull, new dependencies, job queue, worker process, graph rendering, design defaults). The laptop is CPU-only (i5-1340P, 16 GB, no NVIDIA GPU); only `llama3.1:8b` is pulled.
+Plan: `docs/PHASE_2_PLAN.md` (agreed 2026-10-23; 25 tickets). Built while the Phase 1 gate runs (D-060). The laptop is CPU only (i5-1340P, 16 GB, no NVIDIA GPU); only `llama3.1:8b` is pulled so far.
+
+**Settled before P2-01:**
+- **Models (D-061):** candidates `qwen3:4b`, `gemma3:4b`, `nomic-embed-text`, `qwen3-embedding:0.6b` (~6.7 GB), plus `llama3.1:8b` as the reference.
+- **Dependencies (D-062):** each is added by its ticket.
+- **Queue (D-063):** our own Postgres queue.
+- **Worker (D-064):** its own process, started by `just serve` and `just dev`.
+- **Graph (D-065):** Sigma.js.
+- **Design defaults (D-066):** all confirmed.
+
+| # | Ticket | Track | Status | PR | Notes |
+| --- | --- | --- | --- | --- | --- |
+| — | Phase 2 plan and decisions | — | 🔄 | | D-060 to D-066 |
+| P2-01 | Model baseline and embedding choice | L | ⏳ | | |
+| P2-02 | Phase 2 schema: jobs, chunks, radar queries, attachments | B | ⏳ | | |
+| P2-03 | Job queue and worker | L | ⏳ | | |
+| P2-04 | LLM layer: client, router, prompts, structured output | L | ⏳ | | |
+| P2-05 | AI status in the app | F | ⏳ | | |
+| P2-06 | Nodes and edges API, edge sync, wikilinks | B | ⏳ | | |
+| P2-07 | Ingestion: links and text | L | ⏳ | | |
+| P2-08 | Chunker, summaries, embeddings | L | ⏳ | | |
+| P2-09 | PDFs and attachments | B | ⏳ | | |
+| P2-10 | Hybrid search and chat with notes | L | ⏳ | | |
+| P2-11 | Suggested links | L | ⏳ | | |
+| P2-12 | Research form for ideas | L | ⏳ | | |
+| P2-13 | Research radar | L | ⏳ | | |
+| P2-14 | Note / idea page and editor | S | ⏳ | | |
+| P2-15 | Brain graph | S | ⏳ | | |
+| P2-16 | Research matches feed | S | ⏳ | | |
+| P2-17 | Journal: list and editor | S | ⏳ | | |
+| P2-18 | Journal import | L | ⏳ | | |
+| P2-19 | Think with me | S | ⏳ | | |
+| P2-20 | Distill to brain | S | ⏳ | | |
+| P2-21 | Quick-log mapping and capture suggestions | S | ⏳ | | |
+| P2-22 | Tracker sketch | S | ⏳ | | |
+| P2-23 | Today's companion note | S | ⏳ | | |
+| P2-24 | Model evals per task | L | ⏳ | | |
+| P2-25 | Phone pass, screenshot pass, audit | — | ⏳ | | |
+
+**Phase 2 gate:** 50+ notes in the brain (including imported journal entries), at least one research match found useful, more suggested links kept than dismissed; and the Phase 1 gate passed first (D-060).
 
 ## Phase 3 — Goal guide
 
@@ -267,3 +307,10 @@ D-001 to D-023 were settled before the build. Recorded since (details in `docs/D
 | D-057 | Phone setup: Tailscale URL, `just serve` as one process, screenshot pass, audit fixes and open questions |
 | D-058 | Sisyphus on every cold start (first frame in `index.html`, Settings switch); new app icon "A · Literal" |
 | D-059 | The cold-start loader holds 8 s, not 4 |
+| D-060 | Phase 2 runs alongside the Phase 1 gate |
+| D-061 | Phase 2 model candidates (two 4B instruction models, two embedders) |
+| D-062 | Phase 2 dependencies |
+| D-063 | Our own Postgres job queue (`run_after`, `dedupe_key`, `lease_until`) |
+| D-064 | The worker is its own process, started with `just serve` / `just dev` |
+| D-065 | The Brain graph renders with Sigma.js |
+| D-066 | Phase 2 design defaults confirmed |

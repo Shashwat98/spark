@@ -37,7 +37,7 @@ flowchart LR
 | --- | --- | --- |
 | Postgres + pgvector | Docker (`docker compose up -d db`) | Bound to 127.0.0.1 only |
 | FastAPI app | `uvicorn` on the host | Serves the API and, in prod mode, the built PWA |
-| Worker | separate Python process | Consumes `jobs`; one LLM job at a time |
+| Worker | separate Python process | Consumes `jobs`; one LLM job at a time. `just worker`, and started beside the API by `just serve` and `just dev` (D-064) |
 | Ollama | native install on the host | Native for easier GPU access; OpenAI-compatible endpoint at `:11434/v1` |
 | SearXNG | Docker, `--profile search` | Phase 4 only |
 | Tailscale | host + phone | `tailscale serve` exposes the app over HTTPS on the tailnet only |
@@ -162,7 +162,7 @@ Goal: the phone works fully for capture while the laptop is off, and reconnectin
 
 ## 5. Job queue and worker
 
-- Postgres-backed queue (`jobs` table, `SELECT … FOR UPDATE SKIP LOCKED`), or the `procrastinate` library. No Redis.
+- Our own Postgres-backed queue (`jobs` table, `SELECT … FOR UPDATE SKIP LOCKED`; D-063), with `run_after` for backoff, a `dedupe_key` so re-sent work isn't queued twice, and a `lease_until` that returns a crashed worker's job to `queued`. No Redis, no `procrastinate`.
 - **One LLM job at a time** (modest GPU). Embedding jobs may batch.
 - **Priority:** interactive work (chat replies, tracker proposal, goal plan) = 10; post-sync mapping = 50; background extraction, radar = 100.
 - **Ollama reachability:** the worker checks `GET /api/tags` before claiming LLM jobs. If unreachable, it waits with backoff; jobs stay `queued`. `GET /llm/status` exposes this so the UI can grey out LLM features.
@@ -234,8 +234,8 @@ The highest-value link is **my idea ↔ active research**. Everyday links matter
 - React + TypeScript + Vite; `vite-plugin-pwa` (Workbox) for the service worker and manifest; TanStack Query for server data when online; Dexie for the offline store; Tailwind with design tokens exported from Claude Design.
 - **Data flow:** UI reads from Dexie (always available) and writes to Dexie + outbox. The sync engine reconciles with the server. Laptop-only features (search, graph, chat, LLM actions) read from the API directly and show an "available when your laptop is on" state when unreachable.
 - **Share target:** the manifest declares `share_target` (POST to `/share-target`), so "Share → Spark" from any Android app creates a capture. Offline, the service worker stores it in the outbox.
-- **Graph:** Sigma.js + graphology (WebGL), local graph by default, Louvain clustering from graphology-communities.
-- **Editor:** TipTap or CodeMirror 6 with `[[wikilink]]` autocomplete against cached node titles.
+- **Graph:** Sigma.js + graphology (WebGL), local graph by default, Louvain clustering from graphology-communities-louvain. Custom node and edge programs draw the SCREENS §4 shapes and dashed links; the radial layout is our own; a DOM button layer gives keyboard and screen-reader access (D-065).
+- **Editor:** a plain Markdown textarea (SCREENS §6.4) with `[[wikilink]]` autocomplete against cached node titles; rendered with `react-markdown` (D-062). No editor library.
 - **Connectivity indicator:** always visible, quiet: "Synced", "3 waiting to sync", "Laptop offline — capture still works".
 
 ---
