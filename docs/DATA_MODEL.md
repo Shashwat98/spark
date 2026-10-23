@@ -162,12 +162,20 @@ Edge rules (D-068):
 - `src` ≠ `dst`. A link's `src`, `dst` and `type` never change; a different link is a new row. Only one live row per (`src`, `dst`, `type`).
 - **Status lifecycle:** devices create `manual` links. Only the laptop writes `suggested` ones, always with a `reason`. A device keeps (`kept`) or dismisses (`dismissed`) a suggestion, and Undo puts it back to `suggested`. A `manual` link never becomes `suggested`.
 - `reason`, `score` and `expires_at` belong to the laptop: sync ignores them from devices.
+- **`mentions` edges come from `[[wikilinks]]` in a node's body** (D-072):
+  - Both the laptop and the device derive them on save, the same way.
+  - The id is a UUIDv5 of (src, dst) in a fixed namespace, and the edge is stamped with the save that caused it, so both copies are the same row.
+  - A link resolves to the oldest live node with that title (case and spacing ignored; never itself, never a radar suggestion).
+  - Removing the link tombstones the edge; adding it back restores the same row.
+  - A mention is always `manual`, can't be made or deleted by hand, and a device may only write one with its deterministic id.
 - **A dismissed pair is never suggested again:** the dismissed row stays live (it isn't tombstoned), and suggestion jobs skip any pair, in either direction, that has a live `dismissed` edge.
 - **Research matches** (P2-13) need no table of their own. A match is a `source` node with `status = 'suggested'` and `metadata.radar`, plus a `suggested` edge from the paper to the idea, carrying the reason. Keep makes the node `active` and the edge `kept`; Dismiss makes the edge `dismissed`. Suggested papers stay out of the main graph until kept.
 
 `nodes.metadata` by type (validated by Pydantic, not the DB):
 
-All nodes: `processed` (bool). Thought and link captures made in Phase 1 are stored with `processed = false`; Phase 2 processes them (D-022).
+All nodes: `processed` (bool). Thought and link captures made in Phase 1 are stored with `processed = false`; Phase 2 processes them (D-022). `unresolved_links`: the normalised titles of `[[links]]` in the body that don't match a page yet, so a page made later links up (D-072).
+
+Node types (D-072): every type can be created. Journal entries are `private` unless said otherwise. A node can change type among note, idea, topic and person; other types keep theirs. `suggested` is the radar's: a device can keep a suggested paper (`active`) or archive it, but never make anything suggested.
 
 | type | metadata keys |
 | --- | --- |
