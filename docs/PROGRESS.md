@@ -17,7 +17,7 @@ Where Spark stands right now. **Read this first in a new session**, then the doc
 | Current phase | **1** (core, tracker and design foundation) |
 | Last ticket merged | P1-19 Phone setup, offline test, screenshot pass, audit (PR #21) |
 | In review | **Sisyphus on every cold start, and the new app icon** (D-058), branch `loader-and-icons` |
-| Next | The **Phase 1 gate**: log on 14 of 14 days, some of it offline on the phone. Then `PHASE_2_PLAN.md` |
+| Next | The **Phase 1 gate**: log on 14 of 14 days, some of it offline on the phone. Then Phase 2 from `docs/PHASE_2_PLAN.md` (drafted) |
 | Blocked tickets | None. All Phase 1 design questions are answered |
 | Waiting on you | 1. Review and merge the loader-and-icons PR, then reinstall Spark on the phone to pick up the new icon (remove it from the home screen, open the URL in Chrome, install again). 2. Run `just serve` in your own terminal whenever you want the phone to sync, and log daily. 3. Rename the tracker "Check-in-Laptop-Rename" back to "Check-in" (left over from the conflict test). 4. When you have time (not blocking): the backdating proposal (D-053), the audit and loader questions (D-057, D-058) and the composed details in `docs/DESIGN_REVIEW.md` (D-048, D-050 to D-058) |
 
@@ -213,7 +213,7 @@ Spec: PHASE_1_PLAN P1-19, ARCHITECTURE §1 (Tailscale, HTTPS), and the follow-up
 
 ## Phase 2 — Second brain, journal and research radar
 
-⏳ Not started. `docs/PHASE_2_PLAN.md` gets written once the Phase 1 gate passes. Needs Ollama models chosen by evals.
+⏳ Not started. **`docs/PHASE_2_PLAN.md` is drafted** (25 tickets, P2-01 to P2-25) and waits for the Phase 1 gate and the owner's answers to its "Decisions to settle" (gate timing, models to pull, new dependencies, job queue, worker process, graph rendering, design defaults). The laptop is CPU-only (i5-1340P, 16 GB, no NVIDIA GPU); only `llama3.1:8b` is pulled.
 
 ## Phase 3 — Goal guide
 
