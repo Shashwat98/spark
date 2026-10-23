@@ -1,0 +1,251 @@
+# Phase 2 Plan — Second brain, journal and research radar
+
+Goal: capture becomes understanding. Ideas and links captured on the phone are read, chunked, embedded and linked on the laptop; ideas are matched to new research papers; the journal becomes a place to think, with the companion asking questions and distilling what's worth keeping. Everything still captures offline; the LLM only ever works in the background (ROADMAP Phase 2).
+
+Work through tickets **in dependency order**, one per Claude Code session where possible. Each ticket lists what "done" means. Tick the box when its acceptance criteria pass, tests are green and (for UI tickets) screenshots have been checked.
+
+**UI sources of truth:** `SCREENS.md` and `design-system.md` > `DESIGN.md` > mockups > guessing (never; ask). Open questions marked **Phase 2** in `docs/DESIGN_REVIEW.md` must be answered before the ticket that needs them.
+
+**Status (2026-10-23): draft.** Written at the end of Phase 1. ROADMAP says Phase 2 starts once the **Phase 1 gate** passes (14 of 14 days logged, some offline on the phone, nothing lost or duplicated; logging began 2026-10-23). Before P2-01, review this plan with the owner and settle the decisions below.
+
+---
+
+## Before starting
+
+### The laptop (measured 2026-10-23)
+- **CPU only:** Intel Core i5-1340P (12 cores, 16 threads), **16 GB RAM**, Intel Iris Xe integrated graphics. Ollama runs models on the CPU; there is no NVIDIA GPU.
+- Ollama 0.20.5 is installed with `llama3.1:8b` (4.9 GB) pulled. No embedding model yet.
+- Consequences: favour 3–8B instruction models at Q4 and a small embedding model; expect a few tokens a second. Background jobs are fine (slow is acceptable, D-002). Interactive features (chat with notes, Think with me) must stream and say they're thinking; never block. Keep RAM headroom for Postgres, the API and a browser: one model loaded at a time.
+
+### Already done in Phase 1
+ROADMAP lists the **Android share target** under Phase 2; it was built in P1-16 (D-054) and checked on the phone in P1-19. Thought and link captures have been stored unprocessed since Phase 1 (D-022), so P2-07 starts with a backlog.
+
+### Decisions to settle with the owner (record each as a `D-0NN`)
+1. **Gate:** start Phase 2 only after the 14-day gate passes (ROADMAP), or start the backend-only tickets (P2-01 to P2-04) in parallel with the gate. Building ahead of the gate is a change to ROADMAP and needs a decision entry.
+2. **Models to pull** for P2-01 (each is a download of 0.3–5 GB; ask before pulling): candidate instruction models in the 3–8B range alongside `llama3.1:8b`, and candidate embedding models (e.g. `nomic-embed-text`, 768 dimensions). The embedding model fixes `EMBED_DIM` for the `chunks` migration, so it's chosen first.
+3. **New dependencies** (CLAUDE.md: ask before adding anything not on the approved list). Likely needed:
+   - Backend: an OpenAI-compatible client (`openai`, or `httpx` promoted from dev to runtime), `pgvector` (SQLAlchemy vector type), `trafilatura` (web extraction), `pymupdf` (PDF text with page numbers; AGPL, fine for personal use), `pyyaml` (prompt front matter).
+   - Frontend: `sigma` and `graphology` are approved (D-037); also `graphology-communities-louvain` (topic clusters), a Markdown renderer (e.g. `react-markdown`), and possibly `d3-force` for the light collision nudging SCREENS §4.3 allows.
+4. **Job queue:** our own Postgres queue (`SELECT … FOR UPDATE SKIP LOCKED`, ARCHITECTURE §5) or the `procrastinate` library. Recommendation: our own, small and fully tested.
+5. **Worker process:** a separate `just worker` (ARCHITECTURE §1) started alongside `just serve`, or one process. Recommendation: separate, so a long LLM job never slows the API.
+6. **Graph rendering:** SCREENS §4 asks for a calm, deterministic radial layout of at most ~40 elements. Sigma.js (WebGL) is approved; plain SVG would also do at that size. Decide in P2-15.
+7. **Open design defaults** in `docs/DESIGN_REVIEW.md` §A that Phase 2 screens rely on: Journal always dark; Think with me hidden offline while Distill can be queued (C5); the tracker sketch's inline progress; the 50 MB PDF limit (and low queue priority with progress for big PDFs); max 12 labelled graph nodes; no push notifications for research matches. Mark them **Phase 2** and confirm each before its ticket.
+8. **From Phase 1, still open** (not blocking Phase 2 backend work): backdating (D-053), the audit questions (D-057), the loader questions (D-058), and where the in-app logo goes.
+
+---
+
+## Build order
+
+Tracks: **L** (LLM, worker and processing), **B** (backend APIs and sync), **F** (frontend foundation), **S** (screens). L and B can run in parallel with F; screens need their APIs.
+
+| # | Ticket | Track | Needs |
+| --- | --- | --- | --- |
+| P2-01 | Model baseline and embedding choice | L | — |
+| P2-02 | Phase 2 schema: jobs, chunks, radar queries, attachments | B | 01 |
+| P2-03 | Job queue and worker | L | 02 |
+| P2-04 | LLM layer: client, router, prompts, structured output | L | 03 |
+| P2-05 | AI status in the app (`/llm/status`, pill, Settings) | F | 04 |
+| P2-06 | Nodes and edges API, edge sync, wikilinks | B | 02 |
+| P2-07 | Ingestion: links and text, processing Phase 1 captures | L | 04, 06 |
+| P2-08 | Chunker, map-reduce summaries, embeddings | L | 07 |
+| P2-09 | PDFs and attachments (upload, PDF capture, page numbers) | B | 08 |
+| P2-10 | Hybrid search and "chat with my notes" | L | 08 |
+| P2-11 | Suggested links: judge, keep/dismiss, fade, stats | L | 08, 06 |
+| P2-12 | Research form for ideas | L | 08 |
+| P2-13 | Research radar (arXiv, Semantic Scholar) | L | 12, 11 |
+| P2-14 | Note / idea page and editor | S | 06, 11 |
+| P2-15 | Brain graph (local view, filters, clusters) | S | 14 |
+| P2-16 | Research matches feed | S | 13, 14 |
+| P2-17 | Journal: list, editor, always dark | S | 06 |
+| P2-18 | Journal import | L | 17, 08 |
+| P2-19 | Think with me | S | 17, 04 |
+| P2-20 | Distill to brain | S | 17, 11 |
+| P2-21 | Quick-log mapping and capture suggestions | S | 04, 10 |
+| P2-22 | Tracker sketch from a sentence | S | 04 |
+| P2-23 | Today's companion note from the LLM | S | 04 |
+| P2-24 | Model evals per task (`docs/evals/`) | L | 10, 11, 12, 19, 20, 21 |
+| P2-25 | Phone pass, screenshot pass, audit | — | all |
+
+---
+
+### P2-01 · Model baseline and embedding choice
+- [ ] With the owner's go-ahead, pull 2–3 candidate instruction models (3–8B, Q4) and 2 embedding models
+- [ ] `backend/scripts/llm_bench.py`: tokens per second (prompt and generation), time to first token, RAM in use, embedding throughput (chunks per second), on this laptop, with nothing else heavy running
+- [ ] Choose the **embedding model** (fixes `EMBED_DIM`) and a **default instruction model**; the final per-task choice comes from evals in P2-24
+- [ ] `.env`: `LLM_MODEL`, `EMBED_MODEL`, `EMBED_DIM`; results in `docs/evals/baseline.md`
+
+**Done when:** the numbers are written down and the owner has agreed the default models.
+
+### P2-02 · Phase 2 schema
+- [ ] Migration per DATA_MODEL: `jobs`, `chunks` (with `vector(EMBED_DIM)`, HNSW and full-text indexes), `radar_queries`, `attachments` (syncable, 50 MB check)
+- [ ] `edges` and `attachments` join the synced tables (D-045's list grows); the Dexie schema gains them
+- [ ] Anything new that the plan needs (e.g. a `match` record for research matches, keep/dismiss memory so a dismissed pair is never suggested again) is designed here and written into `DATA_MODEL.md` in the same commit
+
+**Done when:** migrations apply and downgrade cleanly; sync tests cover edges and attachments.
+
+### P2-03 · Job queue and worker
+- [ ] Postgres queue: enqueue, claim with `FOR UPDATE SKIP LOCKED`, priorities (10 interactive, 50 post-sync, 100 background), one LLM job at a time; embedding jobs may batch
+- [ ] Retries per ARCHITECTURE §5: schema-validation failure → one retry with the error, then `parked`; network/timeouts → up to 3 with backoff
+- [ ] Before claiming LLM jobs, check Ollama (`GET /api/tags`); unreachable → wait with backoff, jobs stay `queued`
+- [ ] `just worker` (and how it runs beside `just serve`; Windows start-up later)
+- [ ] After a sync push, enqueue processing for rows that just arrived (D-023: `distill_requested` and friends are events)
+
+**Done when:** tests prove priority order, single LLM concurrency, retry → parked, and that nothing is lost when the worker restarts mid-job.
+
+### P2-04 · LLM layer
+- [ ] `llm/client.py` (one OpenAI-compatible client, base URL and model per task from config), `llm/router.py` (task → provider, model, allow_external)
+- [ ] **Private content never routes externally**, enforced in `router.py` **with a test** (CLAUDE.md non-negotiable)
+- [ ] `llm/prompts.py` loads `prompts/<task>/v<N>.md` with front matter; released versions are never edited
+- [ ] `llm/structured.py`: JSON-schema constrained output (Ollama `format`) → Pydantic validation → one retry
+- [ ] Every job records `prompt_name`, `prompt_version`, `model`; every stored LLM output is Pydantic-validated
+- [ ] No LLM call in any request handler: interactive endpoints enqueue and then stream or poll (CLAUDE.md)
+
+**Done when:** a sample task runs end to end through the queue; the private-routing test and a structured-output retry test pass.
+
+### P2-05 · AI status in the app
+- [ ] `GET /api/llm/status` (Ollama reachable, queue depth, current job) and `GET /api/jobs?status=`
+- [ ] The pill's **AI working** state becomes real ("Finding connections…", orbiting dot; D-036); Settings gains the **AI queue** row (SCREENS §14.1)
+- [ ] AI actions are enabled or disabled by laptop *and* Ollama reachability, always with the inline reason ("Needs the laptop")
+
+**Done when:** stopping Ollama shows the right states on the phone and the laptop, and nothing else changes.
+
+### P2-06 · Nodes and edges API, edge sync, wikilinks
+- [ ] All node types (ARCHITECTURE §3), `GET/POST/PATCH/DELETE /edges`, `POST /edges/{id}/keep` and `/dismiss`, `GET /graph/local/{node_id}?hops=`
+- [ ] Edges sync like any other row; keep/dismiss work offline
+- [ ] `[[Title]]` in a body creates `mentions` edges (resolved) and remembers unresolved ones; backlinks come from edges
+
+**Done when:** tests cover the local-graph query (1–2 hops, caps), wikilink resolution and offline keep/dismiss.
+
+### P2-07 · Ingestion: links and text
+- [ ] Web extraction (`trafilatura`), plain text and Markdown as is
+- [ ] Process the unprocessed Phase 1 captures (`metadata.processed = false`, D-022) and every new one after sync
+- [ ] Link metadata for the capture sheet's preview (title, source, year), filled in on the laptop (SCREENS §3.3)
+
+**Done when:** every Phase 1 capture is processed once, idempotently, with failures parked and visible.
+
+### P2-08 · Chunker, summaries, embeddings
+- [ ] Structure-aware chunker per ARCHITECTURE §6: headings → paragraphs → sentences, never mid-sentence, ~600 tokens (400–800), ~12% overlap, `locator` and `seq`; short inputs stay whole. **Must have tests** (CLAUDE.md)
+- [ ] Map-reduce summaries (≤ 3 sentences per chunk, then a summary of summaries into a `summary` chunk and `nodes.metadata.summary`)
+- [ ] Embed `content`, `summary` and `research_form` chunks; `embedding_model` recorded
+
+**Done when:** chunker tests cover boundaries, overlap and locators; a long article ends up chunked, summarised and embedded.
+
+### P2-09 · PDFs and attachments
+- [ ] Upload API for attachments (50 MB limit; sha256 de-duplication; files under `DATA_DIR`, never in Postgres)
+- [ ] The capture sheet's PDF type turns on (it says "Coming in a later phase" today, D-054); offline, the file waits in IndexedDB until it uploads
+- [ ] `pymupdf` extraction with page numbers as locators; scanned PDFs (no text layer) are parked with "needs OCR"
+- [ ] "Also save the PDF" for arXiv links (SCREENS §3.3–3.4); big PDFs run at the lowest priority with progress ("Reading page 120 of 400")
+
+**Done when:** a PDF shared offline on the phone arrives, uploads, and is chunked with page numbers.
+
+### P2-10 · Hybrid search and chat with notes
+- [ ] `GET /search?q=&mode=hybrid` (full-text + vector over chunks, merged ranking)
+- [ ] `POST /chat/notes`: an interactive job (priority 10) that answers from retrieved chunks and **cites the chunks used**; streamed or polled
+- [ ] Laptop-only, with an "available when your laptop is on" state
+
+**Done when:** an answer cites the right chunks for a hand-made set of questions.
+
+### P2-11 · Suggested links
+- [ ] For each new node: nearest neighbours over chunks, an LLM judge (batched) for related / edge type / one-line reason; idea↔source pairs weighted higher (ARCHITECTURE §8)
+- [ ] Suggested edges with `expires_at = now + 30 days`; untouched ones fade; a dismissed pair is never suggested again
+- [ ] Keep/dismiss rates per suggestion type, prompt version and model on a small internal stats page
+
+**Done when:** suggestions appear for real captures, and keep/dismiss is counted per prompt version and model.
+
+### P2-12 · Research form for ideas
+- [ ] Job `research_form` for every idea: core question, 5–15 technical terms, likely arXiv categories, 2–3 search queries; stored as a `research_form` chunk (embedded) and `radar_queries` rows
+- [ ] Edited by the owner → it becomes theirs (SCREENS §4.8, §6.5)
+
+**Done when:** each existing idea has a research form, and its queries are ready for the radar.
+
+### P2-13 · Research radar
+- [ ] Nightly (and `POST /radar/run`): arXiv API and Semantic Scholar for papers since `last_run_at`; de-duplicate by arXiv id / DOI; papers become `source` nodes with `status = 'suggested'`
+- [ ] Embed abstracts, match against research forms, LLM judge with a one-line reason; `GET /radar/matches`
+- [ ] Respect rate limits (arXiv ~1 request / 3 s), descriptive User-Agent with `RADAR_CONTACT_EMAIL`; optional `SEMANTIC_SCHOLAR_API_KEY`
+
+**Done when:** one nightly run produces matches with reasons for the owner's ideas, within the rate limits.
+
+### P2-14 · Note / idea page and editor
+- [ ] Per SCREENS §6: rendered Markdown, research form (collapsed on mobile), Suggested, Linked with backlinks, ⋯ menu (rename, change type, move area, delete with Undo)
+- [ ] Edit mode is a plain Markdown text area in the same type (SCREENS §6.4); `[[` autocomplete (max 6) from cached titles; unresolved links create a note on tap
+- [ ] Saves debounced 1 s, locally first
+
+**Done when:** a note can be read, edited, linked and unlinked offline on the phone; screenshots match SCREENS §6.
+
+### P2-15 · Brain graph
+- [ ] Per SCREENS §4: opens "Around this" on the newest idea, radial and deterministic, ≤ 12 labelled 1-hop nodes and a "+n more" cluster, ≤ 16 faint 2-hop nodes, suggested nodes at 12 o'clock
+- [ ] Filters (type, area, time), search, "Everything" view with topic clusters, keyboard and screen-reader access (§4.6)
+- [ ] Mobile bottom sheet with three snap points; desktop right panel (§4.8)
+
+**Done when:** keep and dismiss work from the graph, offline; the screenshots match the mockups.
+
+### P2-16 · Research matches feed
+- [ ] Per SCREENS §5: "Research · n new" chip, New / Kept / per-idea filters, match cards (dashed accent), Keep / Dismiss / Open, the end line and the empty states
+
+**Done when:** keeping a paper adds it to the brain linked to its idea, offline-safe.
+
+### P2-17 · Journal: list and editor
+- [ ] Per SCREENS §9.1–9.2: entries grouped by week, distraction-free editor (Fraunces 20), Markdown shortcuts, saved debounced 1 s and on leave, "{n} words · saved"
+- [ ] Settings: **Always dark in Journal** (default on, per device; D-030)
+- [ ] Journal entries are `private` by default
+
+**Done when:** entries can be written offline on the phone and read on the laptop; dark in the journal regardless of theme.
+
+### P2-18 · Journal import
+- [ ] `POST /ingest/journal-import`: text and Markdown files; dates from the file name (`YYYY-MM-DD*`), a leading heading, or the file's modified time
+- [ ] Imported entries are private, chunked and embedded; nothing goes into the graph until distilled
+
+**Done when:** the owner's existing journal imports with correct dates and nothing duplicated on re-import.
+
+### P2-19 · Think with me
+- [ ] Per SCREENS §9.3: one question at a time (`type-companion`), answers indented, about 5 questions then the offer to stop, "Answer, or skip this one…"
+- [ ] Saved into the entry as a "Thinking" section; hidden while the laptop is offline (design default, confirm)
+- [ ] Private content stays local (router guard)
+
+**Done when:** a session runs on the phone at this laptop's real speed without blocking typing.
+
+### P2-20 · Distill to brain
+- [ ] Per SCREENS §9.4: 0–5 proposal cards (Keep / Edit / Drop, Keep all n), kept cards become notes or ideas linked to the entry; "Nothing new to keep from this one. That's fine."
+- [ ] Offline: "Distill when the laptop's back" queues a `distill_requested` event (D-023, C5); proposals arrive later as suggestion cards on the entry
+
+**Done when:** an offline distill request on the phone produces proposals after reconnecting, and whole transcripts never enter the graph.
+
+### P2-21 · Quick-log mapping and capture suggestions
+- [ ] Quick logs are mapped to proposed `metric_log` events (`payload.status = 'proposed'`, `payload.source_quick_log`), shown as a suggestion card on Today; one tap confirms; never applied automatically (DATA_MODEL)
+- [ ] The capture sheet's "Link it to these?" panel (SCREENS §3.5): after an 800 ms pause and 12 characters, up to 3 related items; the sheet never waits
+- [ ] Proposed logs stay out of history, export and stats until confirmed (D-055, D-056)
+
+**Done when:** "Played guitar for half an hour" proposes "Guitar · 30 min?" on Today and confirming logs it once.
+
+### P2-22 · Tracker sketch
+- [ ] `POST /trackers/propose`: a structure from a sentence, schema-validated
+- [ ] SCREENS §7.1–7.2: "Describe it" field, **Sketch it** (disabled offline with "Needs the laptop"), the inline "Sketching your trackers…" line, the dashed sketch, editing, **Keep these {n} trackers**
+- [ ] Replaces the Phase 1 first-run copy (D-052)
+
+**Done when:** a sentence becomes an editable sketch that keeps as real trackers, with Undo.
+
+### P2-23 · Today's companion note
+- [ ] The LLM writes the note once a day and after sync from computed facts only (numbers come from SQL, never the LLM); canned lines remain the offline fallback (D-034)
+- [ ] Never references a missed day, a broken streak or a target not met (SCREENS §2.2)
+
+**Done when:** a week of notes reads as kind, specific and never guilty, and offline still shows a canned line.
+
+### P2-24 · Model evals per task
+- [ ] `backend/tests/evals/`: ~30 real inputs per task (link judge, research form, distill, quick-log mapping, tracker sketch, chat with notes, companion note) with expected properties
+- [ ] Run the candidate models; keep the best keep-rate at a tolerable latency on this laptop; results in `docs/evals/`
+- [ ] Set the per-task routes in config
+
+**Done when:** every LLM task has a recorded eval and a chosen model.
+
+### P2-25 · Phone pass, screenshot pass, audit
+- [ ] Offline checklist for the new captures (PDF share, distill queued offline, keep/dismiss offline), as in `docs/SETUP_PHONE.md`
+- [ ] `playwright-cli` screenshots of every Phase 2 screen and state (360×800, 1280×800, light, dark, plus the AI states); `?loader=off` for page loads
+- [ ] `web-design-guidelines` audit of the Phase 2 screens; fix what doesn't conflict with the design docs
+
+**Done when:** the checklist passes end to end and the audit's must-fix items are resolved.
+
+---
+
+## Phase 2 gate
+
+50+ notes in the brain (including imported journal entries), at least one research match the owner actually found useful, and more suggested links kept than dismissed (ROADMAP). Then write `PHASE_3_PLAN.md`.
