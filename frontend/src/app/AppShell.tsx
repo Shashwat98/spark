@@ -10,6 +10,7 @@ import { useEffect, useLayoutEffect, useState } from "react";
 import { PaperTexture } from "../components/PaperTexture";
 import { Rail, TabBar } from "../components/TabBar";
 import { ToastRegion } from "../components/Toast";
+import { watchAi } from "../lib/aiStatus";
 import { watchLaptop } from "../lib/connection";
 import { LoadingScreen } from "../features/loader/LoadingScreen";
 import { useLoadingGate } from "../features/loader/useLoadingGate";
@@ -31,6 +32,7 @@ const forcedLoader = devParams.get("loader");
 
 export function AppShell() {
   useEffect(() => watchLaptop(), []);
+  useEffect(() => watchAi(), []);
   useEffect(() => {
     void requestPersistentStorage();
   }, []);

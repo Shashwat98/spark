@@ -54,7 +54,7 @@ describe("AI actions", () => {
 });
 
 describe("the dev ?state= switch", () => {
-  it.each(["empty", "offline", "ai-working", "error"])("accepts %s", (value) => {
+  it.each(["empty", "offline", "ai-working", "ai-paused", "error"])("accepts %s", (value) => {
     expect(parseDevState(value)).toBe(value);
   });
 
@@ -66,6 +66,7 @@ describe("the dev ?state= switch", () => {
   it.each([
     ["offline", "Laptop offline · capture still works · 3 waiting to sync"],
     ["ai-working", "Finding connections…"],
+    ["ai-paused", "Synced · AI paused"],
     ["error", "Sync paused · 2 changes need a look"],
     ["empty", "Synced"],
     [undefined, "Synced"],

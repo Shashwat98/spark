@@ -1,7 +1,7 @@
 /**
- * Settings, Phase 1 subset (SCREENS.md §14, P1-13): sync status, appearance, levels per
- * area, the display name (laptop only, D-030) and export (D-031). The AI queue row and
- * "Always dark in Journal" arrive in Phase 2.
+ * Settings (SCREENS.md §14, P1-13): sync status with the AI queue (P2-05, D-071),
+ * appearance, levels per area, the display name (laptop only, D-030) and export (D-031).
+ * "Always dark in Journal" arrives with the journal (P2-17).
  */
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -15,8 +15,10 @@ import { Chip, ChipGroup } from "../../components/Chip";
 import { TextField } from "../../components/Input";
 import { Panel } from "../../components/Panel";
 import { ScreenHeader } from "../../components/ScreenHeader";
+import { StatusDot } from "../../components/StatusPill";
 import { Switch } from "../../components/Switch";
-import { aiUnavailableReason } from "../../lib/connection";
+import { aiQueueLine } from "../../lib/aiStatus";
+import { laptopUnavailableReason } from "../../lib/connection";
 import { getDB } from "../../lib/db";
 import {
   type ExportStatus,
@@ -80,7 +82,7 @@ function Dot({ filled }: { filled: boolean }) {
 
 function StatusPanel() {
   const connection = useConnection();
-  const offline = aiUnavailableReason(connection);
+  const offline = laptopUnavailableReason(connection);
   const storage = useQuery({ queryKey: ["persistence"], queryFn: persistenceStatus });
   const [, tick] = useState(0);
   useEffect(() => {
@@ -133,15 +135,28 @@ function StatusPanel() {
         <Row term="Sync">{sync}</Row>
         <Row term="Waiting to sync">{waiting}</Row>
         <Row term="Laptop">{laptop}</Row>
+        <Row term="AI queue">
+          <AiQueue />
+        </Row>
         <Row term="This device">{storage.data ? STORAGE_WORDS[storage.data] : "…"}</Row>
       </dl>
     </Panel>
   );
 }
 
+function AiQueue() {
+  const line = aiQueueLine(useConnection());
+  return (
+    <>
+      {line.dot !== "none" && <StatusDot kind={line.dot} className="mr-2 align-middle" />}
+      {line.text}
+    </>
+  );
+}
+
 function NameSection() {
   const connection = useConnection();
-  const offline = aiUnavailableReason(connection);
+  const offline = laptopUnavailableReason(connection);
   const cached = useDisplayName();
   const [draft, setDraft] = useState<string | null>(null);
   const server = useQuery({

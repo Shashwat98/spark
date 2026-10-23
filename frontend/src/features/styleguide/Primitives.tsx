@@ -27,6 +27,7 @@ const PILLS: [string, ConnectionState][] = [
   ["Laptop offline, 3 waiting", { ...BASE, laptopReachable: false, pending: 3 }],
   ["Laptop offline, nothing waiting", { ...BASE, laptopReachable: false }],
   ["AI working", { ...BASE, aiJobs: 2 }],
+  ["AI paused (Ollama off)", { ...BASE, aiPaused: 4, aiAvailable: false, aiOff: "ollama" }],
   ["Problem (error)", { ...BASE, problem: "Sync paused · 2 changes need a look" }],
   ["First check", { ...BASE, laptopReachable: null }],
 ];
@@ -80,6 +81,7 @@ export function Primitives() {
         <div className="mt-4 flex flex-col items-start gap-3">
           <AIAction>Sketch it</AIAction>
           <AIAction unavailable="Needs the laptop">Sketch it</AIAction>
+          <AIAction unavailable="AI is off on the laptop">Sketch it</AIAction>
         </div>
       </Demo>
 
