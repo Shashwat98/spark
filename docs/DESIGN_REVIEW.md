@@ -68,6 +68,10 @@ Tick each item once confirmed or changed. Items marked **Phase 1** block a Phase
 - [x] **`design-system.md` path fix:** loader files are referenced as `sisyphus/`; they actually live at `frontend/src/assets/sisyphus/`. Fixed in all docs (D-037).
 - [x] **`tools/make_frames.py` is missing.** → The key frames are final (D-037). `frontend/src/assets/sisyphus/README.md` refers to it. Either get it from Claude Design or treat the four key frames as final. Claude Code must not invent it.
 - [x] **Not designed, needed in Phase 1:** → Compose now, design properly later (D-037). login screen (one field), Track tab overview (list of areas and trackers), laptop/phone setup and first-run onboarding. **Proposal:** Claude Code composes these from `DESIGN.md` components, then you review screenshots. Or design them in Claude Design first.
+- [ ] **From the loader change (D-058), decide:**
+  - The "Tap anywhere to continue" hint uses `--ink-dim`, below 4.5:1 by design. Keep, or use `--ink-muted` at caption size?
+  - A share from another app ("Share → Spark") that cold-starts Spark now waits behind Sisyphus for 4 s (or a tap) before the pre-filled sheet. Skip the loader for shares?
+  - Where should the in-app logo (`spark-mark-mono.svg`) appear, if anywhere: the login screen, the top of the loader (the mockup shows "Spark" there), the desktop rail?
 - [ ] **From the P1-19 audit (D-057), decide:**
   - Secondary buttons and chips have no hover state on desktop (only the ghost button's underline is specified). Proposal: a `--surface` fill on hover for pointer devices.
   - On metric history, the "aim 7½" label can sit on the line where the data crosses the aim near the right edge. Proposal: move the label to the left end when the last values are within a few pixels of it.
@@ -92,7 +96,7 @@ Tick each item once confirmed or changed. Items marked **Phase 1** block a Phase
 - [ ] **Composed in P1-15, review the screenshots (D-053):** the seven canned companion lines (`features/today/companion.ts`), the first-run copy and its [Set up trackers] button, "Log more · N", the "Other" duration field, tapping a done task to reopen it, steppers starting from the last value, and levels hidden at level 0.
 - [ ] **Composed in P1-14, review the screenshots (D-052):** the Track overview/builder, the Phase 1 first-run copy and starter check-in, the metric editor sheet and Move up/down reordering.
 - [ ] **Composed in P1-13, review the screenshots (D-051):** the login screen and its copy, the Switch, the "Your name" section and the "This device" row.
-- [ ] **Composed in P1-10, review the screenshots (D-048):** the app icon, the More screen, and the "Coming in a later phase" copy for Brain, Journal, Goals and Review.
+- [ ] **Composed in P1-10, review the screenshots (D-048):** the More screen, and the "Coming in a later phase" copy for Brain, Journal, Goals and Review. (The app icon was replaced by the designed one, D-058.)
 - [ ] **Not designed, needed later:** goals list (Phase 3), notification strategy (none planned), error and empty states beyond SCREENS.md.
 - [ ] **Desktop layouts:** only the Brain graph has one. Other screens follow the responsive rules in `DESIGN.md` §8. Review laptop screenshots for each Phase 1 screen.
 - [x] **Optional:** export the mockups as screenshots into `design/mockups/` → On request, when a screen needs a visual comparison (D-037). so Claude Code can compare against them. This is worth doing for the Priority 1 screens.

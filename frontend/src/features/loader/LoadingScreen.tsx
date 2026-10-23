@@ -14,6 +14,9 @@ interface LoadingScreenProps {
   still?: boolean;
   /** Fixed quote, for the styleguide and tests. */
   quote?: Quote;
+  /** Taking over from index.html's first frame (D-058): the drawing is already on screen,
+   * so only the words fade in. */
+  fromSplash?: boolean;
 }
 
 /**
@@ -22,7 +25,8 @@ interface LoadingScreenProps {
  * quiet status line on the planet's surface. A tap anywhere continues; for keyboards and
  * screen readers, "Tap anywhere to continue" is the real button and has focus.
  */
-export function LoadingScreen({ status, onDismiss, still, quote: fixed }: LoadingScreenProps) {
+export function LoadingScreen({ status, onDismiss, still, quote: fixed, fromSplash = false }: LoadingScreenProps) {
+  const fade = fromSplash ? "loader" : "";
   const [quote] = useState(() => fixed ?? quoteForThisLaunch());
   const [isStill] = useState(() => still ?? reducedMotion());
   const button = useRef<HTMLButtonElement>(null);
@@ -41,10 +45,10 @@ export function LoadingScreen({ status, onDismiss, still, quote: fixed }: Loadin
     // The whole screen is the tap target (SCREENS §1); the button below is its accessible twin.
     <div
       onClick={onDismiss}
-      className="loader fixed inset-0 z-50 flex flex-col items-center overflow-hidden"
+      className={`${fromSplash ? "" : "loader"} fixed inset-0 z-50 flex flex-col items-center overflow-hidden`}
       aria-labelledby="loader-quote"
     >
-      <figure className="mx-auto mt-[14dvh] w-full max-w-[560px] px-gutter text-center">
+      <figure className={`${fade} mx-auto mt-[14dvh] w-full max-w-[560px] px-gutter text-center`}>
         <blockquote id="loader-quote" className="type-quote">
           {quote.text}
         </blockquote>
@@ -61,7 +65,9 @@ export function LoadingScreen({ status, onDismiss, still, quote: fixed }: Loadin
           still={isStill}
           className="mx-auto block h-[min(310px,46dvh)] w-full lg:h-[min(420px,52dvh)]"
         />
-        <div className="absolute inset-x-0 bottom-[max(14px,env(safe-area-inset-bottom))] flex flex-col items-center px-gutter text-center">
+        <div
+          className={`${fade} absolute inset-x-0 bottom-[max(14px,env(safe-area-inset-bottom))] flex flex-col items-center px-gutter text-center`}
+        >
           {status && (
             <p role="status" aria-live="polite" className="type-meta text-accent">
               {status}
@@ -74,7 +80,8 @@ export function LoadingScreen({ status, onDismiss, still, quote: fixed }: Loadin
               event.stopPropagation();
               onDismiss();
             }}
-            className="type-meta min-h-tap rounded-full px-4"
+            // Very light by design (D-058): the whole screen is the tap target, so this is a hint.
+            className="type-caption min-h-tap rounded-full px-4 text-ink-dim"
           >
             Tap anywhere to continue
           </button>

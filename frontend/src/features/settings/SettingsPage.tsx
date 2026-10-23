@@ -29,6 +29,7 @@ import {
 import { Refused } from "../../lib/http";
 import { update } from "../../lib/repo";
 import { fetchSettings, saveDisplayName, useDisplayName } from "../../lib/settings";
+import { loaderOnOpen, setLoaderOnOpen } from "../../lib/splash";
 import { persistenceStatus } from "../../lib/storage";
 import { getSyncEngine } from "../../lib/sync";
 import { type ThemeChoice, getThemeChoice, setThemeChoice } from "../../lib/theme";
@@ -189,6 +190,7 @@ function NameSection() {
 
 function AppearanceSection() {
   const [choice, setChoice] = useState<ThemeChoice>(getThemeChoice);
+  const [sisyphus, setSisyphus] = useState(loaderOnOpen);
   return (
     <Section title="Appearance" caption="Motion follows your system’s reduced-motion setting.">
       <ChipGroup label="Theme" equal className="max-w-[420px]">
@@ -205,6 +207,17 @@ function AppearanceSection() {
           </Chip>
         ))}
       </ChipGroup>
+      <div className="mt-4 max-w-[420px]">
+        <Switch
+          label="Sisyphus when Spark opens"
+          description="A quote and a few steps, about 4 seconds. Tap to skip."
+          checked={sisyphus}
+          onChange={(on) => {
+            setSisyphus(on);
+            setLoaderOnOpen(on);
+          }}
+        />
+      </div>
     </Section>
   );
 }

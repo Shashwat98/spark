@@ -8,7 +8,9 @@ import planetLayer from "../../assets/sisyphus/sisyphus-layer-planet.svg?raw";
 import data from "../../content/quotes.json";
 import { type Clock, LoadingGate, MIN_VISIBLE_MS, SHOW_AFTER_MS } from "./gate";
 import { GROUND_SPEED, SHRUBS_PATH, STRIDE_S, legPoints, poseAt } from "./geometry";
+import { COLD_START_HOLD_MS } from "../../lib/splash";
 import { AVOID_LAST, type Quote, QUOTES, pickQuote } from "./quotes";
+import { splashSvg } from "./splashMarkup";
 
 const attr = (svg: string, id: string, name: string) =>
   svg.match(new RegExp(`id="${id}"[^>]*?\\s${name}="([^"]+)"`))?.[1];
@@ -141,6 +143,46 @@ describe("when the loader shows (D-035)", () => {
   it("a tap before it shows means it never shows", () => {
     expect(run(9_000, 100)).toEqual([]);
   });
+
+  describe("on a cold start (D-058)", () => {
+    function coldStart(shownAt: number, readyAt: number, dismissAt: number | null = null) {
+      const { clock, advance } = fakeClock();
+      const log: [number, boolean][] = [];
+      const gate = new LoadingGate((visible) => log.push([clock.now(), visible]), clock, COLD_START_HOLD_MS);
+      advance(shownAt + 150); // the app mounts a moment after index.html painted the frame
+      gate.showNow(shownAt);
+      if (dismissAt !== null && dismissAt < readyAt) {
+        advance(dismissAt);
+        gate.dismiss();
+      }
+      advance(readyAt);
+      gate.ready();
+      advance(10_000);
+      return { log, visible: gate.isVisible() };
+    }
+
+    it("is visible at once and holds until 4 s after the first frame appeared", () => {
+      expect(coldStart(40, 300)).toEqual({ log: [[4040, false]], visible: false });
+    });
+
+    it("waits for a slow start beyond 4 s", () => {
+      expect(coldStart(40, 6000).log).toEqual([[6000, false]]);
+    });
+
+    it("a tap skips it at once", () => {
+      expect(coldStart(40, 3000, 1000).log).toEqual([[1000, false]]);
+    });
+
+    it("dispose stops it quietly (React StrictMode re-runs effects)", () => {
+      const { clock, advance } = fakeClock();
+      const log: boolean[] = [];
+      const gate = new LoadingGate((visible) => log.push(visible), clock, COLD_START_HOLD_MS);
+      gate.showNow(0);
+      gate.dispose();
+      advance(10_000);
+      expect(log).toEqual([]);
+    });
+  });
 });
 
 describe("quotes (DESIGN_WORKFLOW.md)", () => {
@@ -178,5 +220,25 @@ describe("quotes (DESIGN_WORKFLOW.md)", () => {
     const recent = [quotes[0]!.id, quotes[1]!.id, quotes[2]!.id, quotes[3]!.id];
     const picks = new Set(Array.from({ length: 50 }, (_, i) => pickQuote(quotes, recent, () => i / 50).id));
     expect(picks).toEqual(new Set([quotes[0]!.id, quotes[4]!.id]));
+  });
+});
+
+describe("the first frame before the app loads (D-058)", () => {
+  const markup = splashSvg(frame1);
+
+  it("is key frame 1, the pose the animation starts from", () => {
+    const d = (name: string) => frame1.match(new RegExp(`id="${name}" d="([^"]+)"`))?.[1];
+    expect(markup).toContain(`d="${poseAt(0).nearLeg}"`);
+    expect(markup).toContain(`d="${poseAt(0).farLeg}"`);
+    expect(d("leg-near")).toBe(poseAt(0).nearLeg);
+  });
+
+  it("follows the theme instead of fixed colours, and is hidden from screen readers", () => {
+    expect(markup).not.toMatch(/#[0-9A-Fa-f]{6}/);
+    expect(markup).toContain('stroke="var(--ink-muted)"');
+    expect(markup).toContain('fill="var(--paper)"');
+    expect(markup).toContain('aria-hidden="true"');
+    expect(markup).toContain('preserveAspectRatio="xMidYMax meet"');
+    expect(markup).not.toMatch(/<title|<desc|\sid="/);
   });
 });
