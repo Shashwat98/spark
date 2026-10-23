@@ -5,7 +5,7 @@ The status board for **Phase 2** (second brain, journal and research radar). **R
 - Ticket detail and acceptance criteria live in `docs/PHASE_2_PLAN.md`; decisions in `docs/DECISIONS.md`.
 - Update this file at the end of every Phase 2 ticket, in the same branch as the ticket.
 
-**Last updated:** 2026-10-23. P2-09 in review (#PR, D-075). Next is **P2-10**, hybrid search and chat with notes. The Phase 1 gate (14 days of logging) runs alongside.
+**Last updated:** 2026-10-23. P2-09 in review (#35, D-075). Next is **P2-10**, hybrid search and chat with notes. The Phase 1 gate (14 days of logging) runs alongside.
 
 ---
 
@@ -15,7 +15,7 @@ The status board for **Phase 2** (second brain, journal and research radar). **R
 | --- | --- |
 | Current phase | **2**, built while the **Phase 1 gate** runs (D-060) |
 | Last ticket merged | **P2-08** Chunker, summaries, embeddings (PR #33); the tracker split (PR #34) |
-| In review | **P2-09** PDFs and attachments (PR #PR) |
+| In review | **P2-09** PDFs and attachments (PR #35) |
 | Next | **P2-10** Hybrid search and chat with notes (briefing below) |
 | Phase 1 gate | Day 1 of 14 (logging began 2026-10-23). A bug found while logging comes before the next Phase 2 ticket |
 | Blocked tickets | None. The Phase 2 design defaults are confirmed (D-066) |
@@ -80,7 +80,7 @@ Plan: `docs/PHASE_2_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
 | P2-06 | Nodes and edges API, edge sync, wikilinks | B | ✅ | #31 | D-072; mentions derived on laptop and device with UUIDv5 ids; local graph with caps; `lib/links.ts` keep/dismiss offline |
 | P2-07 | Ingestion: links and text | L | ✅ | #32 | D-073; `extracts` (migration 0004); safe fetching; backlog sweep; `processed` fix; live link preview in the capture sheet |
 | P2-08 | Chunker, summaries, embeddings | L | ✅ | #33 | D-074; pure chunker with 20 invariant tests; resumable map-reduce (migration 0005); embeddings with nomic prefixes; a 67k-character article in 22 min |
-| P2-09 | PDFs and attachments | B | 🔄 | #PR | D-075; uploads to `DATA_DIR` by sha256; PDF capture offline (Dexie v3 `files`); pymupdf 1.x with page locators (migration 0006); "Also save the PDF"; big PDFs at 200 with page progress; long summaries yield between slices |
+| P2-09 | PDFs and attachments | B | 🔄 | #35 | D-075; uploads to `DATA_DIR` by sha256; PDF capture offline (Dexie v3 `files`); pymupdf 1.x with page locators (migration 0006); "Also save the PDF"; big PDFs at 200 with page progress; long summaries yield between slices |
 | P2-10 | Hybrid search and chat with notes | L | ⏳ | | Next. Briefing below |
 | P2-11 | Suggested links | L | ⏳ | | |
 | P2-12 | Research form for ideas | L | ⏳ | | |
