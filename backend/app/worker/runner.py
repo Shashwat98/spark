@@ -1,0 +1,230 @@
+"""The worker loop (ARCHITECTURE §5, D-063, D-064).
+
+One job at a time per worker. LLM jobs also hold a Postgres advisory lock, so even two
+worker processes never run two LLM jobs at once on this laptop. Before claiming LLM work
+the worker checks that Ollama answers; while it doesn't, LLM jobs stay queued (checked
+again with backoff) and other jobs carry on.
+
+Each claim has a lease, extended while the handler runs. If the worker dies, the lease
+runs out and `recover_expired` (run every half minute) puts the job back in the queue.
+"""
+
+import asyncio
+import logging
+import time
+from collections.abc import Awaitable, Callable, Mapping
+from datetime import timedelta
+from typing import Any
+
+import httpx
+from pydantic import ValidationError
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncConnection, AsyncSession, async_sessionmaker
+
+from app.models import Job
+from app.services import jobs as queue
+from app.worker.handlers import HANDLERS, HandlerSpec, InvalidOutput, JobContext, Park, Transient
+
+log = logging.getLogger(__name__)
+
+LEASE = timedelta(minutes=2)
+POLL_SECONDS = 2.0
+RECOVER_EVERY_SECONDS = 30.0
+# Transient errors: retried after these delays, then parked (1 try + 3 retries).
+TRANSIENT_DELAYS = (timedelta(seconds=30), timedelta(minutes=2), timedelta(minutes=10))
+# Validation errors: one retry with the error, then parked.
+MAX_INVALID_ATTEMPTS = 2
+# Waits between Ollama checks while it doesn't answer.
+OLLAMA_BACKOFF_SECONDS = (5.0, 15.0, 30.0, 60.0, 120.0, 300.0)
+LLM_LOCK_SQL = "hashtext('spark.llm')"
+
+OllamaCheck = Callable[[], Awaitable[bool]]
+
+
+class Worker:
+    def __init__(
+        self,
+        sessionmaker: async_sessionmaker[AsyncSession],
+        ollama_check: OllamaCheck,
+        handlers: Mapping[str, HandlerSpec] = HANDLERS,
+        *,
+        lease: timedelta = LEASE,
+        poll_seconds: float = POLL_SECONDS,
+        clock: Callable[[], float] = time.monotonic,
+    ) -> None:
+        self.sessionmaker = sessionmaker
+        self.ollama_check = ollama_check
+        self.handlers = handlers
+        self.lease = lease
+        self.poll_seconds = poll_seconds
+        self.clock = clock
+        self._ollama_ok = False
+        self._ollama_failures = 0
+        self._next_ollama_check = 0.0
+        self._lock_conn: AsyncConnection | None = None
+
+    # ------------------------------------------------------------ Ollama
+
+    async def llm_available(self) -> bool:
+        """Ollama's state, re-checked before each LLM claim, with backoff while it's down."""
+        now = self.clock()
+        if not self._ollama_ok and now < self._next_ollama_check:
+            return False
+        self._ollama_ok = await self.ollama_check()
+        if self._ollama_ok:
+            if self._ollama_failures:
+                log.info("Ollama is answering again.")
+            self._ollama_failures = 0
+        else:
+            delay = OLLAMA_BACKOFF_SECONDS[
+                min(self._ollama_failures, len(OLLAMA_BACKOFF_SECONDS) - 1)
+            ]
+            self._ollama_failures += 1
+            self._next_ollama_check = now + delay
+            log.info("Ollama isn't answering; LLM jobs wait. Next check in %.0f s.", delay)
+        return self._ollama_ok
+
+    # ------------------------------------------------------------ the LLM lock
+
+    async def _lock_connection(self) -> AsyncConnection:
+        if self._lock_conn is None:
+            bind: Any = self.sessionmaker.kw["bind"]
+            self._lock_conn = await bind.connect()
+            await self._lock_conn.execution_options(isolation_level="AUTOCOMMIT")
+        return self._lock_conn
+
+    async def _try_llm_lock(self) -> bool:
+        conn = await self._lock_connection()
+        return bool(await conn.scalar(text(f"SELECT pg_try_advisory_lock({LLM_LOCK_SQL})")))
+
+    async def _release_llm_lock(self) -> None:
+        conn = await self._lock_connection()
+        await conn.scalar(text(f"SELECT pg_advisory_unlock({LLM_LOCK_SQL})"))
+
+    async def close(self) -> None:
+        if self._lock_conn is not None:
+            await self._lock_conn.close()  # also releases the lock if it's held
+            self._lock_conn = None
+
+    # ------------------------------------------------------------ one job
+
+    async def run_once(self) -> bool:
+        """Claim and run the most urgent job this worker can take. True if one ran."""
+        plain = [k for k, spec in self.handlers.items() if not spec.uses_llm]
+        llm = [k for k, spec in self.handlers.items() if spec.uses_llm]
+        holds_lock = False
+        if llm and await self._queued(llm) and await self.llm_available():
+            holds_lock = await self._try_llm_lock()
+        try:
+            kinds = plain + llm if holds_lock else plain
+            async with self.sessionmaker() as session, session.begin():
+                job = await queue.claim(session, kinds, self.lease)
+            if job is None:
+                return False
+            if holds_lock and not self.handlers[job.kind].uses_llm:
+                await self._release_llm_lock()
+                holds_lock = False
+            await self._run(job)
+            return True
+        finally:
+            if holds_lock:
+                await self._release_llm_lock()
+
+    async def _queued(self, kinds: list[str]) -> bool:
+        """Is any job of these kinds ready? (Avoids checking Ollama when there's no LLM work.)"""
+        async with self.sessionmaker() as session:
+            found = await session.scalar(
+                text(
+                    "SELECT 1 FROM jobs WHERE status = 'queued' AND kind = ANY(:kinds) "
+                    "AND run_after <= now() LIMIT 1"
+                ),
+                {"kinds": kinds},
+            )
+            return found is not None
+
+    async def _run(self, job: Job) -> None:
+        spec = self.handlers[job.kind]
+        ctx = JobContext(
+            job_id=job.id,
+            kind=job.kind,
+            input=job.input,
+            attempt=job.attempts,
+            previous_error=job.error,
+        )
+        heartbeat = asyncio.create_task(self._heartbeat(job))
+        try:
+            output = await spec.run(ctx)
+        except asyncio.CancelledError:
+            # The worker is stopping: hand the job back; this attempt doesn't count.
+            await self._settle(job, queue.release)
+            raise
+        except (InvalidOutput, ValidationError) as exc:
+            await self._invalid(job, exc)
+        except (Transient, httpx.TransportError, TimeoutError) as exc:
+            await self._transient(job, exc)
+        except Park as exc:
+            log.info("Parked %s %s: %s", job.kind, job.id, exc)
+            await self._settle(job, queue.stop, "parked", str(exc))
+        except Exception as exc:
+            log.exception("Job %s %s failed", job.kind, job.id)
+            await self._settle(job, queue.stop, "failed", f"{type(exc).__name__}: {exc}")
+        else:
+            await self._settle(job, queue.complete, output, ctx.prompt)
+        finally:
+            heartbeat.cancel()
+
+    async def _invalid(self, job: Job, exc: Exception) -> None:
+        error = f"The output didn't validate: {exc}"
+        if job.attempts < MAX_INVALID_ATTEMPTS:
+            await self._settle(job, queue.retry, error, timedelta(0))
+        else:
+            await self._settle(job, queue.stop, "parked", error)
+
+    async def _transient(self, job: Job, exc: Exception) -> None:
+        error = f"{type(exc).__name__}: {exc}" if str(exc) else type(exc).__name__
+        if job.attempts <= len(TRANSIENT_DELAYS):
+            delay = TRANSIENT_DELAYS[job.attempts - 1]
+            log.info("Retrying %s %s in %s: %s", job.kind, job.id, delay, error)
+            await self._settle(job, queue.retry, error, delay)
+        else:
+            await self._settle(job, queue.stop, "parked", error)
+
+    async def _settle(self, job: Job, action: Callable[..., Awaitable[bool]], *args: Any) -> None:
+        async with self.sessionmaker() as session, session.begin():
+            current = await action(session, job.id, job.attempts, *args)
+        if not current:
+            # The lease ran out and another claim took over; this result is dropped.
+            log.warning("Dropped the result of %s %s: its claim had expired", job.kind, job.id)
+
+    async def _heartbeat(self, job: Job) -> None:
+        while True:
+            await asyncio.sleep(self.lease.total_seconds() / 3)
+            async with self.sessionmaker() as session, session.begin():
+                if not await queue.extend_lease(session, job.id, job.attempts, self.lease):
+                    return
+
+    # ------------------------------------------------------------ the loop
+
+    async def recover(self) -> int:
+        async with self.sessionmaker() as session, session.begin():
+            count = await queue.recover_expired(session)
+        if count:
+            log.info("Put %d job(s) from a stopped worker back in the queue", count)
+        return count
+
+    async def run_forever(self, stop: asyncio.Event) -> None:
+        """Run jobs until `stop` is set; idle, poll every few seconds."""
+        next_recover = 0.0
+        try:
+            while not stop.is_set():
+                if self.clock() >= next_recover:
+                    await self.recover()
+                    next_recover = self.clock() + RECOVER_EVERY_SECONDS
+                # TODO(phase-2): the nightly radar (P2-13) and fading suggestions (P2-11).
+                if not await self.run_once():
+                    try:
+                        await asyncio.wait_for(stop.wait(), self.poll_seconds)
+                    except TimeoutError:
+                        pass
+        finally:
+            await self.close()
