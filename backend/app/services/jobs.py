@@ -1,0 +1,239 @@
+"""The job queue (ARCHITECTURE §5, D-063): enqueue, claim, finish, recover.
+
+Jobs live in Postgres. A worker claims the most urgent queued job with
+`FOR UPDATE SKIP LOCKED`, marks it running with a lease and increments `attempts`.
+`(id, attempts)` is the claim's token: finishing, retrying or extending a job only
+works while that claim is still the current one. If a worker dies, its lease runs out,
+the job goes back to the queue, and a late result from the dead claim is discarded, so
+work is never lost and never applied twice.
+"""
+
+import uuid
+from collections.abc import Collection, Sequence
+from dataclasses import dataclass, field
+from datetime import timedelta
+from typing import Any
+
+from sqlalchemy import func, select, text, update
+from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.models import Job
+from app.models.jobs import PRIORITY_BACKGROUND, PRIORITY_POST_SYNC
+
+# A crashed or killed worker's job is retried this many times in all, then parked.
+MAX_CRASH_ATTEMPTS = 4
+
+
+@dataclass(frozen=True)
+class JobSpec:
+    kind: str
+    input: dict[str, Any] = field(default_factory=dict)
+    priority: int = PRIORITY_BACKGROUND
+    dedupe_key: str | None = None
+
+
+async def enqueue(session: AsyncSession, spec: JobSpec) -> uuid.UUID | None:
+    """Queue a job. Returns its id, or None if the same work is already queued or running."""
+    stmt = (
+        insert(Job)
+        .values(
+            kind=spec.kind,
+            input=spec.input,
+            priority=spec.priority,
+            dedupe_key=spec.dedupe_key,
+        )
+        .on_conflict_do_nothing(
+            index_elements=["dedupe_key"],
+            index_where=text("status in ('queued', 'running')"),
+        )
+        .returning(Job.id)
+    )
+    return (await session.execute(stmt)).scalar_one_or_none()
+
+
+async def claim(session: AsyncSession, kinds: Collection[str], lease: timedelta) -> Job | None:
+    """Take the most urgent queued job of these kinds: lowest priority, then oldest."""
+    if not kinds:
+        return None
+    next_id = (
+        select(Job.id)
+        .where(Job.status == "queued", Job.kind.in_(kinds), Job.run_after <= func.now())
+        .order_by(Job.priority, Job.created_at)
+        .limit(1)
+        .with_for_update(skip_locked=True)
+        .scalar_subquery()
+    )
+    stmt = (
+        update(Job)
+        .where(Job.id == next_id)
+        .values(
+            status="running",
+            attempts=Job.attempts + 1,
+            started_at=func.now(),
+            lease_until=func.now() + lease,
+        )
+        .returning(Job)
+        .execution_options(synchronize_session=False)
+    )
+    return (await session.execute(stmt)).scalar_one_or_none()
+
+
+async def _settle(
+    session: AsyncSession, job_id: uuid.UUID, claimed_attempts: int, **values: Any
+) -> bool:
+    """Update a running job if this claim (id, attempts) is still current."""
+    stmt = (
+        update(Job)
+        .where(Job.id == job_id, Job.attempts == claimed_attempts, Job.status == "running")
+        .values(**values)
+        .returning(Job.id)
+        .execution_options(synchronize_session=False)
+    )
+    return (await session.execute(stmt)).scalar_one_or_none() is not None
+
+
+async def complete(
+    session: AsyncSession,
+    job_id: uuid.UUID,
+    attempts: int,
+    output: dict[str, Any] | None,
+    prompt: dict[str, str | None],
+) -> bool:
+    return await _settle(
+        session,
+        job_id,
+        attempts,
+        status="done",
+        output=output,
+        error=None,
+        lease_until=None,
+        finished_at=func.now(),
+        **prompt,
+    )
+
+
+async def retry(
+    session: AsyncSession, job_id: uuid.UUID, attempts: int, error: str, delay: timedelta
+) -> bool:
+    return await _settle(
+        session,
+        job_id,
+        attempts,
+        status="queued",
+        error=error,
+        lease_until=None,
+        run_after=func.now() + delay,
+    )
+
+
+async def stop(
+    session: AsyncSession, job_id: uuid.UUID, attempts: int, status: str, error: str
+) -> bool:
+    """Park (needs a look) or fail (a bug) a job for good."""
+    return await _settle(
+        session,
+        job_id,
+        attempts,
+        status=status,
+        error=error,
+        lease_until=None,
+        finished_at=func.now(),
+    )
+
+
+async def release(session: AsyncSession, job_id: uuid.UUID, attempts: int) -> bool:
+    """Hand a job back untouched (the worker is shutting down); the attempt doesn't count."""
+    return await _settle(
+        session, job_id, attempts, status="queued", attempts=attempts - 1, lease_until=None
+    )
+
+
+async def extend_lease(
+    session: AsyncSession, job_id: uuid.UUID, attempts: int, lease: timedelta
+) -> bool:
+    return await _settle(session, job_id, attempts, lease_until=func.now() + lease)
+
+
+async def recover_expired(session: AsyncSession) -> int:
+    """Running jobs whose lease ran out (their worker died) go back to the queue.
+
+    A job that has already been tried MAX_CRASH_ATTEMPTS times is parked instead, so a
+    job that kills the worker can't loop forever. Returns how many were recovered.
+    """
+    expired = (Job.status == "running", Job.lease_until < func.now())
+    await session.execute(
+        update(Job)
+        .where(*expired, Job.attempts >= MAX_CRASH_ATTEMPTS)
+        .values(
+            status="parked",
+            error="The worker stopped in the middle of this job several times.",
+            lease_until=None,
+            finished_at=func.now(),
+        )
+        .execution_options(synchronize_session=False)
+    )
+    requeued = await session.execute(
+        update(Job)
+        .where(*expired)
+        .values(status="queued", lease_until=None)
+        .returning(Job.id)
+        .execution_options(synchronize_session=False)
+    )
+    return len(requeued.all())
+
+
+# ---------------------------------------------------------------- work for synced rows
+
+CAPTURE_TYPES = frozenset({"note", "idea", "source"})
+CONTENT_FIELDS = frozenset({"title", "body", "source_url", "type"})
+
+
+@dataclass(frozen=True)
+class Arrival:
+    """A row a sync push just wrote: new, or changed in these columns."""
+
+    table: str
+    row: Any
+    created: bool
+    changed: frozenset[str] = frozenset()
+
+
+def jobs_for(arrival: Arrival) -> list[JobSpec]:
+    """The processing a synced row needs (ARCHITECTURE §4 "Loop", D-023)."""
+    row = arrival.row
+    if getattr(row, "deleted_at", None) is not None:
+        return []
+    row_id = str(row.id)
+    if arrival.table == "nodes" and row.type in CAPTURE_TYPES:
+        if arrival.created or arrival.changed & CONTENT_FIELDS:
+            return [JobSpec("ingest_node", {"node_id": row_id}, dedupe_key=f"ingest_node:{row_id}")]
+    if arrival.table == "events" and arrival.created:
+        if row.kind == "quick_log":
+            return [
+                JobSpec(
+                    "map_quick_log",
+                    {"event_id": row_id},
+                    PRIORITY_POST_SYNC,
+                    f"map_quick_log:{row_id}",
+                )
+            ]
+        if row.kind == "distill_requested":
+            return [
+                JobSpec(
+                    "distill_journal",
+                    {"event_id": row_id, "node_id": str(row.node_id)},
+                    PRIORITY_POST_SYNC,
+                    f"distill_journal:{row.node_id}",
+                )
+            ]
+    return []
+
+
+async def enqueue_for(session: AsyncSession, arrivals: Sequence[Arrival]) -> int:
+    """Queue the processing for rows that just arrived. Returns how many jobs were queued."""
+    queued = 0
+    for arrival in arrivals:
+        for spec in jobs_for(arrival):
+            queued += await enqueue(session, spec) is not None
+    return queued

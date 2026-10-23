@@ -55,6 +55,7 @@ from app.schemas.tracking import AreaOut, MetricOut, TrackerOut
 from app.services.common import now
 from app.services.errors import Invalid
 from app.services.events import check_event
+from app.services.jobs import Arrival, enqueue_for
 from app.services.nodes import capture_metadata, check_capture_fields, derive_title
 from app.services.tasks import check_schedule
 from app.services.tracking_rules import check_cadence, check_metric_config
@@ -222,7 +223,10 @@ def _differs(existing: Any, columns: Columns) -> bool:
     return any(getattr(existing, k) != v for k, v in columns.items() if k != "id")
 
 
-async def _apply(session: AsyncSession, change: Change, received: datetime) -> uuid.UUID:
+async def _apply(
+    session: AsyncSession, change: Change, received: datetime
+) -> tuple[uuid.UUID, Arrival | None]:
+    """Apply one change. Returns the row's id and, if it wrote something, what arrived."""
     spec = TABLES.get(change.table)
     if spec is None:
         raise Invalid(f"Table {change.table} isn't synced.")
@@ -239,12 +243,19 @@ async def _apply(session: AsyncSession, change: Change, received: datetime) -> u
     else:
         columns = await spec.validate(session, row, existing)
 
+    arrival = None
     if existing is None:
-        session.add(spec.model(**columns))
+        created = spec.model(**columns)
+        session.add(created)
+        arrival = Arrival(change.table, created, created=True)
     elif row.updated_at > existing.updated_at:
+        changed = frozenset(
+            k for k, v in columns.items() if k != "id" and getattr(existing, k) != v
+        )
         for key, value in columns.items():
             if key != "id":
                 setattr(existing, key, value)
+        arrival = Arrival(change.table, existing, created=False, changed=changed)
     elif _differs(existing, columns):
         # Last-write-wins: the stored row is newer (or the same age), so it stays.
         session.add(
@@ -258,14 +269,15 @@ async def _apply(session: AsyncSession, change: Change, received: datetime) -> u
         )
     # else: the same version again, e.g. a re-sent batch. Nothing to do.
     await session.flush()
-    return uuid.UUID(str(row.id))
+    return uuid.UUID(str(row.id)), arrival
 
 
 async def push(session: AsyncSession, changes: Sequence[Change]) -> PushResult:
-    """Apply a batch from a client's outbox. The caller commits."""
+    """Apply a batch from a client's outbox and queue the work it needs. The caller commits."""
     received = now()
     order = sorted(range(len(changes)), key=lambda i: (_RANK.get(changes[i].table, len(_RANK)), i))
     accepted: list[uuid.UUID] = []
+    arrivals: list[Arrival] = []
     rejected: list[Rejected] = []
     # A change that refers to a row later in the same batch (e.g. a metric's new version
     # queued before the metric it supersedes) gets one more try after the rest.
@@ -274,7 +286,10 @@ async def push(session: AsyncSession, changes: Sequence[Change]) -> PushResult:
         change = changes[i]
         try:
             async with session.begin_nested():
-                accepted.append(await _apply(session, change, received))
+                row_id, arrival = await _apply(session, change, received)
+            accepted.append(row_id)
+            if arrival is not None:
+                arrivals.append(arrival)
         except Invalid as exc:
             rejected.append(_rejected(change, exc.detail))
         except DBAPIError as exc:
@@ -285,12 +300,17 @@ async def push(session: AsyncSession, changes: Sequence[Change]) -> PushResult:
     for change in deferred:
         try:
             async with session.begin_nested():
-                accepted.append(await _apply(session, change, received))
+                row_id, arrival = await _apply(session, change, received)
+            accepted.append(row_id)
+            if arrival is not None:
+                arrivals.append(arrival)
         except Invalid as exc:
             rejected.append(_rejected(change, exc.detail))
         except DBAPIError as exc:
             rejected.append(_rejected(change, _database_reason(exc)))
-    # TODO(phase-2): enqueue LLM jobs (map_quick_log, embed, link_suggest) for new rows.
+    # Then the laptop's work on what arrived (ingest, quick-log mapping, distill), in the
+    # same transaction, so a pushed row and its job commit together.
+    await enqueue_for(session, arrivals)
     return PushResult(accepted=accepted, rejected=rejected)
 
 

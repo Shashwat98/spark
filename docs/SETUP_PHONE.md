@@ -20,10 +20,10 @@ The laptop is the server. The phone talks to it over **Tailscale**, a private ne
 
 ```powershell
 just db       # Postgres
-just serve    # builds the app, then serves it and the API on 127.0.0.1:8000
+just serve    # builds the app, then serves it and the API on 127.0.0.1:8000, with the job worker
 ```
 
-`just serve` replaces `just dev` for everyday use: one process, no hot reload, the built app plus the API, and the nightly export (D-056). It uses port 8000, so stop it before running `just dev`.
+`just serve` replaces `just dev` for everyday use: no hot reload, the built app plus the API and the nightly export (D-056), and from Phase 2 the job worker beside it (D-064). Ctrl+C stops both. It uses port 8000, so stop it before running `just dev`.
 
 Tailscale publishes port 8000 on the tailnet over HTTPS. This was run once and survives restarts:
 

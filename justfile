@@ -16,23 +16,33 @@ install:
 db:
     docker compose up -d db
 
-# API and Vite dev server together (Ctrl+C stops both)
+# API, Vite dev server and the job worker together (Ctrl+C stops all three)
 dev:
-    pnpm --dir frontend exec concurrently -k -n api,web "just api" "just web"
+    pnpm --dir frontend exec concurrently -k -n api,web,worker "just api" "just web" "just worker"
 
 # API only, with reload
 [working-directory: 'backend']
 api:
     uv run uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 
+# The job worker only (D-064): runs queued jobs, one LLM job at a time
+[working-directory: 'backend']
+worker:
+    uv run python -m app.worker
+
 # Vite dev server only
 [working-directory: 'frontend']
 web:
     pnpm dev
 
-# The phone's app: build the PWA, then serve it with the API on :8000 (no reload).
-# `tailscale serve` publishes :8000 on the tailnet over HTTPS (docs/SETUP_PHONE.md).
+# The phone's app: build the PWA, then serve it with the API on :8000 (no reload), and run
+# the job worker beside it (D-064). `tailscale serve` publishes :8000 on the tailnet over
+# HTTPS (docs/SETUP_PHONE.md). Ctrl+C stops both.
 serve: build-web
+    pnpm --dir frontend exec concurrently -k -n api,worker "just serve-api" "just worker"
+
+# The API and built PWA only, without the worker
+serve-api:
     uv run --directory backend uvicorn app.serve:app --host 127.0.0.1 --port 8000
 
 # Build the PWA into frontend/dist

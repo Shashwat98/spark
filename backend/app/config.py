@@ -36,10 +36,27 @@ class Settings(BaseSettings):
     # The nightly export (03:00, laptop time) runs in the API process.
     nightly_export: bool = True
 
-    @field_validator("spark_api_token", "export_dir", mode="before")
+    # LLM (Phase 2, D-067). 127.0.0.1, not localhost: on Windows localhost tries IPv6 first
+    # and costs ~2 s per request.
+    ollama_base_url: str = "http://127.0.0.1:11434/v1"
+    llm_model: str | None = None
+    embed_model: str | None = None
+    embed_dim: int | None = None
+
+    @field_validator("spark_api_token", "export_dir", "llm_model", "embed_model", mode="before")
     @classmethod
     def _blank_is_unset(cls, value: object) -> object:
         return None if value in ("", None) else value
+
+    @field_validator("embed_dim", mode="before")
+    @classmethod
+    def _blank_dim_is_unset(cls, value: object) -> object:
+        return None if value in ("", None) else value
+
+    @property
+    def ollama_root(self) -> str:
+        """Ollama's own API root (for /api/tags), from the OpenAI-compatible base URL."""
+        return self.ollama_base_url.rstrip("/").removesuffix("/v1")
 
     @field_validator("spark_api_token")
     @classmethod

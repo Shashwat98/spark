@@ -169,6 +169,21 @@ Goal: the phone works fully for capture while the laptop is off, and reconnectin
 - **Retries:** schema-validation failure → 1 retry with the validation error appended → `parked` with the error. Network/timeouts → up to 3 retries with backoff.
 - Interactive endpoints enqueue a job and stream or poll its result; they never call Ollama inline from the request handler.
 
+**As built (P2-03, D-069):**
+- **Code:** queue operations in `app/services/jobs.py`; the loop in `app/worker/runner.py`; handlers registered per kind in `app/worker/handlers.py`; `python -m app.worker`.
+- **Claims:** a claim takes the most urgent ready job (priority, then age; `run_after <= now()`), sets a 2-minute lease (extended every 40 s while the handler runs) and increments `attempts`.
+- **Claim token:** `(id, attempts)`. Finishing, retrying or extending only applies while that claim is current, so a dead worker's late result is dropped.
+- **Single LLM concurrency:** LLM jobs hold the Postgres advisory lock `spark.llm`, so even two workers never run two at once. Other jobs carry on meanwhile.
+- **Ollama check:** only when LLM work is waiting. While Ollama is down, checks back off (5 s → 5 min) and LLM jobs stay queued with their attempts untouched.
+- **Handler outcomes:**
+  - `InvalidOutput` (or a pydantic `ValidationError`): one retry with the error in `previous_error`, then `parked`.
+  - `Transient`, httpx transport errors and timeouts: retries after 30 s, 2 min and 10 min, then `parked`.
+  - `Park`: `parked` at once, with the reason.
+  - Anything else is a bug: `failed`, no retry.
+- **Recovery:** every 30 s, running jobs with an expired lease go back to `queued`; after 4 tries they're `parked`. Ctrl+C hands the running job back without counting the attempt.
+- **Kinds without a handler** stay queued until their ticket adds one.
+- **After a sync push** (same transaction): new or edited captures (note, idea, link) queue `ingest_node` (priority 100); new quick logs queue `map_quick_log` (50); `distill_requested` events queue `distill_journal` (50). Each is deduplicated by row.
+
 ---
 
 ## 6. Ingestion and chunking
