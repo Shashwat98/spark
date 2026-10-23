@@ -55,7 +55,7 @@ playwright-cli install --skills
 Rules for Claude Code:
 - After building or changing a screen, screenshot it at **360×800** (phone) and **1280×800** (laptop), in **light and dark**.
 - Compare against the Claude Design frames and `DESIGN.md`; fix differences before calling the ticket done.
-- Every screen has a dev-only state switch (for example `?state=empty|offline|ai-working|error`) so each state can be screenshotted without staging real conditions.
+- Every screen has a dev-only state switch (`?state=empty|offline|ai-working|ai-paused|error`; `ai-paused` from P2-05, D-071) so each state can be screenshotted without staging real conditions.
 - Screenshots go in `artifacts/screens/` (gitignored), not in the repo.
 
 ## Stage 5 — Audit

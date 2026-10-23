@@ -19,6 +19,7 @@ Where this file decides something the mockups don't show, it says **Decision**. 
 | `laptopReachable` | The laptop (AI + sync host) answers | Status pill "Synced" / "Syncing 3…" |
 | `!laptopReachable` | Phone works alone | Pill "Laptop offline · capture still works · N waiting to sync"; AI actions disabled with an inline reason |
 | `aiJobs > 0` | Background AI work in progress | Pill "Finding connections…" (orbiting accent dot); never blocks |
+| AI paused (**Decision**, D-071) | Laptop reachable, but its AI (Ollama or the worker) is off and AI work is waiting | Pill "Synced · AI paused" (quiet, outline dot); AI actions disabled with "AI is off on the laptop" |
 
 **Undo, not confirm.** No "Are you sure?" dialogs. Destructive or AI-applied actions show a toast with Undo for 5 s.
 
@@ -657,7 +658,7 @@ Memory { id, statement, evidence, source: trackers|journal|behaviour, status: ne
 | Sync | "Synced 2 min ago" · "Syncing 3…" |
 | Waiting to sync | "Nothing" · "{n} items" |
 | Laptop | "Reachable" (ink dot) · "Offline since 18:20" (outline dot) · "Not set up yet" → setup |
-| AI queue | "Idle" · "{n} jobs · {current job}" (orbiting accent dot) · "Paused while the laptop is offline" |
+| AI queue | "Idle" · "{n} jobs · {current job}" (orbiting accent dot) · "Paused while the laptop is offline" · "Paused · Ollama isn't running on the laptop · {n} waiting" (or "the worker isn't running") · "Off · Ollama isn't running on the laptop" when nothing waits (D-071). The current job is a plain verb per kind ("Reading a capture", "Reading a quick log", "Distilling an entry"…) |
 3. **Appearance:**
    - Theme segmented control (**System** / Light / Dark).
    - **Always dark in Journal** switch (default on, §9.2).
@@ -679,7 +680,9 @@ Memory { id, statement, evidence, source: trackers|journal|behaviour, status: ne
 | Status (offline) | Laptop offline · capture still works · {n} waiting to sync |
 | Status (syncing) | Syncing {n}… |
 | Status (AI) | Finding connections… |
+| Status (AI paused) | Synced · AI paused |
 | AI action unavailable | Needs the laptop |
+| AI action unavailable (laptop reachable, AI off) | AI is off on the laptop |
 | Save toast (online) | Saved |
 | Save toast (offline) | Saved on this phone · {n} waiting to sync |
 | Quick log toast | Logged |
