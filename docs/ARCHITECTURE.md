@@ -219,6 +219,14 @@ llm/
 - **Context discipline:** small local models degrade with long prompts. Retrieval and map-reduce keep prompts short; confirmed `companion_facts` are injected (short) into conversational prompts.
 - **Model selection** is empirical: pick 2–3 instruction models that fit the GPU, run each task's eval set (≈30 real inputs), and keep the one with the best keep-rate at tolerable latency. Record results in `docs/evals/`.
 
+**As built (P2-04, D-070):**
+- **Router** (`router.py`): `route(task, private=…)` has no default for `private`, so every caller decides. Tasks run on the local Ollama with `LLM_MODEL` (or `EMBED_MODEL`) unless `LLM_ROUTES` names another model or `provider: external`. A private request on an external route is sent to the local model instead. `check_route` refuses any private request whose host isn't loopback, and the client calls it again just before sending.
+- **Client** (`client.py`): `openai` 3.x, `max_retries=0` (the queue retries), 900 s timeout. `chat_json` asks for JSON constrained by a schema (`response_format: json_schema`, strict); `embed` returns vectors in input order. Local models get `reasoning_effort="none"`: without it `qwen3.5` spends its whole budget thinking and answers nothing, and Ollama ignores `think: false` on this endpoint. Errors become the worker's outcomes: connection, rate limit and server errors are `Transient`; a model that isn't pulled is `Park`; an empty answer is `InvalidOutput`.
+- **Prompts** (`prompts.py`): front matter plus `## system` / `## user`, with `$name` variables. A retry appends the last error (`RETRY_NOTE`). `prompts/released.json` pins each released file's SHA-256, and a test fails if one changes or a new file isn't released (`scripts/release_prompts.py`).
+- **Structured output** (`structured.py`): `generate(ctx, prompt, variables, Model, private=…)` routes, records the prompt and model on the job, calls `chat_json` with the model's JSON schema and validates the answer with the same model. An invalid answer raises `InvalidOutput`, and the worker's single retry (D-069) passes the error back through `ctx.previous_error`. There's no second retry inside `structured.py`.
+- **Handlers** live in `app/worker/tasks/`, one module per task; importing the package registers them. The first is `llm_check` (what a short text is about); `scripts/llm_smoke.py` runs it end to end against the real Ollama.
+- **No request handler can reach a model:** a test fails if anything under `app/api/`, or `main.py` or `serve.py`, imports `app.llm`, `app.worker` or `openai`.
+
 ---
 
 ## 8. Linking and the research radar

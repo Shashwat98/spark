@@ -98,14 +98,16 @@ Tracks: **L** (LLM, worker and processing), **B** (backend APIs and sync), **F**
 **Done (D-069):** `tests/test_worker.py`. The radar and fade schedules are left as TODOs in the loop for P2-13 and P2-11.
 
 ### P2-04 · LLM layer
-- [ ] `llm/client.py` (one OpenAI-compatible client, base URL and model per task from config), `llm/router.py` (task → provider, model, allow_external)
-- [ ] **Private content never routes externally**, enforced in `router.py` **with a test** (CLAUDE.md non-negotiable)
-- [ ] `llm/prompts.py` loads `prompts/<task>/v<N>.md` with front matter; released versions are never edited
-- [ ] `llm/structured.py`: JSON-schema constrained output (Ollama `format`) → Pydantic validation → one retry
-- [ ] Every job records `prompt_name`, `prompt_version`, `model`; every stored LLM output is Pydantic-validated
-- [ ] No LLM call in any request handler: interactive endpoints enqueue and then stream or poll (CLAUDE.md)
+- [x] `llm/client.py` (one OpenAI-compatible client, base URL and model per task from config), `llm/router.py` (task → provider, model, allow_external)
+- [x] **Private content never routes externally**, enforced in `router.py` **with a test** (CLAUDE.md non-negotiable)
+- [x] `llm/prompts.py` loads `prompts/<task>/v<N>.md` with front matter; released versions are never edited
+- [x] `llm/structured.py`: JSON-schema constrained output (Ollama `format`) → Pydantic validation → one retry
+- [x] Every job records `prompt_name`, `prompt_version`, `model`; every stored LLM output is Pydantic-validated
+- [x] No LLM call in any request handler: interactive endpoints enqueue and then stream or poll (CLAUDE.md)
 
 **Done when:** a sample task runs end to end through the queue; the private-routing test and a structured-output retry test pass.
+
+**Done (D-070):** `llm_check` ran on the real Ollama via `scripts/llm_smoke.py`; `tests/test_llm.py`. Streaming partial answers for interactive jobs comes with its first user (P2-10, P2-19).
 
 ### P2-05 · AI status in the app
 - [ ] `GET /api/llm/status` (Ollama reachable, queue depth, current job) and `GET /api/jobs?status=`
