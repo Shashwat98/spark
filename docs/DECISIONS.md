@@ -439,4 +439,16 @@ Measured on this laptop (`docs/evals/baseline.md`, `backend/scripts/llm_bench.py
 - **Processes:** `just worker`. `just serve` runs `serve-api` and `worker` together through `concurrently`, and `just dev` adds the worker to the API and Vite.
 - **Config:** `OLLAMA_BASE_URL` (default `http://127.0.0.1:11434/v1`), `LLM_MODEL`, `EMBED_MODEL` and `EMBED_DIM` are read by the settings. The worker warns if `EMBED_DIM` differs from the `chunks` column. `httpx` is now a runtime dependency (D-062).
 
+**D-070 — LLM layer as built (P2-04)** · 2026-10-23 · accepted · details in ARCHITECTURE §7
+- **Private content forces local.** `route()` sends a private request for an externally routed task to the local model, and refuses (`PrivateRoutingError`) any private request whose host isn't loopback, including an `OLLAMA_BASE_URL` pointed at another machine. The client checks again just before sending. Both are tested.
+- **Routes** come from `LLM_ROUTES` (JSON per task: `provider`, `model`), plus `LLM_EXTERNAL_BASE_URL` and `LLM_EXTERNAL_API_KEY` for one external OpenAI-compatible provider. By default everything runs locally on `LLM_MODEL`.
+- **Thinking is off for local models** (`reasoning_effort="none"`). Measured: with thinking on, `qwen3.5:4b` used all 200 tokens thinking and returned nothing (36 s); with it off, it gave valid JSON in 3 s. `think: false` is ignored on Ollama's OpenAI-compatible endpoint.
+- **One retry for invalid output, at the job level.** `structured.py` raises `InvalidOutput` with the validation errors and the start of the answer. The worker's retry (D-069) passes that back to the model (`RETRY_NOTE`), then parks the job.
+- **Prompt format:** YAML front matter (`task` and `version` must match the path), then `## system` and `## user`, with `$name` variables (`string.Template`), so JSON in a prompt needs no escaping. This replaces the `{{ }}` sketch in `prompts/README.md`.
+- **Released prompts are pinned:** `prompts/released.json` holds each file's SHA-256. A test fails if a released file changes or disappears, or if a new one isn't added with `scripts/release_prompts.py`.
+- **Handlers** live in `app/worker/tasks/`, one module per task. The first is `llm_check`, the sample task: it ran end to end through the queue on this laptop with `qwen3.5:4b` in 14 s, model load included.
+- **Dependencies:**
+  - `openai` 3.37 and `pyyaml` (D-062), with `types-pyyaml` as a dev type stub (like `types-python-dateutil`).
+  - `openai` 3.x brings its own HTTP library, `httpx2`. The app uses it only through the SDK (`openai.DefaultAsyncHttpxClient`, `openai.Timeout`); the tests use its `MockTransport` to stand in for Ollama.
+
 Open design questions (memory confidence, companion note in Phase 1, recurring tasks in "Still open", and others) are tracked in `DESIGN_REVIEW.md` until answered; record the answers here as new entries.

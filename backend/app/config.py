@@ -4,13 +4,20 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import SecretStr, field_validator
+from pydantic import BaseModel, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # backend/app/config.py -> repo root
 ROOT_ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
 
 MIN_API_TOKEN_LENGTH = 32
+
+
+class LlmRoute(BaseModel):
+    """One task's route in LLM_ROUTES (ARCHITECTURE §7). Unlisted tasks use the local default."""
+
+    provider: Literal["local", "external"] = "local"
+    model: str | None = None  # defaults to LLM_MODEL (or EMBED_MODEL for embeddings)
 
 
 class Settings(BaseSettings):
@@ -42,8 +49,21 @@ class Settings(BaseSettings):
     llm_model: str | None = None
     embed_model: str | None = None
     embed_dim: int | None = None
+    # Per-task routes, as JSON: {"link_judge": {"model": "gemma4:e4b"}}. A task can move to an
+    # external OpenAI-compatible API here, but private content is always kept local (router.py).
+    llm_routes: dict[str, LlmRoute] = {}
+    llm_external_base_url: str | None = None
+    llm_external_api_key: SecretStr | None = None
 
-    @field_validator("spark_api_token", "export_dir", "llm_model", "embed_model", mode="before")
+    @field_validator(
+        "spark_api_token",
+        "export_dir",
+        "llm_model",
+        "embed_model",
+        "llm_external_base_url",
+        "llm_external_api_key",
+        mode="before",
+    )
     @classmethod
     def _blank_is_unset(cls, value: object) -> object:
         return None if value in ("", None) else value
@@ -52,6 +72,11 @@ class Settings(BaseSettings):
     @classmethod
     def _blank_dim_is_unset(cls, value: object) -> object:
         return None if value in ("", None) else value
+
+    @field_validator("llm_routes", mode="before")
+    @classmethod
+    def _blank_routes_are_empty(cls, value: object) -> object:
+        return {} if value in ("", None) else value
 
     @property
     def ollama_root(self) -> str:

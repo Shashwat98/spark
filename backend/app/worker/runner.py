@@ -181,7 +181,10 @@ class Worker:
             await self._settle(job, queue.stop, "parked", error)
 
     async def _transient(self, job: Job, exc: Exception) -> None:
-        error = f"{type(exc).__name__}: {exc}" if str(exc) else type(exc).__name__
+        if isinstance(exc, Transient) and str(exc):
+            error = str(exc)  # already says what happened
+        else:
+            error = f"{type(exc).__name__}: {exc}" if str(exc) else type(exc).__name__
         if job.attempts <= len(TRANSIENT_DELAYS):
             delay = TRANSIENT_DELAYS[job.attempts - 1]
             log.info("Retrying %s %s in %s: %s", job.kind, job.id, delay, error)
