@@ -84,6 +84,92 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/edges": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Edges
+         * @description Live edges, newest first. `node_id` matches either end; `dst=` lists backlinks.
+         */
+        get: operations["list_edges_api_edges_get"];
+        put?: never;
+        /**
+         * Create Edge
+         * @description Link two nodes by hand (status manual).
+         */
+        post: operations["create_edge_api_edges_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/edges/{edge_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Edge */
+        get: operations["get_edge_api_edges__edge_id__get"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete Edge
+         * @description Unlink (tombstone). Mentions go by editing the note's text.
+         */
+        delete: operations["delete_edge_api_edges__edge_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Update Edge
+         * @description Change the status: kept, dismissed, or back to suggested (Undo).
+         */
+        patch: operations["update_edge_api_edges__edge_id__patch"];
+        trace?: never;
+    };
+    "/api/edges/{edge_id}/dismiss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Dismiss Edge
+         * @description The pair is never suggested again: the dismissed edge stays as that memory.
+         */
+        post: operations["dismiss_edge_api_edges__edge_id__dismiss_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/edges/{edge_id}/keep": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Keep Edge */
+        post: operations["keep_edge_api_edges__edge_id__keep_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/events": {
         parameters: {
             query?: never;
@@ -144,6 +230,26 @@ export interface paths {
          *     no LLM is involved. A failed backup is reported in `dump_error`, not as an error.
          */
         post: operations["export_everything_api_export_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/graph/local/{node_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Local Graph
+         * @description "Around this" (SCREENS §4.2): ≤ 12 labelled neighbours, "+n more", ≤ 16 2-hop nodes.
+         */
+        get: operations["local_graph_api_graph_local__node_id__get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -281,7 +387,7 @@ export interface paths {
         put?: never;
         /**
          * Create Node
-         * @description Capture a thought (note or idea) or a link. Stored unprocessed; nothing is fetched.
+         * @description Create a node of any type. Captures are stored unprocessed; nothing is fetched here.
          */
         post: operations["create_node_api_nodes_post"];
         delete?: never;
@@ -621,6 +727,96 @@ export interface components {
             /** Started At */
             started_at: string | null;
         };
+        /**
+         * EdgeCreate
+         * @description A link made by hand. `mentions` come from [[links]] in a note's text instead.
+         */
+        EdgeCreate: {
+            /** Created At */
+            created_at?: string | null;
+            /**
+             * Dst
+             * Format: uuid
+             */
+            dst: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Origin Device
+             * @default web
+             */
+            origin_device: string;
+            /**
+             * Src
+             * Format: uuid
+             */
+            src: string;
+            /**
+             * Type
+             * @default relates_to
+             * @enum {string}
+             */
+            type: "relates_to" | "derived_from" | "supports_goal" | "part_of" | "mentions" | "contradicts" | "extends";
+            /** Updated At */
+            updated_at?: string | null;
+        };
+        /** EdgeOut */
+        EdgeOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Deleted At */
+            deleted_at: string | null;
+            /**
+             * Dst
+             * Format: uuid
+             */
+            dst: string;
+            /** Expires At */
+            expires_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Origin Device */
+            origin_device: string;
+            /** Reason */
+            reason: string | null;
+            /** Score */
+            score: number | null;
+            /** Server Seq */
+            server_seq: number;
+            /**
+             * Src
+             * Format: uuid
+             */
+            src: string;
+            /** Status */
+            status: string;
+            /** Type */
+            type: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /**
+         * EdgePatch
+         * @description Only the status changes: keep, dismiss, or (Undo) back to suggested.
+         */
+        EdgePatch: {
+            /** Status */
+            status?: ("manual" | "suggested" | "kept" | "dismissed") | null;
+            /** Updated At */
+            updated_at?: string | null;
+        };
         /** EventCreate */
         EventCreate: {
             /** Created At */
@@ -758,6 +954,32 @@ export interface components {
             folder: string | null;
             last: components["schemas"]["ExportOut"] | null;
         };
+        /**
+         * GraphNode
+         * @description What the graph draws for a node; the page itself loads the body.
+         */
+        GraphNode: {
+            /** Area Id */
+            area_id: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Status */
+            status: string;
+            /** Summary */
+            summary: string | null;
+            /** Title */
+            title: string;
+            /** Type */
+            type: string;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -824,6 +1046,20 @@ export interface components {
             worker_running: boolean;
             /** Working */
             working: number;
+        };
+        /** LocalGraphOut */
+        LocalGraphOut: {
+            center: components["schemas"]["GraphNode"];
+            /** Edges */
+            edges: components["schemas"]["EdgeOut"][];
+            /** First */
+            first: components["schemas"]["GraphNode"][];
+            /** More */
+            more: number;
+            /** Second */
+            second: components["schemas"]["SecondHop"][];
+            /** Suggested */
+            suggested: string[];
         };
         /** LoginRequest */
         LoginRequest: {
@@ -1000,11 +1236,8 @@ export interface components {
              * @default web
              */
             origin_device: string;
-            /**
-             * Private
-             * @default false
-             */
-            private: boolean;
+            /** Private */
+            private?: boolean | null;
             /** Source Url */
             source_url?: string | null;
             /** Title */
@@ -1013,7 +1246,7 @@ export interface components {
              * Type
              * @enum {string}
              */
-            type: "note" | "idea" | "source";
+            type: "note" | "source" | "idea" | "topic" | "person" | "goal" | "milestone" | "target" | "journal_entry" | "review";
             /** Updated At */
             updated_at?: string | null;
         };
@@ -1074,7 +1307,7 @@ export interface components {
             /** Title */
             title?: string | null;
             /** Type */
-            type?: ("note" | "idea" | "source") | null;
+            type?: ("note" | "source" | "idea" | "topic" | "person" | "goal" | "milestone" | "target" | "journal_entry" | "review") | null;
             /** Updated At */
             updated_at?: string | null;
         };
@@ -1116,6 +1349,31 @@ export interface components {
             reason: string;
             /** Table */
             table: string;
+        };
+        /** SecondHop */
+        SecondHop: {
+            /** Area Id */
+            area_id: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Status */
+            status: string;
+            /** Summary */
+            summary: string | null;
+            /** Title */
+            title: string;
+            /** Type */
+            type: string;
+            /** Via */
+            via: string[];
         };
         /** SessionStatus */
         SessionStatus: {
@@ -1661,6 +1919,246 @@ export interface operations {
             };
         };
     };
+    list_edges_api_edges_get: {
+        parameters: {
+            query?: {
+                node_id?: string | null;
+                src?: string | null;
+                dst?: string | null;
+                type?: ("relates_to" | "derived_from" | "supports_goal" | "part_of" | "mentions" | "contradicts" | "extends") | null;
+                status?: ("manual" | "suggested" | "kept" | "dismissed") | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: {
+                spark_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EdgeOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_edge_api_edges_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                spark_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EdgeCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EdgeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_edge_api_edges__edge_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                edge_id: string;
+            };
+            cookie?: {
+                spark_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EdgeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_edge_api_edges__edge_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                edge_id: string;
+            };
+            cookie?: {
+                spark_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_edge_api_edges__edge_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                edge_id: string;
+            };
+            cookie?: {
+                spark_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EdgePatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EdgeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    dismiss_edge_api_edges__edge_id__dismiss_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                edge_id: string;
+            };
+            cookie?: {
+                spark_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EdgeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    keep_edge_api_edges__edge_id__keep_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                edge_id: string;
+            };
+            cookie?: {
+                spark_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EdgeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_events_api_events_get: {
         parameters: {
             query?: {
@@ -1815,6 +2313,44 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ExportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    local_graph_api_graph_local__node_id__get: {
+        parameters: {
+            query?: {
+                hops?: number;
+                types?: ("note" | "source" | "idea" | "topic" | "person" | "goal" | "milestone" | "target" | "journal_entry" | "review")[] | null;
+                area_id?: string | null;
+                since?: string | null;
+            };
+            header?: never;
+            path: {
+                node_id: string;
+            };
+            cookie?: {
+                spark_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LocalGraphOut"];
                 };
             };
             /** @description Validation Error */
@@ -2105,7 +2641,7 @@ export interface operations {
     list_nodes_api_nodes_get: {
         parameters: {
             query?: {
-                type?: ("note" | "idea" | "source") | null;
+                type?: ("note" | "source" | "idea" | "topic" | "person" | "goal" | "milestone" | "target" | "journal_entry" | "review") | null;
                 area_id?: string | null;
                 status?: "active" | "archived";
                 limit?: number;

@@ -67,6 +67,18 @@ export async function create<T extends Record<string, unknown>>(
   return row;
 }
 
+/**
+ * Write a whole row whose id and times are fixed by what it's derived from (a [[link]]'s
+ * mention, D-072), and queue it. The laptop derives the identical row, so the two match.
+ */
+export async function putDerived(table: SyncTable, row: SyncRow, db: SparkDB = getDB()): Promise<SyncRow> {
+  await db.transaction("rw", db.table_(table), db.outbox, async () => {
+    await db.table_(table).put(row);
+    await queue(db, table, row);
+  });
+  return row;
+}
+
 /** Change some fields of a row and queue it. */
 export async function update(
   table: SyncTable,
