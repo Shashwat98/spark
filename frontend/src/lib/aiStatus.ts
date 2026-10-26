@@ -88,6 +88,8 @@ const JOB_LABELS: Record<string, string> = {
   radar_fetch: "Checking new papers",
   radar_match: "Matching papers to ideas",
   propose_trackers: "Sketching trackers",
+  search: "Searching your notes",
+  chat_notes: "Answering from your notes",
 };
 
 export function jobLabel(kind: string, progress?: { page: number; pages: number } | null): string {

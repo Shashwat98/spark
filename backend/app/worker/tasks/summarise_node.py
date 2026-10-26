@@ -9,9 +9,10 @@
 Private nodes stay local (D-070). If the node is re-chunked meanwhile, the job starts over
 on the new chunks. The embedding of the summary chunk is queued at the end.
 
-A long document is summarised in slices: after SLICE_SECONDS of the map step the job
-yields (back to the queue at its own priority), so a 400-page PDF at the lowest priority
-doesn't hold the worker for hours while captures wait (D-075).
+A long document is summarised in slices: after SLICE_SECONDS of the map step, or as soon
+as an interactive job is waiting (P2-10), the job yields (back to the queue at its own
+priority), so a 400-page PDF at the lowest priority doesn't hold the worker for hours
+while captures wait (D-075), and a question waits for one chunk at most.
 
 A PDF's progress is kept on the node as `metadata.reading` (`{"page", "pages"}`, the page
 being summarised), for the AI queue row ("Reading page 120 of 400") and the note page
@@ -91,6 +92,12 @@ def first_page(chunk: Chunk) -> int | None:
     return None
 
 
+async def _someone_waiting() -> bool:
+    """An interactive job (a search, a question) is waiting: yield to it (P2-10)."""
+    async with get_sessionmaker()() as session:
+        return await queue.interactive_waiting(session)
+
+
 async def _set_reading(node_id: uuid.UUID, reading: dict[str, int] | None) -> None:
     """Record (or, with None, clear) which page of a PDF is being summarised."""
     async with get_sessionmaker()() as session, session.begin():
@@ -139,7 +146,9 @@ async def summarise_node(ctx: JobContext) -> dict[str, Any]:
         for chunk in chunks:
             if chunk.summary:
                 continue  # done before a restart or an earlier slice
-            if mapped and time.monotonic() - started > SLICE_SECONDS:  # one chunk at least
+            if mapped and (
+                time.monotonic() - started > SLICE_SECONDS or await _someone_waiting()
+            ):  # one chunk at least, then make way
                 summarised = sum(1 for c in chunks if c.summary) + mapped
                 raise Yield(f"{summarised} of {len(chunks)} parts summarised")
             page = first_page(chunk)

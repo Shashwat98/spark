@@ -7,6 +7,7 @@
 import { EmptyState } from "../../components/EmptyState";
 import type { IllustrationName } from "../../components/Illustrations";
 import { ScreenHeader } from "../../components/ScreenHeader";
+import { AskNotes } from "../brain/AskNotes";
 import { CaptureButton } from "../capture/CaptureButton";
 
 export type LaterArea = "brain" | "journal" | "goals" | "review";
@@ -43,6 +44,8 @@ export function ComingLater({ area }: { area: LaterArea }) {
         title={copy.title}
         actions={area === "brain" || area === "journal" ? <CaptureButton className="lg:hidden" /> : undefined}
       />
+      {/* Chat with notes lives on Brain until the graph arrives (P2-10, D-076). */}
+      {area === "brain" && <AskNotes />}
       <EmptyState illustration={copy.illustration} title="Coming in a later phase." body={copy.body} />
     </>
   );
