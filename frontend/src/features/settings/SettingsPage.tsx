@@ -1,7 +1,8 @@
 /**
  * Settings (SCREENS.md §14, P1-13): sync status with the AI queue (P2-05, D-071),
  * appearance, levels per area, the display name (laptop only, D-030) and export (D-031).
- * The status panel links to the suggested links' keep/dismiss stats (P2-11, D-077).
+ * The status panel links to the suggested links' keep/dismiss stats (P2-11, D-077); the
+ * research radar's section runs it now and says when it last looked (P2-13, D-079).
  * "Always dark in Journal" arrives with the journal (P2-17).
  */
 
@@ -31,6 +32,7 @@ import {
 } from "../../lib/export";
 import { Refused } from "../../lib/http";
 import { update } from "../../lib/repo";
+import { type RadarStatus, fetchRadarStatus, radarBlocker, radarLine, radarNote, runRadar } from "../../lib/radar";
 import { fetchSettings, saveDisplayName, useDisplayName } from "../../lib/settings";
 import { loaderOnOpen, setLoaderOnOpen } from "../../lib/splash";
 import { persistenceStatus } from "../../lib/storage";
@@ -271,6 +273,43 @@ function LevelsSection() {
   );
 }
 
+function RadarSection() {
+  const connection = useConnection();
+  const reachable = connection.laptopReachable === true && !connection.signedOut;
+  const status = useQuery({
+    queryKey: ["radar"],
+    queryFn: fetchRadarStatus,
+    enabled: reachable,
+    retry: false,
+    refetchInterval: (query) => (query.state.data?.running ? 5_000 : false),
+  });
+  const queryClient = useQueryClient();
+  const run = useMutation({
+    mutationFn: runRadar,
+    onSuccess: (result) => queryClient.setQueryData<RadarStatus>(["radar"], result),
+  });
+  const blocker = radarBlocker(connection, status.data);
+  const busy = run.isPending || Boolean(status.data?.running);
+  const note = status.data ? radarNote(status.data) : null;
+
+  return (
+    <Section
+      title="Research radar"
+      caption="Each night Spark looks on arXiv and Semantic Scholar for new papers about your ideas."
+    >
+      <span className="flex flex-wrap items-center gap-3">
+        <Button disabled={Boolean(blocker) || busy} onClick={() => run.mutate()}>
+          {busy ? "Checking…" : "Check for papers now"}
+        </Button>
+        {blocker && <span className="type-caption">{blocker}</span>}
+      </span>
+      {status.data && !blocker && <p className="type-caption mt-3">{radarLine(status.data)}</p>}
+      {note && !blocker && <p className="type-caption mt-1">{note}</p>}
+      {run.isError && <p className="type-body-s mt-2">The laptop didn’t start it. Try again in a moment.</p>}
+    </Section>
+  );
+}
+
 function DataSection() {
   const connection = useConnection();
   const reachable = connection.laptopReachable === true && !connection.signedOut;
@@ -322,6 +361,7 @@ export function SettingsPage() {
       <NameSection />
       <AppearanceSection />
       <LevelsSection />
+      <RadarSection />
       <DataSection />
     </>
   );
