@@ -5,7 +5,7 @@ The status board for **Phase 2** (second brain, journal and research radar). **R
 - Ticket detail and acceptance criteria live in `docs/PHASE_2_PLAN.md`; decisions in `docs/DECISIONS.md`.
 - Update this file at the end of every Phase 2 ticket, in the same branch as the ticket.
 
-**Last updated:** 2026-10-26. P2-13 merged (#41, D-079); P2-14 (the note / idea page, D-080) is in review (PR #42). Next is **P2-15**, the Brain graph: start with its briefing below, which lists the questions to ask the owner first. The Phase 1 gate (14 days of logging) runs alongside.
+**Last updated:** 2026-10-26. P2-14 merged (#42, D-080). Next is **P2-15**, the Brain graph: start with its briefing below, which lists the questions to ask the owner first. The Phase 1 gate (14 days of logging) runs alongside.
 
 ---
 
@@ -14,20 +14,20 @@ The status board for **Phase 2** (second brain, journal and research radar). **R
 | | |
 | --- | --- |
 | Current phase | **2**, built while the **Phase 1 gate** runs (D-060) |
-| Last ticket merged | **P2-13** Research radar (PR #41) |
-| In review | **P2-14** Note / idea page and editor (PR #42) |
+| Last ticket merged | **P2-14** Note / idea page and editor (PR #42) |
+| In review | This tracker update (PR #43, docs only) |
 | Next | **P2-15** Brain graph (briefing below) |
 | Phase 1 gate | Day 4 of 14 (logging began 2026-10-23). A bug found while logging comes before the next Phase 2 ticket |
 | Blocked tickets | None. The Phase 2 design defaults are confirmed (D-066) |
 | Dev database | Migrated to **`0007_link_suggestions`** (head) |
 
 **Waiting on you:**
-1. **After merging P2-14, restart `just serve`** with Ollama running, and **open a note on the phone**: Brain → Recent, or a citation in "Ask your notes". Read it, edit it, try `[[`, keep or dismiss a suggestion, and do some of it offline. The worker writes your idea's research form and link suggestions; the radar looks for papers nightly (or "Check for papers now" in Settings). Research matches show nowhere yet (the feed is P2-16).
+1. **Restart `just serve`** with Ollama running (it picks up P2-11 to P2-14), and **open a note on the phone**: Brain → Recent, or a citation in "Ask your notes". Read it, edit it, try `[[`, keep or dismiss a suggestion, and do some of it offline. The worker writes your idea's research form and link suggestions; the radar looks for papers nightly (or "Check for papers now" in Settings). Research matches show nowhere yet (the feed is P2-16).
    - **Optional:** a free Semantic Scholar API key in `.env` (`SEMANTIC_SCHOLAR_API_KEY`). Without one it answered 429 at once in the real run, so the radar is arXiv only for now.
 2. **Look over the eval sets:** `docs/evals/chat_notes.json` (P2-10), `docs/evals/link_judge.json` (P2-11; topic groups and expected pairs) and `docs/evals/research_form.json` (P2-12; casual ideas and the terms a form should use), and the radar's first real matches in `docs/evals/radar-results.md` (P2-13). All were drafted by Claude for you to approve or change.
 3. **Log daily** for the Phase 1 gate, some of it offline on the phone; run `just serve` whenever the phone should sync.
 4. **When convenient** (not blocking):
-   - the screenshots in `artifacts/screens/p2-05/` (AI status), `artifacts/screens/p2-07/` (link preview), `artifacts/screens/p2-09/` (PDF capture, "Also save the PDF", page progress), `artifacts/screens/p2-10/` ("Ask your notes") and `artifacts/screens/p2-11/` ("Suggestion quality") `artifacts/screens/p2-13/` (the radar in Settings) and `artifacts/screens/p2-14/` (the note page), and what they flag in `docs/DESIGN_REVIEW.md` (D-071, D-073, D-075, D-076, D-077, D-079, D-080);
+   - the screenshots in `artifacts/screens/p2-05/` (AI status), `artifacts/screens/p2-07/` (link preview), `artifacts/screens/p2-09/` (PDF capture, "Also save the PDF", page progress), `artifacts/screens/p2-10/` ("Ask your notes") and `artifacts/screens/p2-11/` ("Suggestion quality"), `artifacts/screens/p2-13/` (the radar in Settings) and `artifacts/screens/p2-14/` (the note page), and what they flag in `docs/DESIGN_REVIEW.md` (D-071, D-073, D-075, D-076, D-077, D-079, D-080);
    - quitting Ollama with `just serve` running, to see "Synced · AI paused" on the phone (P2-25 repeats this).
 5. **Phase 1 leftovers:** reinstall Spark on the phone for the new icon; rename the tracker "Check-in-Laptop-Rename" back to "Check-in"; the backdating proposal (D-053) and the other open items in `docs/DESIGN_REVIEW.md`.
 
@@ -85,7 +85,7 @@ Plan: `docs/PHASE_2_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
 | P2-11 | Suggested links | L | ✅ | #39 | D-077; `link_suggest` after embedding; `link_suggestions` (migration 0007) judges a pair once; stats from edges' current status; fading is read-time; Settings → "Suggestion quality"; eval 17/17 in group, 9/9 expected |
 | P2-12 | Research form for ideas | L | ✅ | #40 | D-078; form in `metadata.research_form` (synced, editable offline → yours); chunk and radar queries derived; `chunk_node` queues it, sweep for old ideas; eval 8/8 valid, 32/32 terms |
 | P2-13 | Research radar | L | ✅ | #41 | D-079; nightly after 03:00 + "Check for papers now"; arXiv and Semantic Scholar (429 → skipped for the run); papers as suggested sources; `radar_judge`, 1 match per idea per night; real run: 7 matches for 8 ideas |
-| P2-14 | Note / idea page and editor | S | 🔄 | #42 | D-080; `/note/$noteId` from Dexie only; react-markdown 10.1.0; [[links]] resolved/unresolved, `[[` completion; research form with Edit and Regenerate (synced request); Suggested; Linked both ways with Unlink and "Link to…"; ⋯ sheet; Recent on Brain |
+| P2-14 | Note / idea page and editor | S | ✅ | #42 | D-080; `/note/$noteId` from Dexie only; react-markdown 10.1.0; [[links]] resolved/unresolved, `[[` completion; research form with Edit and Regenerate (synced request); Suggested; Linked both ways with Unlink and "Link to…"; ⋯ sheet; Recent on Brain |
 | P2-15 | Brain graph | S | ⏳ | | Next. Briefing below |
 | P2-16 | Research matches feed | S | ⏳ | | |
 | P2-17 | Journal: list and editor | S | ⏳ | | |

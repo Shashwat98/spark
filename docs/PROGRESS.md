@@ -16,7 +16,7 @@ Where Spark stands: Phase 0 and Phase 1, the way we work, the working notes that
 | --- | --- |
 | Current phase | **2** (second brain, journal and research radar): see **`docs/PROGRESS_PHASE_2.md`** |
 | Phase 1 | Built and merged (P1-01 to P1-19, PRs #1 to #23). Its **gate** runs alongside Phase 2 (D-060) |
-| Phase 1 gate | Day 1 of 14 (logging began 2026-10-23): log on 14 of 14 days, some offline on the phone, nothing lost or duplicated |
+| Phase 1 gate | Logging began 2026-10-23 (the day count is kept in `docs/PROGRESS_PHASE_2.md`): log on 14 of 14 days, some offline on the phone, nothing lost or duplicated |
 
 ---
 
