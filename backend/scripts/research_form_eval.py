@@ -34,7 +34,7 @@ from sqlalchemy import delete, make_url, select
 from app.config import get_settings
 from app.db import get_engine, get_sessionmaker
 from app.ingest.fetch import FetchError
-from app.ingest.links import ATOM, _arxiv_fetch
+from app.ingest.links import ATOM, arxiv_fetch
 from app.models import Chunk, Job, Node, RadarQuery
 from app.schemas.nodes import NodeCreate
 from app.services import jobs as queue
@@ -86,7 +86,7 @@ async def arxiv_titles(query: str, count: int = 3) -> list[str] | None:
     url = f"https://export.arxiv.org/api/query?{urlencode(params)}"
     for attempt in (1, 2):
         try:
-            fetched = await _arxiv_fetch(url, max_bytes=1_000_000, seconds=60)
+            fetched = await arxiv_fetch(url, max_bytes=1_000_000, seconds=60)
             break
         except FetchError:
             if attempt == 2:
