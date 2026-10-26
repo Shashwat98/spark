@@ -182,11 +182,13 @@ Tracks: **L** (LLM, worker and processing), **B** (backend APIs and sync), **F**
 **Done (D-078):** the form lives in `metadata.research_form` (synced, offline); its chunk and radar queries are derived from it. On a throwaway database with 8 casual ideas (`docs/evals/research_form.json`), `qwen3.5:4b` wrote 8 valid forms using 32 of 32 expected terms, and all 24 queries found arXiv papers. Your own idea gets its form from the worker's sweep after the merge. Subfields are free text (the owner's choice), not arXiv codes.
 
 ### P2-13 · Research radar
-- [ ] Nightly (and `POST /radar/run`): arXiv API and Semantic Scholar for papers since `last_run_at`; de-duplicate by arXiv id / DOI; papers become `source` nodes with `status = 'suggested'`
-- [ ] Embed abstracts, match against research forms, LLM judge with a one-line reason; `GET /radar/matches`
-- [ ] Respect rate limits (arXiv ~1 request / 3 s), descriptive User-Agent with `RADAR_CONTACT_EMAIL`; optional `SEMANTIC_SCHOLAR_API_KEY`
+- [x] Nightly (and `POST /radar/run`): arXiv API and Semantic Scholar for papers since `last_run_at`; de-duplicate by arXiv id / DOI; papers become `source` nodes with `status = 'suggested'`
+- [x] Embed abstracts, match against research forms, LLM judge with a one-line reason; `GET /radar/matches`
+- [x] Respect rate limits (arXiv ~1 request / 3 s), descriptive User-Agent with `RADAR_CONTACT_EMAIL`; optional `SEMANTIC_SCHOLAR_API_KEY`
 
 **Done when:** one nightly run produces matches with reasons for the owner's ideas, within the rate limits.
+
+**Done (D-079):** one nightly run on a throwaway database, for 8 ideas against the real arXiv and Semantic Scholar: 24 queries in 83 s at 3 s apart, 109 new papers, 7 matches with reasons (`docs/evals/radar-results.md`). Semantic Scholar answered 429 without a key, so that run was arXiv only. Your own idea is searched from the first night after the merge (once its research form is written).
 
 ### P2-14 · Note / idea page and editor
 - [ ] Per SCREENS §6: rendered Markdown, research form (collapsed on mobile), Suggested, Linked with backlinks, ⋯ menu (rename, change type, move area, delete with Undo)

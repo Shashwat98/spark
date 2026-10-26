@@ -508,6 +508,60 @@ export interface paths {
         patch: operations["update_node_api_nodes__node_id__patch"];
         trace?: never;
     };
+    "/api/radar/matches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Matches */
+        get: operations["list_matches_api_radar_matches_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/radar/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Run Now
+         * @description Settings' "Check for papers now". A run already waiting is reused.
+         */
+        post: operations["run_now_api_radar_run_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/radar/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Status */
+        get: operations["read_status_api_radar_status_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/search": {
         parameters: {
             query?: never;
@@ -1314,6 +1368,44 @@ export interface components {
             /** Token */
             token: string;
         };
+        /**
+         * MatchOut
+         * @description A research match (SCREENS §5.1's Match): a suggested paper and the idea it suits.
+         */
+        MatchOut: {
+            /** Authors */
+            authors: string[];
+            /** Found At */
+            found_at: string;
+            /** Id */
+            id: string;
+            /** Idea Id */
+            idea_id: string;
+            /** Idea Title */
+            idea_title: string;
+            /** Paper Id */
+            paper_id: string;
+            /** Pdf Url */
+            pdf_url: string | null;
+            /** Reason */
+            reason: string;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "arxiv" | "semantic_scholar";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "new" | "kept" | "dismissed";
+            /** Title */
+            title: string;
+            /** Url */
+            url: string | null;
+            /** Year */
+            year: number | null;
+        };
         /** MetricCreate */
         MetricCreate: {
             /** Created At */
@@ -1588,6 +1680,25 @@ export interface components {
             accepted: string[];
             /** Rejected */
             rejected: components["schemas"]["Rejected"][];
+        };
+        /** RadarStatusOut */
+        RadarStatusOut: {
+            /** Has Queries */
+            has_queries: boolean;
+            /** Last Run At */
+            last_run_at: string | null;
+            /** New Matches */
+            new_matches: number;
+            /** Papers New */
+            papers_new: number | null;
+            /** Queries */
+            queries: number | null;
+            /** Running */
+            running: boolean;
+            /** Semantic Scholar */
+            semantic_scholar: string | null;
+            /** Trigger */
+            trigger: ("nightly" | "manual") | null;
         };
         /** Rejected */
         Rejected: {
@@ -3376,6 +3487,103 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["NodeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_matches_api_radar_matches_get: {
+        parameters: {
+            query?: {
+                status?: ("new" | "kept" | "dismissed") | null;
+                idea_id?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: {
+                spark_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    run_now_api_radar_run_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                spark_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RadarStatusOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_status_api_radar_status_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                spark_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RadarStatusOut"];
                 };
             };
             /** @description Validation Error */

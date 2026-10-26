@@ -69,7 +69,7 @@ _arxiv_lock = asyncio.Lock()
 _arxiv_last = 0.0
 
 
-async def _arxiv_fetch(url: str, *, max_bytes: int, seconds: float) -> Fetched:
+async def arxiv_fetch(url: str, *, max_bytes: int, seconds: float) -> Fetched:
     """Fetch from arXiv, at least ARXIV_GAP_SECONDS after the last request there."""
     global _arxiv_last
     async with _arxiv_lock:
@@ -88,7 +88,7 @@ def arxiv_pdf_url(arxiv_id: str) -> str:
 
 async def arxiv_paper(arxiv_id: str, *, seconds: float) -> LinkInfo:
     url = f"https://export.arxiv.org/api/query?id_list={quote(arxiv_id)}"
-    fetched = await _arxiv_fetch(url, max_bytes=PREVIEW_BYTES, seconds=seconds)
+    fetched = await arxiv_fetch(url, max_bytes=PREVIEW_BYTES, seconds=seconds)
     entry = ET.fromstring(fetched.body).find(f"{ATOM}entry")
     title = entry.findtext(f"{ATOM}title") if entry is not None else None
     if entry is None or not title or entry.find(f"{ATOM}id") is None:
@@ -176,7 +176,7 @@ class PdfTooBig(FetchError):
 async def fetch_pdf(url: str, *, arxiv: bool = False) -> bytes:
     """Download a PDF of at most 50 MB. Raises a FetchError (PdfTooBig, or Refused if what
     came back isn't a PDF)."""
-    get = _arxiv_fetch if arxiv else fetch
+    get = arxiv_fetch if arxiv else fetch
     fetched = await get(url, max_bytes=MAX_ATTACHMENT_BYTES, seconds=PDF_TIMEOUT)
     if fetched.truncated:
         raise PdfTooBig("The PDF is over 50 MB, so Spark keeps the link only.")

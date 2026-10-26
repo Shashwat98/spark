@@ -17,6 +17,7 @@ from app.api import (
     links,
     llm,
     nodes,
+    radar,
     search,
     settings,
     sync,
@@ -84,6 +85,7 @@ def create_app(pwa_dist: Path | None = None) -> FastAPI:
     api.include_router(export.router)
     api.include_router(llm.router)
     api.include_router(search.router)
+    api.include_router(radar.router)
     app.include_router(api)
     if pwa_dist is not None:
         mount_pwa(app, pwa_dist)  # last, so the API's routes win
