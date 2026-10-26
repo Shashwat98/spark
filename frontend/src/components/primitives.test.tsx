@@ -16,6 +16,8 @@ describe("tabs", () => {
     ["/", "/"],
     ["/track", "/track"],
     ["/brain", "/brain"],
+    ["/note/abc", "/brain"],
+    ["/settings/suggestions", "/more"],
     ["/journal", "/journal"],
     ["/more", "/more"],
     ["/goals", "/more"],

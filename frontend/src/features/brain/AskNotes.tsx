@@ -8,6 +8,7 @@
  * "available when your laptop is on", and with the laptop's AI off it says so.
  */
 
+import { Link } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
 
 import { useConnection } from "../../app/devState";
@@ -58,12 +59,21 @@ function Answer({ job }: { job: ChatJob }) {
           <p className="type-meta mb-1.5">From your notes</p>
           <ol className="space-y-1.5">
             {job.citations.map((c) => (
-              <li key={c.n} className="flex gap-2">
-                <span className="type-caption w-6 shrink-0 tabular-nums">[{c.n}]</span>
-                <span className="min-w-0">
-                  <span className="type-body-s block break-words">{c.title}</span>
-                  {c.where && <span className="type-caption block">{c.where}</span>}
-                </span>
+              <li key={c.n}>
+                {/* A cited note opens its page (P2-14). */}
+                <Link
+                  to="/note/$noteId"
+                  params={{ noteId: c.node_id }}
+                  className="flex min-h-tap gap-2 rounded-s py-1"
+                >
+                  <span className="type-caption w-6 shrink-0 tabular-nums">[{c.n}]</span>
+                  <span className="min-w-0">
+                    <span className="type-body-s block break-words underline decoration-dotted underline-offset-4">
+                      {c.title}
+                    </span>
+                    {c.where && <span className="type-caption block">{c.where}</span>}
+                  </span>
+                </Link>
               </li>
             ))}
           </ol>
