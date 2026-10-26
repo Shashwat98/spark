@@ -13,7 +13,7 @@ import asyncio
 import logging
 import time
 from collections.abc import Awaitable, Callable, Mapping
-from datetime import timedelta
+from datetime import datetime, timedelta
 from typing import Any
 
 import httpx
@@ -21,8 +21,10 @@ from pydantic import ValidationError
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncSession, async_sessionmaker
 
+from app.export.schedule import is_due
 from app.models import Job
-from app.services import ai_status, research_forms
+from app.models.jobs import PRIORITY_BACKGROUND
+from app.services import ai_status, radar, research_forms
 from app.services import jobs as queue
 from app.services.suggestions import SUGGESTABLE_TYPES
 from app.worker.handlers import (
@@ -42,6 +44,8 @@ POLL_SECONDS = 2.0
 RECOVER_EVERY_SECONDS = 30.0
 # Captures that never had ingestion (Phase 1's backlog) are queued at start, then hourly.
 SWEEP_EVERY_SECONDS = 3600.0
+# The radar runs nightly, at the first chance after 03:00 (like the export, D-056).
+RADAR_CHECK_EVERY_SECONDS = 300.0
 # Transient errors: retried after these delays, then parked (1 try + 3 retries).
 TRANSIENT_DELAYS = (timedelta(seconds=30), timedelta(minutes=2), timedelta(minutes=10))
 # Validation errors: one retry with the error, then parked.
@@ -273,9 +277,24 @@ class Worker:
             log.info("Queued research forms for %d idea(s)", formless)
         return unread + unembedded + unlinked + formless
 
+    async def radar_if_due(self) -> bool:
+        """Queue the nightly radar run (P2-13) if none was asked for since the last 03:00
+        and some idea has queries. Returns whether it queued one."""
+        if "radar_fetch" not in self.handlers:
+            return False
+        async with self.sessionmaker() as session, session.begin():
+            asked = radar.parse_time((await radar.read_state(session)).get("queued_at"))
+            if not is_due(asked, datetime.now().astimezone()):
+                return False
+            if not await radar.active_queries(session):
+                return False
+            await radar.start_run(session, "nightly", PRIORITY_BACKGROUND)
+        log.info("Queued the nightly research radar")
+        return True
+
     async def run_forever(self, stop: asyncio.Event) -> None:
         """Run jobs until `stop` is set; idle, poll every few seconds."""
-        next_recover = next_sweep = 0.0
+        next_recover = next_sweep = next_radar = 0.0
         heartbeat = asyncio.create_task(self._announce_forever())
         try:
             while not stop.is_set():
@@ -285,8 +304,10 @@ class Worker:
                 if self.clock() >= next_sweep:
                     await self.sweep()
                     next_sweep = self.clock() + SWEEP_EVERY_SECONDS
-                # TODO(phase-2): the nightly radar (P2-13). Fading suggestions needs no
-                # schedule: they're hidden once past expires_at (D-077).
+                if self.clock() >= next_radar:
+                    await self.radar_if_due()
+                    next_radar = self.clock() + RADAR_CHECK_EVERY_SECONDS
+                # Fading suggestions needs no schedule: they're hidden past expires_at (D-077).
                 if not await self.run_once():
                     try:
                         await asyncio.wait_for(stop.wait(), self.poll_seconds)

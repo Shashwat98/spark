@@ -59,6 +59,8 @@ class Settings(BaseSettings):
     llm_external_api_key: SecretStr | None = None
     # Sent in the User-Agent when Spark reads pages and papers (ARCHITECTURE §8).
     radar_contact_email: str | None = None
+    # Optional: a Semantic Scholar API key raises its rate limit (the radar, P2-13).
+    semantic_scholar_api_key: SecretStr | None = None
 
     @field_validator(
         "spark_api_token",
@@ -69,6 +71,7 @@ class Settings(BaseSettings):
         "llm_external_base_url",
         "llm_external_api_key",
         "radar_contact_email",
+        "semantic_scholar_api_key",
         mode="before",
     )
     @classmethod

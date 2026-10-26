@@ -4,7 +4,8 @@ Embeds every chunk of the node (content, summary, research form) that has no emb
 one from another model, in batches of 16, with the model's document prefix and the node's
 title for context. `embedding_model` is recorded on each chunk. It keeps going until none
 are left, so chunks added while it runs (a summary) are embedded too. Then it queues
-`link_suggest` for the node (P2-11).
+`link_suggest` for the node (P2-11), if it can have suggestions: not a radar paper
+waiting to be kept, or a journal entry.
 """
 
 import uuid
@@ -18,6 +19,7 @@ from app.llm.embeddings import document_prefix
 from app.llm.router import LlmNotConfigured, route
 from app.models import Chunk, Node
 from app.services import jobs as queue
+from app.services import suggestions
 from app.worker.handlers import JobContext, Park, handler
 
 BATCH = 16
@@ -43,6 +45,7 @@ async def embed_node(ctx: JobContext) -> dict[str, Any]:
         if node is None or node.deleted_at is not None:
             return {"skipped": "deleted"}
         title, private = node.title, node.private
+        linkable = suggestions.suggestable(node)  # not a radar paper, a journal entry…
     try:
         chosen = route("embed", private=private, kind="embed")
     except LlmNotConfigured as exc:
@@ -65,7 +68,7 @@ async def embed_node(ctx: JobContext) -> dict[str, Any]:
                 )
             )
         if not batch:
-            if embedded:
+            if embedded and linkable:
                 async with get_sessionmaker()() as session, session.begin():
                     await queue.enqueue(session, link_job(node_id))
             return {"embedded": embedded, "model": chosen.model}

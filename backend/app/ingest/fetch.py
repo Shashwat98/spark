@@ -51,6 +51,10 @@ class Unreachable(FetchError):
     """Network trouble, a timeout, or the site's own trouble (429, 5xx): worth retrying."""
 
 
+class RateLimited(Unreachable):
+    """The site asked Spark to slow down (429)."""
+
+
 @dataclass(frozen=True)
 class Fetched:
     url: str  # after redirects
@@ -80,9 +84,15 @@ async def check_public(url: str) -> None:
             raise Unsafe(f"{parts.hostname} isn't a public address, so Spark won't read it.")
 
 
-async def fetch(url: str, *, max_bytes: int, seconds: float) -> Fetched:
-    """GET a public page, following up to 5 redirects, reading at most `max_bytes`."""
-    headers = {"User-Agent": user_agent(), "Accept": "text/html,text/plain,*/*;q=0.5"}
+async def fetch(
+    url: str, *, max_bytes: int, seconds: float, headers: dict[str, str] | None = None
+) -> Fetched:
+    """GET a public page, following up to 5 redirects, reading at most `max_bytes`.
+    `headers` add to (or replace) the defaults, e.g. an API key."""
+    headers = {
+        "User-Agent": user_agent(),
+        "Accept": "text/html,text/plain,*/*;q=0.5",
+    } | (headers or {})
     async with httpx.AsyncClient(
         timeout=seconds, follow_redirects=False, transport=_transport
     ) as client:
@@ -116,6 +126,8 @@ def _raise_for(status: int) -> None:
         return
     if status in (404, 410):
         raise Gone(f"The page is gone ({status}).")
-    if status == 429 or status >= 500:
+    if status == 429:
+        raise RateLimited("The site asked Spark to slow down (429).")
+    if status >= 500:
         raise Unreachable(f"The site is busy or having trouble ({status}).")
     raise Refused(f"The site didn't let Spark read it ({status}).")
