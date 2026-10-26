@@ -148,7 +148,7 @@ async def queued() -> list[str]:
 
 
 async def test_a_long_note_is_chunked_and_queued_for_embedding_and_summary() -> None:
-    node_id = await make_node(long_body())
+    node_id = await make_node(long_body(), type="note")
 
     job = await run("chunk_node", node_id)
 
@@ -162,7 +162,7 @@ async def test_a_long_note_is_chunked_and_queued_for_embedding_and_summary() -> 
 
 
 async def test_a_short_note_is_one_chunk_and_needs_no_summary() -> None:
-    node_id = await make_node("Sails pushed by lasers.")
+    node_id = await make_node("Sails pushed by lasers.", type="note")
 
     await run("chunk_node", node_id)
 
@@ -183,11 +183,18 @@ async def test_the_same_text_isnt_chunked_again() -> None:
 
 
 async def test_new_text_replaces_the_chunks_and_the_old_summary() -> None:
-    node_id = await make_node(long_body())
+    # The idea's research form (P2-12) is the person's here, so nothing rewrites it.
+    form = {
+        "core_question": "Kept?",
+        "terms": [],
+        "subfields": [],
+        "queries": [],
+        "written_by": "you",
+    }
+    node_id = await make_node(long_body(), metadata_={"research_form": form})
     await run("chunk_node", node_id)
     async with get_sessionmaker()() as session, session.begin():
         session.add(Chunk(node_id=node_id, kind="summary", seq=0, text="Old summary."))
-        session.add(Chunk(node_id=node_id, kind="research_form", seq=0, text="Kept."))
         await session.execute(
             update(Node).where(Node.id == node_id).values(body="Now just one line.")
         )
@@ -196,7 +203,7 @@ async def test_new_text_replaces_the_chunks_and_the_old_summary() -> None:
 
     assert [c.text for c in await chunks_of(node_id)] == ["Now just one line."]
     assert await chunks_of(node_id, "summary") == []
-    assert [c.text for c in await chunks_of(node_id, "research_form")] == ["Kept."]
+    assert [c.text for c in await chunks_of(node_id, "research_form")] == ["Kept?"]
     assert "summary" not in (await node_of(node_id)).metadata_
 
 

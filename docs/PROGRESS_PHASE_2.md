@@ -5,7 +5,7 @@ The status board for **Phase 2** (second brain, journal and research radar). **R
 - Ticket detail and acceptance criteria live in `docs/PHASE_2_PLAN.md`; decisions in `docs/DECISIONS.md`.
 - Update this file at the end of every Phase 2 ticket, in the same branch as the ticket.
 
-**Last updated:** 2026-10-26. P2-11 (suggested links, D-077) is in review (PR #39). Next is **P2-12**, the research form: start with its briefing below, which lists the questions to ask the owner first. The Phase 1 gate (14 days of logging) runs alongside.
+**Last updated:** 2026-10-26. P2-11 merged (#39, D-077); P2-12 (research forms, D-078) is in review (PR #40). Next is **P2-13**, the research radar: start with its briefing below, which lists the questions to ask the owner first. The Phase 1 gate (14 days of logging) runs alongside.
 
 ---
 
@@ -14,16 +14,16 @@ The status board for **Phase 2** (second brain, journal and research radar). **R
 | | |
 | --- | --- |
 | Current phase | **2**, built while the **Phase 1 gate** runs (D-060) |
-| Last ticket merged | **P2-10** Hybrid search and chat with notes (PR #37) |
-| In review | **P2-11** Suggested links (PR #39) |
-| Next | **P2-12** Research form for ideas (briefing below) |
+| Last ticket merged | **P2-11** Suggested links (PR #39) |
+| In review | **P2-12** Research form for ideas (PR #40) |
+| Next | **P2-13** Research radar (briefing below) |
 | Phase 1 gate | Day 4 of 14 (logging began 2026-10-23). A bug found while logging comes before the next Phase 2 ticket |
 | Blocked tickets | None. The Phase 2 design defaults are confirmed (D-066) |
 | Dev database | Migrated to **`0007_link_suggestions`** (head) |
 
 **Waiting on you:**
-1. **After merging P2-11, restart `just serve`.** The worker's sweep then queues link suggestions for your own captures (one idea and one source today), so the pair may get a suggestion. Nothing shows suggestions yet (the note page is P2-14, the graph P2-15), but Settings → "Suggestion quality" counts them. Ollama must be running.
-2. **Look over the eval sets:** `docs/evals/chat_notes.json` (P2-10) and `docs/evals/link_judge.json` (P2-11; its topic groups and expected pairs). Both were drafted by Claude for you to approve or change.
+1. **After merging P2-12, restart `just serve`** with Ollama running. The worker's sweeps then write your idea's research form and judge link suggestions for your captures (one idea and one source today). Nothing shows them yet (the note page is P2-14, the graph P2-15); Settings → "Suggestion quality" counts suggestions.
+2. **Look over the eval sets:** `docs/evals/chat_notes.json` (P2-10), `docs/evals/link_judge.json` (P2-11; topic groups and expected pairs) and `docs/evals/research_form.json` (P2-12; casual ideas and the terms a form should use). All were drafted by Claude for you to approve or change.
 3. **Log daily** for the Phase 1 gate, some of it offline on the phone; run `just serve` whenever the phone should sync.
 4. **When convenient** (not blocking):
    - the screenshots in `artifacts/screens/p2-05/` (AI status), `artifacts/screens/p2-07/` (link preview), `artifacts/screens/p2-09/` (PDF capture, "Also save the PDF", page progress), `artifacts/screens/p2-10/` ("Ask your notes") and `artifacts/screens/p2-11/` ("Suggestion quality"), and the copy they flag in `docs/DESIGN_REVIEW.md` (D-071, D-073, D-075, D-076, D-077);
@@ -81,9 +81,9 @@ Plan: `docs/PHASE_2_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
 | P2-08 | Chunker, summaries, embeddings | L | ✅ | #33 | D-074; pure chunker with 20 invariant tests; resumable map-reduce (migration 0005); embeddings with nomic prefixes; a 67k-character article in 22 min |
 | P2-09 | PDFs and attachments | B | ✅ | #35 | D-075; uploads to `DATA_DIR` by sha256; PDF capture offline (Dexie v3 `files`); pymupdf 1.x with page locators (migration 0006); "Also save the PDF"; big PDFs at 200 with page progress; long summaries yield between slices |
 | P2-10 | Hybrid search and chat with notes | L | ✅ | #37 | D-076; search and chat are interactive jobs the app polls; RRF over any-word full text and vectors; streamed answers in the job row, citations validated; "Ask your notes" on Brain; eval 14/15 |
-| P2-11 | Suggested links | L | 🔄 | #39 | D-077; `link_suggest` after embedding; `link_suggestions` (migration 0007) judges a pair once; stats from edges' current status; fading is read-time; Settings → "Suggestion quality"; eval 17/17 in group, 9/9 expected |
-| P2-12 | Research form for ideas | L | ⏳ | | Next. Briefing below |
-| P2-13 | Research radar | L | ⏳ | | |
+| P2-11 | Suggested links | L | ✅ | #39 | D-077; `link_suggest` after embedding; `link_suggestions` (migration 0007) judges a pair once; stats from edges' current status; fading is read-time; Settings → "Suggestion quality"; eval 17/17 in group, 9/9 expected |
+| P2-12 | Research form for ideas | L | 🔄 | #40 | D-078; form in `metadata.research_form` (synced, editable offline → yours); chunk and radar queries derived; `chunk_node` queues it, sweep for old ideas; eval 8/8 valid, 32/32 terms |
+| P2-13 | Research radar | L | ⏳ | | Next. Briefing below |
 | P2-14 | Note / idea page and editor | S | ⏳ | | |
 | P2-15 | Brain graph | S | ⏳ | | |
 | P2-16 | Research matches feed | S | ⏳ | | |
@@ -124,7 +124,7 @@ Plan: `docs/PHASE_2_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
   - `structured.py`: `generate`, plus `generate_retrying` for many-step jobs;
   - `embeddings.py`: document and query prefixes.
 
-  Released prompts: `llm_check`, `chunk_summary`, `summary_reduce`, `chat_notes` and `link_judge` (all v1).
+  Released prompts: `llm_check`, `chunk_summary`, `summary_reduce`, `chat_notes`, `link_judge` and `research_form` (all v1).
 - **AI status** (P2-05, D-071):
   - `GET /api/llm/status` and `GET /api/jobs`;
   - the worker heartbeat in `settings["worker"]` (`app/services/ai_status.py`);
@@ -160,13 +160,18 @@ Plan: `docs/PHASE_2_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
   - the `link_suggest` handler (prompt `link_judge` v1), queued by `embed_node` and by the sweep (`queue.sweep_unlinked`);
   - `GET /api/links/stats`; `lib/suggestionStats.ts` and `features/settings/SuggestionStatsPage.tsx` (`/settings/suggestions`, linked from Settings' status panel);
   - `isLiveSuggestion` in `lib/links.ts`: what P2-14 and P2-15 use to hide faded suggestions.
+- **Research forms** (P2-12, D-078):
+  - `app/services/research_forms.py`: `needs_form`, `apply` (the chunk and active `radar_queries` mirror the form), `accept_edit` (sync takes only `written_by: "you"`), `sweep`;
+  - `app/schemas/research_forms.py` (`DeviceForm` in sync's `DeviceMetadata`); the `research_form` handler (prompt `research_form` v1), queued by `chunk_node` and the sweep;
+  - `lib/researchForm.ts` (`researchFormOf`, `editResearchForm`) for P2-14 and P2-15.
 - **Scripts:**
+  - `backend/scripts/research_form_eval.py`: the research-form eval (`_e2e` only; asks arXiv about each query);
   - `backend/scripts/chat_eval.py`: the chat-with-notes eval (throwaway `_e2e` database only);
   - `backend/scripts/link_eval.py`: the suggested-links eval (`_e2e` only; `--rejudge`, `--rescore`);
   - `backend/scripts/llm_bench.py`: the model benchmark;
   - `scripts/llm_smoke.py`: one real `llm_check` through the queue;
   - `scripts/release_prompts.py`: pins new prompt files.
-- **Tests:** 545 backend, 393 frontend (after P2-11).
+- **Tests:** 556 backend, 395 frontend (after P2-12).
 
 ---
 
@@ -183,34 +188,37 @@ Plan: `docs/PHASE_2_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
 9. **PDF leftovers (D-075):** the phone's page count is only a best guess (compressed PDFs show the size only); a tombstoned attachment keeps its file; nothing opens a saved PDF yet (SCREENS §5.3's "opens the local copy" comes with P2-16); the real-phone share is checked in P2-25.
 10. **Chat with notes (D-076):** the model hedges on "most" or "first" questions (eval question 2); bibliography chunks can be retrieved; only the last question is kept, for this visit; journal entries aren't chunked until P2-17/P2-18. Search has no screen yet (P2-15's graph search).
 11. **Suggested links (D-077):** reasons sometimes say "This item" (a `link_judge` v2 can fix it); Wikipedia titles keep " - Wikipedia"; a node re-embedded while its `link_suggest` runs isn't judged again until its next edit; suggestions show nowhere yet (P2-14, P2-15 use `isLiveSuggestion`).
+12. **Research forms (D-078):** the model sometimes adds terms the idea doesn't say; Regenerate and the form's display come with P2-14; the eval's any-word arXiv search is noisy, so P2-13 should search more precisely.
 
 ---
 
-## P2-12 briefing (Research form for ideas)
+## P2-13 briefing (Research radar)
 
-Spec: `PHASE_2_PLAN.md` P2-12, ARCHITECTURE §8 ("Research form"), SCREENS §4.8 (item 3: "Research form · written by Spark", dashed accent; Core question, Technical terms as chips, Subfields; editable, and once edited it's the person's) and §6.5 (states: "Spark will write a research form when the laptop's back", Regenerate with Undo, "Needs the laptop" offline), DATA_MODEL (`chunks.kind = 'research_form'`, `radar_queries`).
+Spec: `PHASE_2_PLAN.md` P2-13, ARCHITECTURE §8 ("Radar"), SCREENS §5.1 (the data a match needs: title, authors, year, source, url, pdfUrl, idea, reason, foundAt, status), DATA_MODEL "Edges" (research matches need no table: a `source` node with `status = 'suggested'` and `metadata.radar`, plus a suggested edge from the paper to the idea, D-068).
 
 **Acceptance criteria:**
-- Job `research_form` for every idea: core question, 5–15 technical terms, likely arXiv categories, 2–3 search queries; stored as a `research_form` chunk (embedded) and `radar_queries` rows.
-- Edited by the owner → it becomes theirs (SCREENS §4.8, §6.5).
-- **Done when:** each existing idea has a research form, and its queries are ready for the radar.
+- Nightly (and `POST /radar/run`): the arXiv API and Semantic Scholar for papers since `last_run_at`; de-duplicate by arXiv id / DOI; papers become `source` nodes with `status = 'suggested'`.
+- Embed abstracts, match against research forms, LLM judge with a one-line reason; `GET /radar/matches`.
+- Respect rate limits (arXiv ~1 request / 3 s), descriptive User-Agent with `RADAR_CONTACT_EMAIL`; optional `SEMANTIC_SCHOLAR_API_KEY`.
+- **Done when:** one nightly run produces matches with reasons for the owner's ideas, within the rate limits.
 
 **What's already there** (paths checked 2026-10-26):
-- `chunks.kind` allows `research_form`; `chunk_node` replaces content and summary chunks but **keeps** research-form chunks (D-074); `embed_node` embeds any chunk kind, then queues `link_suggest`, whose candidates include research-form chunks (D-077). So a research form, once embedded, can bring new suggestions (only pairs not judged before).
-- `radar_queries` (`idea_node_id`, `query`, `sources`, `last_run_at`, `active`) exists, empty (migration `0003`).
-- The AI queue already labels `research_form` "Writing a research form" (`lib/aiStatus.ts`).
-- Writing an LLM task: see "Writing an LLM task" below; `generate(...)` validates the output; prompts are pinned.
-- Nothing shows a research form yet: the note page is P2-14 and the graph panel P2-15. This ticket is the job and the data.
+- **Queries:** `radar_queries` rows, the active ones mirroring each idea's research form (D-078); `last_run_at` is unset. Private ideas' queries are active too (the owner's choice).
+- **arXiv:** `app/ingest/links.py` has `_arxiv_fetch` (3 s apart, process-wide lock) and Atom parsing (`ATOM`, `arxiv_paper`); `app/ingest/fetch.py` sets the User-Agent with `RADAR_CONTACT_EMAIL` (in `app/config.py`). There's no Semantic Scholar client and no `SEMANTIC_SCHOLAR_API_KEY` setting yet.
+- **Papers as nodes:** `source` nodes with `status = 'suggested'` are already hidden from search, linking candidates and the graph unless they're the centre's own suggestion (`services/search.py`, `services/suggestions.py`, `services/graph.py`). Only the laptop may make a node `suggested` (`services/nodes.py`).
+- **Judging:** P2-11's machinery (`services/suggestions.py`, `link_judge` v1) judges a node against its neighbours; a radar match judges a paper against one idea's research form. Reuse it or write a `radar_judge` prompt.
+- **The worker:** `run_forever` has a `TODO(phase-2)` for the nightly radar next to the hourly sweep (`app/worker/runner.py`). The AI queue already labels `radar_fetch` ("Checking new papers") and `radar_match` ("Matching papers to ideas").
+- **The eval's lesson (D-078):** OR'ing a query's words on arXiv drags in noise ("Sun" brought number-theory papers). Search more precisely: AND the words, quote two-word terms, or rank by embedding before judging.
 
 **Decide or ask at the start:**
-- **Where the form lives for the phone:** the chunk is server-only, but SCREENS shows the form on the note page offline and lets the owner edit it. Proposal: `nodes.metadata.research_form` (`core_question`, `terms`, `categories`, `queries`, `written_by: spark|you`, `prompt`, `at`) as a laptop-owned key, with a device allowed to write it only when editing (like `save_pdf`, D-075), and the chunk text derived from it. Ask.
-- **When it runs:** after an idea is ingested (new or its body edited), and a sweep for existing ideas; never over a form the owner edited (`written_by: you`) unless they ask to Regenerate. Notes "marked as ideas" are just ideas (type change).
-- **Queries → `radar_queries`:** replace Spark's queries on regeneration; keep or deactivate the old ones? Owner edits to queries become theirs too?
-- **Private ideas:** they stay local (the router guard), but should the radar ever send a private idea's queries to arXiv? Probably not: ask.
-- **arXiv categories:** free text from the model, or validated against a fixed list of category codes (e.g. `physics.space-ph`, `astro-ph.IM`)?
-- **The eval:** reuse the ideas in `docs/evals/link_judge.json` and `chat_notes.json` on a throwaway database; check the queries find real arXiv papers by hand (the radar itself is P2-13).
+- **When "nightly" is:** a fixed hour (like the export's first chance after 03:00, D-056) or the first run after the laptop wakes? And how far back the first run looks (e.g. 30 days).
+- **How much per run:** papers per query, matches per idea per night, and a minimum similarity before the judge, since each judge call takes ~40–60 s on this laptop.
+- **Semantic Scholar:** without a key its shared rate limit often answers 429. Use it only with a key, or try and back off? Getting a key is the owner's call.
+- **The judge:** reuse `link_judge` (paper as candidate, idea as subject) or a separate `radar_judge` prompt that sees the research form?
+- **Where `POST /radar/run` lives** for the owner (Settings? nothing until P2-16's feed?) and what `GET /radar/matches` returns (SCREENS §5.1's Match).
+- **Dedup and keep:** Keep is fixed (node `active`, edge `kept`, D-068). Should a dismissed paper's node be archived, and should the same paper matching a second idea get a second edge?
 
-**First steps in the new session:** pull `main`, read this file, `docs/PROGRESS.md`'s working notes, `PHASE_2_PLAN.md` P2-12, ARCHITECTURE §8, SCREENS §4.8 and §6.5, D-072, D-074, D-075 (metadata a device may set) and D-077; check Docker (`just db`) and Ollama are running; state P2-12's acceptance criteria and ask the questions above; then branch `p2-12-research-form`.
+**First steps in the new session:** pull `main`, read this file, `docs/PROGRESS.md`'s working notes, `PHASE_2_PLAN.md` P2-13, ARCHITECTURE §8, SCREENS §5, D-068, D-073 (safe fetching, arXiv spacing), D-077 and D-078; check Docker (`just db`) and Ollama are running; state P2-13's acceptance criteria and ask the questions above; then branch `p2-13-research-radar`. Real arXiv and Semantic Scholar requests are fine against a throwaway database with a scratch `DATA_DIR`.
 
 ## Working notes for Phase 2
 
@@ -238,6 +246,7 @@ General notes (tool paths, shell quirks, running the app, signing a test browser
 - **Migrate the dev database in the ticket** that adds a migration, so the merged worker never meets a missing table (P2-07 nearly did).
 - **Dev states** now include `?state=ai-paused` (D-071). `?state=ai-working` shows a big PDF being read ("Reading page 120 of 400", D-075).
 - **Evals that download PDFs** (chat and link evals: the arXiv paper's PDF) must run with `DATA_DIR` set to a scratch folder as well as `DATABASE_URL` on `spark_e2e`; otherwise the PDF lands in the real `DATA_DIR` (P2-11 did that once and removed it).
+- **The research-form eval:** `backend/scripts/research_form_eval.py` seeds `docs/evals/research_form.json`, writes the forms (~5 minutes) and asks arXiv about every query (3 s apart, retried once), writing `docs/evals/research_form-results.md`. `--rewrite` forgets the forms first; `--rescore` only asks arXiv again.
 - **The link eval:** `backend/scripts/link_eval.py` seeds the chat corpus plus `docs/evals/link_judge.json`, processes it and runs the real judge (~20 minutes), writing `docs/evals/link_judge-results.md`. `--rejudge` forgets the verdicts first; `--rescore` rewrites the report from stored verdicts (the summary applies the thresholds as built, so threshold changes need no model calls).
 - **The chat eval:** `backend/scripts/chat_eval.py` (with `DATABASE_URL` on `spark_e2e`) seeds `docs/evals/chat_notes.json`, processes it (no summaries) and asks every question, writing `docs/evals/chat_notes-results.md`. `--ask-only` skips seeding; `--rescore` scores the stored answers without asking again. A full run is ~15 minutes on this laptop. Run Python with `-u` so its progress shows in the log.
 - **Testing PDFs:** make them with pymupdf (`page.insert_textbox`); `tests/test_pdf.py` has `make_pdf`, `book` and `scanned`. For the share target, use the built PWA (`app.serve` on :8001 against `spark_e2e`), let the service worker take control, go offline, `fetch("/share-target", {method: "POST", body: formData})`, then open "/". Playwright can't pass a buffer over 50 MB to `setInputFiles`; build the file in the page with `DataTransfer` instead.
@@ -270,3 +279,4 @@ Details in `docs/DECISIONS.md`.
 | D-075 | PDFs and attachments: uploads by sha256 to `DATA_DIR`, PDF capture offline, pymupdf 1.x pages, `save_pdf`, big PDFs at 200 with progress, `Yield` slices |
 | D-076 | Search and chat with notes as interactive jobs the app polls; RRF over any-word full text and vectors; focused passages; validated citations; "Ask your notes" on Brain |
 | D-077 | Suggested links: `link_suggest` after embedding; a pair judged once (`link_suggestions`, migration 0007); stats from edges' current status; fading at read time; `extends` from the neighbour; min score 0.5; "Suggestion quality" in Settings |
+| D-078 | Research forms: in `metadata.research_form`, synced; edits make it yours; chunk and radar queries derived; old queries deactivated; private ideas' queries may go out; free-text subfields |

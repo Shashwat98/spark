@@ -52,7 +52,7 @@ from app.schemas.sync import (
 )
 from app.schemas.tasks import TaskOut
 from app.schemas.tracking import AreaOut, MetricOut, TrackerOut
-from app.services import wikilinks
+from app.services import research_forms, wikilinks
 from app.services.common import now
 from app.services.edges import check_edge
 from app.services.errors import Invalid
@@ -137,7 +137,7 @@ async def _node(_session: AsyncSession, row: NodeRow, existing: Node | None) -> 
         content_changed = (
             url_changed or existing.body != (body or None) or existing.type != row.type
         )
-    return _columns(Node, row) | {
+    columns = _columns(Node, row) | {
         "title": row.title or derive_title(body, source_url),
         "body": body or None,
         "source_url": source_url,
@@ -151,6 +151,15 @@ async def _node(_session: AsyncSession, row: NodeRow, existing: Node | None) -> 
             save_pdf=row.metadata.save_pdf,
         ),
     }
+    return _with_form_edit(columns, row)
+
+
+def _with_form_edit(columns: Columns, row: NodeRow) -> Columns:
+    """A research form the person edited on a device becomes theirs (P2-12)."""
+    metadata = research_forms.accept_edit(
+        columns["metadata_"], row.metadata.research_form, row.updated_at
+    )
+    return columns | {"metadata_": metadata}
 
 
 async def _edge(_session: AsyncSession, row: EdgeRow, existing: Edge | None) -> Columns:
@@ -330,11 +339,14 @@ async def push(session: AsyncSession, changes: Sequence[Change]) -> PushResult:
         except DBAPIError as exc:
             rejected.append(_rejected(change, _database_reason(exc)))
     # Wikilinks: nodes that arrived get their mentions (after the batch's own edges, so a
-    # device's identical mentions are already there), then the laptop's work on what
-    # arrived (ingest, quick-log mapping, distill), in the same transaction.
+    # device's identical mentions are already there), and an edited research form its chunk
+    # and radar queries; then the laptop's work on what arrived (ingest, quick-log mapping,
+    # distill), in the same transaction.
     for arrival in arrivals:
         if arrival.table == "nodes":
             await _relink_safely(session, arrival)
+            if arrival.created or "metadata_" in arrival.changed:
+                await _apply_form_safely(session, arrival)
     await enqueue_for(session, arrivals)
     return PushResult(accepted=accepted, rejected=rejected)
 
@@ -349,6 +361,15 @@ async def _relink_safely(session: AsyncSession, arrival: Arrival) -> None:
             )
     except Exception:
         log.exception("Couldn't update the [[links]] of node %s", node.id)
+
+
+async def _apply_form_safely(session: AsyncSession, arrival: Arrival) -> None:
+    """A research form edited on a device: its chunk and radar queries follow (P2-12)."""
+    try:
+        async with session.begin_nested():
+            await research_forms.apply(session, arrival.row)
+    except Exception:
+        log.exception("Couldn't apply the research form of node %s", arrival.row.id)
 
 
 def _rejected(change: Change, reason: str) -> Rejected:

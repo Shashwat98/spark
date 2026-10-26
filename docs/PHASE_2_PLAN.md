@@ -174,10 +174,12 @@ Tracks: **L** (LLM, worker and processing), **B** (backend APIs and sync), **F**
 **Done (D-077):** checked on a throwaway database with real pages, papers and made-up ideas (`docs/evals/link_judge.json`), on `qwen3.5:4b`: 17 suggestions, all within their topic group, all 9 expected pairs found, median 54 s per node. Keep/dismiss is counted per pair type, prompt version and model from the edges' current status, so offline keeps and Undo count; Settings → "Suggestion quality" shows it. Migration `0007`. Your own captures get suggestions from the worker's sweep after the merge.
 
 ### P2-12 · Research form for ideas
-- [ ] Job `research_form` for every idea: core question, 5–15 technical terms, likely arXiv categories, 2–3 search queries; stored as a `research_form` chunk (embedded) and `radar_queries` rows
-- [ ] Edited by the owner → it becomes theirs (SCREENS §4.8, §6.5)
+- [x] Job `research_form` for every idea: core question, 5–15 technical terms, likely arXiv categories, 2–3 search queries; stored as a `research_form` chunk (embedded) and `radar_queries` rows
+- [x] Edited by the owner → it becomes theirs (SCREENS §4.8, §6.5)
 
 **Done when:** each existing idea has a research form, and its queries are ready for the radar.
+
+**Done (D-078):** the form lives in `metadata.research_form` (synced, offline); its chunk and radar queries are derived from it. On a throwaway database with 8 casual ideas (`docs/evals/research_form.json`), `qwen3.5:4b` wrote 8 valid forms using 32 of 32 expected terms, and all 24 queries found arXiv papers. Your own idea gets its form from the worker's sweep after the merge. Subfields are free text (the owner's choice), not arXiv codes.
 
 ### P2-13 · Research radar
 - [ ] Nightly (and `POST /radar/run`): arXiv API and Semantic Scholar for papers since `last_run_at`; de-duplicate by arXiv id / DOI; papers become `source` nodes with `status = 'suggested'`

@@ -181,7 +181,7 @@ Node types (D-072): every type can be created. Journal entries are `private` unl
 | type | metadata keys |
 | --- | --- |
 | source | `kind` (web/pdf/paper/video), `authors`, `published_at`, `arxiv_id`, `doi`, `s2_id`, `abstract`; from the radar also `radar` (`query_id`, `matched_at`); from ingestion (D-073) `site`, `year`, `fetched_title` and `ingest` (`status`: ok / no_text / metadata_only / waiting_pdf / waiting_file / needs_ocr / unreadable / too_big, `at`, and `pdf`: why a paper kept its abstract instead of its PDF). PDFs (P2-09, D-075): `save_pdf` (the only key a device sets: "Also save the PDF"), `pdf` (`pages`), and `reading` (`page`, `pages`) while a PDF is being summarised. A source with no `source_url` is a file (a PDF) |
-| idea | `domain_tags` (e.g. ["propulsion","plasma"]) |
+| idea | `domain_tags` (e.g. ["propulsion","plasma"]); `research_form` (P2-12, D-078): `core_question`, `terms`, `subfields`, `queries`, `written_by` (`spark` / `you`), `at`, and for Spark's own `source_sha` (the idea text it was written from), `prompt` and `model`. A device may set it only as an edit (`written_by: "you"`), which makes it the person's |
 | goal | `outcome`, `why`, `timeframe`, `weekly_minutes`, `plan_version` |
 | milestone / target | `goal_id`, `period_start`, `period_end`, `est_minutes` |
 | journal_entry | `mode` (free/guided/chat), `prompt`, `chat_transcript_ref` |
@@ -278,7 +278,7 @@ create index ix_chunks_embedding_hnsw on chunks using hnsw (embedding vector_cos
 create index ix_chunks_text_fts on chunks using gin (to_tsvector('english', text));
 ```
 
-- `research_form` chunks hold the LLM's rewrite of an idea into research language; the research radar and idea↔paper linking match against these.
+- `research_form` chunks hold the LLM's rewrite of an idea into research language; the research radar and idea↔paper linking match against these. There's one per idea (seq 0), always derived from `metadata.research_form` (P2-12): rebuilt, and embedded again, whenever the form changes, and removed if the node stops being an idea.
 - Changing the embedding model means re-embedding everything; `embedding_model` makes a mixed state detectable. A model with a different dimension also needs a migration (`EMBED_DIM` in `app/models/ingest.py`).
 - A chunk is written first and embedded later (P2-08), so `embedding` and `embedding_model` are null until then.
 - **Content chunks** come from `chunk_node`, from the node's text (D-074): a link's `extracts.text` plus your note, or a body. New text replaces the node's content and summary chunks; research-form chunks stay.
@@ -339,6 +339,11 @@ sync_conflicts (
   kept jsonb, discarded jsonb, resolved_by text default 'lww',
   created_at timestamptz not null default now()
 )
+
+-- radar_queries (P2-12, D-078) mirror the idea's research form: one active row per query in
+-- the form. A query that leaves the form is deactivated, not deleted (it keeps last_run_at);
+-- a new one is added. They're rebuilt when Spark writes a form and when an edited form
+-- arrives by sync. Private ideas' queries are active too (the owner's choice).
 
 settings (key text pk, value jsonb not null)   -- display_name ("Shash"), embedding model, feature flags (EXPORT_DIR lives in .env; D-056)
 ```

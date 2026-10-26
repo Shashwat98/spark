@@ -605,4 +605,17 @@ Measured on this laptop (`docs/evals/baseline.md`, `backend/scripts/llm_bench.py
 - **Test hygiene:** the export test now points `DATA_DIR` at a temporary folder. It read the real one, so a PDF saved on this laptop would have failed it (the eval's download did). Evals that download PDFs must run with their own `DATA_DIR`.
 - **Follow-ups:** reasons sometimes say "This item" despite the prompt (a v2 can fix it); page titles keep " - Wikipedia" (an ingestion quirk); a node re-embedded while its `link_suggest` is running isn't judged again until its next edit.
 
+**D-078 — Research forms of ideas (P2-12)** · 2026-10-26 · accepted · details in ARCHITECTURE §8
+- **The owner chose:**
+  - the form lives in **`nodes.metadata.research_form`**, so it syncs and shows offline; a device may write it only as an edit (`written_by: "you"`), like `save_pdf` (D-075);
+  - when Spark writes a new form, **its old queries are replaced**: a query that leaves the form is deactivated (kept, with its `last_run_at`), a new one added;
+  - **a private idea's queries may go to the radar** (queries only, never the idea); its form is still written locally;
+  - **subfields are free text**, not checked against arXiv's category codes.
+- **Derived, never edited directly:** the `research_form` chunk and the active `radar_queries` mirror the form (`services/research_forms.apply`). They're rebuilt when Spark writes a form, when an edited form arrives by sync (in the same push, no model involved), and by `chunk_node`. An idea that becomes a note loses them; the form stays in its metadata.
+- **When Spark writes one:** `chunk_node` queues `research_form` (priority 100) for an idea with text and no form, or whose text changed since Spark wrote its form (`source_sha`). The hourly sweep queues ideas that never had a job. **A form the person edited is never replaced automatically**; Regenerate (SCREENS §6.5) is P2-14's, with its Undo.
+- **Validated:** 5–15 terms, 1–5 subfields, 2–3 queries of 2–12 words, no repeats; a form whose idea changed while the model wrote is dropped (the new text's own job runs).
+- **On the device:** `lib/researchForm.ts` (`researchFormOf`, `editResearchForm`) for P2-14 and P2-15. An edit tidies blanks and repeats, keeps the rest of the metadata and is queued like any change.
+- **The eval** (`docs/evals/research_form.json`, `backend/scripts/research_form_eval.py`, `_e2e` only): 8 casual ideas across space, physics and technology. On `qwen3.5:4b`: 8 of 8 forms valid; 32 of 32 expected terms used; all 24 queries found papers on arXiv; median 37 s per form. Results in `docs/evals/research_form-results.md`.
+- **Follow-ups:** the model sometimes adds terms the idea doesn't say ("neodymium magnets", "electrodynamic tether"); the eval's any-word arXiv search is noisy (P2-13 decides how queries are really searched); P2-14 adds Regenerate and the form's display.
+
 Open design questions (memory confidence, companion note in Phase 1, recurring tasks in "Still open", and others) are tracked in `DESIGN_REVIEW.md` until answered; record the answers here as new entries.
