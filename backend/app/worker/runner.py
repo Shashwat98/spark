@@ -22,7 +22,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncSession, async_sessionmaker
 
 from app.models import Job
-from app.services import ai_status
+from app.services import ai_status, research_forms
 from app.services import jobs as queue
 from app.services.suggestions import SUGGESTABLE_TYPES
 from app.worker.handlers import (
@@ -248,8 +248,8 @@ class Worker:
         return count
 
     async def sweep(self) -> int:
-        """Queue work nothing else will: unread captures, chunks with no embedding, and
-        embedded nodes that never had link suggestions."""
+        """Queue work nothing else will: unread captures, chunks with no embedding,
+        embedded nodes that never had link suggestions, and ideas with no research form."""
         async with self.sessionmaker() as session, session.begin():
             unread = await queue.sweep_unprocessed(session) if "ingest_node" in self.handlers else 0
             unembedded = (
@@ -260,13 +260,18 @@ class Worker:
                 if "link_suggest" in self.handlers
                 else 0
             )
+            formless = (
+                await research_forms.sweep(session) if "research_form" in self.handlers else 0
+            )
         if unread:
             log.info("Queued %d capture(s) that hadn't been read yet", unread)
         if unembedded:
             log.info("Queued embedding for %d node(s) with chunks left unembedded", unembedded)
         if unlinked:
             log.info("Queued link suggestions for %d node(s)", unlinked)
-        return unread + unembedded + unlinked
+        if formless:
+            log.info("Queued research forms for %d idea(s)", formless)
+        return unread + unembedded + unlinked + formless
 
     async def run_forever(self, stop: asyncio.Event) -> None:
         """Run jobs until `stop` is set; idle, poll every few seconds."""

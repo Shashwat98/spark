@@ -7,6 +7,7 @@ from app.worker.tasks import (
     ingest_node,
     link_suggest,
     llm_check,
+    research_form,
     search,
     summarise_node,
 )
@@ -18,6 +19,7 @@ __all__ = [
     "ingest_node",
     "link_suggest",
     "llm_check",
+    "research_form",
     "search",
     "summarise_node",
 ]

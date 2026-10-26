@@ -5,7 +5,8 @@ replaces the node's `content` and `summary` chunks. The same text again changes 
 (its hash is in `metadata.chunked`). Then it queues the embedding and, for anything
 longer than one chunk, the summary: a big PDF's at the lowest priority (D-066, D-075), so
 it's searchable within minutes and summarised after everything else. Research-form
-chunks belong to P2-12 and are left alone.
+chunks are left alone here; for an idea it applies the research form and queues a new one
+from Spark when needed (P2-12, services/research_forms.py).
 """
 
 import uuid
@@ -13,13 +14,15 @@ from datetime import UTC, datetime
 from typing import Any
 
 from sqlalchemy import delete, func, select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db import get_sessionmaker
 from app.ingest.chunker import chunk
-from app.ingest.text import fingerprint, node_text
+from app.ingest.text import Segments, fingerprint, node_text
 from app.models import Chunk, Node
 from app.models.jobs import PRIORITY_BACKGROUND, PRIORITY_LOWEST, PRIORITY_POST_SYNC
 from app.services import jobs as queue
+from app.services import research_forms
 from app.worker.handlers import JobContext, handler
 
 
@@ -48,6 +51,14 @@ def summarise_job(node: Node) -> queue.JobSpec:
     )
 
 
+async def _research_form(session: AsyncSession, node: Node, text: Segments) -> None:
+    """An idea gets a research form (P2-12); a node that stopped being an idea loses its
+    form's chunk and radar queries (the form itself stays in its metadata)."""
+    await research_forms.apply(session, node)
+    if isinstance(text, str) and research_forms.needs_form(node, text):
+        await queue.enqueue(session, research_forms.job(node.id))
+
+
 @handler("chunk_node", uses_llm=False)
 async def chunk_node(ctx: JobContext) -> dict[str, Any]:
     node_id = uuid.UUID(str(ctx.input["node_id"]))
@@ -62,6 +73,7 @@ async def chunk_node(ctx: JobContext) -> dict[str, Any]:
             .select_from(Chunk)
             .where(Chunk.node_id == node_id, Chunk.kind == "content")
         )
+        await _research_form(session, node, text)
         if text and existing and node.metadata_.get("chunked", {}).get("sha256") == sha:
             await queue.enqueue(session, embed_job(node_id))  # in case any are missing
             return {"skipped": "unchanged", "chunks": existing}
