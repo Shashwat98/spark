@@ -36,6 +36,8 @@ class DeviceMetadata(BaseModel):
     save_pdf: bool | None = None  # "Also save the PDF" on a link (P2-09)
     # An idea's research form; only an edit (written_by "you") counts (P2-12, D-078).
     research_form: DeviceForm | None = None
+    # "Regenerate" the research form (True), or its Undo (False) (P2-14).
+    research_form_requested: bool | None = None
 
 
 # ---------------------------------------------------------------- full rows, per table

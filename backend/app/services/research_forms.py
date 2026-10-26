@@ -11,9 +11,10 @@ laptop and always mirror it:
 - the idea's active `radar_queries`, one per query. A query no longer in the form is
   deactivated (kept, with when it last ran); a new one is added.
 
-Spark writes a form (`written_by: "spark"`) when an idea has none, or when the idea's text
-changed since Spark's form was written. A form the person edited (`written_by: "you"`)
-is theirs: Spark never replaces it on its own. A device's edit arrives by sync
+Spark writes a form (`written_by: "spark"`) when an idea has none, when the idea's text
+changed since Spark's form was written, or when the person asked for a new one
+("Regenerate", `metadata.research_form_requested`, P2-14). A form the person edited
+(`written_by: "you"`) is theirs: Spark never replaces it on its own. A device's edit arrives by sync
 (`accept_edit`), and its chunk and queries are applied in the same push. Nothing here
 calls a model; the worker's `research_form` job does (app/worker/tasks/research_form.py).
 """
@@ -32,6 +33,9 @@ from app.schemas.research_forms import DeviceForm, distinct
 from app.services import jobs as queue
 
 KEY = "research_form"
+# "Regenerate" on a device (P2-14): Spark writes a new form when this syncs, even over the
+# person's own, then drops the flag.
+REQUESTED = "research_form_requested"
 
 
 def fields_of(form: dict[str, Any] | None) -> dict[str, Any] | None:
@@ -50,6 +54,15 @@ def accept_edit(current: dict[str, Any], edit: DeviceForm | None, at: datetime) 
     if stored and stored.get("written_by") == "you" and fields_of(stored) == fields:
         return current
     return current | {KEY: fields | {"written_by": "you", "at": at.isoformat()}}
+
+
+def accept_request(current: dict[str, Any], requested: bool | None) -> dict[str, Any]:
+    """A device's "Regenerate" (True), or its Undo (False); None leaves things as they are."""
+    if requested is None or bool(current.get(REQUESTED)) == requested:
+        return current
+    if requested:
+        return current | {REQUESTED: True}
+    return {k: v for k, v in current.items() if k != REQUESTED}
 
 
 def form_text(form: dict[str, Any]) -> str:
@@ -72,7 +85,7 @@ def needs_form(node: Node, text: str) -> bool:
     if node.type != "idea" or node.deleted_at is not None or not text.strip():
         return False
     form = node.metadata_.get(KEY)
-    if not form:
+    if not form or node.metadata_.get(REQUESTED):
         return True
     return bool(form.get("written_by") == "spark" and form.get("source_sha") != source_sha(text))
 
