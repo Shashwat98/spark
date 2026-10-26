@@ -1,6 +1,7 @@
 /**
  * Settings (SCREENS.md §14, P1-13): sync status with the AI queue (P2-05, D-071),
  * appearance, levels per area, the display name (laptop only, D-030) and export (D-031).
+ * The status panel links to the suggested links' keep/dismiss stats (P2-11, D-077).
  * "Always dark in Journal" arrives with the journal (P2-17).
  */
 
@@ -139,6 +140,11 @@ function StatusPanel() {
           <AiQueue />
         </Row>
         <Row term="This device">{storage.data ? STORAGE_WORDS[storage.data] : "…"}</Row>
+        <Row term="Suggested links">
+          <Link to="/settings/suggestions" className="underline underline-offset-4">
+            Suggestion quality
+          </Link>
+        </Row>
       </dl>
     </Panel>
   );
