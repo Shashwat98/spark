@@ -5,7 +5,7 @@ The status board for **Phase 2** (second brain, journal and research radar). **R
 - Ticket detail and acceptance criteria live in `docs/PHASE_2_PLAN.md`; decisions in `docs/DECISIONS.md`.
 - Update this file at the end of every Phase 2 ticket, in the same branch as the ticket.
 
-**Last updated:** 2026-10-23. P2-09 in review (#35, D-075). Next is **P2-10**, hybrid search and chat with notes. The Phase 1 gate (14 days of logging) runs alongside.
+**Last updated:** 2026-10-23. P2-09 merged (#35, D-075). Next is **P2-10**, hybrid search and chat with notes. The Phase 1 gate (14 days of logging) runs alongside.
 
 ---
 
@@ -14,22 +14,20 @@ The status board for **Phase 2** (second brain, journal and research radar). **R
 | | |
 | --- | --- |
 | Current phase | **2**, built while the **Phase 1 gate** runs (D-060) |
-| Last ticket merged | **P2-08** Chunker, summaries, embeddings (PR #33); the tracker split (PR #34) |
-| In review | **P2-09** PDFs and attachments (PR #35) |
+| Last ticket merged | **P2-09** PDFs and attachments (PR #35) |
+| In review | This tracker update (PR #36, docs only) |
 | Next | **P2-10** Hybrid search and chat with notes (briefing below) |
 | Phase 1 gate | Day 1 of 14 (logging began 2026-10-23). A bug found while logging comes before the next Phase 2 ticket |
 | Blocked tickets | None. The Phase 2 design defaults are confirmed (D-066) |
 | Dev database | Migrated to **`0006_pdf_extracts`** (head) |
 
 **Waiting on you:**
-1. **Rotate `SPARK_API_TOKEN`** (P2-09 session): its value showed in the session output while signing a test browser in. Generate a new one (`python -c "import secrets; print(secrets.token_urlsafe(48))"`), put it in `.env`, restart `just serve`, and sign the phone in again.
-2. **Add `DATA_DIR`** to `.env` (a folder outside the repo, e.g. `C:/Users/singh/spark-data`), then restart `just serve`. Until it's set, PDFs wait on the phone. Then try sharing a PDF to Spark from the phone, offline and online.
-3. **Restart `just serve`.** It runs the API, the PWA and the worker. On start the worker reads your 2 unprocessed captures (an idea and a YouTube link), then chunks, summarises and embeds them.
-4. **Log daily** for the Phase 1 gate, some of it offline on the phone; run `just serve` whenever the phone should sync.
-5. **When convenient** (not blocking):
+1. **Restart `just serve`** to pick up P2-09 and `DATA_DIR` (set to `C:/Users/singh/spark-doc`). It runs the API, the PWA and the worker. On start the worker reads your unprocessed captures and any links left waiting for their PDF, then chunks, summarises and embeds them. Then try sharing a PDF to Spark from the phone, offline and online.
+2. **Log daily** for the Phase 1 gate, some of it offline on the phone; run `just serve` whenever the phone should sync.
+3. **When convenient** (not blocking):
    - the screenshots in `artifacts/screens/p2-05/` (AI status), `artifacts/screens/p2-07/` (link preview) and `artifacts/screens/p2-09/` (PDF capture, "Also save the PDF", page progress), and the copy they flag in `docs/DESIGN_REVIEW.md` (D-071, D-073, D-075);
    - quitting Ollama with `just serve` running, to see "Synced · AI paused" on the phone (P2-25 repeats this).
-6. **Phase 1 leftovers:** reinstall Spark on the phone for the new icon; rename the tracker "Check-in-Laptop-Rename" back to "Check-in"; the backdating proposal (D-053) and the other open items in `docs/DESIGN_REVIEW.md`.
+4. **Phase 1 leftovers:** reinstall Spark on the phone for the new icon; rename the tracker "Check-in-Laptop-Rename" back to "Check-in"; the backdating proposal (D-053) and the other open items in `docs/DESIGN_REVIEW.md`.
 
 ---
 
@@ -80,7 +78,7 @@ Plan: `docs/PHASE_2_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
 | P2-06 | Nodes and edges API, edge sync, wikilinks | B | ✅ | #31 | D-072; mentions derived on laptop and device with UUIDv5 ids; local graph with caps; `lib/links.ts` keep/dismiss offline |
 | P2-07 | Ingestion: links and text | L | ✅ | #32 | D-073; `extracts` (migration 0004); safe fetching; backlog sweep; `processed` fix; live link preview in the capture sheet |
 | P2-08 | Chunker, summaries, embeddings | L | ✅ | #33 | D-074; pure chunker with 20 invariant tests; resumable map-reduce (migration 0005); embeddings with nomic prefixes; a 67k-character article in 22 min |
-| P2-09 | PDFs and attachments | B | 🔄 | #35 | D-075; uploads to `DATA_DIR` by sha256; PDF capture offline (Dexie v3 `files`); pymupdf 1.x with page locators (migration 0006); "Also save the PDF"; big PDFs at 200 with page progress; long summaries yield between slices |
+| P2-09 | PDFs and attachments | B | ✅ | #35 | D-075; uploads to `DATA_DIR` by sha256; PDF capture offline (Dexie v3 `files`); pymupdf 1.x with page locators (migration 0006); "Also save the PDF"; big PDFs at 200 with page progress; long summaries yield between slices |
 | P2-10 | Hybrid search and chat with notes | L | ⏳ | | Next. Briefing below |
 | P2-11 | Suggested links | L | ⏳ | | |
 | P2-12 | Research form for ideas | L | ⏳ | | |
