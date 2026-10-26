@@ -298,6 +298,13 @@ The highest-value link is **my idea ↔ active research**. Everyday links matter
 4. Surface in the Brain's "Research matches" feed and in the weekly review: "New paper relates to your idea X because …".
 5. Rate limits: respect arXiv's guidance (one request every ~3 s) and Semantic Scholar's limits; set a descriptive User-Agent with a contact email from `.env`.
 
+**As built (P2-13, D-079): the radar.**
+- **When:** the worker checks every 5 minutes and queues `radar_fetch` once a night, at the first chance after 03:00 (the export's rule, D-056), when some idea has queries; "Check for papers now" in Settings (`POST /api/radar/run`) queues one too. `settings["radar"]` remembers when it was asked for, so a failed night isn't retried every 5 minutes.
+- **`radar_fetch`** (no LLM, `app/radar/sources.py`): for each active query of a live idea, the arXiv API (the query's words OR'd, limited to papers submitted since the query last ran, 30 days back the first time, by relevance) and the Semantic Scholar Graph API (the query as is, published since that date), up to 5 papers each. arXiv requests are 3 s apart; Semantic Scholar's 1 s with `SEMANTIC_SCHOLAR_API_KEY`, 3 s without, and a 429 leaves it out for the rest of that run. Every request carries the User-Agent with `RADAR_CONTACT_EMAIL`. If arXiv fails for every query, the run is retried with the job backoff.
+- **Papers** (`app/services/radar.py`): suggested `source` nodes with `metadata.radar`, one per paper (uuid5 of arXiv id / DOI / Semantic Scholar id), their abstract as their one content chunk, embedded. A paper you already saved isn't suggested.
+- **`radar_match`** (one per idea, after the embeddings): the radar papers found for the idea, by cosine similarity to its research-form chunk (≥ 0.6), the best 5, go to `radar_judge` v1 in one call with the idea and its form. Each verdict is a `link_suggestions` row; the best related one at score ≥ 0.5 becomes a suggested edge paper → idea with the reason, at most 1 per idea per night (the owner's choice: a quiet feed). It fades after 30 days like any suggestion.
+- **API:** `GET /api/radar/status` (Settings' line), `GET /api/radar/matches?status=new|kept|dismissed&idea_id=` (SCREENS §5.1's Match). The feed (P2-16) reads the synced nodes and edges on the device.
+
 **Quality signal.** Keep vs dismiss per suggestion type, prompt version and model, shown on a small internal stats page. This is how prompts and thresholds get tuned.
 
 ---

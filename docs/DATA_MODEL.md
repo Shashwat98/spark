@@ -170,7 +170,7 @@ Edge rules (D-068):
   - A mention is always `manual`, can't be made or deleted by hand, and a device may only write one with its deterministic id.
 - **A dismissed pair is never suggested again:** the dismissed row stays live (it isn't tombstoned), and suggestion jobs skip any pair, in either direction, that has a live `dismissed` edge.
 - **Suggested links** (P2-11, D-077) are made by the laptop's `link_suggest` job: `src` is the node it ran for, `dst` the neighbour; type `relates_to`, `extends` or `contradicts`; the id is a uuid5 of (src, dst, type); `expires_at` is 30 days on. An untouched suggestion past `expires_at` has **faded**: nothing writes it, it's just no longer shown (the local graph and the device's `isLiveSuggestion` skip it). Which prompt and model made it is in `link_suggestions`.
-- **Research matches** (P2-13) need no table of their own. A match is a `source` node with `status = 'suggested'` and `metadata.radar`, plus a `suggested` edge from the paper to the idea, carrying the reason. Keep makes the node `active` and the edge `kept`; Dismiss makes the edge `dismissed`. Suggested papers stay out of the main graph until kept.
+- **Research matches** (P2-13, D-079) need no table of their own. A radar paper's node id is a uuid5 of its arXiv id, else its DOI, else its Semantic Scholar id, so the same paper (from either source, for any idea) is one node; a paper already saved as your own capture isn't suggested. Its abstract is its one content chunk. Each match's verdict is a `link_suggestions` row (`radar_judge`), so a paper is judged against an idea once. A match is a `source` node with `status = 'suggested'` and `metadata.radar`, plus a `suggested` edge from the paper to the idea, carrying the reason. Keep makes the node `active` and the edge `kept`; Dismiss makes the edge `dismissed`. Suggested papers stay out of the main graph until kept.
 
 `nodes.metadata` by type (validated by Pydantic, not the DB):
 
@@ -180,7 +180,7 @@ Node types (D-072): every type can be created. Journal entries are `private` unl
 
 | type | metadata keys |
 | --- | --- |
-| source | `kind` (web/pdf/paper/video), `authors`, `published_at`, `arxiv_id`, `doi`, `s2_id`, `abstract`; from the radar also `radar` (`query_id`, `matched_at`); from ingestion (D-073) `site`, `year`, `fetched_title` and `ingest` (`status`: ok / no_text / metadata_only / waiting_pdf / waiting_file / needs_ocr / unreadable / too_big, `at`, and `pdf`: why a paper kept its abstract instead of its PDF). PDFs (P2-09, D-075): `save_pdf` (the only key a device sets: "Also save the PDF"), `pdf` (`pages`), and `reading` (`page`, `pages`) while a PDF is being summarised. A source with no `source_url` is a file (a PDF) |
+| source | `kind` (web/pdf/paper/video), `authors`, `published_at`, `arxiv_id`, `doi`, `s2_id`, `abstract`; from the radar (P2-13, D-079) also `year`, `site`, `pdf_url` and `radar` (`source`: arxiv / semantic_scholar, `found_at`, `ideas` and `queries` it was found for, `matched_at`); from ingestion (D-073) `site`, `year`, `fetched_title` and `ingest` (`status`: ok / no_text / metadata_only / waiting_pdf / waiting_file / needs_ocr / unreadable / too_big, `at`, and `pdf`: why a paper kept its abstract instead of its PDF). PDFs (P2-09, D-075): `save_pdf` (the only key a device sets: "Also save the PDF"), `pdf` (`pages`), and `reading` (`page`, `pages`) while a PDF is being summarised. A source with no `source_url` is a file (a PDF) |
 | idea | `domain_tags` (e.g. ["propulsion","plasma"]); `research_form` (P2-12, D-078): `core_question`, `terms`, `subfields`, `queries`, `written_by` (`spark` / `you`), `at`, and for Spark's own `source_sha` (the idea text it was written from), `prompt` and `model`. A device may set it only as an edit (`written_by: "you"`), which makes it the person's |
 | goal | `outcome`, `why`, `timeframe`, `weekly_minutes`, `plan_version` |
 | milestone / target | `goal_id`, `period_start`, `period_end`, `est_minutes` |
@@ -344,6 +344,9 @@ sync_conflicts (
 -- the form. A query that leaves the form is deactivated, not deleted (it keeps last_run_at);
 -- a new one is added. They're rebuilt when Spark writes a form and when an edited form
 -- arrives by sync. Private ideas' queries are active too (the owner's choice).
+
+-- settings["radar"] (P2-13): queued_at (the nightly schedule's memory), last_run_at, trigger,
+-- queries, papers_found, papers_new, semantic_scholar (ok / rate_limited), arxiv_failed.
 
 settings (key text pk, value jsonb not null)   -- display_name ("Shash"), embedding model, feature flags (EXPORT_DIR lives in .env; D-056)
 ```
