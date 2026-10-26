@@ -13,7 +13,7 @@ export interface Tab {
 export const TABS: readonly Tab[] = [
   { to: "/", label: "Today", icon: "today" },
   { to: "/track", label: "Track", icon: "track", owns: ["/history"] },
-  { to: "/brain", label: "Brain", icon: "brain" },
+  { to: "/brain", label: "Brain", icon: "brain", owns: ["/note"] },
   { to: "/journal", label: "Journal", icon: "journal" },
   { to: "/more", label: "More", icon: "more", owns: ["/goals", "/review", "/settings", "/login"] },
 ];

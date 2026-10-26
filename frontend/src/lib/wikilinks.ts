@@ -40,6 +40,29 @@ export function parseWikilinks(body: string | null | undefined): string[] {
   return titles;
 }
 
+export const WIKILINK_SCHEME = "wikilink:";
+const RENDER_LINK = /\[\[([^[\]|#\n]+)(?:#[^[\]|\n]*)?(?:\|([^[\]\n]*))?\]\]/g;
+
+/**
+ * The body as Markdown a renderer understands (P2-14): each `[[Title]]`, `[[Title|label]]`
+ * or `[[Title#Section]]` outside code becomes `[label](wikilink:Title)`, so the page can
+ * draw it as a resolved or an unresolved link. Code is left exactly as written.
+ */
+export function withWikilinkHrefs(body: string): string {
+  const code: [number, number][] = [];
+  for (const pattern of [FENCE, CODE_SPAN]) {
+    for (const m of body.matchAll(new RegExp(pattern.source, pattern.flags))) {
+      code.push([m.index, m.index + m[0].length]);
+    }
+  }
+  const inCode = (at: number) => code.some(([start, end]) => at >= start && at < end);
+  return body.replace(RENDER_LINK, (whole, title: string, label: string | undefined, at: number) => {
+    if (inCode(at)) return whole;
+    const shown = (label?.trim() || title.trim()).replace(/[[\]]/g, "");
+    return `[${shown}](${WIKILINK_SCHEME}${encodeURIComponent(title.replace(SPACE, " ").trim())})`;
+  });
+}
+
 function uuidBytes(uuid: string): Uint8Array {
   const hex = uuid.replace(/-/g, "");
   return Uint8Array.from({ length: 16 }, (_, i) => parseInt(hex.slice(i * 2, i * 2 + 2), 16));
@@ -66,7 +89,11 @@ const linkable = (node: SyncRow) => !node.deleted_at && node.status !== "suggest
 const later = (a: string, b: string) => (Date.parse(a) >= Date.parse(b) ? a : b);
 
 /** Normalised title → the node it links to: the oldest live one with that title. */
-async function resolve(db: SparkDB, titles: string[], exclude: string): Promise<Map<string, string>> {
+export async function resolveTitles(
+  db: SparkDB,
+  titles: string[],
+  exclude: string,
+): Promise<Map<string, string>> {
   const wanted = new Set(titles.map(normaliseTitle).filter(Boolean));
   const found = new Map<string, string>();
   if (wanted.size === 0) return found;
@@ -85,7 +112,7 @@ export async function relink(nodeId: string, at: string, db: SparkDB = getDB()):
   const node = await db.nodes.get(nodeId);
   if (!node) return;
   const titles = linkable(node) ? parseWikilinks(node.body as string | null) : [];
-  const targets = await resolve(db, titles, nodeId);
+  const targets = await resolveTitles(db, titles, nodeId);
   const wanted = new Map<string, string>();
   for (const dst of new Set(targets.values())) wanted.set(await mentionEdgeId(nodeId, dst), dst);
 

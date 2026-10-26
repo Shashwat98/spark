@@ -82,6 +82,7 @@ Two families. Self-host both (the PWA must render offline): `@fontsource-variabl
 | `type-caption` | Commissioner | 12 / 1.35 | 400 | colour `--ink-muted` | Area tags, "3 days this week · best run 12" |
 | `type-tab` | Commissioner | 11 / 1.2 | 400 (600 active) | — | Tab-bar labels only; always paired with an icon |
 | `type-journal` | Fraunces | 19 / 1.6 | 380 | opsz 24, SOFT 100, WONK 0 | Journal editor body (long-form, serif) |
+| `type-page` | Fraunces | 28 / 1.12 | 400 | SOFT 100, WONK 1 | A note or idea page's title (SCREENS §6.2; added in P2-14) |
 
 Express sizes in `rem` (base 16px) so system font scaling works. Nothing below 11px; only tab labels at 11.
 
@@ -260,6 +261,7 @@ Keep `tokens.css` as the source of truth; Tailwind maps onto it so theme switchi
 @utility type-companion { font-family: var(--font-display); font-style: italic; font-size: 1.1875rem; line-height: 1.32; color: var(--accent); font-variation-settings: "SOFT" 100, "WONK" 1; text-wrap: pretty; }
 @utility type-value     { font-family: var(--font-display); font-size: 1.75rem;   line-height: 1;    font-weight: 400; font-variation-settings: "SOFT" 100; }
 @utility type-journal   { font-family: var(--font-display); font-size: 1.1875rem; line-height: 1.6;  font-weight: 380; font-variation-settings: "SOFT" 100, "WONK" 0, "opsz" 24; }
+@utility type-page      { font-family: var(--font-display); font-size: 1.75rem;   line-height: 1.12; font-weight: 400; font-variation-settings: "SOFT" 100, "WONK" 1; }
 @utility type-title     { font-family: var(--font-ui); font-size: 0.9375rem; line-height: 1.3;  font-weight: 600; }
 @utility type-body      { font-family: var(--font-ui); font-size: 1rem;      line-height: 1.45; }
 @utility type-body-s    { font-family: var(--font-ui); font-size: 0.875rem;  line-height: 1.45; }

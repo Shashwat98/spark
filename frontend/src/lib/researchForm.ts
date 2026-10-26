@@ -65,3 +65,25 @@ export async function editResearchForm(
   const metadata = { ...((node.metadata as Record<string, unknown> | undefined) ?? {}), research_form: form };
   return update("nodes", nodeId, { metadata }, db);
 }
+
+/**
+ * "Regenerate" (SCREENS §6.5): ask the laptop for a new form from Spark, even over the
+ * person's own. It's a flag in the node's metadata that syncs; the laptop writes the new
+ * form and drops the flag. Undo sets it back to false before it's acted on.
+ */
+export async function requestNewResearchForm(
+  nodeId: string,
+  requested: boolean,
+  db: SparkDB = getDB(),
+): Promise<SyncRow> {
+  const node = await db.nodes.get(nodeId);
+  if (!node) throw new Error(`Node ${nodeId} isn't on this device`);
+  const metadata = { ...((node.metadata as Record<string, unknown> | undefined) ?? {}) };
+  metadata.research_form_requested = requested;
+  return update("nodes", nodeId, { metadata }, db);
+}
+
+/** Has Regenerate been asked for and not yet answered? */
+export function newFormRequested(node: SyncRow | undefined): boolean {
+  return Boolean((node?.metadata as Record<string, unknown> | undefined)?.research_form_requested);
+}

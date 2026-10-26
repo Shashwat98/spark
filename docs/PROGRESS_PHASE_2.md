@@ -5,7 +5,7 @@ The status board for **Phase 2** (second brain, journal and research radar). **R
 - Ticket detail and acceptance criteria live in `docs/PHASE_2_PLAN.md`; decisions in `docs/DECISIONS.md`.
 - Update this file at the end of every Phase 2 ticket, in the same branch as the ticket.
 
-**Last updated:** 2026-10-26. P2-12 merged (#40, D-078); P2-13 (the research radar, D-079) is in review (PR #41). Next is **P2-14**, the note / idea page: start with its briefing below, which lists the questions to ask the owner first. The Phase 1 gate (14 days of logging) runs alongside.
+**Last updated:** 2026-10-26. P2-13 merged (#41, D-079); P2-14 (the note / idea page, D-080) is in review (PR #42). Next is **P2-15**, the Brain graph: start with its briefing below, which lists the questions to ask the owner first. The Phase 1 gate (14 days of logging) runs alongside.
 
 ---
 
@@ -14,20 +14,20 @@ The status board for **Phase 2** (second brain, journal and research radar). **R
 | | |
 | --- | --- |
 | Current phase | **2**, built while the **Phase 1 gate** runs (D-060) |
-| Last ticket merged | **P2-12** Research form for ideas (PR #40) |
-| In review | **P2-13** Research radar (PR #41) |
-| Next | **P2-14** Note / idea page and editor (briefing below) |
+| Last ticket merged | **P2-13** Research radar (PR #41) |
+| In review | **P2-14** Note / idea page and editor (PR #42) |
+| Next | **P2-15** Brain graph (briefing below) |
 | Phase 1 gate | Day 4 of 14 (logging began 2026-10-23). A bug found while logging comes before the next Phase 2 ticket |
 | Blocked tickets | None. The Phase 2 design defaults are confirmed (D-066) |
 | Dev database | Migrated to **`0007_link_suggestions`** (head) |
 
 **Waiting on you:**
-1. **After merging P2-13, restart `just serve`** with Ollama running. The worker writes your idea's research form and judges link suggestions, and from the first night (or "Check for papers now" in Settings) the radar looks for papers for it. Nothing shows suggestions or matches yet (the note page is P2-14, the graph P2-15, the feed P2-16); Settings shows the radar's last run and "Suggestion quality".
+1. **After merging P2-14, restart `just serve`** with Ollama running, and **open a note on the phone**: Brain → Recent, or a citation in "Ask your notes". Read it, edit it, try `[[`, keep or dismiss a suggestion, and do some of it offline. The worker writes your idea's research form and link suggestions; the radar looks for papers nightly (or "Check for papers now" in Settings). Research matches show nowhere yet (the feed is P2-16).
    - **Optional:** a free Semantic Scholar API key in `.env` (`SEMANTIC_SCHOLAR_API_KEY`). Without one it answered 429 at once in the real run, so the radar is arXiv only for now.
 2. **Look over the eval sets:** `docs/evals/chat_notes.json` (P2-10), `docs/evals/link_judge.json` (P2-11; topic groups and expected pairs) and `docs/evals/research_form.json` (P2-12; casual ideas and the terms a form should use), and the radar's first real matches in `docs/evals/radar-results.md` (P2-13). All were drafted by Claude for you to approve or change.
 3. **Log daily** for the Phase 1 gate, some of it offline on the phone; run `just serve` whenever the phone should sync.
 4. **When convenient** (not blocking):
-   - the screenshots in `artifacts/screens/p2-05/` (AI status), `artifacts/screens/p2-07/` (link preview), `artifacts/screens/p2-09/` (PDF capture, "Also save the PDF", page progress), `artifacts/screens/p2-10/` ("Ask your notes") and `artifacts/screens/p2-11/` ("Suggestion quality") and `artifacts/screens/p2-13/` (the radar in Settings), and the copy they flag in `docs/DESIGN_REVIEW.md` (D-071, D-073, D-075, D-076, D-077, D-079);
+   - the screenshots in `artifacts/screens/p2-05/` (AI status), `artifacts/screens/p2-07/` (link preview), `artifacts/screens/p2-09/` (PDF capture, "Also save the PDF", page progress), `artifacts/screens/p2-10/` ("Ask your notes") and `artifacts/screens/p2-11/` ("Suggestion quality") `artifacts/screens/p2-13/` (the radar in Settings) and `artifacts/screens/p2-14/` (the note page), and what they flag in `docs/DESIGN_REVIEW.md` (D-071, D-073, D-075, D-076, D-077, D-079, D-080);
    - quitting Ollama with `just serve` running, to see "Synced · AI paused" on the phone (P2-25 repeats this).
 5. **Phase 1 leftovers:** reinstall Spark on the phone for the new icon; rename the tracker "Check-in-Laptop-Rename" back to "Check-in"; the backdating proposal (D-053) and the other open items in `docs/DESIGN_REVIEW.md`.
 
@@ -84,9 +84,9 @@ Plan: `docs/PHASE_2_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
 | P2-10 | Hybrid search and chat with notes | L | ✅ | #37 | D-076; search and chat are interactive jobs the app polls; RRF over any-word full text and vectors; streamed answers in the job row, citations validated; "Ask your notes" on Brain; eval 14/15 |
 | P2-11 | Suggested links | L | ✅ | #39 | D-077; `link_suggest` after embedding; `link_suggestions` (migration 0007) judges a pair once; stats from edges' current status; fading is read-time; Settings → "Suggestion quality"; eval 17/17 in group, 9/9 expected |
 | P2-12 | Research form for ideas | L | ✅ | #40 | D-078; form in `metadata.research_form` (synced, editable offline → yours); chunk and radar queries derived; `chunk_node` queues it, sweep for old ideas; eval 8/8 valid, 32/32 terms |
-| P2-13 | Research radar | L | 🔄 | #41 | D-079; nightly after 03:00 + "Check for papers now"; arXiv and Semantic Scholar (429 → skipped for the run); papers as suggested sources; `radar_judge`, 1 match per idea per night; real run: 7 matches for 8 ideas |
-| P2-14 | Note / idea page and editor | S | ⏳ | | Next. Briefing below |
-| P2-15 | Brain graph | S | ⏳ | | |
+| P2-13 | Research radar | L | ✅ | #41 | D-079; nightly after 03:00 + "Check for papers now"; arXiv and Semantic Scholar (429 → skipped for the run); papers as suggested sources; `radar_judge`, 1 match per idea per night; real run: 7 matches for 8 ideas |
+| P2-14 | Note / idea page and editor | S | 🔄 | #42 | D-080; `/note/$noteId` from Dexie only; react-markdown 10.1.0; [[links]] resolved/unresolved, `[[` completion; research form with Edit and Regenerate (synced request); Suggested; Linked both ways with Unlink and "Link to…"; ⋯ sheet; Recent on Brain |
+| P2-15 | Brain graph | S | ⏳ | | Next. Briefing below |
 | P2-16 | Research matches feed | S | ⏳ | | |
 | P2-17 | Journal: list and editor | S | ⏳ | | |
 | P2-18 | Journal import | L | ⏳ | | |
@@ -170,6 +170,11 @@ Plan: `docs/PHASE_2_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
   - handlers `radar_fetch` (no LLM) and `radar_match` (prompt `radar_judge` v1); the worker's `radar_if_due` (every 5 minutes, first chance after 03:00);
   - `POST /api/radar/run`, `GET /api/radar/status`, `GET /api/radar/matches`; `lib/radar.ts` and Settings' "Research radar" section;
   - `ingest.fetch` takes extra headers and raises `RateLimited` (429); `SEMANTIC_SCHOLAR_API_KEY` (optional).
+- **The note / idea page** (P2-14, D-080):
+  - `features/note/` (`NotePage`, `NoteBody`, `NoteEditor`, `ResearchFormPanel`, `SuggestionCard`, `LinkedSection`, `NoteMenu`, `actions.ts`), route `/note/$noteId` (`?edit=1`);
+  - `lib/notes.ts` (`linkedGroups`, `suggestionsFor`, `titleMap`, `completionAt`, captions), `withWikilinkHrefs` and the exported `resolveTitles` in `lib/wikilinks.ts`, `requestNewResearchForm` in `lib/researchForm.ts`;
+  - `components/NodeShape.tsx` (the six shapes), the `type-page` utility, `features/brain/RecentNotes.tsx`; "Ask your notes" citations open their notes;
+  - on the laptop: `metadata.research_form_requested` (sync's `DeviceMetadata`, `research_forms.accept_request`).
 - **Scripts:**
   - `backend/scripts/radar_eval.py`: one real radar run for the research-form eval's ideas (`_e2e` only);
   - `backend/scripts/research_form_eval.py`: the research-form eval (`_e2e` only; asks arXiv about each query);
@@ -178,7 +183,7 @@ Plan: `docs/PHASE_2_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
   - `backend/scripts/llm_bench.py`: the model benchmark;
   - `scripts/llm_smoke.py`: one real `llm_check` through the queue;
   - `scripts/release_prompts.py`: pins new prompt files.
-- **Tests:** 570 backend, 398 frontend (after P2-13).
+- **Tests:** 571 backend, 411 frontend (after P2-14).
 
 ---
 
@@ -197,37 +202,36 @@ Plan: `docs/PHASE_2_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
 11. **Suggested links (D-077):** reasons sometimes say "This item" (a `link_judge` v2 can fix it); Wikipedia titles keep " - Wikipedia"; a node re-embedded while its `link_suggest` runs isn't judged again until its next edit; suggestions show nowhere yet (P2-14, P2-15 use `isLiveSuggestion`).
 12. **Research forms (D-078):** the model sometimes adds terms the idea doesn't say; Regenerate and the form's display come with P2-14; the eval's any-word arXiv search is noisy, so P2-13 should search more precisely.
 13. **The radar (D-079):** Semantic Scholar answers 429 without a key (arXiv only until a key is set); the OR'd arXiv search finds loosely related papers that the embedding filters; one match per idea per night is a quiet start, worth revisiting once the feed exists (P2-16); a kept paper isn't read further (no PDF).
+14. **The note page (D-080):** research matches don't show on the idea page yet (P2-16 decides how keeping a paper is undone); Regenerate's Undo only works before the request syncs; journal entries will want their own tab (P2-17); the `web-design-guidelines` audit of the Phase 2 screens is P2-25's.
 
 ---
 
-## P2-14 briefing (Note / idea page and editor)
+## P2-15 briefing (Brain graph)
 
-Spec: `PHASE_2_PLAN.md` P2-14, **SCREENS §6** (the whole page: top bar with Edit and ⋯, meta caption, title, rendered body, research form, Suggested, Linked with backlinks, wikilinks, edit mode, states) and §4.8 (the suggestion card and the research form's look), §15 copy ("Linked", "Dismissed", "Research form · written by Spark", "No page yet. Tap to create it"), `design-system.md` and `DESIGN.md`. It's the first Phase 2 screen, so the UI rules in CLAUDE.md apply in full (tokens only, four connection states, screenshots at 360 and 1280, light and dark, every dev state).
+Spec: `PHASE_2_PLAN.md` P2-15, **SCREENS §4** (data, default view, radial layout, node sizes and shapes, link styles, interactions, toolbar, the selected-node panel, states, desktop layout), DESIGN.md §4 ("Graph"), design-system.md §7 (node vocabulary), D-065 (Sigma.js), D-066 (caps 12 / 16), D-072 (the local graph's ranking).
 
 **Acceptance criteria:**
-- Per SCREENS §6: rendered Markdown, research form (collapsed on mobile), Suggested, Linked with backlinks, ⋯ menu (rename, change type, move area, delete with Undo).
-- Edit mode is a plain Markdown text area in the same type (SCREENS §6.4); `[[` autocomplete (max 6) from cached titles; unresolved links create a note on tap.
-- Saves debounced 1 s, locally first.
-- **Done when:** a note can be read, edited, linked and unlinked offline on the phone; screenshots match SCREENS §6.
+- Sigma.js (D-065): node programs for the six shapes, an edge program for dashed suggested links, label backings; the radial layout as tested pure functions with a light collision nudge before first paint (no `d3-force`); a DOM button layer over the nodes for keyboard and screen readers. Ask before adding any `@sigma/*` package.
+- Per SCREENS §4: opens "Around this" on the newest idea, radial and deterministic, ≤ 12 labelled 1-hop nodes and a "+n more" cluster, ≤ 16 faint 2-hop nodes, suggested nodes at 12 o'clock.
+- Filters (type, area, time), search, "Everything" view with topic clusters, keyboard and screen-reader access (§4.6).
+- Mobile bottom sheet with three snap points; desktop right panel (§4.8).
+- **Done when:** keep and dismiss work from the graph, offline; the screenshots match the mockups.
 
 **What's already there** (paths checked 2026-10-26):
-- **Data on the device:** nodes and edges sync to Dexie (`lib/db.ts`); every write goes through `lib/repo.ts`. Wikilinks are parsed and their `mentions` edges derived on save (`lib/wikilinks.ts`, `afterNodeSaved`, same ids as the laptop, D-072); unresolved titles are in `metadata.unresolved_links`.
-- **Links:** `lib/links.ts` keeps, dismisses and restores suggestions, links and unlinks by hand, offline; `isLiveSuggestion` hides faded ones (D-077).
-- **Research form:** `lib/researchForm.ts` (`researchFormOf`, `isSparks`, `editResearchForm` → `written_by: "you"`, D-078). The laptop rebuilds its chunk and queries when the edit syncs.
-- **Radar papers** are suggested sources with `metadata.radar` (D-079); a match is a suggested edge paper → idea, so an idea's Suggested section can include research matches.
-- **Components:** Panel, ListRow, Button, AIAction, Chip, TextField/TextArea, Sheet, Toast (with Undo), ScreenHeader, EmptyState, icons; `aiUnavailableReason` / `laptopUnavailableReason` for "AI is off on the laptop" / "Needs the laptop".
-- **Dependency:** `react-markdown` is approved (D-062) but not installed yet; `remark-gfm` is deliberately not.
-- **Entry points today:** none open a note yet. "Ask your notes" citation rows (`features/brain/AskNotes.tsx`) were left unclickable for this ticket.
+- **The local graph on the laptop:** `GET /api/graph/local/{id}?hops=1|2&types=&area_id=&since=` (`backend/app/services/graph.py`, D-072): suggestions first (up to 3, best score), then kept, then other links newest first; 12 labelled, "+n more", 16 second-hop through labelled linked neighbours; filters never hide the centre. SCREENS §4.9 wants the graph to render **from local data** (offline keep/dismiss), so this ranking likely needs a TypeScript twin on the device, tested on shared cases like `wikilinks.cases.json`.
+- **On the device:** nodes and edges in Dexie; `lib/links.ts` (keep, dismiss, restore, link, unlink; `isLiveSuggestion`); `lib/notes.ts` (`linkedGroups`, `suggestionsFor`, `titleMap`, captions); `components/NodeShape.tsx` (the six shapes as SVG); `features/note/SuggestionCard.tsx` (§4.8's card) and `LinkedSection.tsx`; the note page at `/note/$noteId` ("Open" from the panel).
+- **The Brain tab today** (`features/later/ComingLater.tsx`): "Ask your notes" (P2-10), "Recent" (P2-14) and a "Coming in a later phase" empty state. The graph replaces the empty state and Recent; "Ask your notes" needs a new home (§4.7's search?).
+- **Dependencies:** `sigma`, `graphology` and `graphology-communities-louvain` are approved (D-062, D-065) but not installed.
 
 **Decide or ask at the start:**
-- **The route** (e.g. `/note/$id`) and the back link's target ("to where you came from", SCREENS §6.2).
-- **Regenerate** for a Spark-written research form (SCREENS §6.5, "offers to replace (Undo)"): a device can't run the model, so it needs a "do this when the laptop's back" signal. Proposal: a synced request (e.g. a `research_form_requested` metadata key a device may set, or an event like `distill_requested`, D-023) that the laptop turns into a `research_form` job. Ask which.
-- **Change type and move area** in the ⋯ menu: which types are offered (D-072 allows note, idea, topic, person) and how the choice is shown (a Sheet with Chips?).
-- **Delete with Undo** for a node: tombstone the node only, or its manual links too?
-- **Where entries open it from now:** the "Ask your notes" citation rows, and a minimal Brain list until the graph (P2-15)? SCREENS §6.1 lists the graph, wikilinks, linked rows and search.
-- **Sources (links, PDFs) on this page:** SCREENS §6 is "note / idea"; should sources use the same page (title, site, summary, "Open")?
+- **Versions** of sigma (3.x), graphology and graphology-communities-louvain to install; and whether any `@sigma/*` add-on is wanted (e.g. node-border or edge-curve programs) or the shape and dash programs are our own WebGL.
+- **Where the graph comes from:** a device-side twin of `services/graph.py` (offline, SCREENS §4.9) or the API when online with a device fallback?
+- **Where "Ask your notes" goes** once the graph fills Brain (the toolbar's search, a sheet, or below the graph?), and whether "Recent" stays anywhere.
+- **"Everything" view:** Louvain clusters labelled how (the most-linked node's title, a topic node if there is one)?
+- **The mockups:** SCREENS points at the "Small Planet — build set" canvas for the graph; export it to `design/mockups/` for comparison (D-037) or work from SCREENS alone?
+- **The "Research · n new" chip** in the Brain header is P2-16's; leave a placeholder or nothing?
 
-**First steps in the new session:** pull `main`, read this file, `docs/PROGRESS.md`'s working notes (screenshots, dev states, signing a browser in), `PHASE_2_PLAN.md` P2-14, SCREENS §0, §4.8, §6 and §15, `design-system.md`, `DESIGN.md`, D-066, D-072, D-077 to D-079; check Docker and Ollama; state P2-14's acceptance criteria and ask the questions above; then branch `p2-14-note-page`. Ask before installing `react-markdown`'s version (D-062 approved the package).
+**First steps in the new session:** pull `main`, read this file, `docs/PROGRESS.md`'s working notes, `PHASE_2_PLAN.md` P2-15, SCREENS §4 and §0, DESIGN.md §4–§8, design-system.md §7, D-065, D-066, D-072, D-077 to D-080; check Docker and Ollama; state P2-15's acceptance criteria and ask the questions above; then branch `p2-15-brain-graph`. Seed a throwaway database with a dozen linked nodes for the screenshots (see "Seeding a brain for screenshots").
 
 ## Working notes for Phase 2
 
@@ -255,6 +259,7 @@ General notes (tool paths, shell quirks, running the app, signing a test browser
 - **Migrate the dev database in the ticket** that adds a migration, so the merged worker never meets a missing table (P2-07 nearly did).
 - **Dev states** now include `?state=ai-paused` (D-071). `?state=ai-working` shows a big PDF being read ("Reading page 120 of 400", D-075).
 - **Evals that download PDFs** (chat and link evals: the arXiv paper's PDF) must run with `DATA_DIR` set to a scratch folder as well as `DATABASE_URL` on `spark_e2e`; otherwise the PDF lands in the real `DATA_DIR` (P2-11 did that once and removed it).
+- **Seeding a brain for screenshots:** a short script that calls `services.nodes.create_node` (so wikilinks resolve) and adds `Edge` rows (kept, manual, suggested with a reason) on `spark_e2e`, then sign a browser in on :5175 and `window.spark.sync.syncNow()` pulls it onto the device. P2-14's walk-through drove the page with `playwright-cli run-code` (Edit, `[[`, the ⋯ sheet, `setOffline(true)` for Keep and Unlink).
 - **The radar run:** `backend/scripts/radar_eval.py` (with `DATABASE_URL` on `spark_e2e` and a scratch `DATA_DIR`) seeds the research-form eval's ideas, writes their forms, queues the radar as the worker does at night and runs it against the real arXiv and Semantic Scholar (~20 minutes), writing `docs/evals/radar-results.md`. `--match-only` judges again without searching. A second real run the same day finds the same papers already stored.
 - **The research-form eval:** `backend/scripts/research_form_eval.py` seeds `docs/evals/research_form.json`, writes the forms (~5 minutes) and asks arXiv about every query (3 s apart, retried once), writing `docs/evals/research_form-results.md`. `--rewrite` forgets the forms first; `--rescore` only asks arXiv again.
 - **The link eval:** `backend/scripts/link_eval.py` seeds the chat corpus plus `docs/evals/link_judge.json`, processes it and runs the real judge (~20 minutes), writing `docs/evals/link_judge-results.md`. `--rejudge` forgets the verdicts first; `--rescore` rewrites the report from stored verdicts (the summary applies the thresholds as built, so threshold changes need no model calls).
@@ -291,3 +296,4 @@ Details in `docs/DECISIONS.md`.
 | D-077 | Suggested links: `link_suggest` after embedding; a pair judged once (`link_suggestions`, migration 0007); stats from edges' current status; fading at read time; `extends` from the neighbour; min score 0.5; "Suggestion quality" in Settings |
 | D-078 | Research forms: in `metadata.research_form`, synced; edits make it yours; chunk and radar queries derived; old queries deactivated; private ideas' queries may go out; free-text subfields |
 | D-079 | The research radar: nightly after 03:00 + Settings' "Check for papers now"; arXiv and Semantic Scholar (429 → skipped for the run); papers as suggested sources (uuid5 ids); `radar_judge`, a pair judged once, 1 match per idea per night |
+| D-080 | The note / idea page: `/note/$noteId` from Dexie only; react-markdown 10.1.0; wikilinks resolved and not; `[[` completion; Regenerate as a synced request; sources on the same page; research matches left to the feed; Recent on Brain |

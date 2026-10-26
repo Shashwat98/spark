@@ -292,3 +292,34 @@ async def test_spark_s_form_echoed_back_by_a_device_changes_nothing(
     after = await load(idea)
     assert after.title == "Sail plus ion drive!"
     assert after.metadata_["research_form"] == node.metadata_["research_form"]
+
+
+async def test_regenerate_from_a_device_brings_a_new_form_from_spark(
+    auth_client: AsyncClient,
+    ollama: FakeOllama,  # noqa: F811
+) -> None:
+    idea = await make_idea()
+    await write_form(ollama, idea)
+    node = await load(idea)
+    mine = node.metadata_["research_form"] | {"written_by": "you", "terms": ["mine"]}
+    await push(auth_client, change("nodes", node_row(node, metadata={"research_form": mine})))
+
+    # Regenerate, then its Undo, then Regenerate again.
+    asked = node_row(await load(idea), minutes=2, metadata={"research_form_requested": True})
+    await push(auth_client, change("nodes", asked))
+    assert (await load(idea)).metadata_["research_form_requested"] is True
+    assert {"node_id": str(idea)} in await queued("research_form")
+    undo = node_row(await load(idea), minutes=3, metadata={"research_form_requested": False})
+    await push(auth_client, change("nodes", undo))
+    assert "research_form_requested" not in (await load(idea)).metadata_
+    again = node_row(await load(idea), minutes=4, metadata={"research_form_requested": True})
+    await push(auth_client, change("nodes", again))
+
+    await write_form(
+        ollama, idea, terms=["solar sail", "ion thruster", "xenon", "krypton", "fresh"]
+    )
+
+    metadata = (await load(idea)).metadata_
+    assert metadata["research_form"]["written_by"] == "spark"
+    assert metadata["research_form"]["terms"][-1] == "fresh"
+    assert "research_form_requested" not in metadata

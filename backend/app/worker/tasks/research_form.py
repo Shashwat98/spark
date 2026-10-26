@@ -93,7 +93,8 @@ async def research_form(ctx: JobContext) -> dict[str, Any]:
         now_text = str(await node_text(session, node))
         if now_text != text or not research_forms.needs_form(node, now_text):
             return {"skipped": "changed"}  # edited meanwhile: its own job (or the person) wins
-        node.metadata_ = node.metadata_ | {
+        metadata = {k: v for k, v in node.metadata_.items() if k != research_forms.REQUESTED}
+        node.metadata_ = metadata | {
             research_forms.KEY: research_forms.stamp(form.model_dump(), text, ctx.prompt)
         }  # server-owned; updated_at stays the person's
         await session.flush()

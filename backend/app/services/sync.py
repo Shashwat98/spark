@@ -58,6 +58,7 @@ from app.services.edges import check_edge
 from app.services.errors import Invalid
 from app.services.events import check_event
 from app.services.jobs import Arrival, enqueue_for
+from app.services.jobs import enqueue as queue_job
 from app.services.nodes import (
     capture_metadata,
     check_capture_fields,
@@ -159,6 +160,7 @@ def _with_form_edit(columns: Columns, row: NodeRow) -> Columns:
     metadata = research_forms.accept_edit(
         columns["metadata_"], row.metadata.research_form, row.updated_at
     )
+    metadata = research_forms.accept_request(metadata, row.metadata.research_form_requested)
     return columns | {"metadata_": metadata}
 
 
@@ -368,6 +370,9 @@ async def _apply_form_safely(session: AsyncSession, arrival: Arrival) -> None:
     try:
         async with session.begin_nested():
             await research_forms.apply(session, arrival.row)
+            asked = arrival.row.metadata_.get(research_forms.REQUESTED)  # Regenerate (P2-14)
+            if asked and research_forms.needs_form(arrival.row, arrival.row.body or ""):
+                await queue_job(session, research_forms.job(arrival.row.id))
     except Exception:
         log.exception("Couldn't apply the research form of node %s", arrival.row.id)
 

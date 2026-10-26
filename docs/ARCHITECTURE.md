@@ -143,7 +143,7 @@ Goal: the phone works fully for capture while the laptop is off, and reconnectin
 - Idempotent: re-sending the same batch is harmless (same ids, same timestamps).
 - Response returns accepted ids; the client clears those from the outbox. Changes that can't be applied come back as `rejected` with a reason (the client keeps them aside for the "needs a look" state, D-036).
 - Request: `{"changes": [{"table": "areas", "row": {…full row…}}]}`. Each change is applied in its own savepoint, so one bad change doesn't sink the batch. Changes are applied parents first (areas → trackers → metrics → nodes → edges → attachments → tasks → events), keeping their order within a table.
-- Rows are checked with the same rules as the REST API, except a parent only has to exist, not be live: data made offline under something since deleted is kept. Tombstones get only structural checks, so a delete or Undo always applies. Server-owned fields sent by a client are ignored: `server_seq`, node `metadata` (except `save_pdf` and an edited `research_form`, D-075, D-078), an edge's `reason`, `score` and `expires_at`, and an attachment's `storage_path` (D-068).
+- Rows are checked with the same rules as the REST API, except a parent only has to exist, not be live: data made offline under something since deleted is kept. Tombstones get only structural checks, so a delete or Undo always applies. Server-owned fields sent by a client are ignored: `server_seq`, node `metadata` (except `save_pdf`, an edited `research_form` and `research_form_requested`, D-075, D-078, D-080), an edge's `reason`, `score` and `expires_at`, and an attachment's `storage_path` (D-068).
 
 **Pull** — `GET /sync/pull?cursor=N`:
 - Returns rows from all syncable tables with `server_seq > N`, ordered by `server_seq`, paged (1000 rows), plus the new cursor and `has_more`. Tombstones are included.
@@ -316,6 +316,7 @@ The highest-value link is **my idea ↔ active research**. Everyday links matter
 - **Share target:** the manifest declares `share_target` (POST to `/share-target`), so "Share → Spark" from any Android app creates a capture. Offline, the service worker stores it in the outbox.
 - **Graph:** Sigma.js + graphology (WebGL), local graph by default, Louvain clustering from graphology-communities-louvain. Custom node and edge programs draw the SCREENS §4 shapes and dashed links; the radial layout is our own; a DOM button layer gives keyboard and screen-reader access (D-065).
 - **Editor:** a plain Markdown textarea (SCREENS §6.4) with `[[wikilink]]` autocomplete against cached node titles; rendered with `react-markdown` (D-062). No editor library.
+- **The note page (P2-14, D-080):** `/note/$noteId` (`features/note/`), read entirely from Dexie: the body rendered with `react-markdown` 10.1.0 (raw HTML off; `[[links]]` turned into `wikilink:` links first, outside code, by `withWikilinkHrefs`), the research form, suggested links and Linked. Every change goes through the repository and `afterNodeSaved`, so mentions stay in step offline. Its logic is in `lib/notes.ts`; the node shapes in `components/NodeShape.tsx`.
 - **Connectivity indicator:** always visible, quiet: "Synced", "3 waiting to sync", "Laptop offline — capture still works".
 
 ---
