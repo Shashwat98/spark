@@ -191,11 +191,13 @@ Tracks: **L** (LLM, worker and processing), **B** (backend APIs and sync), **F**
 **Done (D-079):** one nightly run on a throwaway database, for 8 ideas against the real arXiv and Semantic Scholar: 24 queries in 83 s at 3 s apart, 109 new papers, 7 matches with reasons (`docs/evals/radar-results.md`). Semantic Scholar answered 429 without a key, so that run was arXiv only. Your own idea is searched from the first night after the merge (once its research form is written).
 
 ### P2-14 · Note / idea page and editor
-- [ ] Per SCREENS §6: rendered Markdown, research form (collapsed on mobile), Suggested, Linked with backlinks, ⋯ menu (rename, change type, move area, delete with Undo)
-- [ ] Edit mode is a plain Markdown text area in the same type (SCREENS §6.4); `[[` autocomplete (max 6) from cached titles; unresolved links create a note on tap
-- [ ] Saves debounced 1 s, locally first
+- [x] Per SCREENS §6: rendered Markdown, research form (collapsed on mobile), Suggested, Linked with backlinks, ⋯ menu (rename, change type, move area, delete with Undo)
+- [x] Edit mode is a plain Markdown text area in the same type (SCREENS §6.4); `[[` autocomplete (max 6) from cached titles; unresolved links create a note on tap
+- [x] Saves debounced 1 s, locally first
 
 **Done when:** a note can be read, edited, linked and unlinked offline on the phone; screenshots match SCREENS §6.
+
+**Done (D-080):** `/note/$noteId`, read and written on the device only. Checked in a browser at phone size against a throwaway database: read, edited with `[[` completion, kept a suggestion and unlinked while offline (queued for sync), an unresolved link made its note. Screenshots in `artifacts/screens/p2-14/`. The real phone is checked in P2-25. Research matches on the idea page wait for the feed (P2-16).
 
 ### P2-15 · Brain graph
 - [ ] Sigma.js (D-065): node programs for the six shapes, an edge program for dashed suggested links, label backings; the radial layout as tested pure functions with a light collision nudge before first paint (no `d3-force`); a DOM button layer over the nodes for keyboard and screen readers. Ask before adding any `@sigma/*` package

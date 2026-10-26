@@ -106,6 +106,16 @@ Tick each item once confirmed or changed. Items marked **Phase 1** or **Phase 2*
 - [ ] **Composed in P1-13, review the screenshots (D-051):** the login screen and its copy, the Switch, the "Your name" section and the "This device" row.
 - [ ] **Composed in P1-10, review the screenshots (D-048):** the More screen, and the "Coming in a later phase" copy for Brain, Journal, Goals and Review. (The app icon was replaced by the designed one, D-058.)
 - [ ] **Composed in P2-05, review the screenshots (D-071):** the AI queue row's paused and off lines ("Paused · Ollama isn't running on the laptop · 4 waiting", "Paused · the worker isn't running on the laptop · 1 waiting", "Off · Ollama isn't running on the laptop"), "Sign in to see it" and "Checking…" in that row, and the plain-verb job names ("Reading a capture", "Reading a quick log", "Distilling an entry", "Checking the AI", "Preparing a note", "Summarising", "Indexing your notes", "Finding connections", "Writing a research form", "Checking new papers", "Matching papers to ideas", "Sketching trackers", and "Working" for anything else). "Synced · AI paused" and "AI is off on the laptop" were the owner's choice.
+- [ ] **Built in P2-14 from SCREENS §6, with these composed parts; review `artifacts/screens/p2-14/` (D-080):**
+  - The top bar's **Back** (to where you came from, else Brain), **Edit / Done** as ghost buttons, ⋯ as an icon button.
+  - The ⋯ menu as a sheet (titled with the note's name): Rename (a field and Save), Change type (chips), Move to area (chips, "No area"), Delete. Toasts: "Renamed", "Now idea", "Moved", "Deleted", each with Undo.
+  - An empty body: "Nothing written yet. Tap to write." in muted Fraunces. A note that's gone: "This note isn’t here any more." / "It may have been deleted on another device." / Back to Brain.
+  - The research form's **Show / Hide**, **Edit** (core question, terms and subfields separated by commas, one query per line, Save / Cancel), **Regenerate** with "Spark will write a new one · Undo", "Spark will write a new one when the laptop reads this." while it waits, and "Spark is writing a research form for this idea." online before the first one.
+  - **Linked:** "Link to…" (a sheet "Find a note", "No notes match that."), **Unlink** on hand-made and kept links ("Unlinked · Undo"), "mentions this" on backlinks from another page's text.
+  - **Sources on the same page:** "arXiv · 2017 · Vaswani, Shazeer et al.", "Open ↗", the summary in muted type, then your note.
+  - **"Recent" on Brain** under "Ask your notes": 20 rows of shape, title and "Idea · 2 min ago"; "Ask your notes" citations now open their notes.
+  - The Brain tab owns note pages for now (SCREENS: "under the tab it was opened from").
+  - Question: should research matches (P2-16) show on the idea page too, and what does Undo of keeping a paper do?
 - [ ] **Composed in P2-13, review the screenshots in `artifacts/screens/p2-13/` (D-079): the "Research radar" section in Settings.** SCREENS §5.1 says the radar checks each night but has no Settings row for it.
   - Between "Levels and XP" and "Your data": title "Research radar", caption "Each night Spark looks on arXiv and Semantic Scholar for new papers about your ideas."
   - A secondary **Check for papers now** button ("Checking…" while it runs).
