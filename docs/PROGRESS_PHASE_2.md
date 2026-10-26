@@ -5,7 +5,7 @@ The status board for **Phase 2** (second brain, journal and research radar). **R
 - Ticket detail and acceptance criteria live in `docs/PHASE_2_PLAN.md`; decisions in `docs/DECISIONS.md`.
 - Update this file at the end of every Phase 2 ticket, in the same branch as the ticket.
 
-**Last updated:** 2026-10-26. P2-10 in review (#37, D-076). Next is **P2-11**, suggested links. The Phase 1 gate (14 days of logging) runs alongside.
+**Last updated:** 2026-10-26. P2-10 merged (#37, D-076). Next is **P2-11**, suggested links: start with its briefing below, which lists the questions to ask the owner first. The Phase 1 gate (14 days of logging) runs alongside.
 
 ---
 
@@ -14,15 +14,15 @@ The status board for **Phase 2** (second brain, journal and research radar). **R
 | | |
 | --- | --- |
 | Current phase | **2**, built while the **Phase 1 gate** runs (D-060) |
-| Last ticket merged | **P2-09** PDFs and attachments (PR #35); its tracker update (PR #36) |
-| In review | **P2-10** Hybrid search and chat with notes (PR #37) |
+| Last ticket merged | **P2-10** Hybrid search and chat with notes (PR #37) |
+| In review | This tracker update (docs only) |
 | Next | **P2-11** Suggested links (briefing below) |
-| Phase 1 gate | Day 1 of 14 (logging began 2026-10-23). A bug found while logging comes before the next Phase 2 ticket |
+| Phase 1 gate | Day 4 of 14 (logging began 2026-10-23). A bug found while logging comes before the next Phase 2 ticket |
 | Blocked tickets | None. The Phase 2 design defaults are confirmed (D-066) |
 | Dev database | Migrated to **`0006_pdf_extracts`** (head) |
 
 **Waiting on you:**
-1. **Restart `just serve`** (after merging P2-10) to pick up "Ask your notes" on the Brain tab. Ollama must be running for it to answer. Then try sharing a PDF to Spark from the phone, offline and online (P2-09).
+1. **Restart `just serve`** to pick up "Ask your notes" on the Brain tab (P2-10). Ollama must be running for it to answer. Then try sharing a PDF to Spark from the phone, offline and online (P2-09).
 2. **Look over the eval set** in `docs/evals/chat_notes.json`: the questions and the notes they should cite were drafted by Claude for you to approve or change.
 3. **Log daily** for the Phase 1 gate, some of it offline on the phone; run `just serve` whenever the phone should sync.
 4. **When convenient** (not blocking):
@@ -80,7 +80,7 @@ Plan: `docs/PHASE_2_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
 | P2-07 | Ingestion: links and text | L | ✅ | #32 | D-073; `extracts` (migration 0004); safe fetching; backlog sweep; `processed` fix; live link preview in the capture sheet |
 | P2-08 | Chunker, summaries, embeddings | L | ✅ | #33 | D-074; pure chunker with 20 invariant tests; resumable map-reduce (migration 0005); embeddings with nomic prefixes; a 67k-character article in 22 min |
 | P2-09 | PDFs and attachments | B | ✅ | #35 | D-075; uploads to `DATA_DIR` by sha256; PDF capture offline (Dexie v3 `files`); pymupdf 1.x with page locators (migration 0006); "Also save the PDF"; big PDFs at 200 with page progress; long summaries yield between slices |
-| P2-10 | Hybrid search and chat with notes | L | 🔄 | #37 | D-076; search and chat are interactive jobs the app polls; RRF over any-word full text and vectors; streamed answers in the job row, citations validated; "Ask your notes" on Brain; eval 14/15 |
+| P2-10 | Hybrid search and chat with notes | L | ✅ | #37 | D-076; search and chat are interactive jobs the app polls; RRF over any-word full text and vectors; streamed answers in the job row, citations validated; "Ask your notes" on Brain; eval 14/15 |
 | P2-11 | Suggested links | L | ⏳ | | Next. Briefing below |
 | P2-12 | Research form for ideas | L | ⏳ | | |
 | P2-13 | Research radar | L | ⏳ | | |
@@ -188,11 +188,15 @@ Spec: `PHASE_2_PLAN.md` P2-11, ARCHITECTURE §8 (link suggestions, the quality s
 - Keep/dismiss rates per suggestion type, prompt version and model on a small internal stats page.
 - **Done when:** suggestions appear for real captures, and keep/dismiss is counted per prompt version and model.
 
-**What's already there:**
-- `edges` sync with `status` (`suggested` / `kept` / `dismissed`), `reason`, `score`, `expires_at` (server-owned), and the rules in `services/edges.py`; keep/dismiss/undo work offline on the device (`lib/links.ts`, D-072).
-- `TODO(phase-2)` for keep/dismiss stats in `services/edges.set_status`, and for the fade schedule in the worker loop.
-- Vector search over chunks (`services/search.vector_ranking`, D-076) and `Yield` for long jobs (D-075).
-- The local graph already orders suggestions first (`services/graph.py`).
+**What's already there** (paths checked 2026-10-26):
+- **Edges** sync with `status` (`manual` / `suggested` / `kept` / `dismissed`); `reason`, `score` and `expires_at` are server-owned (D-068). The rules are in `backend/app/services/edges.py`: only the laptop writes `suggested` (a suggestion needs a `reason`), a dismissed pair stays live as the memory that it's never suggested again, and Undo puts a suggestion back. Keep, dismiss and undo work offline on the device (`frontend/src/lib/links.ts`, D-072).
+- **The hooks to fill:**
+  - `services/edges.py` `set_status`: `TODO(phase-2)` to count keep/dismiss per suggestion type, prompt version and model;
+  - `worker/runner.py` `run_forever`: `TODO(phase-2)` for fading suggestions (and P2-13's radar), next to the hourly sweep (`SWEEP_EVERY_SECONDS`).
+- **Retrieval:** `services/search.py` has `vector_ranking` (cosine over chunks of the current embedding model, live active nodes only) and `fuse` (RRF), D-076. Chunk kinds: `content`, `summary`, `research_form` (the last arrives in P2-12).
+- **Where a new node's work ends today:** `chunk_node` → `embed_node` (priority 50) → for long texts `summarise_node` → `embed_node` again. A link-suggestion job would naturally be queued when a node's chunks are embedded. The AI queue already has a label for `link_suggest` ("Finding connections", `lib/aiStatus.ts`).
+- **The LLM layer:** `generate(ctx, prompt, variables, Model, private=…)` validates structured JSON (`app/llm/structured.py`); prompts live in `prompts/<task>/v1.md` and are pinned with `scripts/release_prompts.py`; jobs record prompt and model. Long jobs can `Yield` (D-075) and should make way for interactive ones (`queue.interactive_waiting`, D-076).
+- **The UI that shows suggestions** comes later: the note page (P2-14) and the graph (P2-15). `services/graph.py` already puts up to 3 live suggestions first, at 12 o'clock.
 
 **Decide or ask at the start:**
 - **"Real captures":** the owner's dev data holds real notes, and real-model checks run on throwaway databases. Run the judge on a copy, on the eval corpus, or on the dev data itself (it only adds suggested edges, which can be dismissed)? Ask.
@@ -200,6 +204,8 @@ Spec: `PHASE_2_PLAN.md` P2-11, ARCHITECTURE §8 (link suggestions, the quality s
 - **Thresholds and caps:** how many suggestions per node (the graph shows at most 3 at 12 o'clock), the judge's minimum score, and which pairs are skipped (journal entries? private nodes stay local either way).
 - **When it runs:** after `embed_node` for each new node, plus a one-off sweep of the existing nodes at a low priority?
 - **Where the stored keep/dismiss counts live:** a small table (a migration) or computed from `edges` + `jobs` with SQL.
+
+**First steps in the new session:** pull `main`, read this file, `docs/PROGRESS.md`'s working notes, `PHASE_2_PLAN.md` P2-11, ARCHITECTURE §8, D-068, D-072 and D-074 to D-076; check Docker (`just db`) and Ollama are running; state P2-11's acceptance criteria and ask the questions above; then branch `p2-11-suggested-links`.
 
 ## Working notes for Phase 2
 
