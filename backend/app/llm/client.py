@@ -8,6 +8,7 @@ Local models run with thinking off (`reasoning_effort="none"`): measured in P2-0
 qwen3.5 otherwise spends its whole token budget thinking and answers nothing.
 """
 
+from collections.abc import AsyncIterator
 from typing import Any, cast
 
 import openai
@@ -77,6 +78,33 @@ async def chat_json(
     if not content:
         raise InvalidOutput("The model returned no answer.")
     return content
+
+
+async def chat_stream(
+    route: Route,
+    messages: list[dict[str, str]],
+    *,
+    temperature: float = 0.0,
+    max_tokens: int | None = None,
+) -> AsyncIterator[str]:
+    """Stream a plain-text answer, piece by piece (chat with notes, P2-10)."""
+    check_route(route)
+    try:
+        stream = await get_client(route).chat.completions.create(
+            model=route.model,
+            messages=cast(list[ChatCompletionMessageParam], messages),
+            temperature=temperature,
+            max_tokens=max_tokens,
+            reasoning_effort="none" if route.is_local else openai.omit,
+            stream=True,
+        )
+        async for event in stream:
+            if event.choices and event.choices[0].delta.content:
+                yield event.choices[0].delta.content
+    except openai.NotFoundError as exc:
+        raise Park(f"{route.model} isn't available at {route.base_url}: pull it first.") from exc
+    except (openai.APIConnectionError, openai.RateLimitError, openai.InternalServerError) as exc:
+        raise Transient(f"{type(exc).__name__}: {exc}") from exc
 
 
 async def embed(route: Route, inputs: list[str]) -> list[list[float]]:

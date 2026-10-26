@@ -19,7 +19,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import Attachment, Chunk, Job, Node
-from app.models.jobs import PRIORITY_BACKGROUND, PRIORITY_POST_SYNC
+from app.models.jobs import PRIORITY_BACKGROUND, PRIORITY_INTERACTIVE, PRIORITY_POST_SYNC
 from app.services.nodes import INGEST_FIELDS
 
 # A crashed or killed worker's job is retried this many times in all, then parked.
@@ -112,6 +112,28 @@ async def complete(
         finished_at=func.now(),
         **prompt,
     )
+
+
+async def report(
+    session: AsyncSession, job_id: uuid.UUID, attempts: int, output: dict[str, Any]
+) -> bool:
+    """Save a running job's partial output (an answer as it's written, P2-10), while this
+    claim is current. The finished output replaces it."""
+    return await _settle(session, job_id, attempts, output=output)
+
+
+async def interactive_waiting(session: AsyncSession) -> bool:
+    """Is an interactive job (someone waiting on the screen) queued and ready to run?"""
+    waiting = await session.scalar(
+        select(Job.id)
+        .where(
+            Job.status == "queued",
+            Job.priority <= PRIORITY_INTERACTIVE,
+            Job.run_after <= func.now(),
+        )
+        .limit(1)
+    )
+    return waiting is not None
 
 
 async def retry(
