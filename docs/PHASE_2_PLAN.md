@@ -165,11 +165,13 @@ Tracks: **L** (LLM, worker and processing), **B** (backend APIs and sync), **F**
 **Done (D-076):** `docs/evals/chat_notes.json` (11 public and made-up sources, 15 questions) on a throwaway database with `qwen3.5:4b`: the right note was among the passages for 15 of 15, and 14 of 15 answers answered and cited it (the miss hedges on "most"); about 50 s per answer on this laptop. Results in `docs/evals/chat_notes-results.md`. "Ask your notes" is a composed panel on the Brain tab.
 
 ### P2-11 · Suggested links
-- [ ] For each new node: nearest neighbours over chunks, an LLM judge (batched) for related / edge type / one-line reason; idea↔source pairs weighted higher (ARCHITECTURE §8)
-- [ ] Suggested edges with `expires_at = now + 30 days`; untouched ones fade; a dismissed pair is never suggested again
-- [ ] Keep/dismiss rates per suggestion type, prompt version and model on a small internal stats page
+- [x] For each new node: nearest neighbours over chunks, an LLM judge (batched) for related / edge type / one-line reason; idea↔source pairs weighted higher (ARCHITECTURE §8)
+- [x] Suggested edges with `expires_at = now + 30 days`; untouched ones fade; a dismissed pair is never suggested again
+- [x] Keep/dismiss rates per suggestion type, prompt version and model on a small internal stats page
 
 **Done when:** suggestions appear for real captures, and keep/dismiss is counted per prompt version and model.
+
+**Done (D-077):** checked on a throwaway database with real pages, papers and made-up ideas (`docs/evals/link_judge.json`), on `qwen3.5:4b`: 17 suggestions, all within their topic group, all 9 expected pairs found, median 54 s per node. Keep/dismiss is counted per pair type, prompt version and model from the edges' current status, so offline keeps and Undo count; Settings → "Suggestion quality" shows it. Migration `0007`. Your own captures get suggestions from the worker's sweep after the merge.
 
 ### P2-12 · Research form for ideas
 - [ ] Job `research_form` for every idea: core question, 5–15 technical terms, likely arXiv categories, 2–3 search queries; stored as a `research_form` chunk (embedded) and `radar_queries` rows
