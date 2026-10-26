@@ -335,6 +335,32 @@ async def sweep_unembedded(session: AsyncSession) -> int:
     return queued
 
 
+async def sweep_unlinked(session: AsyncSession, types: Collection[str]) -> int:
+    """Queue link suggestions (P2-11) for nodes of these types with embedded chunks that
+    never had a `link_suggest` job: nodes embedded before it existed, or a lost job.
+    Returns how many were queued."""
+    never_tried = (
+        select(Node.id)
+        .where(
+            Node.deleted_at.is_(None),
+            Node.status == "active",
+            Node.type.in_(types),
+            select(Chunk.id).where(Chunk.node_id == Node.id, Chunk.embedding.is_not(None)).exists(),
+            ~select(Job.id)
+            .where(Job.dedupe_key == func.concat("link_suggest:", func.cast(Node.id, Text)))
+            .exists(),
+        )
+        .order_by(Node.created_at)
+    )
+    queued = 0
+    for node_id in await session.scalars(never_tried):
+        spec = JobSpec(
+            "link_suggest", {"node_id": str(node_id)}, dedupe_key=f"link_suggest:{node_id}"
+        )
+        queued += await enqueue(session, spec) is not None
+    return queued
+
+
 async def enqueue_for(session: AsyncSession, arrivals: Sequence[Arrival]) -> int:
     """Queue the processing for rows that just arrived. Returns how many jobs were queued."""
     queued = 0

@@ -2,7 +2,7 @@
 
 from app.models.base import SERVER_SEQ_SEQUENCE, Base, SyncableMixin
 from app.models.events import Event
-from app.models.graph import Edge, Node
+from app.models.graph import Edge, LinkSuggestion, Node
 from app.models.ingest import Attachment, Chunk, Extract
 from app.models.jobs import Job, RadarQuery
 from app.models.settings import Setting
@@ -25,6 +25,7 @@ __all__ = [
     "Event",
     "Extract",
     "Job",
+    "LinkSuggestion",
     "Metric",
     "Node",
     "RadarQuery",

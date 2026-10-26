@@ -8,11 +8,14 @@ waits on this to save.
 import time
 from typing import Annotated
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Depends, Query
+from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.db import get_session
 from app.ingest import fetch
 from app.ingest.links import describe, site_of
-from app.schemas.links import LinkPreviewOut
+from app.schemas.links import LinkPreviewOut, SuggestionStatsOut, SuggestionStatsRow
+from app.services import suggestions
 from app.services.errors import Invalid
 from app.services.nodes import check_url, linkcapture_metadata
 
@@ -53,3 +56,13 @@ async def preview(url: Annotated[str, Query(min_length=1, max_length=2048)]) -> 
         _cache.pop(next(iter(_cache)))
     _cache[url] = (time.monotonic(), result)
     return result
+
+
+@router.get("/stats")
+async def suggestion_stats(
+    session: Annotated[AsyncSession, Depends(get_session)],
+) -> SuggestionStatsOut:
+    """Keep/dismiss per pair type, prompt version and model, for Settings' "Suggestion
+    quality" page. Counted from the edges' current status."""
+    rows = await suggestions.stats(session)
+    return SuggestionStatsOut(rows=[SuggestionStatsRow(**row.as_json()) for row in rows])

@@ -17,7 +17,9 @@ PHASE_1_TABLES = {
     "areas", "trackers", "metrics", "events", "tasks",
     "nodes", "edges", "sync_conflicts", "settings",
 }  # fmt: skip
-PHASE_2_TABLES = {"jobs", "chunks", "radar_queries", "attachments", "extracts"}
+PHASE_2_TABLES = {
+    "jobs", "chunks", "radar_queries", "attachments", "extracts", "link_suggestions",
+}  # fmt: skip
 EXPECTED_TABLES = PHASE_1_TABLES | PHASE_2_TABLES
 
 

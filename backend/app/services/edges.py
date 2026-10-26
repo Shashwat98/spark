@@ -106,7 +106,8 @@ async def set_status(
     edge.status = status
     edge.updated_at = (patch.updated_at if patch else None) or now()
     await session.flush()
-    # TODO(phase-2): P2-11 counts keep/dismiss per suggestion type, prompt version and model.
+    # Keep/dismiss isn't counted here: services/suggestions.stats reads every edge's
+    # current status, so changes from devices (sync) and Undo count the same way (D-077).
     return edge
 
 

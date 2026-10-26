@@ -3,7 +3,8 @@
 Embeds every chunk of the node (content, summary, research form) that has no embedding, or
 one from another model, in batches of 16, with the model's document prefix and the node's
 title for context. `embedding_model` is recorded on each chunk. It keeps going until none
-are left, so chunks added while it runs (a summary) are embedded too.
+are left, so chunks added while it runs (a summary) are embedded too. Then it queues
+`link_suggest` for the node (P2-11).
 """
 
 import uuid
@@ -16,9 +17,18 @@ from app.llm import client
 from app.llm.embeddings import document_prefix
 from app.llm.router import LlmNotConfigured, route
 from app.models import Chunk, Node
+from app.services import jobs as queue
 from app.worker.handlers import JobContext, Park, handler
 
 BATCH = 16
+
+
+def link_job(node_id: uuid.UUID) -> queue.JobSpec:
+    """Suggest links once the node's chunks are embedded (P2-11). Again after its summary
+    is embedded: only pairs not judged yet are judged."""
+    return queue.JobSpec(
+        "link_suggest", {"node_id": str(node_id)}, dedupe_key=f"link_suggest:{node_id}"
+    )
 
 
 def embedding_input(prefix: str, title: str, text: str) -> str:
@@ -55,6 +65,9 @@ async def embed_node(ctx: JobContext) -> dict[str, Any]:
                 )
             )
         if not batch:
+            if embedded:
+                async with get_sessionmaker()() as session, session.begin():
+                    await queue.enqueue(session, link_job(node_id))
             return {"embedded": embedded, "model": chosen.model}
         vectors = await client.embed(
             chosen, [embedding_input(prefix, title, c.text) for c in batch]
