@@ -156,11 +156,13 @@ Tracks: **L** (LLM, worker and processing), **B** (backend APIs and sync), **F**
 **Done (D-075):** checked on a throwaway database through the built PWA and its service worker. A 40-page PDF shared while offline opened the sheet ("40 pages · 26 KB"), was saved on the device, uploaded on reconnecting, and became 20 chunks with page locators; its summary ran at priority 200 with "Reading page 7 of 40" in Settings. "Attention Is All You Need" with "Also save the PDF" downloaded its real 2.2 MB PDF and was chunked by page (15 pages, 16 chunks). The real-phone share is for P2-25.
 
 ### P2-10 · Hybrid search and chat with notes
-- [ ] `GET /search?q=&mode=hybrid` (full-text + vector over chunks, merged ranking)
-- [ ] `POST /chat/notes`: an interactive job (priority 10) that answers from retrieved chunks and **cites the chunks used**; streamed or polled
-- [ ] Laptop-only, with an "available when your laptop is on" state
+- [x] `GET /search?q=&mode=hybrid` (full-text + vector over chunks, merged ranking): built as `POST /search` + `GET /search/{job}`, an interactive job, because the query's embedding is a model call (D-076)
+- [x] `POST /chat/notes`: an interactive job (priority 10) that answers from retrieved chunks and **cites the chunks used**; streamed or polled
+- [x] Laptop-only, with an "available when your laptop is on" state
 
 **Done when:** an answer cites the right chunks for a hand-made set of questions.
+
+**Done (D-076):** `docs/evals/chat_notes.json` (11 public and made-up sources, 15 questions) on a throwaway database with `qwen3.5:4b`: the right note was among the passages for 15 of 15, and 14 of 15 answers answered and cited it (the miss hedges on "most"); about 50 s per answer on this laptop. Results in `docs/evals/chat_notes-results.md`. "Ask your notes" is a composed panel on the Brain tab.
 
 ### P2-11 · Suggested links
 - [ ] For each new node: nearest neighbours over chunks, an LLM judge (batched) for related / edge type / one-line reason; idea↔source pairs weighted higher (ARCHITECTURE §8)

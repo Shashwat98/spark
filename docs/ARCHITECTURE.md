@@ -118,7 +118,7 @@ All endpoints below are served under the `/api` prefix (e.g. `POST /api/sync/pus
 | Nodes (captures) | `GET/POST /nodes`, `GET/PATCH/DELETE /nodes/{id}` for notes, ideas and links, stored unprocessed (D-043) | 1 |
 | Nodes / edges | All node types; `GET/POST /edges` (`?node_id&src&dst&type&status`; `dst=` lists backlinks), `GET/PATCH/DELETE /edges/{id}`, `POST /edges/{id}/keep`, `/dismiss`; `GET /graph/local/{node_id}?hops=1\|2&types=&area_id=&since=` (D-072) | 2 |
 | Ingest | `GET /links/preview?url=` (title, source, year for the capture sheet; D-073), `POST /ingest/file`, `/ingest/journal-import`, `POST /share-target` | 2 |
-| Search | `GET /search?q=&mode=hybrid`, `POST /chat/notes` | 2 |
+| Search | `POST /search` + `GET /search/{job}`, `POST /chat/notes` + `GET /chat/notes/{job}`: interactive jobs the app polls (D-076) | 2 |
 | Journal | `POST /journal/{id}/distill`, `POST /journal/{id}/chat` | 2 |
 | Radar | `GET /radar/matches`, `POST /radar/run` | 2 |
 | Jobs | `GET /jobs?status=`, `GET /llm/status` (is Ollama reachable, queue depth) | 2 |
@@ -229,6 +229,12 @@ PDF caveat: scanned PDFs have no text layer. Detect (no extractable text) and pa
 - **Reading:** `app/ingest/pdf.py` (pymupdf 1.x) reads text blocks in order, runs each block's lines into a paragraph and joins hyphenated words; pages are kept apart in a `pdf` extract. Fewer than 20 characters a page on average means scanned pages: `needs_ocr`, parked. Locked or broken files are `unreadable`; over 50 MB is `too_big`.
 - **Big PDFs** (over 30 pages) are summarised at priority 200. Long summaries work in slices: after 2 minutes of the map step the job yields (`Yield`: back to the queue, same row, the attempt not counted), so new captures and embeddings go first. While a PDF is summarised, `metadata.reading` holds the page, and `/api/llm/status` reports it as `current_job.progress` ("Reading page 120 of 400").
 - **The sweep** also queues links left `waiting_pdf` before P2-09, and files that arrived but weren't read.
+
+**As built (P2-10, D-076): search and chat with notes.**
+- **Both are interactive jobs** (priority 10), because embedding the query is an Ollama call and no request handler calls a model. `POST /api/search` or `POST /api/chat/notes` queues one (asking the same again while it waits returns the same job); the app polls `GET …/{job}`.
+- **Hybrid retrieval** (`app/services/search.py`, plain SQL): the question's words (`plainto_tsquery`, joined with OR so a plainly worded question still finds the passage that answers it) against the GIN full-text index, ranked by `ts_rank_cd`, and cosine distance against the HNSW index over chunks embedded with the current model, 40 candidates each. Reciprocal rank fusion (k = 60) merges them; at most two chunks per note; only live, active nodes (not archived, not unkept radar papers). The query is embedded locally with the model's query prefix; with no embedder it's full text alone.
+- **Chat** (`chat_notes`, prompt `chat_notes` v1): up to five passages, each cut to the ~1,400 characters around the sentences that share the most words with the question, numbered [1]…[n] with their page or section. The answer streams from Ollama and is saved on the job about twice a second, so the app shows it growing. The finished answer must cite passages that exist, or say "Your notes don't say."; otherwise it's cleared and retried once with the error. Nothing found: that answer without a model call.
+- **A waiting question goes first:** a running summary yields before its next chunk when an interactive job is queued, so a question waits for one chunk at most.
 
 ---
 

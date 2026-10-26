@@ -5,7 +5,7 @@ The status board for **Phase 2** (second brain, journal and research radar). **R
 - Ticket detail and acceptance criteria live in `docs/PHASE_2_PLAN.md`; decisions in `docs/DECISIONS.md`.
 - Update this file at the end of every Phase 2 ticket, in the same branch as the ticket.
 
-**Last updated:** 2026-10-23. P2-09 merged (#35, D-075). Next is **P2-10**, hybrid search and chat with notes. The Phase 1 gate (14 days of logging) runs alongside.
+**Last updated:** 2026-10-26. P2-10 in review (#PR, D-076). Next is **P2-11**, suggested links. The Phase 1 gate (14 days of logging) runs alongside.
 
 ---
 
@@ -14,20 +14,21 @@ The status board for **Phase 2** (second brain, journal and research radar). **R
 | | |
 | --- | --- |
 | Current phase | **2**, built while the **Phase 1 gate** runs (D-060) |
-| Last ticket merged | **P2-09** PDFs and attachments (PR #35) |
-| In review | This tracker update (PR #36, docs only) |
-| Next | **P2-10** Hybrid search and chat with notes (briefing below) |
+| Last ticket merged | **P2-09** PDFs and attachments (PR #35); its tracker update (PR #36) |
+| In review | **P2-10** Hybrid search and chat with notes (PR #PR) |
+| Next | **P2-11** Suggested links (briefing below) |
 | Phase 1 gate | Day 1 of 14 (logging began 2026-10-23). A bug found while logging comes before the next Phase 2 ticket |
 | Blocked tickets | None. The Phase 2 design defaults are confirmed (D-066) |
 | Dev database | Migrated to **`0006_pdf_extracts`** (head) |
 
 **Waiting on you:**
-1. **Restart `just serve`** to pick up P2-09 and `DATA_DIR` (set to `C:/Users/singh/spark-doc`). It runs the API, the PWA and the worker. On start the worker reads your unprocessed captures and any links left waiting for their PDF, then chunks, summarises and embeds them. Then try sharing a PDF to Spark from the phone, offline and online.
-2. **Log daily** for the Phase 1 gate, some of it offline on the phone; run `just serve` whenever the phone should sync.
-3. **When convenient** (not blocking):
-   - the screenshots in `artifacts/screens/p2-05/` (AI status), `artifacts/screens/p2-07/` (link preview) and `artifacts/screens/p2-09/` (PDF capture, "Also save the PDF", page progress), and the copy they flag in `docs/DESIGN_REVIEW.md` (D-071, D-073, D-075);
+1. **Restart `just serve`** (after merging P2-10) to pick up "Ask your notes" on the Brain tab. Ollama must be running for it to answer. Then try sharing a PDF to Spark from the phone, offline and online (P2-09).
+2. **Look over the eval set** in `docs/evals/chat_notes.json`: the questions and the notes they should cite were drafted by Claude for you to approve or change.
+3. **Log daily** for the Phase 1 gate, some of it offline on the phone; run `just serve` whenever the phone should sync.
+4. **When convenient** (not blocking):
+   - the screenshots in `artifacts/screens/p2-05/` (AI status), `artifacts/screens/p2-07/` (link preview), `artifacts/screens/p2-09/` (PDF capture, "Also save the PDF", page progress) and `artifacts/screens/p2-10/` ("Ask your notes"), and the copy they flag in `docs/DESIGN_REVIEW.md` (D-071, D-073, D-075, D-076);
    - quitting Ollama with `just serve` running, to see "Synced · AI paused" on the phone (P2-25 repeats this).
-4. **Phase 1 leftovers:** reinstall Spark on the phone for the new icon; rename the tracker "Check-in-Laptop-Rename" back to "Check-in"; the backdating proposal (D-053) and the other open items in `docs/DESIGN_REVIEW.md`.
+5. **Phase 1 leftovers:** reinstall Spark on the phone for the new icon; rename the tracker "Check-in-Laptop-Rename" back to "Check-in"; the backdating proposal (D-053) and the other open items in `docs/DESIGN_REVIEW.md`.
 
 ---
 
@@ -79,8 +80,8 @@ Plan: `docs/PHASE_2_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
 | P2-07 | Ingestion: links and text | L | ✅ | #32 | D-073; `extracts` (migration 0004); safe fetching; backlog sweep; `processed` fix; live link preview in the capture sheet |
 | P2-08 | Chunker, summaries, embeddings | L | ✅ | #33 | D-074; pure chunker with 20 invariant tests; resumable map-reduce (migration 0005); embeddings with nomic prefixes; a 67k-character article in 22 min |
 | P2-09 | PDFs and attachments | B | ✅ | #35 | D-075; uploads to `DATA_DIR` by sha256; PDF capture offline (Dexie v3 `files`); pymupdf 1.x with page locators (migration 0006); "Also save the PDF"; big PDFs at 200 with page progress; long summaries yield between slices |
-| P2-10 | Hybrid search and chat with notes | L | ⏳ | | Next. Briefing below |
-| P2-11 | Suggested links | L | ⏳ | | |
+| P2-10 | Hybrid search and chat with notes | L | 🔄 | #PR | D-076; search and chat are interactive jobs the app polls; RRF over any-word full text and vectors; streamed answers in the job row, citations validated; "Ask your notes" on Brain; eval 14/15 |
+| P2-11 | Suggested links | L | ⏳ | | Next. Briefing below |
 | P2-12 | Research form for ideas | L | ⏳ | | |
 | P2-13 | Research radar | L | ⏳ | | |
 | P2-14 | Note / idea page and editor | S | ⏳ | | |
@@ -109,7 +110,7 @@ Plan: `docs/PHASE_2_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
   - `0006_pdf_extracts`: `extracts.format` gains `pdf`.
 
   Models live in `app/models/jobs.py` and `app/models/ingest.py`.
-- **Sync:** edges and attachments sync (D-068), with rules in `app/services/edges.py` and `app/services/sync.py`. The device store is Dexie version 2 (`edges`, `attachments`).
+- **Sync:** edges and attachments sync (D-068), with rules in `app/services/edges.py` and `app/services/sync.py`. The device store is Dexie version 3 (`edges`, `attachments`, and `files` for uploads, D-075).
 - **Job queue and worker** (P2-03, D-069):
   - `app/services/jobs.py` handles enqueue with dedupe, claims, the claim token, recovery, and the sweeps for unread captures and unembedded chunks;
   - `app/worker/runner.py` is the loop (one LLM job at a time via an advisory lock, the Ollama check with backoff, retries, leases, the heartbeat);
@@ -122,7 +123,7 @@ Plan: `docs/PHASE_2_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
   - `structured.py`: `generate`, plus `generate_retrying` for many-step jobs;
   - `embeddings.py`: document and query prefixes.
 
-  Released prompts: `llm_check`, `chunk_summary` and `summary_reduce` (all v1).
+  Released prompts: `llm_check`, `chunk_summary`, `summary_reduce` and `chat_notes` (all v1).
 - **AI status** (P2-05, D-071):
   - `GET /api/llm/status` and `GET /api/jobs`;
   - the worker heartbeat in `settings["worker"]` (`app/services/ai_status.py`);
@@ -148,50 +149,57 @@ Plan: `docs/PHASE_2_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
   - the `Yield` job outcome (`app/worker/handlers.py`); `summarise_node` works in 2-minute slices;
   - on the device: `lib/files.ts` (hashing, page count, uploads), Dexie v3 `files`, the PDF type and "Also save the PDF" in the capture sheet, the share target keeping the file;
   - the export mirrors `DATA_DIR/attachments`.
+- **Search and chat with notes** (P2-10, D-076):
+  - `app/services/search.py` (hybrid retrieval, `fuse`), `app/services/asking.py` (start or reuse an interactive job), `POST`/`GET /api/search` and `/api/chat/notes`;
+  - handlers `search` and `chat_notes` (`focus`, citation validation, partial answers via `queue.report`); `client.chat_stream`;
+  - summaries yield to a waiting interactive job (`queue.interactive_waiting`);
+  - `lib/askNotes.ts` and `features/brain/AskNotes.tsx` (the composed panel).
 - **Scripts:**
+  - `backend/scripts/chat_eval.py`: the chat-with-notes eval (throwaway `_e2e` database only);
   - `backend/scripts/llm_bench.py`: the model benchmark;
   - `scripts/llm_smoke.py`: one real `llm_check` through the queue;
   - `scripts/release_prompts.py`: pins new prompt files.
-- **Tests:** 511 backend, 379 frontend (after P2-09).
+- **Tests:** 528 backend, 390 frontend (after P2-10).
 
 ---
 
 ## Follow-ups and known risks (Phase 2)
 
 1. **Reference lists in summaries (P2-08).** A page's "References" or "External links" sections are chunked, summarised and embedded like the rest, and can colour the document summary ("also includes a bibliography"). PDFs too: "Attention Is All You Need" ends in four bibliography chunks (D-075). Consider dropping such sections before chunking (D-074).
-2. **Summaries are slow:** ~41 s per chunk on this laptop, so a 400-page PDF takes ~4½ hours (D-074). Since P2-09 a big PDF's summary runs at priority 200 in 2-minute slices (D-075), but an LLM job claimed mid-slice still waits up to ~2 minutes for the lock: chat with notes (P2-10) will feel that.
+2. **Summaries are slow:** ~41 s per chunk on this laptop, so a 400-page PDF takes ~4½ hours (D-074). A big PDF's summary runs at priority 200 in 2-minute slices (D-075) and yields to a waiting question before its next chunk (D-076), so a question waits for one chunk at most (~40 s) on top of its own ~50 s.
 3. **Link preview quirks (D-073):** Wikipedia's site shows as its publisher ("Wikimedia Foundation, Inc."), and its year is the article's first date. Both are flagged in DESIGN_REVIEW.
 4. **Composed copy awaiting review:** the AI queue lines and job names (D-071), and the link preview card (D-073), in DESIGN_REVIEW.
 5. **The real-phone AI check** (quit Ollama → "Synced · AI paused") hasn't been done on the phone yet; P2-25 repeats it.
 6. **Keep/dismiss stats** aren't counted yet: there's a `TODO(phase-2)` in `services/edges.set_status` for P2-11.
 7. **The radar and fade schedules** are `TODO(phase-2)` in the worker loop, for P2-13 and P2-11.
-8. **Streaming partial answers** for interactive jobs (chat with notes, Think with me) isn't built yet; it comes with P2-10 and P2-19.
+8. **Partial answers** stream into the job row and the app polls (D-076); Think with me (P2-19) can reuse `queue.report` and `client.chat_stream`.
 9. **PDF leftovers (D-075):** the phone's page count is only a best guess (compressed PDFs show the size only); a tombstoned attachment keeps its file; nothing opens a saved PDF yet (SCREENS §5.3's "opens the local copy" comes with P2-16); the real-phone share is checked in P2-25.
+10. **Chat with notes (D-076):** the model hedges on "most" or "first" questions (eval question 2); bibliography chunks can be retrieved; only the last question is kept, for this visit; journal entries aren't chunked until P2-17/P2-18. Search has no screen yet (P2-15's graph search).
 
 ---
 
-## P2-10 briefing (Hybrid search and chat with notes)
+## P2-11 briefing (Suggested links)
 
-Spec: `PHASE_2_PLAN.md` P2-10, ARCHITECTURE §6–7 (retrieval, the LLM layer), D-067 (prompt processing ~40 tokens a second, so answers stream), D-070 (private content stays local), D-074 (query prefix `search_query:` in `app/llm/embeddings.py`).
+Spec: `PHASE_2_PLAN.md` P2-11, ARCHITECTURE §8 (link suggestions, the quality signal), SCREENS §4.5 and §4.8 (suggested links in the graph and the panel: dashed accent, Keep / Dismiss), DATA_MODEL "Edges" (D-068: only the laptop suggests; a dismissed pair is never suggested again).
 
 **Acceptance criteria:**
-- `GET /search?q=&mode=hybrid`: full-text plus vector search over chunks, with a merged ranking.
-- `POST /chat/notes`: an interactive job (priority 10) that answers from retrieved chunks and **cites the chunks used**; streamed or polled.
-- Laptop-only, with an "available when your laptop is on" state.
-- **Done when:** an answer cites the right chunks for a hand-made set of questions.
+- For each new node: nearest neighbours over chunks, then an LLM judge (batched) for related / edge type / one-line reason; idea↔source pairs weighted higher.
+- Suggested edges with `expires_at = now + 30 days`; untouched ones fade; a dismissed pair is never suggested again.
+- Keep/dismiss rates per suggestion type, prompt version and model on a small internal stats page.
+- **Done when:** suggestions appear for real captures, and keep/dismiss is counted per prompt version and model.
 
 **What's already there:**
-- `chunks` has a GIN full-text index (`to_tsvector('english', text)`) and an HNSW cosine index on `embedding` (768, nomic). Chunk locators give pages for PDFs (`{"page": n}` / `{"pages": [a, b]}`) and heading paths, so citations can say "p. 4".
-- `embeddings.py` has the document and query prefixes; `client.chat_json` turns thinking off locally.
-- `aiUnavailableReason` gives "Needs the laptop" / "AI is off on the laptop" for AI actions (D-071).
-- Interactive jobs wait for the LLM lock: a summary slice can hold it for up to ~2 minutes (D-075).
+- `edges` sync with `status` (`suggested` / `kept` / `dismissed`), `reason`, `score`, `expires_at` (server-owned), and the rules in `services/edges.py`; keep/dismiss/undo work offline on the device (`lib/links.ts`, D-072).
+- `TODO(phase-2)` for keep/dismiss stats in `services/edges.set_status`, and for the fade schedule in the worker loop.
+- Vector search over chunks (`services/search.vector_ranking`, D-076) and `Yield` for long jobs (D-075).
+- The local graph already orders suggestions first (`services/graph.py`).
 
 **Decide or ask at the start:**
-- **Streaming or polling** for the answer (follow-up 8): stream the tokens from the worker (how do they reach the app?) or poll the job? Ask.
-- **Where chat with notes lives in the UI.** Check SCREENS for it; if it isn't specified, ask before building a screen.
-- **The merged ranking:** reciprocal rank fusion is the usual default; say so, or ask if weights are wanted.
-- **The hand-made question set:** the owner writes it, or Claude drafts it from the real notes for the owner to approve (on a throwaway copy, never by reading private journal content into the repo).
-- **Should an interactive job pre-empt a running summary slice** sooner than its 2 minutes?
+- **"Real captures":** the owner's dev data holds real notes, and real-model checks run on throwaway databases. Run the judge on a copy, on the eval corpus, or on the dev data itself (it only adds suggested edges, which can be dismissed)? Ask.
+- **Where the stats page lives:** an internal page (e.g. Settings → "Suggestion quality") composed from existing components? Ask, as SCREENS doesn't have it.
+- **Thresholds and caps:** how many suggestions per node (the graph shows at most 3 at 12 o'clock), the judge's minimum score, and which pairs are skipped (journal entries? private nodes stay local either way).
+- **When it runs:** after `embed_node` for each new node, plus a one-off sweep of the existing nodes at a low priority?
+- **Where the stored keep/dismiss counts live:** a small table (a migration) or computed from `edges` + `jobs` with SQL.
 
 ## Working notes for Phase 2
 
@@ -218,6 +226,7 @@ General notes (tool paths, shell quirks, running the app, signing a test browser
 - **Wikilinks:** any parsing change goes into both `app/services/wikilinks.py` and `frontend/src/lib/wikilinks.ts`, with a case in `frontend/src/lib/wikilinks.cases.json`. Never change `MENTIONS_NAMESPACE`.
 - **Migrate the dev database in the ticket** that adds a migration, so the merged worker never meets a missing table (P2-07 nearly did).
 - **Dev states** now include `?state=ai-paused` (D-071). `?state=ai-working` shows a big PDF being read ("Reading page 120 of 400", D-075).
+- **The chat eval:** `backend/scripts/chat_eval.py` (with `DATABASE_URL` on `spark_e2e`) seeds `docs/evals/chat_notes.json`, processes it (no summaries) and asks every question, writing `docs/evals/chat_notes-results.md`. `--ask-only` skips seeding; `--rescore` scores the stored answers without asking again. A full run is ~15 minutes on this laptop. Run Python with `-u` so its progress shows in the log.
 - **Testing PDFs:** make them with pymupdf (`page.insert_textbox`); `tests/test_pdf.py` has `make_pdf`, `book` and `scanned`. For the share target, use the built PWA (`app.serve` on :8001 against `spark_e2e`), let the service worker take control, go offline, `fetch("/share-target", {method: "POST", body: formData})`, then open "/". Playwright can't pass a buffer over 50 MB to `setInputFiles`; build the file in the page with `DataTransfer` instead.
 - **Signing a test browser in:** never let the generated login code reach the output. `playwright-cli run-code` echoes the code it ran, so filter its output to the result line only (P2-09 leaked the token that way).
 - **Python edit scripts in heredocs** turn `"\n"` into real newlines. Use the Edit tool for any line that holds `\n`.
@@ -246,3 +255,4 @@ Details in `docs/DECISIONS.md`.
 | D-073 | Ingestion and link previews: `extracts`, safe fetching, backlog sweep, `processed` fix |
 | D-074 | Chunker, map-reduce summaries kept per chunk, embeddings with model prefixes |
 | D-075 | PDFs and attachments: uploads by sha256 to `DATA_DIR`, PDF capture offline, pymupdf 1.x pages, `save_pdf`, big PDFs at 200 with progress, `Yield` slices |
+| D-076 | Search and chat with notes as interactive jobs the app polls; RRF over any-word full text and vectors; focused passages; validated citations; "Ask your notes" on Brain |
