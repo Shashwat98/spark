@@ -143,7 +143,7 @@ Goal: the phone works fully for capture while the laptop is off, and reconnectin
 - Idempotent: re-sending the same batch is harmless (same ids, same timestamps).
 - Response returns accepted ids; the client clears those from the outbox. Changes that can't be applied come back as `rejected` with a reason (the client keeps them aside for the "needs a look" state, D-036).
 - Request: `{"changes": [{"table": "areas", "row": {…full row…}}]}`. Each change is applied in its own savepoint, so one bad change doesn't sink the batch. Changes are applied parents first (areas → trackers → metrics → nodes → edges → attachments → tasks → events), keeping their order within a table.
-- Rows are checked with the same rules as the REST API, except a parent only has to exist, not be live: data made offline under something since deleted is kept. Tombstones get only structural checks, so a delete or Undo always applies. Server-owned fields sent by a client are ignored: `server_seq`, node `metadata`, an edge's `reason`, `score` and `expires_at`, and an attachment's `storage_path` (D-068).
+- Rows are checked with the same rules as the REST API, except a parent only has to exist, not be live: data made offline under something since deleted is kept. Tombstones get only structural checks, so a delete or Undo always applies. Server-owned fields sent by a client are ignored: `server_seq`, node `metadata` (except `save_pdf` and an edited `research_form`, D-075, D-078), an edge's `reason`, `score` and `expires_at`, and an attachment's `storage_path` (D-068).
 
 **Pull** — `GET /sync/pull?cursor=N`:
 - Returns rows from all syncable tables with `server_seq > N`, ordered by `server_seq`, paged (1000 rows), plus the new cursor and `has_more`. Tombstones are included.
@@ -275,6 +275,13 @@ The highest-value link is **my idea ↔ active research**. Everyday links matter
 2. Nearest neighbours by cosine similarity over `content` and `research_form` chunks, top 10 nodes, excluding existing edges.
 3. LLM judge (batched) returns for each candidate: related yes/no, edge type, one-line reason. Keep "yes" above threshold as `edges.status='suggested'`, `expires_at = now + 30d`.
 4. Weight idea↔source pairs higher than other pairs; it's fine to drop low-scoring everyday pairs entirely.
+
+**As built (P2-12, D-078): research forms.**
+- **Where it lives:** `nodes.metadata.research_form` (core question, 5–15 terms, 1–5 subfields in words, 2–3 queries, `written_by`), so it syncs to the phone and shows offline. The `research_form` chunk and the idea's active `radar_queries` are derived from it on the laptop (`app/services/research_forms.py`) and always mirror it: a query that leaves the form is deactivated, a new one added. The chunk is embedded, then linking runs again for the new pairs it brings.
+- **When Spark writes one:** `chunk_node` queues `research_form` (priority 100) for an idea with text and no form, or whose text changed since Spark's form was written (`source_sha`); the hourly sweep does the same for ideas that never had a job. Prompt `research_form` v1; the answer is validated (terms and queries counted, queries 2–12 words, no repeats) and dropped if the idea changed while the model wrote.
+- **The person's edits:** a device writes the form with `written_by: "you"` (`lib/researchForm.ts`, used by the note page in P2-14). Sync takes only that (Spark's form echoed back changes nothing), and the same push rebuilds the chunk and queries. Spark never replaces a form the person edited; Regenerate (SCREENS §6.5) comes with P2-14.
+- **An idea that becomes a note** loses its chunk and active queries; the form stays in its metadata in case it's an idea again.
+- **Private ideas** are written locally (the router guard) and their queries are active: the radar (P2-13) may send queries, never the idea (the owner's choice).
 
 **As built (P2-11, D-077): link suggestions.**
 - **When:** `embed_node` queues `link_suggest` (priority 100, one per node) once it has embedded something, so a long document is judged again after its summary is embedded. The worker's hourly sweep queues it for embedded nodes that never had one (nodes from before P2-11).
