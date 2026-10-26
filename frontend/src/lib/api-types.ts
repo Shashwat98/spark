@@ -345,6 +345,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/links/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Suggestion Stats
+         * @description Keep/dismiss per pair type, prompt version and model, for Settings' "Suggestion
+         *     quality" page. Counted from the edges' current status.
+         */
+        get: operations["suggestion_stats_api_links_stats_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/llm/status": {
         parameters: {
             query?: never;
@@ -1713,6 +1734,43 @@ export interface components {
             /** Where */
             where: string | null;
         };
+        /** SuggestionStatsOut */
+        SuggestionStatsOut: {
+            /** Rows */
+            rows: components["schemas"]["SuggestionStatsRow"][];
+        };
+        /**
+         * SuggestionStatsRow
+         * @description Suggested links for one pair type, prompt version and model (P2-11, D-077).
+         */
+        SuggestionStatsRow: {
+            /** Dismissed */
+            dismissed: number;
+            /** Faded */
+            faded: number;
+            /** Judged */
+            judged: number;
+            /** Keep Rate */
+            keep_rate: number | null;
+            /** Kept */
+            kept: number;
+            /** Model */
+            model: string;
+            /** Pair Type */
+            pair_type: string;
+            /** Prompt Name */
+            prompt_name: string;
+            /** Prompt Version */
+            prompt_version: string;
+            /** Related */
+            related: number;
+            /** Removed */
+            removed: number;
+            /** Suggested */
+            suggested: number;
+            /** Waiting */
+            waiting: number;
+        };
         /**
          * TaskComplete
          * @description Body of POST /api/tasks/{id}/complete. `id` is the client id of the task_done event.
@@ -2875,6 +2933,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LinkPreviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    suggestion_stats_api_links_stats_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                spark_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuggestionStatsOut"];
                 };
             };
             /** @description Validation Error */

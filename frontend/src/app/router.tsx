@@ -15,6 +15,7 @@ import { LoginPage } from "../features/auth/LoginPage";
 import { BrainPage, GoalsPage, JournalPage, ReviewPage } from "../features/later/ComingLater";
 import { MorePage } from "../features/more/MorePage";
 import { SettingsPage } from "../features/settings/SettingsPage";
+import { SuggestionStatsPage } from "../features/settings/SuggestionStatsPage";
 import { HistoryPage } from "../features/history/HistoryPage";
 import { validateHistorySearch } from "../features/history/search";
 import { validateTodaySearch } from "../features/today/search";
@@ -46,6 +47,7 @@ const routeTree = rootRoute.addChildren([
   createRoute({ getParentRoute: parent, path: "/goals", component: GoalsPage }),
   createRoute({ getParentRoute: parent, path: "/review", component: ReviewPage }),
   createRoute({ getParentRoute: parent, path: "/settings", component: SettingsPage }),
+  createRoute({ getParentRoute: parent, path: "/settings/suggestions", component: SuggestionStatsPage }),
   createRoute({ getParentRoute: parent, path: "/login", component: LoginPage }),
   // Dev-only reference page; the route still exists in production but shows nothing.
   createRoute({

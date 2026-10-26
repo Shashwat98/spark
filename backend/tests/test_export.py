@@ -31,9 +31,11 @@ from tests.api import make_area, make_metric, make_tracker, new_id
 
 @pytest.fixture
 def export_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Path]:
-    """EXPORT_DIR pointed at a temporary folder, for this test only."""
+    """EXPORT_DIR pointed at a temporary folder, for this test only, and DATA_DIR at an
+    empty one, so PDFs saved on this laptop don't show up in the export's counts."""
     folder = tmp_path / "spark-export"
     monkeypatch.setenv("EXPORT_DIR", str(folder))
+    monkeypatch.setenv("DATA_DIR", str(tmp_path / "spark-data"))
     get_settings.cache_clear()
     yield folder
     monkeypatch.undo()

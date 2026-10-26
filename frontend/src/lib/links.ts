@@ -27,6 +27,15 @@ async function suggestion(id: string, db: SparkDB): Promise<SyncRow> {
   return edge;
 }
 
+/**
+ * Is this a suggestion to show? Untouched suggestions fade after 30 days (`expires_at`,
+ * set by the laptop): nothing deletes them, they're just no longer shown (D-077).
+ */
+export function isLiveSuggestion(edge: SyncRow, now: Date = new Date()): boolean {
+  if (edge.deleted_at || edge.status !== "suggested") return false;
+  return !edge.expires_at || new Date(String(edge.expires_at)).getTime() > now.getTime();
+}
+
 /** Keep a suggested link. Toast "Linked · Undo" (SCREENS §4.6). */
 export async function keepSuggestion(id: string, db: SparkDB = getDB()): Promise<SyncRow> {
   await suggestion(id, db);

@@ -20,7 +20,7 @@ This file is the reference. Alembic migrations are the source of truth for the a
 | `origin_device` | `text` | `web`, `phone`, or a device id. For debugging sync. |
 
 Syncable tables: `areas`, `trackers`, `metrics`, `tasks`, `events`, `nodes`, `edges`, `companion_facts`, `attachments`. Synced so far: the Phase 1 six plus `edges` and `attachments` (P2-02, D-068); `companion_facts` joins in Phase 4.
-Server-only tables (never synced, phone never writes): `chunks`, `extracts`, `jobs`, `radar_queries`, `sync_conflicts`, `settings`.
+Server-only tables (never synced, phone never writes): `chunks`, `extracts`, `jobs`, `link_suggestions`, `radar_queries`, `sync_conflicts`, `settings`.
 
 **Enums** are Postgres enums or `text` with a check constraint; prefer `text + check` so adding values is a cheap migration.
 
@@ -169,6 +169,7 @@ Edge rules (D-068):
   - Removing the link tombstones the edge; adding it back restores the same row.
   - A mention is always `manual`, can't be made or deleted by hand, and a device may only write one with its deterministic id.
 - **A dismissed pair is never suggested again:** the dismissed row stays live (it isn't tombstoned), and suggestion jobs skip any pair, in either direction, that has a live `dismissed` edge.
+- **Suggested links** (P2-11, D-077) are made by the laptop's `link_suggest` job: `src` is the node it ran for, `dst` the neighbour; type `relates_to`, `extends` or `contradicts`; the id is a uuid5 of (src, dst, type); `expires_at` is 30 days on. An untouched suggestion past `expires_at` has **faded**: nothing writes it, it's just no longer shown (the local graph and the device's `isLiveSuggestion` skip it). Which prompt and model made it is in `link_suggestions`.
 - **Research matches** (P2-13) need no table of their own. A match is a `source` node with `status = 'suggested'` and `metadata.radar`, plus a `suggested` edge from the paper to the idea, carrying the reason. Keep makes the node `active` and the edge `kept`; Dismiss makes the edge `dismissed`. Suggested papers stay out of the main graph until kept.
 
 `nodes.metadata` by type (validated by Pydantic, not the DB):
@@ -185,6 +186,34 @@ Node types (D-072): every type can be created. Journal entries are `private` unl
 | milestone / target | `goal_id`, `period_start`, `period_end`, `est_minutes` |
 | journal_entry | `mode` (free/guided/chat), `prompt`, `chat_transcript_ref` |
 | review | `period` (week/month), `period_start`, `stats_snapshot` |
+
+## Link suggestions (server-only, P2-11)
+
+```sql
+link_suggestions (
+  id uuid pk default gen_random_uuid(),
+  node_id uuid not null references nodes,       -- the node the job ran for
+  candidate_id uuid not null references nodes,  -- a neighbour it was judged against
+  pair_type text not null,                      -- the two node types, sorted: 'idea-source'
+  similarity real not null,                     -- best chunk cosine similarity
+  related boolean not null,                     -- the judge's verdict
+  edge_type text check (edge_type in ('relates_to','extends','contradicts')),
+  strength text check (strength in ('strong','some','weak')),
+  reason text,
+  score real,                                   -- similarity × strength (× 1.25 idea↔source); null if not related
+  edge_id uuid null references edges,           -- the suggestion it became, if any
+  job_id uuid,
+  prompt_name text not null, prompt_version text not null, model text not null,
+  created_at timestamptz not null default now(),
+  check (node_id <> candidate_id)
+)
+create unique index uq_link_suggestions_pair on link_suggestions
+  (least(node_id, candidate_id), greatest(node_id, candidate_id));
+```
+
+- **Every judged pair** is a row, related or not, so a pair (either way round) is judged once. Pairs that have ever had an edge are never judged either.
+- **The quality signal** (ARCHITECTURE §8) is SQL over these rows joined with their edges' *current* status: kept, dismissed, faded (untouched past `expires_at`), waiting, removed (unlinked), per `pair_type`, prompt version and model (`GET /api/links/stats`). Keeping or dismissing on a device arrives by sync and counts the same way; Undo just changes the status back. Nothing is counted on write.
+- Migration `0007_link_suggestions`.
 
 ## Attachments (Phase 2)
 

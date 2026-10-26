@@ -24,6 +24,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection, AsyncSession, async_sessionm
 from app.models import Job
 from app.services import ai_status
 from app.services import jobs as queue
+from app.services.suggestions import SUGGESTABLE_TYPES
 from app.worker.handlers import (
     HANDLERS,
     HandlerSpec,
@@ -247,17 +248,25 @@ class Worker:
         return count
 
     async def sweep(self) -> int:
-        """Queue work nothing else will: unread captures, and chunks with no embedding."""
+        """Queue work nothing else will: unread captures, chunks with no embedding, and
+        embedded nodes that never had link suggestions."""
         async with self.sessionmaker() as session, session.begin():
             unread = await queue.sweep_unprocessed(session) if "ingest_node" in self.handlers else 0
             unembedded = (
                 await queue.sweep_unembedded(session) if "embed_node" in self.handlers else 0
             )
+            unlinked = (
+                await queue.sweep_unlinked(session, SUGGESTABLE_TYPES)
+                if "link_suggest" in self.handlers
+                else 0
+            )
         if unread:
             log.info("Queued %d capture(s) that hadn't been read yet", unread)
         if unembedded:
             log.info("Queued embedding for %d node(s) with chunks left unembedded", unembedded)
-        return unread + unembedded
+        if unlinked:
+            log.info("Queued link suggestions for %d node(s)", unlinked)
+        return unread + unembedded + unlinked
 
     async def run_forever(self, stop: asyncio.Event) -> None:
         """Run jobs until `stop` is set; idle, poll every few seconds."""
@@ -271,7 +280,8 @@ class Worker:
                 if self.clock() >= next_sweep:
                     await self.sweep()
                     next_sweep = self.clock() + SWEEP_EVERY_SECONDS
-                # TODO(phase-2): the nightly radar (P2-13) and fading suggestions (P2-11).
+                # TODO(phase-2): the nightly radar (P2-13). Fading suggestions needs no
+                # schedule: they're hidden once past expires_at (D-077).
                 if not await self.run_once():
                     try:
                         await asyncio.wait_for(stop.wait(), self.poll_seconds)

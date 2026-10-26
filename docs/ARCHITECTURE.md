@@ -276,6 +276,14 @@ The highest-value link is **my idea ↔ active research**. Everyday links matter
 3. LLM judge (batched) returns for each candidate: related yes/no, edge type, one-line reason. Keep "yes" above threshold as `edges.status='suggested'`, `expires_at = now + 30d`.
 4. Weight idea↔source pairs higher than other pairs; it's fine to drop low-scoring everyday pairs entirely.
 
+**As built (P2-11, D-077): link suggestions.**
+- **When:** `embed_node` queues `link_suggest` (priority 100, one per node) once it has embedded something, so a long document is judged again after its summary is embedded. The worker's hourly sweep queues it for embedded nodes that never had one (nodes from before P2-11).
+- **Candidates** (`app/services/suggestions.py`, plain SQL): up to 16 of the node's embedded chunks (a long PDF is sampled evenly), each with its 30 nearest chunks by cosine. Each other node keeps its best similarity. Only live, active notes, ideas, sources, topics, people and goals count: journal entries wait for Distill (P2-20), and unkept radar papers are the radar's. Pairs that have ever had an edge, either way round and of any status (a live `dismissed` edge is the "never again" memory), or that were judged before, are skipped. The best 10 at similarity ≥ 0.55 go to the judge; none means no model call.
+- **The judge** (`link_judge` v1): one call for all candidates, each with its summary or best chunk (~500 characters) against the node's own summary or first chunk. For each: a one-line reason, related or not, `relates_to` / `extends` / `contradicts`, and strong / some / weak. Every candidate must be judged once, or the job retries with the error.
+- **Saving:** every verdict goes into `link_suggestions`. Related pairs score similarity × strength (1 / 0.75 / 0.4), ×1.25 for idea↔source. The best ones at score ≥ 0.4 become `suggested` edges (from the node to its neighbour), at most 3 per node, with `expires_at` 30 days on. A pair that gained an edge while the model was thinking is skipped.
+- **Fading** needs no schedule: past `expires_at`, an untouched suggestion is hidden wherever suggestions are read, and counted as faded.
+- **Quality signal:** `GET /api/links/stats` reads `link_suggestions` joined with each edge's current status, by pair type, prompt version and model. Settings → "Suggestion quality" shows it. The eval (`backend/scripts/link_eval.py`, `docs/evals/link_judge.json`) scores the judge on a throwaway database.
+
 **Radar (scheduled, e.g. nightly when the laptop is on).**
 1. For each active `radar_queries` row: query the arXiv API and Semantic Scholar for papers since `last_run_at`.
 2. De-duplicate by arXiv id / DOI. Store new papers as `source` nodes with `status='suggested'` (abstract in metadata). They stay out of the main graph until kept.
