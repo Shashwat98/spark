@@ -9,8 +9,9 @@
 
 import { type DayKey, addDays, dayKey } from "../../lib/dates";
 import { normaliseRrule } from "../../lib/recurrence";
-import { type SyncTable, getDB } from "../../lib/db";
+import { type SyncRow, type SyncTable, getDB } from "../../lib/db";
 import { MAX_FILE_BYTES, PDF, keepFile, sha256Hex } from "../../lib/files";
+import { linkNodes } from "../../lib/links";
 import { create, remove } from "../../lib/repo";
 import { deriveTitle, fileTitle, linkHasPdf, linkMetadata, normaliseUrl } from "./rules";
 import { type CaptureDraft, loadDraftFile } from "./store";
@@ -155,10 +156,18 @@ async function savePdf(d: CaptureDraft): Promise<() => Promise<void>> {
   };
 }
 
-/** Save the draft; returns Undo (a tombstone of what was saved). */
+/** Save the draft; returns Undo (a tombstone of what was saved, and its links). */
 export async function saveCapture(d: CaptureDraft): Promise<() => Promise<void>> {
   if (d.type === "pdf") return savePdf(d);
   const { table, fields } = rowFor(d);
   const row = await create(table, fields);
-  return async () => void (await remove(table, row.id));
+  // "Link it to these?" (P2-21): the chips chosen become links once the capture exists.
+  const edges: SyncRow[] = [];
+  if (table === "nodes") {
+    for (const link of d.links ?? []) if (link.id !== row.id) edges.push(await linkNodes(row.id, link.id));
+  }
+  return async () => {
+    for (const edge of edges) await remove("edges", edge.id);
+    await remove(table, row.id);
+  };
 }

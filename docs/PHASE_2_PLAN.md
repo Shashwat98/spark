@@ -239,9 +239,9 @@ Tracks: **L** (LLM, worker and processing), **B** (backend APIs and sync), **F**
 **Done when:** an offline distill request on the phone produces proposals after reconnecting, and whole transcripts never enter the graph.
 
 ### P2-21 · Quick-log mapping and capture suggestions
-- [ ] Quick logs are mapped to proposed `metric_log` events (`payload.status = 'proposed'`, `payload.source_quick_log`), shown as a suggestion card on Today; one tap confirms; never applied automatically (DATA_MODEL)
-- [ ] The capture sheet's "Link it to these?" panel (SCREENS §3.5): after an 800 ms pause and 12 characters, up to 3 related items; the sheet never waits
-- [ ] Proposed logs stay out of history, export and stats until confirmed (D-055, D-056)
+- [x] Quick logs are mapped to proposed `metric_log` events (`payload.status = 'proposed'`, `payload.source_quick_log`), shown as a suggestion card on Today; one tap confirms; never applied automatically (DATA_MODEL)
+- [x] The capture sheet's "Link it to these?" panel (SCREENS §3.5): after an 800 ms pause and 12 characters, up to 3 related items; the sheet never waits
+- [x] Proposed logs stay out of history, export and stats until confirmed (D-055, D-056)
 
 **Done when:** "Played guitar for half an hour" proposes "Guitar · 30 min?" on Today and confirming logs it once.
 

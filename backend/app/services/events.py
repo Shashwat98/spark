@@ -34,7 +34,7 @@ async def _live_metric(session: AsyncSession, metric_id: uuid.UUID) -> Metric:
     return metric
 
 
-def _check_value(
+def check_value(
     metric: Metric, value_num: float | None, value_text: str | None
 ) -> tuple[float | None, str | None]:
     """Return (value_num, value_text) for a log of this metric, or raise Invalid."""
@@ -115,7 +115,7 @@ async def check_event(session: AsyncSession, body: EventCreate) -> dict[str, Any
         if body.metric_id is None:
             raise Invalid("A metric log needs a metric_id.")
         metric = await _live_metric(session, body.metric_id)
-        value_num, value_text = _check_value(metric, body.value_num, body.value_text)
+        value_num, value_text = check_value(metric, body.value_num, body.value_text)
     else:  # quick_log: raw text, saved as typed; mapped onto metrics later (Phase 2)
         if body.metric_id is not None or body.value_num is not None:
             raise Invalid("A quick log is just text; it doesn't take a metric or a number.")

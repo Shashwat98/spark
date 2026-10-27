@@ -14,6 +14,7 @@ import { useConnection } from "../../app/devState";
 import { Button } from "../../components/Button";
 import { Chip, ChipGroup } from "../../components/Chip";
 import { DayPicker } from "../../components/DayPicker";
+import { CompanionMark } from "../../components/icons";
 import { TextArea, TextField } from "../../components/Input";
 import { Panel } from "../../components/Panel";
 import { Sheet } from "../../components/Sheet";
@@ -22,6 +23,7 @@ import { describeConnection } from "../../lib/connection";
 import { getDB } from "../../lib/db";
 import { MAX_FILE_BYTES, fileFacts, waitingFiles } from "../../lib/files";
 import { type LinkPreview, previewLines, useLinkPreview } from "../../lib/linkPreview";
+import { relatedQuery, useRelated } from "../../lib/related";
 import { showToast } from "../../lib/toast";
 import { useStructure } from "../track/data";
 import { CAPTURE_TYPES, type CaptureType, linkHasPdf, normaliseUrl } from "./rules";
@@ -258,6 +260,48 @@ function switchType(draft: CaptureDraft, type: CaptureType): Partial<CaptureDraf
   return { type, main: type === "thought" ? draft.main : draft.main.replace(/\s*\n+\s*/g, " ").trim() };
 }
 
+/**
+ * "Link it to these?" (SCREENS §3.5, P2-21): dashed accent chips for up to 3 related ideas,
+ * topics or papers. A tapped chip turns solid: it becomes a link when the capture is saved.
+ * Only while the laptop is reachable; absent offline, with no placeholder.
+ */
+function RelatedPanel({ draft, set }: { draft: CaptureDraft; set: (patch: Partial<CaptureDraft>) => void }) {
+  const connection = useConnection();
+  const reachable = connection.laptopReachable === true && !connection.signedOut;
+  const query = relatedQuery(draft.type, draft.main, draft.title);
+  const found = useRelated(query, reachable, draft.type === "link");
+  const chosen = draft.links ?? [];
+  const shown = [...chosen, ...found.filter((r) => !chosen.some((c) => c.id === r.id))];
+  if (!reachable || shown.length === 0) return null;
+  const toggle = (item: { id: string; title: string }) =>
+    set({
+      links: chosen.some((c) => c.id === item.id)
+        ? chosen.filter((c) => c.id !== item.id)
+        : [...chosen, { id: item.id, title: item.title }],
+    });
+  return (
+    <section aria-label="Link it to these?" className="rounded-l border border-dashed border-accent bg-accent-soft px-4 py-3">
+      <p className="type-caption flex items-center gap-1.5 font-semibold text-accent">
+        <CompanionMark size={18} />
+        Link it to these?
+      </p>
+      <div className="mt-2 flex flex-wrap gap-2">
+        {shown.map((item) =>
+          chosen.some((c) => c.id === item.id) ? (
+            <Chip key={item.id} selected onClick={() => toggle(item)}>
+              {item.title}
+            </Chip>
+          ) : (
+            <Chip key={item.id} suggested aria-label={`Link to ${item.title}`} onClick={() => toggle(item)}>
+              + {item.title}
+            </Chip>
+          ),
+        )}
+      </div>
+    </section>
+  );
+}
+
 function CaptureForm({ request }: { request: OpenCapture }) {
   const [state, setState] = useState<{ draft: CaptureDraft; restored: boolean } | null>(null);
   const connection = useConnection();
@@ -329,6 +373,7 @@ function CaptureForm({ request }: { request: OpenCapture }) {
           ))}
         </ChipGroup>
         <Fields draft={draft} set={set} />
+        {(draft.type === "thought" || draft.type === "link") && <RelatedPanel draft={draft} set={set} />}
       </div>
     </Sheet>
   );

@@ -720,4 +720,15 @@ Measured on this laptop (`docs/evals/baseline.md`, `backend/scripts/llm_bench.py
 - **Real speed (qwen3.5:4b, this laptop):** proposals 27–28 s after the request reached the laptop, online or after reconnecting.
 - **Composed:** the banner on the entry and its Review button, the Edit form (Keep it as Note/Idea, Title, In a line, link chips to remove), "Done. What you kept is in your brain now." once every card is decided, Done kept beside Distill and Keep going at the pause.
 
+**D-087 — Quick-log mapping and "Link it to these?" (P2-21)** · 2026-10-27 · accepted · SCREENS §2.5, §3 "Quick log", §3.5, DATA_MODEL "Events", D-028, D-055, D-056
+- **The owner chose:**
+  - **the laptop writes proposed events** (as DATA_MODEL says): `map_quick_log` writes `metric_log` events with `payload.status = 'proposed'` and `payload.source_quick_log`; **Confirm** on the device makes it `confirmed` (an edit of the same row, so it's logged once), **Not quite** tombstones it; both offline, with Undo;
+  - **the quick log's tracker's metrics, else any; up to 3 values** (one per metric);
+  - **chips now, the paper card later:** "Link it to these?" shows up to 3 related ideas, topics or papers; the "Matches your idea" card for a shared paper is a follow-up;
+  - **Confirm or Not quite** on the Today card.
+- **The job:** prompt `map_quick_log/v1` (JSON, temperature 0) gets the metrics numbered ("Guitar · Practice [duration in minutes]", choices listed) and the text; at most 3 `{metric, value}`. Each value is converted (minutes → seconds, true/false → 1/0) and checked by `events.check_value`, the same check as any log; a value that doesn't fit, or a metric not offered, is retried once with the error (D-069). Quick logs are personal: always the local model. No metrics or no text: no model call.
+- **Today:** under the companion note, up to 3 cards (dashed accent): "From your quick log: “…”" and "Guitar · 30 min?" ("Guitar · How it went · 4 of 5?" when the tracker has several metrics), Confirm / Not quite. Toasts "Logged · Undo", "Dropped · Undo". Today, history, stats and the export already skipped proposed logs (Phase 1 prepared for this).
+- **"Link it to these?"** (`lib/related.ts`): for a Thought after an 800 ms pause and 12 characters, and for a Link with a shared title at once; only while the laptop is reachable (absent offline, no placeholder). It's the laptop's search job (`POST /api/search`, polled every 400 ms); the first 3 distinct ideas, topics and papers. A tapped chip turns solid and is kept in the draft (`links`); on Save each becomes a manual `relates_to` edge, and the save's Undo removes them too. The sheet never waits.
+- **Real speed (qwen3.5:4b, this laptop):** the mapping takes ~10 s once the worker gets to it; chips appear ~1–6 s after typing pauses.
+
 Open design questions (memory confidence, companion note in Phase 1, recurring tasks in "Still open", and others) are tracked in `DESIGN_REVIEW.md` until answered; record the answers here as new entries.

@@ -5,7 +5,7 @@ The status board for **Phase 2** (second brain, journal and research radar). **R
 - Ticket detail and acceptance criteria live in `docs/PHASE_2_PLAN.md`; decisions in `docs/DECISIONS.md`.
 - Update this file at the end of every Phase 2 ticket, in the same branch as the ticket.
 
-**Last updated:** 2026-10-27. P2-01 to P2-19 are merged (the last, #49, D-085). **P2-20**, Distill to brain, is in review (PR #50, D-086). Next is **P2-21**, quick-log mapping and capture suggestions: start with its briefing below. The Phase 1 gate (14 days of logging) runs alongside.
+**Last updated:** 2026-10-27. P2-01 to P2-20 are merged (the last, #50, D-086). **P2-21**, quick-log mapping and capture suggestions, is in review (PR #51, D-087). Next is **P2-22**, the tracker sketch: start with its briefing below. The Phase 1 gate (14 days of logging) runs alongside.
 
 ---
 
@@ -14,20 +14,20 @@ The status board for **Phase 2** (second brain, journal and research radar). **R
 | | |
 | --- | --- |
 | Current phase | **2**, built while the **Phase 1 gate** runs (D-060) |
-| Last ticket merged | **P2-19** Think with me (PR #49) |
-| In review | **P2-20** Distill to brain (PR #50) |
-| Next | **P2-21** Quick-log mapping and capture suggestions (briefing below) |
+| Last ticket merged | **P2-20** Distill to brain (PR #50) |
+| In review | **P2-21** Quick-log mapping and capture suggestions (PR #51) |
+| Next | **P2-22** Tracker sketch (briefing below) |
 | Phase 1 gate | Day 5 of 14 on 2026-10-27 (logging began 2026-10-23). A bug found while logging comes before the next Phase 2 ticket |
 | Blocked tickets | None. The Phase 2 design defaults are confirmed (D-066) |
 | Dev database | Migrated to **`0007_link_suggestions`** (head) |
 
 **Waiting on you:**
-1. **Review P2-20 (PR #50)**: restart `just serve` with Ollama running. On the phone, write an entry and tap Distill (try it once with the laptop off: "Distill when the laptop’s back", then turn it on). After ~30 s the entry shows what's worth keeping: Review, then Keep, Edit or Drop, and Undo. Kept ones appear in Brain, linked to the entry. Think with me (P2-19) now ends its pause with "Want to distill this?". When your typed-up journal is ready: `just import-journal "<folder>" --dry-run`, then without `--dry-run` (P2-18; we can do this together). Then restart `just serve` with Ollama running (it picks up P2-11 to P2-15) and **open Brain on the phone**: the graph opens on your newest idea. Tap a node to re-centre, drag the sheet, keep or dismiss a suggestion (some of it offline), try Everything and the search ("Ask your notes" moved there). Open a note from the panel and edit it, try `[[`. The worker writes your idea's research form and link suggestions; the radar looks for papers nightly (or "Check for papers now" in Settings). Research matches show nowhere yet (the feed is P2-16).
+1. **Review P2-21 (PR #51)**: restart `just serve` with Ollama running. On the phone, type a quick log in Today's dock ("Played guitar for half an hour", using one of your own trackers): within a minute Today shows "Guitar · 30 min?"; Confirm logs it, Not quite drops it (Undo for both). In the capture sheet, type a thought of 12+ characters: "Link it to these?" offers related ideas; tap one before Save to link it. When your typed-up journal is ready: `just import-journal "<folder>" --dry-run`, then without `--dry-run` (P2-18; we can do this together). Then restart `just serve` with Ollama running (it picks up P2-11 to P2-15) and **open Brain on the phone**: the graph opens on your newest idea. Tap a node to re-centre, drag the sheet, keep or dismiss a suggestion (some of it offline), try Everything and the search ("Ask your notes" moved there). Open a note from the panel and edit it, try `[[`. The worker writes your idea's research form and link suggestions; the radar looks for papers nightly (or "Check for papers now" in Settings). Research matches show nowhere yet (the feed is P2-16).
    - **Optional:** a free Semantic Scholar API key in `.env` (`SEMANTIC_SCHOLAR_API_KEY`). Without one it answered 429 at once in the real run, so the radar is arXiv only for now.
 2. **Look over the eval sets:** `docs/evals/chat_notes.json` (P2-10), `docs/evals/link_judge.json` (P2-11; topic groups and expected pairs) and `docs/evals/research_form.json` (P2-12; casual ideas and the terms a form should use), and the radar's first real matches in `docs/evals/radar-results.md` (P2-13). All were drafted by Claude for you to approve or change.
 3. **Log daily** for the Phase 1 gate, some of it offline on the phone; run `just serve` whenever the phone should sync.
 4. **When convenient** (not blocking):
-   - the screenshots in `artifacts/screens/p2-20/` (Distill, 68 shots), `artifacts/screens/p2-19/` (Think with me, 69 shots), `artifacts/screens/p2-18/` (journal import, 31 shots), `artifacts/screens/p2-17/` (the journal, 33 shots), `artifacts/screens/p2-16/` (the research feed, 32 shots), `artifacts/screens/p2-15/` (the Brain graph, 31 shots against the two canvas mockups in `design/mockups/`), `artifacts/screens/p2-05/` (AI status), `artifacts/screens/p2-07/` (link preview), `artifacts/screens/p2-09/` (PDF capture, "Also save the PDF", page progress), `artifacts/screens/p2-10/` ("Ask your notes") and `artifacts/screens/p2-11/` ("Suggestion quality"), `artifacts/screens/p2-13/` (the radar in Settings) and `artifacts/screens/p2-14/` (the note page), and what they flag in `docs/DESIGN_REVIEW.md` (D-071, D-073, D-075, D-076, D-077, D-079, D-080, D-081, D-082, D-083, D-084, D-085, D-086);
+   - the screenshots in `artifacts/screens/p2-21/` (quick-log cards and "Link it to these?", 29 shots), `artifacts/screens/p2-20/` (Distill, 68 shots), `artifacts/screens/p2-19/` (Think with me, 69 shots), `artifacts/screens/p2-18/` (journal import, 31 shots), `artifacts/screens/p2-17/` (the journal, 33 shots), `artifacts/screens/p2-16/` (the research feed, 32 shots), `artifacts/screens/p2-15/` (the Brain graph, 31 shots against the two canvas mockups in `design/mockups/`), `artifacts/screens/p2-05/` (AI status), `artifacts/screens/p2-07/` (link preview), `artifacts/screens/p2-09/` (PDF capture, "Also save the PDF", page progress), `artifacts/screens/p2-10/` ("Ask your notes") and `artifacts/screens/p2-11/` ("Suggestion quality"), `artifacts/screens/p2-13/` (the radar in Settings) and `artifacts/screens/p2-14/` (the note page), and what they flag in `docs/DESIGN_REVIEW.md` (D-071, D-073, D-075, D-076, D-077, D-079, D-080, D-081, D-082, D-083, D-084, D-085, D-086, D-087);
    - quitting Ollama with `just serve` running, to see "Synced · AI paused" on the phone (P2-25 repeats this).
 5. **Phase 1 leftovers:** reinstall Spark on the phone for the new icon; rename the tracker "Check-in-Laptop-Rename" back to "Check-in"; the backdating proposal (D-053) and the other open items in `docs/DESIGN_REVIEW.md`.
 
@@ -91,9 +91,9 @@ Plan: `docs/PHASE_2_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
 | P2-17 | Journal: list and editor | S | ✅ | #47 | D-083; `/journal` grouped by week, `/journal/$entryId` with the note editor in Fraunces 20 (list shortcuts, "{n} words · saved", no tab bar); private entries titled by the date; "Always dark in Journal" (Appearance, per device, on); journal entries now chunked and embedded on the laptop; no AI buttons yet |
 | P2-18 | Journal import | L | ✅ | #48 | D-084; `POST /api/ingest/journal-import` (one raw file), Settings → Journal's file picker and `just import-journal <folder> [--dry-run]`; one file one private entry, dated by its name, a first-line date or its modified time; re-import updates by a uuid5 of name and day; chunked and embedded, never linked; readers per file type, ready for OCR later |
 | P2-19 | Think with me | S | ✅ | #49 | D-085; one `think_question` job a question (streamed, polled, validated: one question), private so always local; answers written into the entry as sent, a `## Thinking · HH:MM` section a session; the pause after 5 with Keep going / Done; the list's prompt; ~25 s for the first question, 9–12 s after |
-| P2-20 | Distill to brain | S | 🔄 | #50 | D-086; a synced `distill_requested` event, online or offline; `distill_journal` writes 0–5 suggested notes/ideas linked to the entry and to ≤2 of the 8 closest items; Keep (with Edit) / Drop / Undo offline; kept ones not private and then ingested; the sheet, the entry's panel, the pause's Distill, the rows' meta; ~28 s on this laptop |
-| P2-21 | Quick-log mapping and capture suggestions | S | ⏳ | | Next. Briefing below |
-| P2-22 | Tracker sketch | S | ⏳ | | |
+| P2-20 | Distill to brain | S | ✅ | #50 | D-086; a synced `distill_requested` event, online or offline; `distill_journal` writes 0–5 suggested notes/ideas linked to the entry and to ≤2 of the 8 closest items; Keep (with Edit) / Drop / Undo offline; kept ones not private and then ingested; the sheet, the entry's panel, the pause's Distill, the rows' meta; ~28 s on this laptop |
+| P2-21 | Quick-log mapping and capture suggestions | S | 🔄 | #51 | D-087; `map_quick_log` writes ≤3 proposed `metric_log` events (checked like any log, local model); Today's cards, Confirm / Not quite offline with Undo; "Link it to these?" chips from the laptop's search, saved as manual links; ~10 s a mapping |
+| P2-22 | Tracker sketch | S | ⏳ | | Next. Briefing below |
 | P2-23 | Today's companion note | S | ⏳ | | |
 | P2-24 | Model evals per task | L | ⏳ | | |
 | P2-25 | Phone pass, screenshot pass, audit | — | ⏳ | | |
@@ -197,6 +197,9 @@ Plan: `docs/PHASE_2_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
 - **Distill** (P2-20, D-086):
   - `services/distill.py` (`neighbours`, `save`, ids, `is_proposal`), `worker/tasks/distill_journal.py` (`Distillation`, `checked_against`), `prompts/distill_journal/v1.md`; `distill_requested` accepted in `services/events.py`; `jobs_for` reads a proposal once kept, and the sweep skips ones waiting;
   - `lib/distill.ts` (`distillInputs`, `distillState`, `requestDistill`, keep/drop/restore, `proposalsLine`, `entryMeta`), `features/journal/DistillSheet.tsx`, the entry's `ProposalsWaiting` panel in `JournalPage.tsx`.
+- **Quick-log mapping and capture suggestions** (P2-21, D-087):
+  - `services/quick_logs.py` (`metrics_for`, `as_log_value`, `propose`), `worker/tasks/map_quick_log.py` (`QuickLogMapping`, `checked_against`), `prompts/map_quick_log/v1.md`; `events.check_value` is public;
+  - `lib/quickLogs.ts` (`proposedLogs`, `proposalLabel`, `confirmLog`, `dismissLog`), `features/today/ProposedLogs.tsx`; `lib/related.ts` (`relatedQuery`, `findRelated`, `useRelated`) and the sheet's `RelatedPanel`; the draft's `links`, linked on save.
 - **Scripts:**
   - `backend/scripts/radar_eval.py`: one real radar run for the research-form eval's ideas (`_e2e` only);
   - `backend/scripts/research_form_eval.py`: the research-form eval (`_e2e` only; asks arXiv about each query);
@@ -205,7 +208,7 @@ Plan: `docs/PHASE_2_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
   - `backend/scripts/llm_bench.py`: the model benchmark;
   - `scripts/llm_smoke.py`: one real `llm_check` through the queue;
   - `scripts/release_prompts.py`: pins new prompt files.
-- **Tests:** 626 backend, 490 frontend (after P2-20).
+- **Tests:** 632 backend, 497 frontend (after P2-21).
 
 ---
 
@@ -226,6 +229,7 @@ Plan: `docs/PHASE_2_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
 13. **The radar (D-079):** Semantic Scholar answers 429 without a key (arXiv only until a key is set); the OR'd arXiv search finds loosely related papers that the embedding filters; one match per idea per night is a quiet start, now worth revisiting with the feed in use (P2-16); a kept paper isn't read further (no PDF, no chunk beyond its abstract), so Open ↗ always goes to the web.
 14. **The note page (D-080):** research matches don't show on the idea page yet (P2-16 decides how keeping a paper is undone); Regenerate's Undo only works before the request syncs; journal entries will want their own tab (P2-17); the `web-design-guidelines` audit of the Phase 2 screens is P2-25's.
 15. **The Brain graph (D-081):** unkept research matches don't show in the graph or on the idea page (the feed is their home, D-082; kept papers do show); Area filters are multi-select on the device but single on `/api/graph/local` (unused by the app); a kept suggestion slides to its type's place rather than staying at 12 o'clock; at 800 px tall the bottom of the ring sits under the Default sheet; with only two neighbours the ring looks lopsided; WebGL can't run in Vitest, so the canvas is checked in the browser only (the layout, scene and keep / dismiss are unit-tested). The questions are in DESIGN_REVIEW.
+21. **Quick logs and capture suggestions (D-087):** the mapping waits behind other queued work at priority 50 (in the real run the card took 55 s while the worker read new notes, 23 s otherwise); a quick log edited after it was read isn't read again; the shared paper's "Matches your idea" card (SCREENS §3.5) and "Not related" on chips are still to build; chips for a Link come only from a shared title (a typed URL isn't searched); mapping quality isn't measured yet (P2-24).
 20. **Distill (D-086):** a second Distill while one is queued shares the first job (it's deduped per entry), which reads the entry when it runs; the "pending" check compares the device's clock with the laptop's; proposals don't fade (unlike link suggestions); editing a kept proposal happens on its note page; proposal quality isn't measured yet (P2-24).
 19. **Think with me (D-085):** a session lives in the page: leaving mid-session keeps the answers (they're in the entry) but not the unanswered question; the quote is the entry's last line, so after a session it's your last answer; the prompt has no companion-facts block yet (no confirmed facts exist); the questions are only checked for shape, not quality (P2-24's evals).
 18. **Journal import (D-084):** the real import of the owner's journal is still to do, once it's typed up (a dry run first, with the owner); a first line is a date only with a written year ("# 14 March" alone isn't); the time zone is the laptop's; an edit made in Spark to an imported entry is overwritten if the file changes and is imported again; handwriting (OCR) is a `TODO(phase-N)` reader.
@@ -234,29 +238,28 @@ Plan: `docs/PHASE_2_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
 
 ---
 
-## P2-21 briefing (Quick-log mapping and capture suggestions)
+## P2-22 briefing (Tracker sketch)
 
-Spec: `PHASE_2_PLAN.md` P2-21, SCREENS §2.5 (the quick log), §3.5 ("Link it to these?"), §3 row "Quick log", DATA_MODEL "Events" (proposed `metric_log`), D-055 and D-056 (what history, export and stats count), D-023.
+Spec: `PHASE_2_PLAN.md` P2-22, SCREENS §7 (7.1 the first run, 7.2 Spark's sketch) and §2.6's first-run row, D-052 (the Phase 1 first-run copy this replaces), D-026 (builder order), D-005 and D-027 (metric types and options), DESIGN_REVIEW's "Tracker sketch shows inline progress".
 
 **Acceptance criteria:**
-- Quick logs are mapped to proposed `metric_log` events (`payload.status = 'proposed'`, `payload.source_quick_log`), shown as a suggestion card on Today; one tap confirms; never applied automatically.
-- The capture sheet's "Link it to these?" panel (SCREENS §3.5): after an 800 ms pause and 12 characters, up to 3 related items; the sheet never waits.
-- Proposed logs stay out of history, export and stats until confirmed (D-055, D-056).
-- **Done when:** "Played guitar for half an hour" proposes "Guitar · 30 min?" on Today and confirming logs it once.
+- `POST /trackers/propose`: a structure from a sentence, schema-validated.
+- SCREENS §7.1–7.2: the "Describe it" field, **Sketch it** (disabled offline with "Needs the laptop"), the inline "Sketching your trackers…" line, the dashed sketch, editing, **Keep these {n} trackers**.
+- Replaces the Phase 1 first-run copy (D-052).
+- **Done when:** a sentence becomes an editable sketch that keeps as real trackers, with Undo.
 
 **What's already there** (paths checked 2026-10-27):
-- `services/jobs.py` maps a synced `quick_log` event to a `map_quick_log` job (priority 50, deduped per event); no handler exists yet. Quick logs are saved raw on the device (`features/today/data.ts`, `quickLog`), optionally with `payload.tracker_id`.
-- Proposals as laptop-written rows that sync down and are decided on the device: the radar's papers (D-082) and Distill's proposals (D-086). A proposed `metric_log` is an event the laptop writes; confirming it is a device edit (`payload.status`).
-- Interactive jobs for the capture sheet's panel (`services/asking.py`, `search`), and `lib/links.ts` / suggestion chips (`Chip suggested`).
-- Numbers come from SQL, never the LLM: the model only reads the text into a metric and a value, which must match the metric's type (validation in `services/events.py`).
+- Track's overview and builder from P1-14 (`features/track/`), the metric editor sheet, areas, trackers and metrics through the Dexie repository; the first-run empty state on Today (§2.6) and Track (D-052).
+- Interactive jobs (`services/asking.py` + a polled GET), structured output (`llm/structured.generate`), and validation of metric types and options (`schemas/tracking.py`, D-027).
+- Proposals decided on the device (D-082, D-086, D-087); here the sketch is never saved until kept, so it can live in the job's result.
 
 **Decide or ask at the start:**
-- **Who writes the proposed log:** the laptop creates the `metric_log` event (an id derived from the quick log), and confirming flips `payload.status` on the device; or the laptop writes only a suggestion and the device creates the event on confirm? (Events are append-only: a confirm as an edit vs a new row.)
-- **Which metrics it may map to:** only metrics of the quick log's tracker when one was picked, all live metrics otherwise? Several values from one log ("guitar 30 min, felt good 4/5")?
-- **Where history, export and stats leave out proposed logs** (D-055, D-056): check every query that reads `metric_log`.
-- **"Link it to these?":** an interactive job per pause (search on the typed text), offline hidden; what a tapped chip does before the capture is saved.
+- **The API:** `POST /trackers/propose` as an interactive job the app polls (no model in a request handler), returning areas → trackers → metrics; nothing is written until **Keep**.
+- **What the sketch may hold:** new areas or only existing ones; cadences (daily, weekly, chosen days, whenever); metric types and their options (scale labels, choices, units, a per-day aim); a cap (e.g. at most 5 trackers).
+- **Editing before keeping:** inline rename, remove, change type, reorder; or keep, then edit on Track?
+- **Keep and Undo:** all rows created on the device in one transaction (client ids), and Undo tombstones them; and whether the sheet is reachable from Track as well as the first run.
 
-**First steps in the new session:** pull `main`, read this file, `PHASE_2_PLAN.md` P2-21, SCREENS §2.5 and §3.5, DATA_MODEL "Events", D-055, D-056; check Docker and Ollama; state P2-21's acceptance criteria and ask the questions above; then branch `p2-21-quick-log-mapping`.
+**First steps in the new session:** pull `main`, read this file, `PHASE_2_PLAN.md` P2-22, SCREENS §7, D-026, D-027, D-052; check Docker and Ollama; state P2-22's acceptance criteria and ask the questions above; then branch `p2-22-tracker-sketch`.
 
 ## Working notes for Phase 2
 
@@ -329,3 +332,4 @@ Details in `docs/DECISIONS.md`.
 | D-084 | Journal import: the API, Settings' picker and `just import-journal`; one file one private entry, dated by its name, a first-line date or its modified time; re-import updates (uuid5 of name and day); never linked; readers per file type for OCR later |
 | D-085 | Think with me: one `think_question` job a question, streamed and validated, always local; answers saved into the entry as sent, a "Thinking" section a session; pause after 5 (Keep going / Done); the list's prompt |
 | D-086 | Distill: one path (a synced event); proposals as suggested notes/ideas linked to the entry and ≤2 close items; Keep/Edit/Drop/Undo offline; kept ones not private; the sheet, the entry's panel, the pause's Distill |
+| D-087 | Quick logs: the laptop writes ≤3 proposed `metric_log` events (checked like any log); Today's Confirm / Not quite; "Link it to these?" chips from the laptop's search, saved as manual links |
