@@ -5,7 +5,7 @@ The status board for **Phase 2** (second brain, journal and research radar). **R
 - Ticket detail and acceptance criteria live in `docs/PHASE_2_PLAN.md`; decisions in `docs/DECISIONS.md`.
 - Update this file at the end of every Phase 2 ticket, in the same branch as the ticket.
 
-**Last updated:** 2026-10-27. P2-01 to P2-18 are merged (the last, #48, D-084). **P2-19**, Think with me, is in review (PR PR_NUMBER, D-085). Next is **P2-20**, Distill to brain: start with its briefing below. The Phase 1 gate (14 days of logging) runs alongside.
+**Last updated:** 2026-10-27. P2-01 to P2-18 are merged (the last, #48, D-084). **P2-19**, Think with me, is in review (PR #49, D-085). Next is **P2-20**, Distill to brain: start with its briefing below. The Phase 1 gate (14 days of logging) runs alongside.
 
 ---
 
@@ -15,14 +15,14 @@ The status board for **Phase 2** (second brain, journal and research radar). **R
 | --- | --- |
 | Current phase | **2**, built while the **Phase 1 gate** runs (D-060) |
 | Last ticket merged | **P2-18** Journal import (PR #48) |
-| In review | **P2-19** Think with me (PR PR_NUMBER) |
+| In review | **P2-19** Think with me (PR #49) |
 | Next | **P2-20** Distill to brain (briefing below) |
 | Phase 1 gate | Day 5 of 14 on 2026-10-27 (logging began 2026-10-23). A bug found while logging comes before the next Phase 2 ticket |
 | Blocked tickets | None. The Phase 2 design defaults are confirmed (D-066) |
 | Dev database | Migrated to **`0007_link_suggestions`** (head) |
 
 **Waiting on you:**
-1. **Review P2-19 (PR PR_NUMBER)**: restart `just serve` with Ollama running, then on the phone: Journal → "Think with me" (a new entry), or write something and tap Think with me in the bar. Answer a few, skip one, see the pause after five, and Done: the answers are in the entry under "Thinking". The first question takes ~25 s, the next ~10 s. When your typed-up journal is ready: `just import-journal "<folder>" --dry-run`, then without `--dry-run` (P2-18; we can do this together). Then restart `just serve` with Ollama running (it picks up P2-11 to P2-15) and **open Brain on the phone**: the graph opens on your newest idea. Tap a node to re-centre, drag the sheet, keep or dismiss a suggestion (some of it offline), try Everything and the search ("Ask your notes" moved there). Open a note from the panel and edit it, try `[[`. The worker writes your idea's research form and link suggestions; the radar looks for papers nightly (or "Check for papers now" in Settings). Research matches show nowhere yet (the feed is P2-16).
+1. **Review P2-19 (PR #49)**: restart `just serve` with Ollama running, then on the phone: Journal → "Think with me" (a new entry), or write something and tap Think with me in the bar. Answer a few, skip one, see the pause after five, and Done: the answers are in the entry under "Thinking". The first question takes ~25 s, the next ~10 s. When your typed-up journal is ready: `just import-journal "<folder>" --dry-run`, then without `--dry-run` (P2-18; we can do this together). Then restart `just serve` with Ollama running (it picks up P2-11 to P2-15) and **open Brain on the phone**: the graph opens on your newest idea. Tap a node to re-centre, drag the sheet, keep or dismiss a suggestion (some of it offline), try Everything and the search ("Ask your notes" moved there). Open a note from the panel and edit it, try `[[`. The worker writes your idea's research form and link suggestions; the radar looks for papers nightly (or "Check for papers now" in Settings). Research matches show nowhere yet (the feed is P2-16).
    - **Optional:** a free Semantic Scholar API key in `.env` (`SEMANTIC_SCHOLAR_API_KEY`). Without one it answered 429 at once in the real run, so the radar is arXiv only for now.
 2. **Look over the eval sets:** `docs/evals/chat_notes.json` (P2-10), `docs/evals/link_judge.json` (P2-11; topic groups and expected pairs) and `docs/evals/research_form.json` (P2-12; casual ideas and the terms a form should use), and the radar's first real matches in `docs/evals/radar-results.md` (P2-13). All were drafted by Claude for you to approve or change.
 3. **Log daily** for the Phase 1 gate, some of it offline on the phone; run `just serve` whenever the phone should sync.
@@ -90,7 +90,7 @@ Plan: `docs/PHASE_2_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
 | P2-16 | Research matches feed | S | ✅ | #46 | D-082; `/brain/research` from Dexie; New (every undecided match) / Kept / per idea; Keep makes the paper `active` and the edge `kept`, offline, with Undo even after sync (sync lets a device put a radar paper back); "Research · n new" chip; caption remembers the last check for offline |
 | P2-17 | Journal: list and editor | S | ✅ | #47 | D-083; `/journal` grouped by week, `/journal/$entryId` with the note editor in Fraunces 20 (list shortcuts, "{n} words · saved", no tab bar); private entries titled by the date; "Always dark in Journal" (Appearance, per device, on); journal entries now chunked and embedded on the laptop; no AI buttons yet |
 | P2-18 | Journal import | L | ✅ | #48 | D-084; `POST /api/ingest/journal-import` (one raw file), Settings → Journal's file picker and `just import-journal <folder> [--dry-run]`; one file one private entry, dated by its name, a first-line date or its modified time; re-import updates by a uuid5 of name and day; chunked and embedded, never linked; readers per file type, ready for OCR later |
-| P2-19 | Think with me | S | 🔄 | PR_NUMBER | D-085; one `think_question` job a question (streamed, polled, validated: one question), private so always local; answers written into the entry as sent, a `## Thinking · HH:MM` section a session; the pause after 5 with Keep going / Done; the list's prompt; ~25 s for the first question, 9–12 s after |
+| P2-19 | Think with me | S | 🔄 | #49 | D-085; one `think_question` job a question (streamed, polled, validated: one question), private so always local; answers written into the entry as sent, a `## Thinking · HH:MM` section a session; the pause after 5 with Keep going / Done; the list's prompt; ~25 s for the first question, 9–12 s after |
 | P2-20 | Distill to brain | S | ⏳ | | Next. Briefing below |
 | P2-21 | Quick-log mapping and capture suggestions | S | ⏳ | | |
 | P2-22 | Tracker sketch | S | ⏳ | | |
