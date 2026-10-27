@@ -176,7 +176,7 @@ Edge rules (D-068):
 
 All nodes: `processed` (bool). Thought and link captures made in Phase 1 are stored with `processed = false`; Phase 2 processes them (D-022). `unresolved_links`: the normalised titles of `[[links]]` in the body that don't match a page yet, so a page made later links up (D-072).
 
-Node types (D-072): every type can be created. Journal entries are `private` unless said otherwise. A node can change type among note, idea, topic and person; other types keep theirs. `suggested` is the radar's: a device can keep a suggested paper (`active`) or archive it, but never make anything suggested.
+Node types (D-072): every type can be created. Journal entries are `private` unless said otherwise. A node can change type among note, idea, topic and person; other types keep theirs. `suggested` is the radar's: a device can keep a suggested paper (`active`) or archive it, and can put a radar paper back as a suggestion (Undo of Keep, D-082), but can't make anything else suggested. Journal entries are read like captures: chunked and embedded for search and chat, on the local model since they're private (P2-17, D-083). A new entry's title is the time of day and date it was started ("Evening, 14 Oct").
 
 | type | metadata keys |
 | --- | --- |
@@ -351,4 +351,4 @@ sync_conflicts (
 settings (key text pk, value jsonb not null)   -- display_name ("Shash"), embedding model, feature flags (EXPORT_DIR lives in .env; D-056)
 ```
 
-`settings` is server-only: the phone reads `display_name` but edits it only while the laptop is reachable. Per-device preferences (theme, later "always dark in Journal") are stored on the device, not here (D-030).
+`settings` is server-only: the phone reads `display_name` but edits it only while the laptop is reachable. Per-device preferences (theme, "Always dark in Journal" from P2-17) are stored on the device, not here (D-030).

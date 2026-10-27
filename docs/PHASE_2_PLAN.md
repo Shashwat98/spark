@@ -213,9 +213,9 @@ Tracks: **L** (LLM, worker and processing), **B** (backend APIs and sync), **F**
 **Done when:** keeping a paper adds it to the brain linked to its idea, offline-safe.
 
 ### P2-17 · Journal: list and editor
-- [ ] Per SCREENS §9.1–9.2: entries grouped by week, distraction-free editor (Fraunces 20), Markdown shortcuts, saved debounced 1 s and on leave, "{n} words · saved"
-- [ ] Settings: **Always dark in Journal** (default on, per device; D-030)
-- [ ] Journal entries are `private` by default
+- [x] Per SCREENS §9.1–9.2: entries grouped by week, distraction-free editor (Fraunces 20), Markdown shortcuts, saved debounced 1 s and on leave, "{n} words · saved"
+- [x] Settings: **Always dark in Journal** (default on, per device; D-030)
+- [x] Journal entries are `private` by default
 
 **Done when:** entries can be written offline on the phone and read on the laptop; dark in the journal regardless of theme.
 

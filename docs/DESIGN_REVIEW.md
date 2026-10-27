@@ -106,6 +106,13 @@ Tick each item once confirmed or changed. Items marked **Phase 1** or **Phase 2*
 - [ ] **Composed in P1-13, review the screenshots (D-051):** the login screen and its copy, the Switch, the "Your name" section and the "This device" row.
 - [ ] **Composed in P1-10, review the screenshots (D-048):** the More screen, and the "Coming in a later phase" copy for Brain, Journal, Goals and Review. (The app icon was replaced by the designed one, D-058.)
 - [ ] **Composed in P2-05, review the screenshots (D-071):** the AI queue row's paused and off lines ("Paused · Ollama isn't running on the laptop · 4 waiting", "Paused · the worker isn't running on the laptop · 1 waiting", "Off · Ollama isn't running on the laptop"), "Sign in to see it" and "Checking…" in that row, and the plain-verb job names ("Reading a capture", "Reading a quick log", "Distilling an entry", "Checking the AI", "Preparing a note", "Summarising", "Indexing your notes", "Finding connections", "Writing a research form", "Checking new papers", "Matching papers to ideas", "Sketching trackers", and "Working" for anything else). "Synced · AI paused" and "AI is off on the laptop" were the owner's choice.
+- [ ] **Built in P2-17 from SCREENS §9.1–9.2 (no mockup); review `artifacts/screens/p2-17/` (D-083).** Composed or chosen:
+  - The list's empty state: "Nothing written yet." / "A calm place to think out loud. Write as much or as little as you like." / Write; a row with no text yet: "Nothing written yet." in muted Fraunces.
+  - The header has Write (primary pill) and, on phones, the capture "+" beside it (SCREENS §3.1 and §9.1 both apply).
+  - The editor: the status pill under the back link and date; placeholder "Write what’s on your mind."; no focus ring around the page (the accent caret shows focus); the bottom bar "27 words · saved" / "saving…".
+  - Settings → Appearance: "Always dark in Journal" / "The journal stays dark for writing at night, whatever the theme."
+  - Left out for now (the owner's choice): the Think with me prompt and buttons, Distill, and the rows' "Not distilled" meta.
+  - Question: should an entry's title be editable (today it's the date; the ⋯ menu of a note page isn't in the journal editor)?
 - [ ] **Built in P2-16 from SCREENS §5 (no mockup); review `artifacts/screens/p2-16/` (D-082).** Composed or chosen where SCREENS doesn't say:
   - The **chip** in the phone's title row (between "Brain" and search) and before the pill on desktop; dashed accent with new matches, plain "Research" without.
   - **Kept** cards: solid `--surface` without the dashed border or Keep / Dismiss, the title opening the paper's page; the idea's title opens the idea on every card.

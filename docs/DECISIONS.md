@@ -673,4 +673,15 @@ Measured on this laptop (`docs/evals/baseline.md`, `backend/scripts/llm_bench.py
 - **The caption** says when the radar last looked ("checked overnight", "checked 2 h ago", "not checked yet"); the last run is remembered on the device, so offline it reads "Last checked 14 Oct · new matches when the laptop's back".
 - **The chip** "Research · n new" (or "Research") is dashed accent while something new waits: in the phone's title row and before the pill on desktop.
 
+**D-083 — The journal: list and editor (P2-17)** · 2026-10-27 · accepted · SCREENS §9.1–9.2, D-030, D-066
+- **The owner chose:**
+  - **the note editor, in the journal's voice:** the same text area as the note page (saved debounced 1 s and on leaving, `[[` completion), in Fraunces 20/1.65 with an accent caret; Enter continues a "- ", "* " or "1. " list and ends it on an empty item; `#` and `*text*` stay plain Markdown;
+  - **titles from the date:** "Morning / Afternoon / Evening / Night, 14 Oct", from when the entry was started;
+  - **"Always dark in Journal" covers the Journal tab** (the list and the editor), switching back when you leave; the switch is in Settings → Appearance, per device, on by default;
+  - **no Think with me or Distill yet:** the bottom bar says only "{n} words · saved"; P2-19 and P2-20 add their buttons and the list's prompt, and the rows' "Not distilled" meta waits for Distill too.
+- **On the device:** entries are `journal_entry` nodes created with `private: true` (the laptop defaults the same), written to Dexie first, so writing works offline and syncs later. Routes `/journal` and `/journal/$entryId`; the editor hides the phone's tab bar. The list groups by week ("This week", "Last week", then month names, with the year when it's another year), rows of date · time and the first two lines.
+- **On the laptop:** journal entries join ingestion (`CAPTURE_TYPES`): chunked, summarised when long and embedded, always on the local model (the private guard). They're still never suggested as links (D-077). This is what P2-18's imports need too.
+- **Theme:** `forceTheme` in `lib/theme.ts` holds a theme over the person's choice (and over a system change) until it's released.
+- **Composed:** the empty state ("Nothing written yet." / "A calm place to think out loud…" / Write), the placeholder "Write what's on your mind.", the capture "+" beside Write on phones (SCREENS §3.1), "This entry isn't here any more."
+
 Open design questions (memory confidence, companion note in Phase 1, recurring tasks in "Still open", and others) are tracked in `DESIGN_REVIEW.md` until answered; record the answers here as new entries.
