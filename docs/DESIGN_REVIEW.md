@@ -106,6 +106,13 @@ Tick each item once confirmed or changed. Items marked **Phase 1** or **Phase 2*
 - [ ] **Composed in P1-13, review the screenshots (D-051):** the login screen and its copy, the Switch, the "Your name" section and the "This device" row.
 - [ ] **Composed in P1-10, review the screenshots (D-048):** the More screen, and the "Coming in a later phase" copy for Brain, Journal, Goals and Review. (The app icon was replaced by the designed one, D-058.)
 - [ ] **Composed in P2-05, review the screenshots (D-071):** the AI queue row's paused and off lines ("Paused · Ollama isn't running on the laptop · 4 waiting", "Paused · the worker isn't running on the laptop · 1 waiting", "Off · Ollama isn't running on the laptop"), "Sign in to see it" and "Checking…" in that row, and the plain-verb job names ("Reading a capture", "Reading a quick log", "Distilling an entry", "Checking the AI", "Preparing a note", "Summarising", "Indexing your notes", "Finding connections", "Writing a research form", "Checking new papers", "Matching papers to ideas", "Sketching trackers", and "Working" for anything else). "Synced · AI paused" and "AI is off on the laptop" were the owner's choice.
+- [ ] **Built in P2-16 from SCREENS §5 (no mockup); review `artifacts/screens/p2-16/` (D-082).** Composed or chosen where SCREENS doesn't say:
+  - The **chip** in the phone's title row (between "Brain" and search) and before the pill on desktop; dashed accent with new matches, plain "Research" without.
+  - **Kept** cards: solid `--surface` without the dashed border or Keep / Dismiss, the title opening the paper's page; the idea's title opens the idea on every card.
+  - "All ideas ▾" opens a sheet "Show matches for" with a chip per idea that has matches.
+  - "No ideas yet." as the empty state's title (SCREENS gives only the body), and "New papers related to your ideas · not checked yet" / "New matches when the laptop’s back" before the radar has ever run.
+  - Keep and Dismiss fade the card out over 260 ms (no height collapse), then save.
+  - On desktop the feed is a 680 px reading column under the rail.
 - [ ] **Built in P2-15 from SCREENS §4 and the two canvas mockups; review `artifacts/screens/p2-15/` (D-081).** Composed or chosen where neither says:
   - **Search** (desktop field "Search ideas, notes, papers", mobile full screen): "In your brain" matches or "Recent" while empty, "No titles match that.", and a dashed **"Ask your notes: “…”"** row that opens the P2-10 panel and asks at once (the owner's choice for chat's home; "Recent" on Brain is gone).
   - The filter menus: chips in a sheet (phone) or popover (desktop) titled "Show types", "Show areas", "Show from"; chip labels "Ideas + 1" when several are chosen.
