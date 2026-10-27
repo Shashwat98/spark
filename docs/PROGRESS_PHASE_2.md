@@ -5,7 +5,7 @@ The status board for **Phase 2** (second brain, journal and research radar). **R
 - Ticket detail and acceptance criteria live in `docs/PHASE_2_PLAN.md`; decisions in `docs/DECISIONS.md`.
 - Update this file at the end of every Phase 2 ticket, in the same branch as the ticket.
 
-**Last updated:** 2026-10-27. P2-01 to P2-17 are merged (the last, #47, D-083). **P2-18**, journal import, is in review (PR #48, D-084). Next is **P2-19**, Think with me: start with its briefing below. The Phase 1 gate (14 days of logging) runs alongside.
+**Last updated:** 2026-10-27. P2-01 to P2-18 are merged (the last, #48, D-084). **P2-19**, Think with me, is in review (PR PR_NUMBER, D-085). Next is **P2-20**, Distill to brain: start with its briefing below. The Phase 1 gate (14 days of logging) runs alongside.
 
 ---
 
@@ -14,20 +14,20 @@ The status board for **Phase 2** (second brain, journal and research radar). **R
 | | |
 | --- | --- |
 | Current phase | **2**, built while the **Phase 1 gate** runs (D-060) |
-| Last ticket merged | **P2-17** Journal: list and editor (PR #47) |
-| In review | **P2-18** Journal import (PR #48) |
-| Next | **P2-19** Think with me (briefing below) |
+| Last ticket merged | **P2-18** Journal import (PR #48) |
+| In review | **P2-19** Think with me (PR PR_NUMBER) |
+| Next | **P2-20** Distill to brain (briefing below) |
 | Phase 1 gate | Day 5 of 14 on 2026-10-27 (logging began 2026-10-23). A bug found while logging comes before the next Phase 2 ticket |
 | Blocked tickets | None. The Phase 2 design defaults are confirmed (D-066) |
 | Dev database | Migrated to **`0007_link_suggestions`** (head) |
 
 **Waiting on you:**
-1. **Review P2-18 (PR #48)**: Settings → Journal → "Import journal files" with a file or two (a name like `2024-03-14.md` dates it), then pick one again after editing it: it updates, never doubles. When your typed-up journal is ready: `just import-journal "<folder>" --dry-run`, then without `--dry-run` (we can do this together). Then restart `just serve` with Ollama running (it picks up P2-11 to P2-15) and **open Brain on the phone**: the graph opens on your newest idea. Tap a node to re-centre, drag the sheet, keep or dismiss a suggestion (some of it offline), try Everything and the search ("Ask your notes" moved there). Open a note from the panel and edit it, try `[[`. The worker writes your idea's research form and link suggestions; the radar looks for papers nightly (or "Check for papers now" in Settings). Research matches show nowhere yet (the feed is P2-16).
+1. **Review P2-19 (PR PR_NUMBER)**: restart `just serve` with Ollama running, then on the phone: Journal → "Think with me" (a new entry), or write something and tap Think with me in the bar. Answer a few, skip one, see the pause after five, and Done: the answers are in the entry under "Thinking". The first question takes ~25 s, the next ~10 s. When your typed-up journal is ready: `just import-journal "<folder>" --dry-run`, then without `--dry-run` (P2-18; we can do this together). Then restart `just serve` with Ollama running (it picks up P2-11 to P2-15) and **open Brain on the phone**: the graph opens on your newest idea. Tap a node to re-centre, drag the sheet, keep or dismiss a suggestion (some of it offline), try Everything and the search ("Ask your notes" moved there). Open a note from the panel and edit it, try `[[`. The worker writes your idea's research form and link suggestions; the radar looks for papers nightly (or "Check for papers now" in Settings). Research matches show nowhere yet (the feed is P2-16).
    - **Optional:** a free Semantic Scholar API key in `.env` (`SEMANTIC_SCHOLAR_API_KEY`). Without one it answered 429 at once in the real run, so the radar is arXiv only for now.
 2. **Look over the eval sets:** `docs/evals/chat_notes.json` (P2-10), `docs/evals/link_judge.json` (P2-11; topic groups and expected pairs) and `docs/evals/research_form.json` (P2-12; casual ideas and the terms a form should use), and the radar's first real matches in `docs/evals/radar-results.md` (P2-13). All were drafted by Claude for you to approve or change.
 3. **Log daily** for the Phase 1 gate, some of it offline on the phone; run `just serve` whenever the phone should sync.
 4. **When convenient** (not blocking):
-   - the screenshots in `artifacts/screens/p2-18/` (journal import, 31 shots), `artifacts/screens/p2-17/` (the journal, 33 shots), `artifacts/screens/p2-16/` (the research feed, 32 shots), `artifacts/screens/p2-15/` (the Brain graph, 31 shots against the two canvas mockups in `design/mockups/`), `artifacts/screens/p2-05/` (AI status), `artifacts/screens/p2-07/` (link preview), `artifacts/screens/p2-09/` (PDF capture, "Also save the PDF", page progress), `artifacts/screens/p2-10/` ("Ask your notes") and `artifacts/screens/p2-11/` ("Suggestion quality"), `artifacts/screens/p2-13/` (the radar in Settings) and `artifacts/screens/p2-14/` (the note page), and what they flag in `docs/DESIGN_REVIEW.md` (D-071, D-073, D-075, D-076, D-077, D-079, D-080, D-081, D-082, D-083, D-084);
+   - the screenshots in `artifacts/screens/p2-19/` (Think with me, 69 shots), `artifacts/screens/p2-18/` (journal import, 31 shots), `artifacts/screens/p2-17/` (the journal, 33 shots), `artifacts/screens/p2-16/` (the research feed, 32 shots), `artifacts/screens/p2-15/` (the Brain graph, 31 shots against the two canvas mockups in `design/mockups/`), `artifacts/screens/p2-05/` (AI status), `artifacts/screens/p2-07/` (link preview), `artifacts/screens/p2-09/` (PDF capture, "Also save the PDF", page progress), `artifacts/screens/p2-10/` ("Ask your notes") and `artifacts/screens/p2-11/` ("Suggestion quality"), `artifacts/screens/p2-13/` (the radar in Settings) and `artifacts/screens/p2-14/` (the note page), and what they flag in `docs/DESIGN_REVIEW.md` (D-071, D-073, D-075, D-076, D-077, D-079, D-080, D-081, D-082, D-083, D-084, D-085);
    - quitting Ollama with `just serve` running, to see "Synced · AI paused" on the phone (P2-25 repeats this).
 5. **Phase 1 leftovers:** reinstall Spark on the phone for the new icon; rename the tracker "Check-in-Laptop-Rename" back to "Check-in"; the backdating proposal (D-053) and the other open items in `docs/DESIGN_REVIEW.md`.
 
@@ -89,9 +89,9 @@ Plan: `docs/PHASE_2_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
 | P2-15 | Brain graph | S | ✅ | #45 | D-081; sigma 3.0.3 with our own shape and dash programs; `lib/graph.ts` twin of `services/graph.py` on 12 shared cases; radial layout as in the mockups (6 o'clock free, labels below); DOM button layer (keyboard, screen readers); Everything with Louvain clusters; mobile sheet (3 snaps), desktop panel and floating card; "Ask your notes" in the search; keep / dismiss offline |
 | P2-16 | Research matches feed | S | ✅ | #46 | D-082; `/brain/research` from Dexie; New (every undecided match) / Kept / per idea; Keep makes the paper `active` and the edge `kept`, offline, with Undo even after sync (sync lets a device put a radar paper back); "Research · n new" chip; caption remembers the last check for offline |
 | P2-17 | Journal: list and editor | S | ✅ | #47 | D-083; `/journal` grouped by week, `/journal/$entryId` with the note editor in Fraunces 20 (list shortcuts, "{n} words · saved", no tab bar); private entries titled by the date; "Always dark in Journal" (Appearance, per device, on); journal entries now chunked and embedded on the laptop; no AI buttons yet |
-| P2-18 | Journal import | L | 🔄 | #48 | D-084; `POST /api/ingest/journal-import` (one raw file), Settings → Journal's file picker and `just import-journal <folder> [--dry-run]`; one file one private entry, dated by its name, a first-line date or its modified time; re-import updates by a uuid5 of name and day; chunked and embedded, never linked; readers per file type, ready for OCR later |
-| P2-19 | Think with me | S | ⏳ | | Next. Briefing below |
-| P2-20 | Distill to brain | S | ⏳ | | |
+| P2-18 | Journal import | L | ✅ | #48 | D-084; `POST /api/ingest/journal-import` (one raw file), Settings → Journal's file picker and `just import-journal <folder> [--dry-run]`; one file one private entry, dated by its name, a first-line date or its modified time; re-import updates by a uuid5 of name and day; chunked and embedded, never linked; readers per file type, ready for OCR later |
+| P2-19 | Think with me | S | 🔄 | PR_NUMBER | D-085; one `think_question` job a question (streamed, polled, validated: one question), private so always local; answers written into the entry as sent, a `## Thinking · HH:MM` section a session; the pause after 5 with Keep going / Done; the list's prompt; ~25 s for the first question, 9–12 s after |
+| P2-20 | Distill to brain | S | ⏳ | | Next. Briefing below |
 | P2-21 | Quick-log mapping and capture suggestions | S | ⏳ | | |
 | P2-22 | Tracker sketch | S | ⏳ | | |
 | P2-23 | Today's companion note | S | ⏳ | | |
@@ -191,6 +191,9 @@ Plan: `docs/PHASE_2_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
 - **Journal import** (P2-18, D-084):
   - `app/ingest/journal.py` (pure: `READERS`, dates from the name, a first line or the modified time, titles, ids); `services/journal_import.py` (`import_file`, dry run); `api/ingest.py` (`POST /ingest/journal-import`, raw body, 2 MB);
   - `backend/scripts/import_journal.py` (`just import-journal`); `lib/journalImport.ts` and `features/settings/JournalImport.tsx`; `whenOf` in `lib/journal.ts` (no invented times, the year for other years).
+- **Think with me** (P2-19, D-085):
+  - `worker/tasks/think_question.py` (`ThinkQuestion`, `latest`, the opener), `prompts/think_question/v1.md`, `api/journal.py` (`POST /journal/think`, `GET /journal/think/{id}`), `schemas/journal.py`;
+  - `lib/think.ts` (`askNext`, `useQuestion`, `withTurn`, `lastLine`, `offerPause`, `hasThinking`), `features/journal/ThinkWithMe.tsx`, `features/journal/actions.ts` (`saveTurn`), `?think=1` on the entry (`features/journal/search.ts`); `NoteEditor`'s `action` slot.
 - **Scripts:**
   - `backend/scripts/radar_eval.py`: one real radar run for the research-form eval's ideas (`_e2e` only);
   - `backend/scripts/research_form_eval.py`: the research-form eval (`_e2e` only; asks arXiv about each query);
@@ -199,7 +202,7 @@ Plan: `docs/PHASE_2_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
   - `backend/scripts/llm_bench.py`: the model benchmark;
   - `scripts/llm_smoke.py`: one real `llm_check` through the queue;
   - `scripts/release_prompts.py`: pins new prompt files.
-- **Tests:** 612 backend, 481 frontend (after P2-18).
+- **Tests:** 620 backend, 487 frontend (after P2-19).
 
 ---
 
@@ -212,7 +215,7 @@ Plan: `docs/PHASE_2_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
 5. **The real-phone AI check** (quit Ollama → "Synced · AI paused") hasn't been done on the phone yet; P2-25 repeats it.
 6. ~~Keep/dismiss stats~~: done (D-077), read from the edges' current status rather than counted in `set_status`.
 7. ~~The radar schedule~~: done (D-079); fading needed no schedule (D-077).
-8. **Partial answers** stream into the job row and the app polls (D-076); Think with me (P2-19) can reuse `queue.report` and `client.chat_stream`.
+8. **Partial answers** stream into the job row and the app polls (D-076); Think with me reuses it (D-085).
 9. **PDF leftovers (D-075):** the phone's page count is only a best guess (compressed PDFs show the size only); a tombstoned attachment keeps its file; nothing opens a saved PDF yet (SCREENS §5.3's "opens the local copy" comes with P2-16); the real-phone share is checked in P2-25.
 10. **Chat with notes (D-076):** the model hedges on "most" or "first" questions (eval question 2); bibliography chunks can be retrieved; only the last question is kept, for this visit; journal entries are chunked since P2-17. Search has no screen yet (P2-15's graph search).
 11. **Suggested links (D-077):** reasons sometimes say "This item" (a `link_judge` v2 can fix it); Wikipedia titles keep " - Wikipedia"; a node re-embedded while its `link_suggest` runs isn't judged again until its next edit; suggestions show nowhere yet (P2-14, P2-15 use `isLiveSuggestion`).
@@ -220,34 +223,34 @@ Plan: `docs/PHASE_2_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
 13. **The radar (D-079):** Semantic Scholar answers 429 without a key (arXiv only until a key is set); the OR'd arXiv search finds loosely related papers that the embedding filters; one match per idea per night is a quiet start, now worth revisiting with the feed in use (P2-16); a kept paper isn't read further (no PDF, no chunk beyond its abstract), so Open ↗ always goes to the web.
 14. **The note page (D-080):** research matches don't show on the idea page yet (P2-16 decides how keeping a paper is undone); Regenerate's Undo only works before the request syncs; journal entries will want their own tab (P2-17); the `web-design-guidelines` audit of the Phase 2 screens is P2-25's.
 15. **The Brain graph (D-081):** unkept research matches don't show in the graph or on the idea page (the feed is their home, D-082; kept papers do show); Area filters are multi-select on the device but single on `/api/graph/local` (unused by the app); a kept suggestion slides to its type's place rather than staying at 12 o'clock; at 800 px tall the bottom of the ring sits under the Default sheet; with only two neighbours the ring looks lopsided; WebGL can't run in Vitest, so the canvas is checked in the browser only (the layout, scene and keep / dismiss are unit-tested). The questions are in DESIGN_REVIEW.
+19. **Think with me (D-085):** a session lives in the page: leaving mid-session keeps the answers (they're in the entry) but not the unanswered question; the quote is the entry's last line, so after a session it's your last answer; the prompt has no companion-facts block yet (no confirmed facts exist); the questions are only checked for shape, not quality (P2-24's evals).
 18. **Journal import (D-084):** the real import of the owner's journal is still to do, once it's typed up (a dry run first, with the owner); a first line is a date only with a written year ("# 14 March" alone isn't); the time zone is the laptop's; an edit made in Spark to an imported entry is overwritten if the file changes and is imported again; handwriting (OCR) is a `TODO(phase-N)` reader.
 17. **The journal (D-083):** an entry's title is fixed to its date (no rename in the editor); typing "- " after a continued "- " doubles the marker (Markdown reads it as a nested list); the rows' meta ("Thought it through with Spark", "{n} notes kept", "Not distilled") waits for P2-19 / P2-20; journal entries are never suggested as links (D-077), so they reach the graph only by hand-made links or mentions.
 16. **The research feed (D-082):** nothing marks a match as seen; a match that fades after 30 days untouched leaves New without a trace; the per-idea filter lists only ideas with matches.
 
 ---
 
-## P2-19 briefing (Think with me)
+## P2-20 briefing (Distill to brain)
 
-Spec: `PHASE_2_PLAN.md` P2-19, SCREENS §9.3, D-066 (offline: Think with me is hidden), D-070 (private guard), D-076 (partial answers stream into the job row; follow-up 8), D-083 (the journal editor).
+Spec: `PHASE_2_PLAN.md` P2-20, SCREENS §9.4 (and §9.1's row meta, §9.3's "Want to distill this?"), D-023 and C5 (a queued Distill is a synced `distill_requested` event), D-066, D-077 (suggestions), D-085.
 
 **Acceptance criteria:**
-- Per SCREENS §9.3: one question at a time (`type-companion`), answers indented, about 5 questions then the offer to stop, "Answer, or skip this one…".
-- Saved into the entry as a "Thinking" section; hidden while the laptop is offline (D-066).
-- Private content stays local (router guard).
-- **Done when:** a session runs on the phone at this laptop's real speed without blocking typing.
+- Per SCREENS §9.4: 0–5 proposal cards (Keep / Edit / Drop, Keep all n); kept cards become notes or ideas linked to the entry; "Nothing new to keep from this one. That's fine."
+- Offline: "Distill when the laptop's back" queues a `distill_requested` event (D-023, C5); proposals arrive later as suggestion cards on the entry.
+- **Done when:** an offline distill request on the phone produces proposals after reconnecting, and whole transcripts never enter the graph.
 
 **What's already there** (paths checked 2026-10-27):
-- The journal editor (`features/journal/JournalPage.tsx`, `NoteEditor`'s `journal` mode) with its bottom bar ("{n} words · saved"), where the Think with me control goes (SCREENS puts the Write / Think with me toggle in the top bar).
-- "Ask your notes" is the model for an interactive job: `lib/askNotes.ts`, `worker/tasks/chat_notes.py`, `queue.report` for partial text and `client.chat_stream` (D-076); prompts in `prompts/<task>/v1.md`, pinned by `scripts/release_prompts.py`.
-- Journal entries are private, so `llm/router.py` keeps them local; `PRIORITY_INTERACTIVE` jumps the queue and a long summary yields to it (D-076).
+- `services/jobs.py` already maps a synced `distill_requested` event to a `distill_journal` job (priority 50, deduped per entry); no handler exists yet.
+- The journal editor's bar has an `action` slot (P2-19) where Distill goes beside Think with me; Think with me's pause offer is where "Want to distill this?" [Distill] goes.
+- Interactive jobs (`services/asking.py`, `think_question`, `chat_notes`) and suggestion cards (`features/note/SuggestionCard.tsx`, `lib/links.ts`) to build on. Entries are private: the route is always local.
 
 **Decide or ask at the start:**
-- **One job per question** (`think_question`, input the entry and the exchange so far, streamed) or one session job? One per question is simpler to retry and never holds the worker.
-- **Where the exchange lives while it runs:** in the entry's body as each answer is sent (Dexie first, so it syncs and survives a reload), appended as a "Thinking" section (questions in italics, answers plain). A second session in the same entry: a new section or the same one continued?
-- **The offer after ~5 questions:** "Distill" belongs to P2-20; until then show only "Keep going" (and "Done"), or the Distill button disabled?
-- **Speed:** a question on this laptop takes tens of seconds before the first word (D-067). Check the real time on the phone, and how the "…" line looks while waiting.
+- **Where proposals live** before they're kept: on the job's output (online) and, for an offline request, as what? Suggested nodes (`status: suggested`, linked to the entry) sync to the phone and can be kept offline, like the radar's papers (D-082); job output alone can't reach an offline phone.
+- **One path or two:** use the synced event for both online and offline (one flow, a few seconds slower online), or an interactive job online and the event only offline?
+- **What a card can become** (note or idea only?), how "links to {existing items}" is chosen (the entry's embedding neighbours?), and whether the entry's meta reads "{n} notes kept" from the kept links.
+- **Undo** ("Kept {n} · Undo") and Edit inline (title, body, links) before Keep.
 
-**First steps in the new session:** pull `main`, read this file, `PHASE_2_PLAN.md` P2-19, SCREENS §9.3, D-076, D-083; check Docker and Ollama; state P2-19's acceptance criteria and ask the questions above; then branch `p2-19-think-with-me`.
+**First steps in the new session:** pull `main`, read this file, `PHASE_2_PLAN.md` P2-20, SCREENS §9.4, D-023, D-082, D-085; check Docker and Ollama; state P2-20's acceptance criteria and ask the questions above; then branch `p2-20-distill`.
 
 ## Working notes for Phase 2
 
@@ -318,3 +321,4 @@ Details in `docs/DECISIONS.md`.
 | D-082 | The research feed: `/brain/research` from Dexie; New = every undecided match; Keep brings the paper in, offline; Undo even after sync (a device may put back a radar paper); the chip; the remembered last check |
 | D-083 | The journal: the note editor in Fraunces 20 with list shortcuts; titles from the date; "Always dark in Journal" for the Journal tab; no AI buttons yet; journal entries chunked and embedded |
 | D-084 | Journal import: the API, Settings' picker and `just import-journal`; one file one private entry, dated by its name, a first-line date or its modified time; re-import updates (uuid5 of name and day); never linked; readers per file type for OCR later |
+| D-085 | Think with me: one `think_question` job a question, streamed and validated, always local; answers saved into the entry as sent, a "Thinking" section a session; pause after 5 (Keep going / Done); the list's prompt |

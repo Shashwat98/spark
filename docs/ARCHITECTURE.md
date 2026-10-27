@@ -119,7 +119,7 @@ All endpoints below are served under the `/api` prefix (e.g. `POST /api/sync/pus
 | Nodes / edges | All node types; `GET/POST /edges` (`?node_id&src&dst&type&status`; `dst=` lists backlinks), `GET/PATCH/DELETE /edges/{id}`, `POST /edges/{id}/keep`, `/dismiss`; `GET /graph/local/{node_id}?hops=1\|2&types=&area_id=&since=` (D-072) | 2 |
 | Ingest | `GET /links/preview?url=` (title, source, year for the capture sheet; D-073), `POST /ingest/file`, `POST /ingest/journal-import?filename=&modified=&dry_run=` (one raw text or Markdown file a request; P2-18, D-084), `POST /share-target` | 2 |
 | Search | `POST /search` + `GET /search/{job}`, `POST /chat/notes` + `GET /chat/notes/{job}`: interactive jobs the app polls (D-076) | 2 |
-| Journal | `POST /journal/{id}/distill`, `POST /journal/{id}/chat` | 2 |
+| Journal | `POST /journal/think` (the next Think with me question: an interactive `think_question` job; `GET /journal/think/{job_id}` polls it; P2-19, D-085), `POST /journal/{id}/distill` | 2 |
 | Radar | `GET /radar/matches`, `POST /radar/run` | 2 |
 | Jobs | `GET /jobs?status=`, `GET /llm/status` (is Ollama reachable, queue depth) | 2 |
 | Tracker setup | `POST /trackers/propose` (LLM) | 2 |
