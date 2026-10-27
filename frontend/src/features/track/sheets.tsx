@@ -31,7 +31,13 @@ import {
   updateTracker,
 } from "./data";
 import { type MetricDraft, configFrom, draftFrom } from "./metricDraft";
-import { METRIC_TYPES, checkCadence, checkMetric, typeLabel } from "./rules";
+import { METRIC_TYPES, type MetricConfig, checkCadence, checkMetric, typeLabel } from "./rules";
+
+/** Editing Spark's sketch instead of saving (P2-22): the sheet hands its fields back. */
+export interface Draft<T> {
+  save: (fields: T) => void;
+  remove?: () => void;
+}
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -68,17 +74,21 @@ export function AreaSheet({
   area,
   siblings,
   onClose,
+  draft,
 }: {
   area: Area | null; // null = new
   siblings: Area[];
   onClose: () => void;
+  /** Editing Spark's sketch (P2-22): nothing is saved until it's kept. */
+  draft?: Draft<{ name: string; gamified: boolean }>;
 }) {
   const [name, setName] = useState(area?.name ?? "");
   const [gamified, setGamified] = useState(area?.gamified ?? true);
   const index = area ? siblings.findIndex((s) => s.id === area.id) : -1;
 
   const save = async () => {
-    if (area) await updateArea(area.id, { name: name.trim(), gamified });
+    if (draft) draft.save({ name: name.trim(), gamified });
+    else if (area) await updateArea(area.id, { name: name.trim(), gamified });
     else await updateArea((await addArea(name, siblings)).id, { gamified });
     onClose();
   };
@@ -90,7 +100,18 @@ export function AreaSheet({
       title={area ? "Area" : "New area"}
       footer={
         <>
-          {area && (
+          {area && draft?.remove && (
+            <Button
+              variant="ghost"
+              onClick={() => {
+                draft.remove!();
+                onClose();
+              }}
+            >
+              Remove
+            </Button>
+          )}
+          {area && !draft && (
             <Button
               variant="ghost"
               onClick={async () => {
@@ -113,7 +134,7 @@ export function AreaSheet({
       <div className="mt-3">
         <Switch label="Levels" description="XP and a level for this area, shown as one quiet line." checked={gamified} onChange={setGamified} />
       </div>
-      {area && (
+      {area && !draft && (
         <Reorder
           first={index <= 0}
           last={index === siblings.length - 1}
@@ -139,12 +160,15 @@ export function TrackerSheet({
   areas,
   siblings,
   onClose,
+  draft,
 }: {
   tracker: Tracker | null; // null = new
   areaId: string;
   areas: Area[];
   siblings: Tracker[];
   onClose: () => void;
+  /** Editing Spark's sketch (P2-22): nothing is saved until it's kept. */
+  draft?: Draft<{ name: string; cadence: Cadence; cadence_days: number[] | null }>;
 }) {
   const [name, setName] = useState(tracker?.name ?? "");
   const [area, setArea] = useState(tracker?.area_id ?? areaId);
@@ -155,7 +179,8 @@ export function TrackerSheet({
 
   const save = async () => {
     const fields = { name, cadence, cadence_days: normaliseDays(cadence, days) };
-    if (tracker) await updateTracker(tracker.id, { ...fields, name: name.trim(), area_id: area });
+    if (draft) draft.save({ ...fields, name: name.trim() });
+    else if (tracker) await updateTracker(tracker.id, { ...fields, name: name.trim(), area_id: area });
     else await addTracker(area, fields, siblings);
     onClose();
   };
@@ -167,7 +192,18 @@ export function TrackerSheet({
       title={tracker ? "Tracker" : "New tracker"}
       footer={
         <>
-          {tracker && (
+          {tracker && draft?.remove && (
+            <Button
+              variant="ghost"
+              onClick={() => {
+                draft.remove!();
+                onClose();
+              }}
+            >
+              Remove
+            </Button>
+          )}
+          {tracker && !draft && (
             <Button
               variant="ghost"
               onClick={async () => {
@@ -188,7 +224,7 @@ export function TrackerSheet({
       }
     >
       <TextField label="Name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Sleep, Guitar practice…" data-autofocus />
-      {areas.length > 1 && (
+      {areas.length > 1 && !draft && (
         <Field label="Area">
           <ChipGroup label="Area">
             {areas.map((a) => (
@@ -226,7 +262,7 @@ export function TrackerSheet({
         )}
         <Reason text={cadence === "whenever" ? "Not on Today’s panels; log it from “Log more” or here." : check.ok ? null : check.reason} />
       </Field>
-      {tracker && (
+      {tracker && !draft && (
         <Reorder
           first={index <= 0}
           last={index === siblings.length - 1}
@@ -244,23 +280,27 @@ export function MetricSheet({
   trackerId,
   siblings,
   onClose,
+  sketch,
 }: {
   metric: Metric | null; // null = new
   trackerId: string;
   siblings: Metric[];
   onClose: () => void;
+  /** Editing Spark's sketch (P2-22): any type, no versions; saved only when it's kept. */
+  sketch?: Draft<{ name: string; config: MetricConfig }>;
 }) {
   const [name, setName] = useState(metric?.name ?? "");
   const [draft, setDraft] = useState<MetricDraft>(() => draftFrom(metric));
-  const [changingType, setChangingType] = useState(false);
+  const [changingType, setChangingType] = useState(Boolean(sketch));
   const set = (patch: Partial<MetricDraft>) => setDraft((d) => ({ ...d, ...patch }));
   const config = configFrom(draft);
   const check = checkMetric(config);
-  const typeChanged = metric !== null && draft.type !== metric.type;
+  const typeChanged = metric !== null && !sketch && draft.type !== metric.type;
   const index = metric ? siblings.findIndex((s) => s.id === metric.id) : -1;
 
   const save = async () => {
-    if (!metric) await addMetric(trackerId, name, config, siblings);
+    if (sketch) sketch.save({ name: name.trim(), config });
+    else if (!metric) await addMetric(trackerId, name, config, siblings);
     else if (typeChanged) await newMetricVersion(metric, name, config);
     else await updateMetric(metric.id, { name: name.trim(), unit: config.unit, options: config.options, target: config.target });
     onClose();
@@ -283,7 +323,18 @@ export function MetricSheet({
       title={metric ? "Metric" : "New metric"}
       footer={
         <>
-          {metric && (
+          {metric && sketch?.remove && (
+            <Button
+              variant="ghost"
+              onClick={() => {
+                sketch.remove!();
+                onClose();
+              }}
+            >
+              Remove
+            </Button>
+          )}
+          {metric && !sketch && (
             <Button
               variant="ghost"
               onClick={async () => {
@@ -308,7 +359,7 @@ export function MetricSheet({
         {!metric || changingType ? (
           <>
             {typePicker}
-            {metric && (
+            {metric && !sketch && (
               <p className="type-caption mt-2">
                 Changing the type starts a new version, so what you’ve already logged keeps its meaning.
               </p>
@@ -401,7 +452,7 @@ export function MetricSheet({
 
       <Reason text={check.ok ? (typeChanged ? "Saving starts version " + ((metric?.version ?? 1) + 1) + "." : null) : check.reason} />
 
-      {metric && (
+      {metric && !sketch && (
         <Reorder
           first={index <= 0}
           last={index === siblings.length - 1}

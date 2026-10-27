@@ -1,7 +1,8 @@
 /**
  * Track: the overview and the builder in one (P1-14; SCREENS.md §7). Areas → tracker
- * panels → metric rows, edited in place through sheets. Phase 1 has no LLM, so Spark's
- * sketch is hidden and first run offers the starter check-in or building by hand (D-052).
+ * panels → metric rows, edited in place through sheets. First run describes what to track
+ * for Spark's sketch (P2-22, D-088), or builds by hand, or adds the starter check-in (D-052);
+ * "Describe new trackers" opens the sketch later too.
  * The overview itself isn't separately designed; it follows §7.2's layout, solid because
  * everything here is yours.
  */
@@ -12,9 +13,10 @@ import { useState } from "react";
 import { useDevState } from "../../app/devState";
 import { Button } from "../../components/Button";
 import { Illustration } from "../../components/Illustrations";
-import { Icon } from "../../components/icons";
+import { CompanionMark, Icon } from "../../components/icons";
 import { Panel } from "../../components/Panel";
 import { ScreenHeader } from "../../components/ScreenHeader";
+import { StatusDot } from "../../components/StatusPill";
 import { CaptureButton } from "../capture/CaptureButton";
 import { useTrackerCaptions } from "../today/data";
 import { showToast } from "../../lib/toast";
@@ -31,6 +33,8 @@ import {
 } from "./data";
 import { cadenceLabel, metricSummary } from "./rules";
 import { AreaSheet, MetricSheet, TrackerSheet } from "./sheets";
+import { DescribeForm } from "./Sketch";
+import { useSketchJob } from "./useSketchJob";
 
 type Editing =
   | { kind: "area"; area: Area | null }
@@ -46,35 +50,58 @@ function AddButton({ children, onClick }: { children: string; onClick: () => voi
   );
 }
 
+/** Spark's sketch is ready (or still being written) while you're elsewhere on Track. */
+function SketchWaiting() {
+  const state = useSketchJob();
+  if (!state.areas && !state.jobId) return null;
+  return (
+    <Link
+      to="/track/sketch"
+      className="mb-6 flex min-h-tap items-center gap-2 rounded-l border border-dashed border-accent bg-accent-soft px-4 py-3"
+    >
+      {state.areas ? (
+        <>
+          <span className="shrink-0 text-accent">
+            <CompanionMark size={20} />
+          </span>
+          <span className="type-companion min-w-0 flex-1 text-[1.0625rem]">A first sketch is ready.</span>
+          <span className="type-body-s shrink-0 underline underline-offset-4">Open</span>
+        </>
+      ) : (
+        <span className="type-caption flex items-center gap-2">
+          <StatusDot kind="orbit" />
+          Sketching your trackers… this can take a minute
+        </span>
+      )}
+    </Link>
+  );
+}
+
 function FirstRun({ onBuild }: { onBuild: () => void }) {
+  const state = useSketchJob();
   return (
     <section className="flex flex-col items-start py-2">
       <Illustration name="sapling" className="h-auto w-full max-w-[300px] text-ink" />
       <h2 className="mt-6 font-display text-[1.625rem] leading-tight [font-variation-settings:'SOFT'_100,'WONK'_1]">
         Nothing growing here yet.
       </h2>
-      <p className="type-body mt-2 max-w-[34ch] text-ink-muted">
-        Start with a simple daily check-in, or build your own areas and trackers.
+      <p className="type-body mt-2 mb-6 max-w-[40ch] text-ink-muted">
+        Describe what you’d like to track and I’ll sketch a structure you can edit.
       </p>
-      <div className="mt-6 flex flex-wrap items-center gap-3">
-        <Button
-          variant="primary"
-          onClick={async () => {
-            await addStarterCheckIn([]);
-            showToast("Check-in added");
-          }}
-        >
-          Add the starter check-in
-        </Button>
-        <Button variant="ghost" onClick={onBuild}>
-          Build it myself
-        </Button>
-      </div>
-      <p className="type-caption mt-3">The check-in is energy and mood on a 1–5 scale, plus one line. Edit or remove it any time.</p>
+      {state.areas ? <SketchWaiting /> : <DescribeForm onBuild={onBuild} />}
+      <button
+        type="button"
+        className="type-body-s mt-6 min-h-tap text-ink-muted underline underline-offset-4"
+        onClick={async () => {
+          await addStarterCheckIn([]);
+          showToast("Check-in added");
+        }}
+      >
+        Or start with a simple daily check-in
+      </button>
     </section>
   );
 }
-
 function TrackerPanel({ tracker, onEdit, caption }: { tracker: TrackerNode; onEdit: (e: Editing) => void; caption?: string }) {
   return (
     <Panel>
@@ -196,11 +223,15 @@ export function TrackPage() {
         <FirstRun onBuild={() => setEditing({ kind: "area", area: null })} />
       ) : (
         <>
+          <SketchWaiting />
           {areas.map((area) => (
             <AreaGroup key={area.id} area={area} onEdit={setEditing} captions={captions} />
           ))}
-          <div className="mt-8">
+          <div className="mt-8 flex flex-wrap items-center gap-x-4">
             <AddButton onClick={() => setEditing({ kind: "area", area: null })}>+ Add area</AddButton>
+            <Link to="/track/sketch" className="type-body-s inline-flex min-h-tap items-center px-1 text-accent">
+              Describe new trackers
+            </Link>
           </div>
           <Archived archived={structure.archived} />
         </>

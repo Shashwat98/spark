@@ -811,6 +811,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/trackers/propose": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Propose Trackers
+         * @description Spark's sketch from a sentence (P2-22, D-088): an interactive job the app polls.
+         *     Nothing is written to the tracking tables; the device keeps the sketch until Keep.
+         */
+        post: operations["propose_trackers_api_trackers_propose_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trackers/propose/{job_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Sketch */
+        get: operations["read_sketch_api_trackers_propose__job_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/trackers/{tracker_id}": {
         parameters: {
             query?: never;
@@ -1893,6 +1931,75 @@ export interface components {
         SettingsPatch: {
             /** Display Name */
             display_name?: string | null;
+        };
+        /** Sketch */
+        Sketch: {
+            /** Areas */
+            areas: components["schemas"]["SketchArea"][];
+        };
+        /** SketchArea */
+        SketchArea: {
+            /** Area Id */
+            area_id?: string | null;
+            /** Name */
+            name: string;
+            /** Trackers */
+            trackers: components["schemas"]["SketchTracker"][];
+        };
+        /** SketchIn */
+        SketchIn: {
+            /** Text */
+            text: string;
+        };
+        /** SketchJobOut */
+        SketchJobOut: {
+            /** Error */
+            error?: string | null;
+            /**
+             * Job Id
+             * Format: uuid
+             */
+            job_id: string;
+            sketch?: components["schemas"]["Sketch"] | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "queued" | "running" | "done" | "failed" | "parked";
+        };
+        /** SketchMetric */
+        SketchMetric: {
+            /** Name */
+            name: string;
+            /** Options */
+            options?: {
+                [key: string]: unknown;
+            } | null;
+            /** Target */
+            target?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "number" | "duration" | "scale" | "boolean" | "choice" | "text";
+            /** Unit */
+            unit?: string | null;
+        };
+        /** SketchTracker */
+        SketchTracker: {
+            /**
+             * Cadence
+             * @enum {string}
+             */
+            cadence: "daily" | "weekly" | "days" | "whenever";
+            /** Cadence Days */
+            cadence_days?: number[] | null;
+            /** Metrics */
+            metrics: components["schemas"]["SketchMetric"][];
+            /** Name */
+            name: string;
         };
         /** SourceOut */
         SourceOut: {
@@ -4338,6 +4445,74 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TrackerOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    propose_trackers_api_trackers_propose_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                spark_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SketchIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SketchJobOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_sketch_api_trackers_propose__job_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: {
+                spark_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SketchJobOut"];
                 };
             };
             /** @description Validation Error */

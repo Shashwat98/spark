@@ -72,13 +72,13 @@ function LogSection({ view, yesterday }: { view: TodayView; yesterday: boolean }
       <EmptyState
         illustration="sapling"
         title="Nothing growing here yet."
-        body="Start with a simple daily check-in, or build your own areas and trackers."
+        body="Describe what you’d like to track and I’ll sketch a structure you can edit."
         action={
           <Link
             to="/track"
             className="inline-flex min-h-tap items-center rounded-full border border-line-strong px-5 type-body"
           >
-            Set up trackers
+            Describe it
           </Link>
         }
       />
