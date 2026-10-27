@@ -145,3 +145,106 @@
     -webkit-tap-highlight-color: color-mix(in srgb, var(--ink) 12%, transparent);
   }
 }
+
+/* ---------------------------------------------------------------- Brain graph (P2-15)
+
+   Node buttons sit over the WebGL shapes (features/brain/graph/GraphCanvas.tsx): each is a
+   tap target of at least 44 × 44 centred on its node, with the label below the shape on a
+   paper backing, as in the canvas mockup (SCREENS §4.4). --r is the node's radius on
+   screen, kept up to date as the camera moves. */
+.graph-node {
+  width: max(44px, calc(var(--r, 15px) * 2 + 8px));
+  height: max(44px, calc(var(--r, 15px) * 2 + 8px));
+}
+.graph-node[data-role="second"] {
+  width: 32px;
+  height: 32px;
+}
+.graph-label {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, calc(var(--r, 15px) + 4px));
+  width: max-content;
+  max-width: 120px;
+  padding: 1px 4px;
+  border-radius: var(--r-s);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  line-height: 1.3;
+  text-align: center;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  transition: opacity var(--dur-quick) var(--ease);
+}
+/* A paper's label is one line on a phone: the title gives way, the site stays. */
+.graph-label:has(.graph-label-suffix) {
+  display: flex;
+  max-width: 132px;
+}
+.graph-label:has(.graph-label-suffix) .graph-label-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.graph-label-suffix {
+  flex-shrink: 0;
+  white-space: pre;
+}
+.graph-node-desktop .graph-label {
+  max-width: 170px;
+  font-size: 0.8125rem;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+.graph-node-desktop .graph-label:has(.graph-label-suffix) {
+  display: block;
+  max-width: 170px;
+}
+/* On desktop a paper's title wraps to two lines and the site and year keep the third. */
+.graph-node-desktop .graph-label:has(.graph-label-suffix) .graph-label-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  white-space: normal;
+}
+.graph-node-desktop .graph-label-suffix {
+  white-space: nowrap;
+}
+.graph-label-selected {
+  max-width: 170px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+/* A suggested node speaks in the companion's voice (type-companion at 14–15 px), on a
+   lighter backing where its dashed line runs behind it. */
+.graph-node[data-role="suggested"] .graph-label {
+  background: var(--surface-solid);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 0.875rem;
+  color: var(--accent);
+  font-variation-settings: "SOFT" 100, "WONK" 1;
+}
+.graph-node-desktop[data-role="suggested"] .graph-label {
+  font-size: 0.9375rem;
+}
+.graph-node[data-role="more"] .graph-label {
+  color: var(--ink-muted);
+}
+/* Everything: labels wait for a hover, a focus or a zoom past 1.5× (SCREENS §4.7). */
+[data-overview]:not([data-zoomed]) .graph-label {
+  opacity: 0;
+}
+[data-overview] .graph-node:hover .graph-label,
+[data-overview] .graph-node:focus-visible .graph-label {
+  opacity: 1;
+}

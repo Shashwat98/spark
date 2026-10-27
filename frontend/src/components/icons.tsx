@@ -16,7 +16,8 @@ export type IconName =
   | "minus"
   | "check"
   | "close"
-  | "chevron";
+  | "chevron"
+  | "search";
 
 const PATHS: Record<IconName, React.ReactNode> = {
   today: <path d="M3 17h18 M7 17a5 5 0 0 1 10 0 M12 4v3 M5.6 8.6l1.5 1.5 M18.4 8.6l-1.5 1.5" />,
@@ -44,6 +45,12 @@ const PATHS: Record<IconName, React.ReactNode> = {
   check: <path d="M5.5 12.5l4 4L18.5 7.5" />,
   close: <path d="M6.5 6.5l11 11 M17.5 6.5l-11 11" />,
   chevron: <path d="M9.5 6l6 6-6 6" />,
+  search: (
+    <>
+      <circle cx="10.5" cy="10.5" r="6" />
+      <path d="M15 15l5 5" />
+    </>
+  ),
 };
 
 interface IconProps extends Omit<SVGProps<SVGSVGElement>, "name"> {

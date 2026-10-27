@@ -12,7 +12,9 @@ import {
 } from "@tanstack/react-router";
 
 import { LoginPage } from "../features/auth/LoginPage";
-import { BrainPage, GoalsPage, JournalPage, ReviewPage } from "../features/later/ComingLater";
+import { BrainPage } from "../features/brain/BrainPage";
+import { validateBrainSearch } from "../features/brain/state";
+import { GoalsPage, JournalPage, ReviewPage } from "../features/later/ComingLater";
 import { MorePage } from "../features/more/MorePage";
 import { NotePage } from "../features/note/NotePage";
 import { validateNoteSearch } from "../features/note/search";
@@ -43,7 +45,7 @@ const routeTree = rootRoute.addChildren([
     validateSearch: validateHistorySearch,
     component: HistoryPage,
   }),
-  createRoute({ getParentRoute: parent, path: "/brain", component: BrainPage }),
+  createRoute({ getParentRoute: parent, path: "/brain", validateSearch: validateBrainSearch, component: BrainPage }),
   createRoute({
     getParentRoute: parent,
     path: "/note/$noteId",

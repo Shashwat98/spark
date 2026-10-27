@@ -1,7 +1,7 @@
 /**
- * "Ask your notes" (P2-10, D-076): chat with notes, on the Brain tab until the Brain graph
- * arrives (P2-15). SCREENS has no screen for it, so it's composed from existing components
- * and flagged in DESIGN_REVIEW.
+ * "Ask your notes" (P2-10, D-076): chat with notes. Since the Brain graph (P2-15) it lives
+ * in the Brain's search, asking what was typed there. SCREENS has no screen for it, so it's
+ * composed from existing components and flagged in DESIGN_REVIEW.
  *
  * The question becomes a job on the laptop; the answer grows as it's written (polled), in
  * the companion's voice, then lists the notes it cites. Laptop-only: offline it says it's
@@ -9,7 +9,7 @@
  */
 
 import { Link } from "@tanstack/react-router";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useEffect, useRef, useState } from "react";
 
 import { useConnection } from "../../app/devState";
 import { Button } from "../../components/Button";
@@ -83,13 +83,35 @@ function Answer({ job }: { job: ChatJob }) {
   );
 }
 
-export function AskNotes() {
-  return <AskNotesPanel connection={useConnection()} />;
+export function AskNotes({
+  initialQuestion,
+  autoAsk,
+  className,
+}: {
+  initialQuestion?: string;
+  autoAsk?: boolean;
+  className?: string;
+}) {
+  return (
+    <AskNotesPanel connection={useConnection()} initialQuestion={initialQuestion} autoAsk={autoAsk} className={className} />
+  );
 }
 
 /** The panel for a given connection state (the dev `?state=` switch applied by AskNotes). */
-export function AskNotesPanel({ connection }: { connection: ConnectionState }) {
-  const [question, setQuestion] = useState(() => remembered()?.question ?? "");
+export function AskNotesPanel({
+  connection,
+  initialQuestion,
+  autoAsk = false,
+  className = "mb-6 max-w-[560px]",
+}: {
+  connection: ConnectionState;
+  /** What was typed in the Brain's search, to ask as is. */
+  initialQuestion?: string;
+  /** Ask the initial question straight away (chosen from the search). */
+  autoAsk?: boolean;
+  className?: string;
+}) {
+  const [question, setQuestion] = useState(() => initialQuestion?.trim() || remembered()?.question || "");
   const [asked, setAsked] = useState<Asked | null>(remembered);
   const [sending, setSending] = useState(false);
   const [sendFailed, setSendFailed] = useState(false);
@@ -116,6 +138,15 @@ export function AskNotesPanel({ connection }: { connection: ConnectionState }) {
     }
   };
 
+  const asked0 = useRef(false);
+  useEffect(() => {
+    if (!autoAsk || asked0.current || !initialQuestion?.trim()) return;
+    asked0.current = true;
+    void ask(initialQuestion);
+    // only once, for the question it was opened with
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const submit = (event: FormEvent) => {
     event.preventDefault();
     void ask(question);
@@ -130,7 +161,7 @@ export function AskNotesPanel({ connection }: { connection: ConnectionState }) {
         : null;
 
   return (
-    <Panel className="mb-6 max-w-[560px]">
+    <Panel className={className}>
       <h2 className="type-title">Ask your notes</h2>
       <p className="type-caption mt-0.5">Spark answers from what you’ve saved, and shows where.</p>
       <form className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-end" onSubmit={submit}>
