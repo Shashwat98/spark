@@ -220,8 +220,8 @@ Tracks: **L** (LLM, worker and processing), **B** (backend APIs and sync), **F**
 **Done when:** entries can be written offline on the phone and read on the laptop; dark in the journal regardless of theme.
 
 ### P2-18 · Journal import
-- [ ] `POST /ingest/journal-import`: text and Markdown files; dates from the file name (`YYYY-MM-DD*`), a leading heading, or the file's modified time
-- [ ] Imported entries are private, chunked and embedded; nothing goes into the graph until distilled
+- [x] `POST /ingest/journal-import`: text and Markdown files; dates from the file name (`YYYY-MM-DD*`), a leading heading, or the file's modified time
+- [x] Imported entries are private, chunked and embedded; nothing goes into the graph until distilled
 
 **Done when:** the owner's existing journal imports with correct dates and nothing duplicated on re-import.
 

@@ -117,7 +117,7 @@ All endpoints below are served under the `/api` prefix (e.g. `POST /api/sync/pus
 | Export | `POST /export` (also nightly) | 1 |
 | Nodes (captures) | `GET/POST /nodes`, `GET/PATCH/DELETE /nodes/{id}` for notes, ideas and links, stored unprocessed (D-043) | 1 |
 | Nodes / edges | All node types; `GET/POST /edges` (`?node_id&src&dst&type&status`; `dst=` lists backlinks), `GET/PATCH/DELETE /edges/{id}`, `POST /edges/{id}/keep`, `/dismiss`; `GET /graph/local/{node_id}?hops=1\|2&types=&area_id=&since=` (D-072) | 2 |
-| Ingest | `GET /links/preview?url=` (title, source, year for the capture sheet; D-073), `POST /ingest/file`, `/ingest/journal-import`, `POST /share-target` | 2 |
+| Ingest | `GET /links/preview?url=` (title, source, year for the capture sheet; D-073), `POST /ingest/file`, `POST /ingest/journal-import?filename=&modified=&dry_run=` (one raw text or Markdown file a request; P2-18, D-084), `POST /share-target` | 2 |
 | Search | `POST /search` + `GET /search/{job}`, `POST /chat/notes` + `GET /chat/notes/{job}`: interactive jobs the app polls (D-076) | 2 |
 | Journal | `POST /journal/{id}/distill`, `POST /journal/{id}/chat` | 2 |
 | Radar | `GET /radar/matches`, `POST /radar/run` | 2 |

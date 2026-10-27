@@ -21,7 +21,7 @@ import { Icon } from "../../components/icons";
 import { ScreenHeader } from "../../components/ScreenHeader";
 import { StatusPill } from "../../components/StatusPill";
 import { getDB } from "../../lib/db";
-import { createEntry, entryWhen, groupEntries, preview } from "../../lib/journal";
+import { createEntry, groupEntries, preview, whenOf } from "../../lib/journal";
 import { CaptureButton } from "../capture/CaptureButton";
 import { NoteEditor } from "../note/NoteEditor";
 
@@ -81,7 +81,7 @@ export function JournalPage() {
                     params={{ entryId: entry.id }}
                     className="block min-h-[72px] rounded-s py-3"
                   >
-                    <span className="type-caption block">{entryWhen(entry.created_at)}</span>
+                    <span className="type-caption block">{whenOf(entry)}</span>
                     {preview(entry.body) ? (
                       <span className="journal-preview mt-0.5 block text-ink">{preview(entry.body)}</span>
                     ) : (
@@ -124,7 +124,7 @@ export function EntryPage() {
           <Icon name="chevron" size={18} className="rotate-180" />
           Journal
         </Link>
-        {entry && <p className="type-meta">{entryWhen(entry.created_at)}</p>}
+        {entry && <p className="type-meta">{whenOf(entry)}</p>}
       </div>
       {!entry || entry.deleted_at ? (
         <EmptyState

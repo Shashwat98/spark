@@ -28,10 +28,23 @@ export function journalTitle(date: Date): string {
   return `${partOfDay(date)}, ${dayMonth.format(date)}`;
 }
 
-/** "Tue 14 Oct · 21:40", the list's caption and the editor's top line. */
-export function entryWhen(iso: string): string {
+/**
+ * "Tue 14 Oct · 21:40", the list's caption and the editor's top line; "Tue 14 Oct" without a
+ * time, and "Thu 14 Mar 2024" in another year (imported entries, D-084).
+ */
+export function entryWhen(iso: string, withTime = true, now: Date = new Date()): string {
   const date = new Date(iso);
-  return `${weekdayDate.format(date).replace(",", "")} · ${clock.format(date)}`;
+  const year = date.getFullYear() === now.getFullYear() ? "" : ` ${date.getFullYear()}`;
+  const day = weekdayDate.format(date).replace(",", "") + year;
+  return withTime ? `${day} · ${clock.format(date)}` : day;
+}
+
+/** An entry's when: an imported one dated by its day alone has no time to show (D-084). */
+export function whenOf(entry: SyncRow, now: Date = new Date()): string {
+  const imported = (entry.metadata as Record<string, unknown> | null | undefined)?.imported as
+    | { time?: unknown }
+    | undefined;
+  return entryWhen(entry.created_at, imported?.time !== false, now);
 }
 
 /** Monday 00:00 of the date's week, local time. */

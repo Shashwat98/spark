@@ -308,6 +308,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/ingest/journal-import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Journal Import File
+         * @description One journal file in, one private entry out (or the reason it was skipped).
+         */
+        post: operations["journal_import_file_api_ingest_journal_import_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/jobs": {
         parameters: {
             query?: never;
@@ -1307,6 +1327,34 @@ export interface components {
             page: number;
             /** Pages */
             pages: number;
+        };
+        /**
+         * JournalImportOut
+         * @description What happened to one file: created, updated, unchanged, or skipped with a reason.
+         */
+        JournalImportOut: {
+            /** Dated By */
+            dated_by?: ("file_name" | "heading" | "modified") | null;
+            /**
+             * Dry Run
+             * @default false
+             */
+            dry_run: boolean;
+            /** Filename */
+            filename: string;
+            /** Node Id */
+            node_id?: string | null;
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "created" | "updated" | "unchanged" | "skipped";
+            /** Reason */
+            reason?: string | null;
+            /** Title */
+            title?: string | null;
+            /** Written At */
+            written_at?: string | null;
         };
         /** LinkPreviewOut */
         LinkPreviewOut: {
@@ -2977,6 +3025,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LocalGraphOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    journal_import_file_api_ingest_journal_import_post: {
+        parameters: {
+            query: {
+                filename: string;
+                modified?: string | null;
+                dry_run?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: {
+                spark_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JournalImportOut"];
                 };
             };
             /** @description Validation Error */

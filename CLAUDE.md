@@ -54,6 +54,7 @@ just worker                      # the job worker alone (D-064)
 just test                        # backend pytest + frontend vitest (test-backend / test-frontend)
 just lint                        # ruff, mypy, eslint, tsc (lint-backend / lint-frontend)
 just migrate                     # alembic upgrade head
+just import-journal <folder>     # journal files (.md, .txt) into private entries; --dry-run first (D-084)
 just api-types                   # regenerate frontend/src/lib/api-types.ts from the API's OpenAPI schema
 cd backend; uv run alembic revision --autogenerate -m "msg"
 ```
