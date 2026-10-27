@@ -253,8 +253,8 @@ Tracks: **L** (LLM, worker and processing), **B** (backend APIs and sync), **F**
 **Done when:** a sentence becomes an editable sketch that keeps as real trackers, with Undo.
 
 ### P2-23 · Today's companion note
-- [ ] The LLM writes the note once a day and after sync from computed facts only (numbers come from SQL, never the LLM); canned lines remain the offline fallback (D-034)
-- [ ] Never references a missed day, a broken streak or a target not met (SCREENS §2.2)
+- [x] The LLM writes the note once a day and after sync from computed facts only (numbers come from SQL, never the LLM); canned lines remain the offline fallback (D-034)
+- [x] Never references a missed day, a broken streak or a target not met (SCREENS §2.2)
 
 **Done when:** a week of notes reads as kind, specific and never guilty, and offline still shows a canned line.
 

@@ -123,6 +123,7 @@ All endpoints below are served under the `/api` prefix (e.g. `POST /api/sync/pus
 | Radar | `GET /radar/matches`, `POST /radar/run` | 2 |
 | Jobs | `GET /jobs?status=`, `GET /llm/status` (is Ollama reachable, queue depth) | 2 |
 | Tracker setup | `POST /trackers/propose` (Spark's sketch from a sentence: an interactive `sketch_trackers` job; `GET /trackers/propose/{job_id}` polls it; nothing is written until the device keeps it; P2-22, D-088) | 2 |
+| Companion | `POST /companion/note {day}` (today's note: at once when it still stands, else a `companion_note` job), `GET /companion/note/{job_id}` (P2-23, D-089) | 2 |
 | Goals | `POST /goals/clarify` (chat), `POST /goals/{id}/plan`, `POST /goals/{id}/commit`, `POST /goals/{id}/adjust` | 3 |
 | Review | `GET /review/week`, `POST /review/week`, `GET /review/month`, `/companion-facts` CRUD | 4 |
 

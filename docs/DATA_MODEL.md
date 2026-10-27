@@ -351,4 +351,4 @@ sync_conflicts (
 settings (key text pk, value jsonb not null)   -- display_name ("Shash"), embedding model, feature flags (EXPORT_DIR lives in .env; D-056)
 ```
 
-`settings` is server-only: the phone reads `display_name` but edits it only while the laptop is reachable. Per-device preferences (theme, "Always dark in Journal" from P2-17) are stored on the device, not here (D-030).
+`settings` is server-only: the phone reads `display_name` but edits it only while the laptop is reachable. Per-device preferences (theme, "Always dark in Journal" from P2-17) are stored on the device, not here (D-030). `companion_note` (P2-23, D-089) holds the day's companion note: `{day, text, facts (a fingerprint of the facts it was written from), at, prompt, model}`; one at a time, rewritten when the facts change and it's 2+ hours old.
