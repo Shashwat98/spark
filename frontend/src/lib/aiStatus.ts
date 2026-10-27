@@ -90,6 +90,7 @@ const JOB_LABELS: Record<string, string> = {
   propose_trackers: "Sketching trackers",
   search: "Searching your notes",
   chat_notes: "Answering from your notes",
+  think_question: "Thinking of a question",
 };
 
 export function jobLabel(kind: string, progress?: { page: number; pages: number } | null): string {

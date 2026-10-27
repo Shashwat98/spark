@@ -226,9 +226,9 @@ Tracks: **L** (LLM, worker and processing), **B** (backend APIs and sync), **F**
 **Done when:** the owner's existing journal imports with correct dates and nothing duplicated on re-import.
 
 ### P2-19 · Think with me
-- [ ] Per SCREENS §9.3: one question at a time (`type-companion`), answers indented, about 5 questions then the offer to stop, "Answer, or skip this one…"
-- [ ] Saved into the entry as a "Thinking" section; hidden while the laptop is offline (design default, confirm)
-- [ ] Private content stays local (router guard)
+- [x] Per SCREENS §9.3: one question at a time (`type-companion`), answers indented, about 5 questions then the offer to stop, "Answer, or skip this one…"
+- [x] Saved into the entry as a "Thinking" section; hidden while the laptop is offline (design default, confirm)
+- [x] Private content stays local (router guard)
 
 **Done when:** a session runs on the phone at this laptop's real speed without blocking typing.
 
