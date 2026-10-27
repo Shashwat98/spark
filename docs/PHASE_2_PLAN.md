@@ -246,9 +246,9 @@ Tracks: **L** (LLM, worker and processing), **B** (backend APIs and sync), **F**
 **Done when:** "Played guitar for half an hour" proposes "Guitar · 30 min?" on Today and confirming logs it once.
 
 ### P2-22 · Tracker sketch
-- [ ] `POST /trackers/propose`: a structure from a sentence, schema-validated
-- [ ] SCREENS §7.1–7.2: "Describe it" field, **Sketch it** (disabled offline with "Needs the laptop"), the inline "Sketching your trackers…" line, the dashed sketch, editing, **Keep these {n} trackers**
-- [ ] Replaces the Phase 1 first-run copy (D-052)
+- [x] `POST /trackers/propose`: a structure from a sentence, schema-validated
+- [x] SCREENS §7.1–7.2: "Describe it" field, **Sketch it** (disabled offline with "Needs the laptop"), the inline "Sketching your trackers…" line, the dashed sketch, editing, **Keep these {n} trackers**
+- [x] Replaces the Phase 1 first-run copy (D-052)
 
 **Done when:** a sentence becomes an editable sketch that keeps as real trackers, with Undo.
 

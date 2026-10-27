@@ -106,6 +106,12 @@ Tick each item once confirmed or changed. Items marked **Phase 1** or **Phase 2*
 - [ ] **Composed in P1-13, review the screenshots (D-051):** the login screen and its copy, the Switch, the "Your name" section and the "This device" row.
 - [ ] **Composed in P1-10, review the screenshots (D-048):** the More screen, and the "Coming in a later phase" copy for Brain, Journal, Goals and Review. (The app icon was replaced by the designed one, D-058.)
 - [ ] **Composed in P2-05, review the screenshots (D-071):** the AI queue row's paused and off lines ("Paused · Ollama isn't running on the laptop · 4 waiting", "Paused · the worker isn't running on the laptop · 1 waiting", "Off · Ollama isn't running on the laptop"), "Sign in to see it" and "Checking…" in that row, and the plain-verb job names ("Reading a capture", "Reading a quick log", "Distilling an entry", "Checking the AI", "Preparing a note", "Summarising", "Indexing your notes", "Finding connections", "Writing a research form", "Checking new papers", "Matching papers to ideas", "Sketching trackers", and "Working" for anything else). "Synced · AI paused" and "AI is off on the laptop" were the owner's choice.
+- [ ] **Built in P2-22 from SCREENS §7.1–7.2 (no mockup); review `artifacts/screens/p2-22/` (D-088).** Composed or chosen:
+  - Track's first run: the describe field under D-052's heading, Sketch it + Build it myself, and the starter check-in kept as a text link ("Or start with a simple daily check-in"); Today's empty state now reads SCREENS §2.6's copy with "Describe it".
+  - "A first sketch is ready. Open" (dashed panel) on Track while a sketch waits; the orbiting dot and "Sketching your trackers… this can take a minute" while it's written.
+  - `/track/sketch` is also "Describe new trackers" when there's no sketch, linked beside "+ Add area" (accent text).
+  - The Levels switch sits at the right of each area heading; the fixed footer is in the phone's dock above the tab bar, a sticky bar on desktop; "Each tracker needs a metric" when one is empty.
+  - Keep goes to Today; Undo also brings the sketch back.
 - [ ] **Built in P2-21 from SCREENS §2.5, §3, §3.5 (no mockup); review `artifacts/screens/p2-21/` (D-087).** Composed or chosen:
   - Today's card: "From your quick log: “Played guitar for half an hour”" (caption, accent), "Guitar · 30 min?" (`type-companion`), Confirm (accent outline) and Not quite (text); up to 3 cards, under the companion note.
   - The metric's name joins the tracker's when the tracker has several metrics ("Guitar · How it went · 4 of 5?").

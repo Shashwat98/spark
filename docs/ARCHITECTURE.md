@@ -122,7 +122,7 @@ All endpoints below are served under the `/api` prefix (e.g. `POST /api/sync/pus
 | Journal | `POST /journal/think` (the next Think with me question: an interactive `think_question` job; `GET /journal/think/{job_id}` polls it; P2-19, D-085). Distill has no endpoint: it's a synced `distill_requested` event (D-023, D-086) | 2 |
 | Radar | `GET /radar/matches`, `POST /radar/run` | 2 |
 | Jobs | `GET /jobs?status=`, `GET /llm/status` (is Ollama reachable, queue depth) | 2 |
-| Tracker setup | `POST /trackers/propose` (LLM) | 2 |
+| Tracker setup | `POST /trackers/propose` (Spark's sketch from a sentence: an interactive `sketch_trackers` job; `GET /trackers/propose/{job_id}` polls it; nothing is written until the device keeps it; P2-22, D-088) | 2 |
 | Goals | `POST /goals/clarify` (chat), `POST /goals/{id}/plan`, `POST /goals/{id}/commit`, `POST /goals/{id}/adjust` | 3 |
 | Review | `GET /review/week`, `POST /review/week`, `GET /review/month`, `/companion-facts` CRUD | 4 |
 
