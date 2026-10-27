@@ -13,6 +13,7 @@ from app.worker.tasks import (
     radar_match,
     research_form,
     search,
+    sketch_trackers,
     summarise_node,
     think_question,
 )
@@ -30,6 +31,7 @@ __all__ = [
     "radar_match",
     "research_form",
     "search",
+    "sketch_trackers",
     "summarise_node",
     "think_question",
 ]

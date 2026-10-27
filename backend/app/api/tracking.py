@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db import get_session
 from app.models import Area, Metric, Tracker
+from app.schemas.sketch import SketchIn, SketchJobOut
 from app.schemas.tracking import (
     AreaCreate,
     AreaOut,
@@ -21,7 +22,7 @@ from app.schemas.tracking import (
     TrackerOut,
     TrackerPatch,
 )
-from app.services import tracking
+from app.services import asking, tracking
 
 Session = Annotated[AsyncSession, Depends(get_session)]
 
@@ -80,6 +81,20 @@ async def create_tracker(body: TrackerCreate, session: Session) -> Tracker:
     tracker = await tracking.create_tracker(session, body)
     await session.commit()
     return tracker
+
+
+@trackers.post("/propose", status_code=status.HTTP_202_ACCEPTED)
+async def propose_trackers(body: SketchIn, session: Session) -> SketchJobOut:
+    """Spark's sketch from a sentence (P2-22, D-088): an interactive job the app polls.
+    Nothing is written to the tracking tables; the device keeps the sketch until Keep."""
+    job = await asking.start(session, "sketch_trackers", {"text": body.text})
+    await session.commit()
+    return SketchJobOut.from_job(job)
+
+
+@trackers.get("/propose/{job_id}")
+async def read_sketch(job_id: uuid.UUID, session: Session) -> SketchJobOut:
+    return SketchJobOut.from_job(await asking.job_of(session, job_id, "sketch_trackers"))
 
 
 @trackers.get("/{tracker_id}", response_model=TrackerOut)

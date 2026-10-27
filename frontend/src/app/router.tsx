@@ -27,6 +27,7 @@ import { HistoryPage } from "../features/history/HistoryPage";
 import { validateHistorySearch } from "../features/history/search";
 import { validateTodaySearch } from "../features/today/search";
 import { TodayPage } from "../features/today/TodayPage";
+import { SketchPage } from "../features/track/Sketch";
 import { TrackPage } from "../features/track/TrackPage";
 import { AppShell } from "./AppShell";
 import { type RootSearch, validateRootSearch } from "./devState";
@@ -42,6 +43,7 @@ const parent = () => rootRoute;
 const routeTree = rootRoute.addChildren([
   createRoute({ getParentRoute: parent, path: "/", validateSearch: validateTodaySearch, component: TodayPage }),
   createRoute({ getParentRoute: parent, path: "/track", component: TrackPage }),
+  createRoute({ getParentRoute: parent, path: "/track/sketch", component: SketchPage }),
   createRoute({
     getParentRoute: parent,
     path: "/history/$metricId",
