@@ -12,6 +12,8 @@ import { Rail, TabBar } from "../components/TabBar";
 import { ToastRegion } from "../components/Toast";
 import { watchAi } from "../lib/aiStatus";
 import { watchLaptop } from "../lib/connection";
+import { inJournal, journalDark } from "../lib/journal";
+import { forceTheme } from "../lib/theme";
 import { LoadingScreen } from "../features/loader/LoadingScreen";
 import { useLoadingGate } from "../features/loader/useLoadingGate";
 import { COLD_START_HOLD_MS, coldStartSplash, removeSplash } from "../lib/splash";
@@ -59,6 +61,12 @@ export function AppShell() {
   const path = useRouterState({ select: (s) => s.location.pathname });
   const wide = path === "/";
   const bleed = path === "/brain";
+  // The journal's editor is distraction-free: no tab bar on phones (SCREENS §9.2).
+  const writing = path.startsWith("/journal/");
+  // "Always dark in Journal" (D-083): the Journal tab is dark whatever the theme.
+  useEffect(() => {
+    forceTheme(inJournal(path) && journalDark() ? "dark" : null);
+  }, [path]);
 
   if (coldStart.visible || forced) {
     return (
@@ -104,7 +112,9 @@ export function AppShell() {
           </main>
         )}
       </div>
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-paper pb-[env(safe-area-inset-bottom)] lg:hidden">
+      <div
+        className={`fixed inset-x-0 bottom-0 z-20 border-t border-line bg-paper pb-[env(safe-area-inset-bottom)] lg:hidden ${writing ? "hidden" : ""}`}
+      >
         <div ref={setDock} />
         <TabBar />
       </div>

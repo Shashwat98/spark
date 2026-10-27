@@ -208,7 +208,9 @@ async def recover_expired(session: AsyncSession) -> int:
 
 # ---------------------------------------------------------------- work for synced rows
 
-CAPTURE_TYPES = frozenset({"note", "idea", "source"})
+# Journal entries are read too (P2-17, D-083): chunked and embedded for search and chat,
+# always on the local model since they are private.
+CAPTURE_TYPES = frozenset({"note", "idea", "source", "journal_entry"})
 CONTENT_FIELDS = INGEST_FIELDS  # an edit to these is read again (D-073)
 
 

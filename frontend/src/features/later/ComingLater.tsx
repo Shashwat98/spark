@@ -1,22 +1,16 @@
 /**
- * Calm "Coming in a later phase" screens for Journal, Goals and Review (P1-10; Brain had
- * one until its graph, P2-15). Composed from the design system: these screens aren't
+ * Calm "Coming in a later phase" screens for Goals and Review (P1-10; Brain and Journal
+ * had one until P2-15 and P2-17). Composed from the design system: these screens aren't
  * designed for Phase 1, and the copy is flagged for review (D-048).
  */
 
 import { EmptyState } from "../../components/EmptyState";
 import type { IllustrationName } from "../../components/Illustrations";
 import { ScreenHeader } from "../../components/ScreenHeader";
-import { CaptureButton } from "../capture/CaptureButton";
 
-export type LaterArea = "journal" | "goals" | "review";
+export type LaterArea = "goals" | "review";
 
 const COPY: Record<LaterArea, { title: string; body: string; illustration: IllustrationName }> = {
-  journal: {
-    title: "Journal",
-    body: "A calm place to think out loud, with questions from Spark when you want them.",
-    illustration: "tuft-and-moon",
-  },
   goals: {
     title: "Goals",
     body: "Turn a goal into a week that fits, then adjust it kindly as you go.",
@@ -33,13 +27,11 @@ export function ComingLater({ area }: { area: LaterArea }) {
   const copy = COPY[area];
   return (
     <>
-      {/* SCREENS §3.1: the Journal header carries the capture "+" (desktop has the rail's). */}
-      <ScreenHeader title={copy.title} actions={area === "journal" ? <CaptureButton className="lg:hidden" /> : undefined} />
+      <ScreenHeader title={copy.title} />
       <EmptyState illustration={copy.illustration} title="Coming in a later phase." body={copy.body} />
     </>
   );
 }
 
-export const JournalPage = () => <ComingLater area="journal" />;
 export const GoalsPage = () => <ComingLater area="goals" />;
 export const ReviewPage = () => <ComingLater area="review" />;
