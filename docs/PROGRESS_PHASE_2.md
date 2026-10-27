@@ -5,7 +5,7 @@ The status board for **Phase 2** (second brain, journal and research radar). **R
 - Ticket detail and acceptance criteria live in `docs/PHASE_2_PLAN.md`; decisions in `docs/DECISIONS.md`.
 - Update this file at the end of every Phase 2 ticket, in the same branch as the ticket.
 
-**Last updated:** 2026-10-27. P2-01 to P2-17 are merged (the last, #47, D-083). **P2-18**, journal import, is in review (PR PR_NUMBER, D-084). Next is **P2-19**, Think with me: start with its briefing below. The Phase 1 gate (14 days of logging) runs alongside.
+**Last updated:** 2026-10-27. P2-01 to P2-17 are merged (the last, #47, D-083). **P2-18**, journal import, is in review (PR #48, D-084). Next is **P2-19**, Think with me: start with its briefing below. The Phase 1 gate (14 days of logging) runs alongside.
 
 ---
 
@@ -15,14 +15,14 @@ The status board for **Phase 2** (second brain, journal and research radar). **R
 | --- | --- |
 | Current phase | **2**, built while the **Phase 1 gate** runs (D-060) |
 | Last ticket merged | **P2-17** Journal: list and editor (PR #47) |
-| In review | **P2-18** Journal import (PR PR_NUMBER) |
+| In review | **P2-18** Journal import (PR #48) |
 | Next | **P2-19** Think with me (briefing below) |
 | Phase 1 gate | Day 5 of 14 on 2026-10-27 (logging began 2026-10-23). A bug found while logging comes before the next Phase 2 ticket |
 | Blocked tickets | None. The Phase 2 design defaults are confirmed (D-066) |
 | Dev database | Migrated to **`0007_link_suggestions`** (head) |
 
 **Waiting on you:**
-1. **Review P2-18 (PR PR_NUMBER)**: Settings → Journal → "Import journal files" with a file or two (a name like `2024-03-14.md` dates it), then pick one again after editing it: it updates, never doubles. When your typed-up journal is ready: `just import-journal "<folder>" --dry-run`, then without `--dry-run` (we can do this together). Then restart `just serve` with Ollama running (it picks up P2-11 to P2-15) and **open Brain on the phone**: the graph opens on your newest idea. Tap a node to re-centre, drag the sheet, keep or dismiss a suggestion (some of it offline), try Everything and the search ("Ask your notes" moved there). Open a note from the panel and edit it, try `[[`. The worker writes your idea's research form and link suggestions; the radar looks for papers nightly (or "Check for papers now" in Settings). Research matches show nowhere yet (the feed is P2-16).
+1. **Review P2-18 (PR #48)**: Settings → Journal → "Import journal files" with a file or two (a name like `2024-03-14.md` dates it), then pick one again after editing it: it updates, never doubles. When your typed-up journal is ready: `just import-journal "<folder>" --dry-run`, then without `--dry-run` (we can do this together). Then restart `just serve` with Ollama running (it picks up P2-11 to P2-15) and **open Brain on the phone**: the graph opens on your newest idea. Tap a node to re-centre, drag the sheet, keep or dismiss a suggestion (some of it offline), try Everything and the search ("Ask your notes" moved there). Open a note from the panel and edit it, try `[[`. The worker writes your idea's research form and link suggestions; the radar looks for papers nightly (or "Check for papers now" in Settings). Research matches show nowhere yet (the feed is P2-16).
    - **Optional:** a free Semantic Scholar API key in `.env` (`SEMANTIC_SCHOLAR_API_KEY`). Without one it answered 429 at once in the real run, so the radar is arXiv only for now.
 2. **Look over the eval sets:** `docs/evals/chat_notes.json` (P2-10), `docs/evals/link_judge.json` (P2-11; topic groups and expected pairs) and `docs/evals/research_form.json` (P2-12; casual ideas and the terms a form should use), and the radar's first real matches in `docs/evals/radar-results.md` (P2-13). All were drafted by Claude for you to approve or change.
 3. **Log daily** for the Phase 1 gate, some of it offline on the phone; run `just serve` whenever the phone should sync.
@@ -89,7 +89,7 @@ Plan: `docs/PHASE_2_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
 | P2-15 | Brain graph | S | ✅ | #45 | D-081; sigma 3.0.3 with our own shape and dash programs; `lib/graph.ts` twin of `services/graph.py` on 12 shared cases; radial layout as in the mockups (6 o'clock free, labels below); DOM button layer (keyboard, screen readers); Everything with Louvain clusters; mobile sheet (3 snaps), desktop panel and floating card; "Ask your notes" in the search; keep / dismiss offline |
 | P2-16 | Research matches feed | S | ✅ | #46 | D-082; `/brain/research` from Dexie; New (every undecided match) / Kept / per idea; Keep makes the paper `active` and the edge `kept`, offline, with Undo even after sync (sync lets a device put a radar paper back); "Research · n new" chip; caption remembers the last check for offline |
 | P2-17 | Journal: list and editor | S | ✅ | #47 | D-083; `/journal` grouped by week, `/journal/$entryId` with the note editor in Fraunces 20 (list shortcuts, "{n} words · saved", no tab bar); private entries titled by the date; "Always dark in Journal" (Appearance, per device, on); journal entries now chunked and embedded on the laptop; no AI buttons yet |
-| P2-18 | Journal import | L | 🔄 | PR_NUMBER | D-084; `POST /api/ingest/journal-import` (one raw file), Settings → Journal's file picker and `just import-journal <folder> [--dry-run]`; one file one private entry, dated by its name, a first-line date or its modified time; re-import updates by a uuid5 of name and day; chunked and embedded, never linked; readers per file type, ready for OCR later |
+| P2-18 | Journal import | L | 🔄 | #48 | D-084; `POST /api/ingest/journal-import` (one raw file), Settings → Journal's file picker and `just import-journal <folder> [--dry-run]`; one file one private entry, dated by its name, a first-line date or its modified time; re-import updates by a uuid5 of name and day; chunked and embedded, never linked; readers per file type, ready for OCR later |
 | P2-19 | Think with me | S | ⏳ | | Next. Briefing below |
 | P2-20 | Distill to brain | S | ⏳ | | |
 | P2-21 | Quick-log mapping and capture suggestions | S | ⏳ | | |
