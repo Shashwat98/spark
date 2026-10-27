@@ -5,7 +5,7 @@ The status board for **Phase 2** (second brain, journal and research radar). **R
 - Ticket detail and acceptance criteria live in `docs/PHASE_2_PLAN.md`; decisions in `docs/DECISIONS.md`.
 - Update this file at the end of every Phase 2 ticket, in the same branch as the ticket.
 
-**Last updated:** 2026-10-27. P2-01 to P2-15 are merged (the last, #45, D-081). **P2-16**, the research matches feed, is in review (PR PR_NUMBER, D-082). Next is **P2-17**, the journal list and editor: start with its briefing below. The Phase 1 gate (14 days of logging) runs alongside.
+**Last updated:** 2026-10-27. P2-01 to P2-15 are merged (the last, #45, D-081). **P2-16**, the research matches feed, is in review (PR #46, D-082). Next is **P2-17**, the journal list and editor: start with its briefing below. The Phase 1 gate (14 days of logging) runs alongside.
 
 ---
 
@@ -15,14 +15,14 @@ The status board for **Phase 2** (second brain, journal and research radar). **R
 | --- | --- |
 | Current phase | **2**, built while the **Phase 1 gate** runs (D-060) |
 | Last ticket merged | **P2-15** Brain graph (PR #45) |
-| In review | **P2-16** Research matches feed (PR PR_NUMBER) |
+| In review | **P2-16** Research matches feed (PR #46) |
 | Next | **P2-17** Journal: list and editor (briefing below) |
 | Phase 1 gate | Day 5 of 14 on 2026-10-27 (logging began 2026-10-23). A bug found while logging comes before the next Phase 2 ticket |
 | Blocked tickets | None. The Phase 2 design defaults are confirmed (D-066) |
 | Dev database | Migrated to **`0007_link_suggestions`** (head) |
 
 **Waiting on you:**
-1. **Review P2-16 (PR PR_NUMBER)**: Brain → "Research · n new" → keep, dismiss, Undo, some of it offline. Then restart `just serve` with Ollama running (it picks up P2-11 to P2-15) and **open Brain on the phone**: the graph opens on your newest idea. Tap a node to re-centre, drag the sheet, keep or dismiss a suggestion (some of it offline), try Everything and the search ("Ask your notes" moved there). Open a note from the panel and edit it, try `[[`. The worker writes your idea's research form and link suggestions; the radar looks for papers nightly (or "Check for papers now" in Settings). Research matches show nowhere yet (the feed is P2-16).
+1. **Review P2-16 (PR #46)**: Brain → "Research · n new" → keep, dismiss, Undo, some of it offline. Then restart `just serve` with Ollama running (it picks up P2-11 to P2-15) and **open Brain on the phone**: the graph opens on your newest idea. Tap a node to re-centre, drag the sheet, keep or dismiss a suggestion (some of it offline), try Everything and the search ("Ask your notes" moved there). Open a note from the panel and edit it, try `[[`. The worker writes your idea's research form and link suggestions; the radar looks for papers nightly (or "Check for papers now" in Settings). Research matches show nowhere yet (the feed is P2-16).
    - **Optional:** a free Semantic Scholar API key in `.env` (`SEMANTIC_SCHOLAR_API_KEY`). Without one it answered 429 at once in the real run, so the radar is arXiv only for now.
 2. **Look over the eval sets:** `docs/evals/chat_notes.json` (P2-10), `docs/evals/link_judge.json` (P2-11; topic groups and expected pairs) and `docs/evals/research_form.json` (P2-12; casual ideas and the terms a form should use), and the radar's first real matches in `docs/evals/radar-results.md` (P2-13). All were drafted by Claude for you to approve or change.
 3. **Log daily** for the Phase 1 gate, some of it offline on the phone; run `just serve` whenever the phone should sync.
@@ -87,7 +87,7 @@ Plan: `docs/PHASE_2_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
 | P2-13 | Research radar | L | ✅ | #41 | D-079; nightly after 03:00 + "Check for papers now"; arXiv and Semantic Scholar (429 → skipped for the run); papers as suggested sources; `radar_judge`, 1 match per idea per night; real run: 7 matches for 8 ideas |
 | P2-14 | Note / idea page and editor | S | ✅ | #42 | D-080; `/note/$noteId` from Dexie only; react-markdown 10.1.0; [[links]] resolved/unresolved, `[[` completion; research form with Edit and Regenerate (synced request); Suggested; Linked both ways with Unlink and "Link to…"; ⋯ sheet; Recent on Brain |
 | P2-15 | Brain graph | S | ✅ | #45 | D-081; sigma 3.0.3 with our own shape and dash programs; `lib/graph.ts` twin of `services/graph.py` on 12 shared cases; radial layout as in the mockups (6 o'clock free, labels below); DOM button layer (keyboard, screen readers); Everything with Louvain clusters; mobile sheet (3 snaps), desktop panel and floating card; "Ask your notes" in the search; keep / dismiss offline |
-| P2-16 | Research matches feed | S | 🔄 | PR_NUMBER | D-082; `/brain/research` from Dexie; New (every undecided match) / Kept / per idea; Keep makes the paper `active` and the edge `kept`, offline, with Undo even after sync (sync lets a device put a radar paper back); "Research · n new" chip; caption remembers the last check for offline |
+| P2-16 | Research matches feed | S | 🔄 | #46 | D-082; `/brain/research` from Dexie; New (every undecided match) / Kept / per idea; Keep makes the paper `active` and the edge `kept`, offline, with Undo even after sync (sync lets a device put a radar paper back); "Research · n new" chip; caption remembers the last check for offline |
 | P2-17 | Journal: list and editor | S | ⏳ | | Next. Briefing below |
 | P2-18 | Journal import | L | ⏳ | | |
 | P2-19 | Think with me | S | ⏳ | | |
