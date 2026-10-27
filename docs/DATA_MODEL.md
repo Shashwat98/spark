@@ -101,7 +101,7 @@ create index on events (kind, ts);
 Rules:
 - Events are **append-only** in normal use. Correcting a log is an edit (LWW) and is rare; deleting is a tombstone.
 - A `quick_log` attached to a tracker in the capture sheet stores `payload.tracker_id` (D-028).
-- `quick_log` events store the raw text immediately. The LLM mapping (Phase 2) writes proposed `metric_log` events with `payload.source_quick_log = <id>` and `payload.status = 'proposed'` until confirmed.
+- `quick_log` events store the raw text immediately. The LLM mapping (Phase 2) writes proposed `metric_log` events with `payload.source_quick_log = <id>` and `payload.status = 'proposed'` until confirmed. As built (P2-21, D-087): the laptop writes them (id = uuid5 of the quick log and the metric; `ts` = the quick log's; at most three, one per metric; the quick log's tracker's metrics when one was picked, else all live ones; each value checked like any log). The device confirms by setting `payload.status = 'confirmed'` (the same row, an edit) or drops it with a tombstone. A quick log with any proposal, even a dropped one, isn't read again. Proposed logs are left out of Today, history, stats and the export.
 
 ## Tasks
 
