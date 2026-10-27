@@ -24,6 +24,7 @@ import { useDisplayName } from "../../lib/settings";
 import { greetingFor, useCompanionNote } from "./companion";
 import { type PathItem, type TodayView, useToday } from "./data";
 import { DayDial } from "./DayDial";
+import { ProposedLogs } from "./ProposedLogs";
 import { QuickLog } from "./QuickLog";
 import { TaskPath } from "./TaskPath";
 import { TrackerPanel } from "./TrackerPanel";
@@ -177,6 +178,8 @@ export function TodayPage() {
           <div className="mt-6">
             <CompanionNote text={note} />
           </div>
+
+          {!forceEmpty && <ProposedLogs />}
 
           {yesterday && (
             <p className="type-meta mt-6" role="status">

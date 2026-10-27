@@ -34,6 +34,8 @@ export interface CaptureDraft {
   file: DraftFile | null;
   /** A link's "Also save the PDF"; null until changed (then the default applies). */
   savePdf: boolean | null;
+  /** Items chosen in "Link it to these?" (P2-21): linked once it's saved. */
+  links: { id: string; title: string }[];
 }
 
 export function blankDraft(type: CaptureType = "thought"): CaptureDraft {
@@ -52,6 +54,7 @@ export function blankDraft(type: CaptureType = "thought"): CaptureDraft {
     fileName: null,
     file: null,
     savePdf: null,
+    links: [],
   };
 }
 
