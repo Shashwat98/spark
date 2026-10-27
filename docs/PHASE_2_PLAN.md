@@ -208,7 +208,7 @@ Tracks: **L** (LLM, worker and processing), **B** (backend APIs and sync), **F**
 **Done when:** keep and dismiss work from the graph, offline; the screenshots match the mockups.
 
 ### P2-16 · Research matches feed
-- [ ] Per SCREENS §5: "Research · n new" chip, New / Kept / per-idea filters, match cards (dashed accent), Keep / Dismiss / Open, the end line and the empty states
+- [x] Per SCREENS §5: "Research · n new" chip, New / Kept / per-idea filters, match cards (dashed accent), Keep / Dismiss / Open, the end line and the empty states
 
 **Done when:** keeping a paper adds it to the brain linked to its idea, offline-safe.
 

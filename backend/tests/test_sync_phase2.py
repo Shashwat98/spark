@@ -8,7 +8,7 @@ from httpx import AsyncClient
 from sqlalchemy import select
 
 from app.db import get_sessionmaker
-from app.models import Attachment, Edge
+from app.models import Attachment, Edge, Node
 from tests.api import new_id
 from tests.test_sync import at, change, conflicts, pull, push
 
@@ -310,3 +310,73 @@ async def test_removing_an_attachment_is_a_tombstone(auth_client: AsyncClient) -
 
     [pulled] = rows_of(await pull(auth_client), "attachments")
     assert pulled["deleted_at"] is not None
+
+
+# ---------------------------------------------------------------- research matches (P2-16)
+
+
+async def radar_paper(idea: str) -> tuple[str, Edge]:
+    """A paper the radar found and its match to the idea, as the worker writes them (D-079)."""
+    paper = Node(
+        id=uuid.uuid4(),
+        type="source",
+        title="Magnetic sail thrust in a variable solar wind",
+        source_url="https://arxiv.org/abs/2601.00001",
+        status="suggested",
+        metadata_={"kind": "paper", "site": "arXiv", "year": 2026, "radar": {"ideas": [idea]}},
+        created_at=datetime.fromisoformat(at(2)),
+        updated_at=datetime.fromisoformat(at(2)),
+        origin_device="laptop",
+    )
+    async with get_sessionmaker()() as session:
+        session.add(paper)
+        await session.commit()
+    return str(paper.id), await suggest(str(paper.id), idea)
+
+
+async def stored_node(node_id: str) -> Node:
+    async with get_sessionmaker()() as session:
+        node = await session.get(Node, uuid.UUID(node_id))
+        assert node is not None
+        return node
+
+
+async def test_keeping_a_research_match_brings_the_paper_in_and_undo_puts_it_back(
+    auth_client: AsyncClient,
+) -> None:
+    idea, _ = await two_nodes(auth_client)
+    paper_id, match = await radar_paper(idea)
+    pulled = await pull(auth_client)
+    [paper] = [r for r in rows_of(pulled, "nodes") if r["id"] == paper_id]
+    [edge] = rows_of(pulled, "edges")
+
+    kept = await push(
+        auth_client,
+        change("nodes", paper | {"status": "active", "updated_at": at(5)}),
+        change("edges", edge | {"status": "kept", "updated_at": at(5)}),
+    )
+    assert kept["rejected"] == []
+    assert (await stored_node(paper_id)).status == "active"
+    assert (await stored_edge(match.id)).status == "kept"
+
+    # Undo after the keep has synced: the paper is a suggestion again.
+    undone = await push(
+        auth_client,
+        change("nodes", paper | {"status": "suggested", "updated_at": at(6)}),
+        change("edges", edge | {"status": "suggested", "updated_at": at(6)}),
+    )
+    assert undone["rejected"] == []
+    assert (await stored_node(paper_id)).status == "suggested"
+    assert (await stored_edge(match.id)).status == "suggested"
+
+
+async def test_only_a_radar_paper_can_be_put_back_as_a_suggestion(auth_client: AsyncClient) -> None:
+    a, _ = await two_nodes(auth_client)
+    [mine] = [r for r in rows_of(await pull(auth_client), "nodes") if r["id"] == a]
+
+    result = await push(
+        auth_client, change("nodes", mine | {"status": "suggested", "updated_at": at(6)})
+    )
+
+    assert result["accepted"] == []
+    assert "Only the research radar suggests papers." in str(result["rejected"])

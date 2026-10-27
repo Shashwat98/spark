@@ -29,6 +29,7 @@ import { type Snap, snapHeight } from "./logic";
 import { Legend } from "./Legend";
 import { NodePanel } from "./NodePanel";
 import { usePalette } from "./graph/palette";
+import { ResearchChip } from "./ResearchChip";
 import { FilterChips, ScopeSwitch } from "./Toolbar";
 import { type Filters, graphFilters, lastSelected, loadFilters, rememberSelected, saveFilters } from "./state";
 import { brainNodes, useAround, useBrainRows, useEverything } from "./useBrain";
@@ -195,7 +196,10 @@ export function BrainPage() {
               <SearchField nodes={searchable} onChoose={select} />
             </>
           )}
-          <StatusPill className="ml-auto" />
+          <span className="ml-auto flex items-center gap-4">
+            <ResearchChip />
+            <StatusPill />
+          </span>
         </div>
         <div className="flex min-h-0 flex-1">
           <div ref={stageRef} className="relative min-w-0 flex-1">
@@ -220,6 +224,7 @@ export function BrainPage() {
       <div ref={toolbar} className="px-gutter pt-[22px] sm:px-10">
         <div className="flex items-center gap-2">
           <h1 className="type-display min-w-0 flex-1">Brain</h1>
+          <ResearchChip />
           <IconButton icon="search" label="Search your brain" variant="plain" onClick={() => setSearching(true)} />
           <CaptureButton variant="primary" />
         </div>

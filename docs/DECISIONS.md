@@ -662,4 +662,15 @@ Measured on this laptop (`docs/evals/baseline.md`, `backend/scripts/llm_bench.py
 - **Small changes elsewhere:** `keepWithUndo` / `dismissWithUndo` in `features/note/actions.ts`; the suggestion card's caption and Keep in the accent and the research form's "written by Spark" title with the companion mark (as in the mockups); a `search` icon; `ScreenHeader`'s `compact`; the shell lets `/brain` fill the main area.
 - **Follow-ups:** Area is a multi-select on the device but one area on the laptop's API (the API isn't used by the app); the "+n more" ring opens to 24 within ~40 elements; the Research chip comes with the feed (P2-16).
 
+**D-082 — The research matches feed (P2-16)** · 2026-10-27 · accepted · SCREENS §5, D-079
+- **The owner chose:**
+  - **Undo of Keep always works:** sync lets a device set a node back to `suggested` when it's a radar paper (`source` with `metadata.radar`), so "Added to your brain · Undo" puts the paper and its match back even after the keep has synced; every other node still can't become a suggestion (`check_status`, tested);
+  - **the feed is `/brain/research`**, under the Brain tab;
+  - **"New" is every undecided match** (suggested and not faded); nothing marks a match as seen, so the chip's count drops only on Keep or Dismiss;
+  - **no mockup:** built from SCREENS §5 and flagged in DESIGN_REVIEW.
+- **On the device** (`lib/research.ts`): a match is the radar's edge between a radar paper and a live idea, read from Dexie, so the list, Keep (edge `kept`, node `active`) and Dismiss (edge `dismissed`) work offline with Undo. Faded suggestions are left out; Kept shows kept matches (solid, their titles open the paper's page).
+- **Defaults:** Open ↗ opens the paper's URL (radar papers aren't downloaded, D-079), disabled with "Needs a connection" when the device has none; matches stay in the feed only (the graph and the idea page still skip unkept radar papers, D-080, D-081).
+- **The caption** says when the radar last looked ("checked overnight", "checked 2 h ago", "not checked yet"); the last run is remembered on the device, so offline it reads "Last checked 14 Oct · new matches when the laptop's back".
+- **The chip** "Research · n new" (or "Research") is dashed accent while something new waits: in the phone's title row and before the pill on desktop.
+
 Open design questions (memory confidence, companion note in Phase 1, recurring tasks in "Still open", and others) are tracked in `DESIGN_REVIEW.md` until answered; record the answers here as new entries.
