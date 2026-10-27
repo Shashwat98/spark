@@ -5,7 +5,7 @@ The status board for **Phase 2** (second brain, journal and research radar). **R
 - Ticket detail and acceptance criteria live in `docs/PHASE_2_PLAN.md`; decisions in `docs/DECISIONS.md`.
 - Update this file at the end of every Phase 2 ticket, in the same branch as the ticket.
 
-**Last updated:** 2026-10-27. P2-01 to P2-22 are merged (the last, #52, D-088). **P2-23**, Today's companion note, is in review (PR #53, D-089). Next is **P2-24**, model evals per task: start with its briefing below. The Phase 1 gate (14 days of logging) runs alongside.
+**Last updated:** 2026-10-27. P2-01 to P2-23 are merged (the last, #53, D-089); nothing is in review. Next is **P2-24**, model evals per task: start with its briefing below. After it, only **P2-25** (phone pass, screenshot pass, audit) remains before the Phase 2 gate. The Phase 1 gate (14 days of logging) runs alongside.
 
 ---
 
@@ -14,17 +14,24 @@ The status board for **Phase 2** (second brain, journal and research radar). **R
 | | |
 | --- | --- |
 | Current phase | **2**, built while the **Phase 1 gate** runs (D-060) |
-| Last ticket merged | **P2-22** Tracker sketch (PR #52) |
-| In review | **P2-23** Today's companion note (PR #53) |
-| Next | **P2-24** Model evals per task (briefing below) |
+| Last ticket merged | **P2-23** Today's companion note (PR #53) |
+| In review | Nothing |
+| Next | **P2-24** Model evals per task (briefing below), then **P2-25** |
 | Phase 1 gate | Day 5 of 14 on 2026-10-27 (logging began 2026-10-23). A bug found while logging comes before the next Phase 2 ticket |
 | Blocked tickets | None. The Phase 2 design defaults are confirmed (D-066) |
 | Dev database | Migrated to **`0007_link_suggestions`** (head) |
 
 **Waiting on you:**
-1. **Review P2-23 (PR #53)**: read the week of notes in `docs/evals/companion-notes.md`. Then restart `just serve` with Ollama running and open Today on the phone after logging something: within a minute the note becomes Spark's own line about your day (it stays offline). The guard's word list is in `services/companion.py`; tell me anything it should catch. When your typed-up journal is ready: `just import-journal "<folder>" --dry-run`, then without `--dry-run` (P2-18; we can do this together). Then restart `just serve` with Ollama running (it picks up P2-11 to P2-15) and **open Brain on the phone**: the graph opens on your newest idea. Tap a node to re-centre, drag the sheet, keep or dismiss a suggestion (some of it offline), try Everything and the search ("Ask your notes" moved there). Open a note from the panel and edit it, try `[[`. The worker writes your idea's research form and link suggestions; the radar looks for papers nightly (or "Check for papers now" in Settings). Research matches show nowhere yet (the feed is P2-16).
-   - **Optional:** a free Semantic Scholar API key in `.env` (`SEMANTIC_SCHOLAR_API_KEY`). Without one it answered 429 at once in the real run, so the radar is arXiv only for now.
-2. **Look over the eval sets:** `docs/evals/chat_notes.json` (P2-10), `docs/evals/link_judge.json` (P2-11; topic groups and expected pairs) and `docs/evals/research_form.json` (P2-12; casual ideas and the terms a form should use), and the radar's first real matches in `docs/evals/radar-results.md` (P2-13). All were drafted by Claude for you to approve or change.
+1. **Try Phase 2 on the phone** (restart `just serve` with Ollama running; the worker does the AI work):
+   - **Brain** (P2-15): the graph opens on your newest idea; tap to re-centre, drag the sheet, Everything, search with "Ask your notes"; keep or dismiss suggested links (some offline). **Research · n new** (P2-16) shows the radar's papers; Keep / Dismiss / Undo.
+   - **Notes** (P2-14): open one from the panel, edit, `[[` links, the research form on ideas.
+   - **Journal** (P2-17 to P2-20): write (offline too), **Think with me** (first question ~25 s, then ~10 s), **Distill** (~30 s; offline it says "Distill when the laptop's back").
+   - **Today** (P2-21, P2-23): a quick log like "Played guitar for half an hour" becomes "Guitar · 30 min?" (Confirm / Not quite); the companion note becomes Spark's own line about your day (read a seeded week in `docs/evals/companion-notes.md`; the guard's word list is in `backend/app/services/companion.py`).
+   - **Capture** (P2-21): type a thought of 12+ characters for "Link it to these?".
+   - **Track** (P2-22): "Describe new trackers" → a sketch in ~1 min → Keep / Undo.
+   - **Your old journal** (P2-18), once typed up: `just import-journal "<folder>" --dry-run`, then without `--dry-run` (we can do it together).
+   - **Optional:** a free Semantic Scholar API key in `.env` (`SEMANTIC_SCHOLAR_API_KEY`); without one the radar is arXiv only.
+2. **Look over the eval sets:** `docs/evals/chat_notes.json` (P2-10), `docs/evals/link_judge.json` (P2-11; topic groups and expected pairs) and `docs/evals/research_form.json` (P2-12; casual ideas and the terms a form should use), the radar's first real matches in `docs/evals/radar-results.md` (P2-13), and a week of companion notes in `docs/evals/companion-notes.md` (P2-23). All were drafted by Claude for you to approve or change; P2-24 builds on them.
 3. **Log daily** for the Phase 1 gate, some of it offline on the phone; run `just serve` whenever the phone should sync.
 4. **When convenient** (not blocking):
    - the screenshots in `artifacts/screens/p2-23/` (Today's note, 20 shots), `artifacts/screens/p2-22/` (the tracker sketch, 49 shots), `artifacts/screens/p2-21/` (quick-log cards and "Link it to these?", 29 shots), `artifacts/screens/p2-20/` (Distill, 68 shots), `artifacts/screens/p2-19/` (Think with me, 69 shots), `artifacts/screens/p2-18/` (journal import, 31 shots), `artifacts/screens/p2-17/` (the journal, 33 shots), `artifacts/screens/p2-16/` (the research feed, 32 shots), `artifacts/screens/p2-15/` (the Brain graph, 31 shots against the two canvas mockups in `design/mockups/`), `artifacts/screens/p2-05/` (AI status), `artifacts/screens/p2-07/` (link preview), `artifacts/screens/p2-09/` (PDF capture, "Also save the PDF", page progress), `artifacts/screens/p2-10/` ("Ask your notes") and `artifacts/screens/p2-11/` ("Suggestion quality"), `artifacts/screens/p2-13/` (the radar in Settings) and `artifacts/screens/p2-14/` (the note page), and what they flag in `docs/DESIGN_REVIEW.md` (D-071, D-073, D-075, D-076, D-077, D-079, D-080, D-081, D-082, D-083, D-084, D-085, D-086, D-087, D-088, D-089);
@@ -94,7 +101,7 @@ Plan: `docs/PHASE_2_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
 | P2-20 | Distill to brain | S | ✅ | #50 | D-086; a synced `distill_requested` event, online or offline; `distill_journal` writes 0–5 suggested notes/ideas linked to the entry and to ≤2 of the 8 closest items; Keep (with Edit) / Drop / Undo offline; kept ones not private and then ingested; the sheet, the entry's panel, the pause's Distill, the rows' meta; ~28 s on this laptop |
 | P2-21 | Quick-log mapping and capture suggestions | S | ✅ | #51 | D-087; `map_quick_log` writes ≤3 proposed `metric_log` events (checked like any log, local model); Today's cards, Confirm / Not quite offline with Undo; "Link it to these?" chips from the laptop's search, saved as manual links; ~10 s a mapping |
 | P2-22 | Tracker sketch | S | ✅ | #52 | D-088; `POST /trackers/propose` (interactive `sketch_trackers`, checked with the hand-made rules, ≤6 trackers); the sketch kept on the device until Keep; SCREENS §7.2's editing through the sheets' draft mode; Keep in one transaction, Undo brings the sketch back; first run, Today's empty state, "Describe new trackers"; 38–59 s |
-| P2-23 | Today's companion note | S | 🔄 | #53 | D-089; facts from SQL (what happened only, nothing private); `POST /companion/note` answers at once or queues `companion_note`; a guard against guilt and pressure words and any number not in the facts, retried once then the canned line; cached on the device for the day; a week of real notes in `docs/evals/companion-notes.md`; 11–26 s a note |
+| P2-23 | Today's companion note | S | ✅ | #53 | D-089; facts from SQL (what happened only, nothing private); `POST /companion/note` answers at once or queues `companion_note`; a guard against guilt and pressure words and any number not in the facts, retried once then the canned line; cached on the device for the day; a week of real notes in `docs/evals/companion-notes.md`; 11–26 s a note |
 | P2-24 | Model evals per task | L | ⏳ | | Next. Briefing below |
 | P2-25 | Phone pass, screenshot pass, audit | — | ⏳ | | |
 
