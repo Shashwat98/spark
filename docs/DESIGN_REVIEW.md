@@ -106,6 +106,15 @@ Tick each item once confirmed or changed. Items marked **Phase 1** or **Phase 2*
 - [ ] **Composed in P1-13, review the screenshots (D-051):** the login screen and its copy, the Switch, the "Your name" section and the "This device" row.
 - [ ] **Composed in P1-10, review the screenshots (D-048):** the More screen, and the "Coming in a later phase" copy for Brain, Journal, Goals and Review. (The app icon was replaced by the designed one, D-058.)
 - [ ] **Composed in P2-05, review the screenshots (D-071):** the AI queue row's paused and off lines ("Paused · Ollama isn't running on the laptop · 4 waiting", "Paused · the worker isn't running on the laptop · 1 waiting", "Off · Ollama isn't running on the laptop"), "Sign in to see it" and "Checking…" in that row, and the plain-verb job names ("Reading a capture", "Reading a quick log", "Distilling an entry", "Checking the AI", "Preparing a note", "Summarising", "Indexing your notes", "Finding connections", "Writing a research form", "Checking new papers", "Matching papers to ideas", "Sketching trackers", and "Working" for anything else). "Synced · AI paused" and "AI is off on the laptop" were the owner's choice.
+- [ ] **Built in P2-15 from SCREENS §4 and the two canvas mockups; review `artifacts/screens/p2-15/` (D-081).** Composed or chosen where neither says:
+  - **Search** (desktop field "Search ideas, notes, papers", mobile full screen): "In your brain" matches or "Recent" while empty, "No titles match that.", and a dashed **"Ask your notes: “…”"** row that opens the P2-10 panel and asks at once (the owner's choice for chat's home; "Recent" on Brain is gone).
+  - The filter menus: chips in a sheet (phone) or popover (desktop) titled "Show types", "Show areas", "Show from"; chip labels "Ideas + 1" when several are chosen.
+  - **Everything:** cluster labels in caption type over each cluster, "Not linked yet" for unlinked nodes; the selected node stays in the panel.
+  - The panel's **Open** as an underlined link on the caption row (both sizes), "Linked · n" without group headings, rows captioned "Paper · arXiv · 2026", "Note", "Journal · 14 Oct" (the mockup); Unlink and "Link to…" stay on the note page.
+  - The "+n more" cluster: a dashed muted circle labelled "+8 more"; it opens the ring to 24.
+  - On phones the sheet starts at **Default** and the centre sits above it, but never so low that the top of the ring is cut (at 800 px tall the bottom of the ring sits under the sheet; Peek shows it all).
+  - **Differences from the mockups:** the desktop 2-hop nodes keep SCREENS' 60–90 px from their parent (the mockup has ~150); with two neighbours the ring is lopsided (one slot at 12, one at 8 o'clock), since 6 o'clock stays free.
+  - Questions: is the empty sector at 6 o'clock right for every count? Should a kept suggestion stay where it was rather than move to its type's place (today it slides there over 600 ms)?
 - [ ] **Built in P2-14 from SCREENS §6, with these composed parts; review `artifacts/screens/p2-14/` (D-080):**
   - The top bar's **Back** (to where you came from, else Brain), **Edit / Done** as ghost buttons, ⋯ as an icon button.
   - The ⋯ menu as a sheet (titled with the note's name): Rename (a field and Save), Change type (chips), Move to area (chips, "No area"), Delete. Toasts: "Renamed", "Now idea", "Moved", "Deleted", each with Undo.
@@ -113,7 +122,7 @@ Tick each item once confirmed or changed. Items marked **Phase 1** or **Phase 2*
   - The research form's **Show / Hide**, **Edit** (core question, terms and subfields separated by commas, one query per line, Save / Cancel), **Regenerate** with "Spark will write a new one · Undo", "Spark will write a new one when the laptop reads this." while it waits, and "Spark is writing a research form for this idea." online before the first one.
   - **Linked:** "Link to…" (a sheet "Find a note", "No notes match that."), **Unlink** on hand-made and kept links ("Unlinked · Undo"), "mentions this" on backlinks from another page's text.
   - **Sources on the same page:** "arXiv · 2017 · Vaswani, Shazeer et al.", "Open ↗", the summary in muted type, then your note.
-  - **"Recent" on Brain** under "Ask your notes": 20 rows of shape, title and "Idea · 2 min ago"; "Ask your notes" citations now open their notes.
+  - **"Recent" on Brain** under "Ask your notes": 20 rows of shape, title and "Idea · 2 min ago" (replaced by the graph's search in P2-15, D-081); "Ask your notes" citations now open their notes.
   - The Brain tab owns note pages for now (SCREENS: "under the tab it was opened from").
   - Question: should research matches (P2-16) show on the idea page too, and what does Undo of keeping a paper do?
 - [ ] **Composed in P2-13, review the screenshots in `artifacts/screens/p2-13/` (D-079): the "Research radar" section in Settings.** SCREENS §5.1 says the radar checks each night but has no Settings row for it.
@@ -133,7 +142,7 @@ Tick each item once confirmed or changed. Items marked **Phase 1** or **Phase 2*
   - While waiting: "Waiting for the laptop’s AI…", then "Reading your notes…" with the orbiting dot; the answer then grows in the companion's voice (accent italic), citations as [n] in the text.
   - Then "From your notes": each cited passage as "[n] Title" with "p. 4" or the section. Rows don't open anything yet (the note page is P2-14).
   - A problem: "Spark couldn’t answer that just now." with Try again; "The laptop didn’t take the question. Try again in a moment." if sending failed.
-  - Questions: where should chat live once the graph exists? Should past questions be kept (today only the last one, for this visit)?
+  - Questions: ~~where should chat live once the graph exists?~~ In the Brain's search (the owner's choice, D-081). Should past questions be kept (today only the last one, for this visit)?
 - [ ] **Composed in P2-09, review the screenshots in `artifacts/screens/p2-09/` (D-075):**
   - The PDF type: a "Choose a PDF" / "Choose another PDF" button, the file in a panel with "{n} pages · {size}" (size only when the phone can't count pages), and the note and area fields. No title field: the title is the file name.
   - Over 50 MB: "This PDF is over 50 MB, so it can’t be kept. Saving its link works instead." above the button, Save disabled.

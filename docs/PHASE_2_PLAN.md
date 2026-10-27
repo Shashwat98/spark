@@ -200,10 +200,10 @@ Tracks: **L** (LLM, worker and processing), **B** (backend APIs and sync), **F**
 **Done (D-080):** `/note/$noteId`, read and written on the device only. Checked in a browser at phone size against a throwaway database: read, edited with `[[` completion, kept a suggestion and unlinked while offline (queued for sync), an unresolved link made its note. Screenshots in `artifacts/screens/p2-14/`. The real phone is checked in P2-25. Research matches on the idea page wait for the feed (P2-16).
 
 ### P2-15 · Brain graph
-- [ ] Sigma.js (D-065): node programs for the six shapes, an edge program for dashed suggested links, label backings; the radial layout as tested pure functions with a light collision nudge before first paint (no `d3-force`); a DOM button layer over the nodes for keyboard and screen readers. Ask before adding any `@sigma/*` package
-- [ ] Per SCREENS §4: opens "Around this" on the newest idea, radial and deterministic, ≤ 12 labelled 1-hop nodes and a "+n more" cluster, ≤ 16 faint 2-hop nodes, suggested nodes at 12 o'clock
-- [ ] Filters (type, area, time), search, "Everything" view with topic clusters, keyboard and screen-reader access (§4.6)
-- [ ] Mobile bottom sheet with three snap points; desktop right panel (§4.8)
+- [x] Sigma.js (D-065): node programs for the six shapes, an edge program for dashed suggested links, label backings; the radial layout as tested pure functions with a light collision nudge before first paint (no `d3-force`); a DOM button layer over the nodes for keyboard and screen readers. Ask before adding any `@sigma/*` package
+- [x] Per SCREENS §4: opens "Around this" on the newest idea, radial and deterministic, ≤ 12 labelled 1-hop nodes and a "+n more" cluster, ≤ 16 faint 2-hop nodes, suggested nodes at 12 o'clock
+- [x] Filters (type, area, time), search, "Everything" view with topic clusters, keyboard and screen-reader access (§4.6)
+- [x] Mobile bottom sheet with three snap points; desktop right panel (§4.8)
 
 **Done when:** keep and dismiss work from the graph, offline; the screenshots match the mockups.
 
