@@ -15,6 +15,7 @@ import { useState } from "react";
 
 import { useConnection } from "../../app/devState";
 import { Button } from "../../components/Button";
+import { CompanionMark } from "../../components/icons";
 import { TextArea, TextField } from "../../components/Input";
 import { aiUnavailableReason } from "../../lib/connection";
 import type { SyncRow } from "../../lib/db";
@@ -114,7 +115,14 @@ export function ResearchFormPanel({ node }: { node: SyncRow }) {
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
       >
-        <span className="type-title">{sparks ? "Research form · written by Spark" : "Research form"}</span>
+        {sparks ? (
+          <span className="type-caption flex items-center gap-1.5 font-semibold text-accent">
+            <CompanionMark size={18} />
+            Research form · written by Spark
+          </span>
+        ) : (
+          <span className="type-title">Research form</span>
+        )}
         <span className="type-caption shrink-0">{open ? "Hide" : "Show"}</span>
       </button>
       {open && !editing && (

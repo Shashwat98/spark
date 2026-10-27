@@ -22,10 +22,13 @@
     "@tanstack/react-router": "^1.170.45",
     "dexie": "^4.4.6",
     "dexie-react-hooks": "^4.4.0",
+    "graphology": "0.26.0",
+    "graphology-communities-louvain": "2.0.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-markdown": "10.1.0",
     "rrule": "2.8.1",
+    "sigma": "3.0.3",
     "uuidv7": "^1.2.1"
   },
   "devDependencies": {

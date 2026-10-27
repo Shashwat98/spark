@@ -55,7 +55,10 @@ export function AppShell() {
   const [forced, setForced] = useState(forcedLoader === "show" || forcedLoader === "still");
   const [dock, setDock] = useState<HTMLDivElement | null>(null);
   // Today is two columns from tablet width (DESIGN.md §8); reading screens stay at 680 px.
-  const wide = useRouterState({ select: (s) => s.location.pathname === "/" });
+  // The Brain graph fills the main area and sets its own gutters (DESIGN.md §8).
+  const path = useRouterState({ select: (s) => s.location.pathname });
+  const wide = path === "/";
+  const bleed = path === "/brain";
 
   if (coldStart.visible || forced) {
     return (
@@ -89,11 +92,17 @@ export function AppShell() {
             <CaptureButton />
           </div>
         </aside>
-        <main id="main" tabIndex={-1} className="min-w-0 flex-1 outline-none px-gutter pb-[calc(62px+var(--dock-extra,0px)+env(safe-area-inset-bottom)+24px)] sm:px-10 lg:px-10 lg:pb-16 xl:px-14">
-          <div className={`mx-auto lg:mx-0 ${wide ? "max-w-[680px] sm:max-w-[1040px]" : "max-w-[680px]"}`}>
+        {bleed ? (
+          <main id="main" tabIndex={-1} className="min-w-0 flex-1 outline-none">
             <Outlet />
-          </div>
-        </main>
+          </main>
+        ) : (
+          <main id="main" tabIndex={-1} className="min-w-0 flex-1 outline-none px-gutter pb-[calc(62px+var(--dock-extra,0px)+env(safe-area-inset-bottom)+24px)] sm:px-10 lg:px-10 lg:pb-16 xl:px-14">
+            <div className={`mx-auto lg:mx-0 ${wide ? "max-w-[680px] sm:max-w-[1040px]" : "max-w-[680px]"}`}>
+              <Outlet />
+            </div>
+          </main>
+        )}
       </div>
       <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-paper pb-[env(safe-area-inset-bottom)] lg:hidden">
         <div ref={setDock} />

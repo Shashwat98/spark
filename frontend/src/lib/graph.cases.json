@@ -1,0 +1,203 @@
+{
+  "about": "Shared cases for the local graph: backend/app/services/graph.py and frontend/src/lib/graph.ts (P2-15, D-072). Ids are short names (each side maps them to uuid5). Times are minutes: a node's `created` and an edge's `ago` before `now`, an edge's `expires` after it (negative: already faded). Defaults: node type note, status active, created 1000; edge type relates_to, status manual, ago 10. Expected edges are 'src>dst', sorted.",
+  "now": "2026-10-27T12:00:00Z",
+  "cases": [
+    {
+      "name": "one hop, either direction",
+      "nodes": [{ "id": "c" }, { "id": "a" }, { "id": "b" }],
+      "edges": [{ "src": "c", "dst": "a", "ago": 20 }, { "src": "b", "dst": "c", "ago": 10 }],
+      "center": "c",
+      "expect": { "first": ["b", "a"], "suggested": [], "more": 0, "second": [], "via": {}, "edges": ["b>c", "c>a"] }
+    },
+    {
+      "name": "at most 12 labelled, most recent first, then more",
+      "nodes": [
+        { "id": "c" }, { "id": "n01" }, { "id": "n02" }, { "id": "n03" }, { "id": "n04" }, { "id": "n05" },
+        { "id": "n06" }, { "id": "n07" }, { "id": "n08" }, { "id": "n09" }, { "id": "n10" }, { "id": "n11" },
+        { "id": "n12" }, { "id": "n13" }, { "id": "n14" }, { "id": "n15" }
+      ],
+      "edges": [
+        { "src": "c", "dst": "n01", "ago": 15 }, { "src": "c", "dst": "n02", "ago": 14 }, { "src": "c", "dst": "n03", "ago": 13 },
+        { "src": "c", "dst": "n04", "ago": 12 }, { "src": "c", "dst": "n05", "ago": 11 }, { "src": "c", "dst": "n06", "ago": 10 },
+        { "src": "c", "dst": "n07", "ago": 9 }, { "src": "c", "dst": "n08", "ago": 8 }, { "src": "c", "dst": "n09", "ago": 7 },
+        { "src": "c", "dst": "n10", "ago": 6 }, { "src": "c", "dst": "n11", "ago": 5 }, { "src": "c", "dst": "n12", "ago": 4 },
+        { "src": "c", "dst": "n13", "ago": 3 }, { "src": "c", "dst": "n14", "ago": 2 }, { "src": "c", "dst": "n15", "ago": 1 }
+      ],
+      "center": "c",
+      "expect": {
+        "first": ["n15", "n14", "n13", "n12", "n11", "n10", "n09", "n08", "n07", "n06", "n05", "n04"],
+        "suggested": [],
+        "more": 3,
+        "second": [],
+        "via": {},
+        "edges": ["c>n04", "c>n05", "c>n06", "c>n07", "c>n08", "c>n09", "c>n10", "c>n11", "c>n12", "c>n13", "c>n14", "c>n15"]
+      }
+    },
+    {
+      "name": "suggestions first, best score first, three at the top",
+      "nodes": [{ "id": "c", "type": "idea" }, { "id": "linked" }, { "id": "s0" }, { "id": "s1" }, { "id": "s2" }, { "id": "s3" }],
+      "edges": [
+        { "src": "c", "dst": "linked", "ago": 30 },
+        { "src": "c", "dst": "s0", "status": "suggested", "score": 0.5, "expires": 43200 },
+        { "src": "c", "dst": "s1", "status": "suggested", "score": 0.9, "expires": 43200 },
+        { "src": "s2", "dst": "c", "status": "suggested", "score": 0.7, "expires": 43200 },
+        { "src": "c", "dst": "s3", "status": "suggested", "score": 0.6 }
+      ],
+      "center": "c",
+      "expect": {
+        "first": ["s1", "s2", "s3", "linked", "s0"],
+        "suggested": ["s0", "s1", "s2", "s3"],
+        "more": 0,
+        "second": [],
+        "via": {},
+        "edges": ["c>linked", "c>s0", "c>s1", "c>s3", "s2>c"]
+      }
+    },
+    {
+      "name": "kept links rank before newer manual links",
+      "nodes": [{ "id": "c" }, { "id": "kept" }, { "id": "manual" }],
+      "edges": [{ "src": "c", "dst": "kept", "status": "kept", "ago": 60 }, { "src": "c", "dst": "manual", "ago": 1 }],
+      "center": "c",
+      "expect": { "first": ["kept", "manual"], "suggested": [], "more": 0, "second": [], "via": {}, "edges": ["c>kept", "c>manual"] }
+    },
+    {
+      "name": "dismissed, faded, deleted links and archived or deleted nodes are hidden",
+      "nodes": [
+        { "id": "c" }, { "id": "dismissed" }, { "id": "faded" }, { "id": "unlinked" },
+        { "id": "archived", "status": "archived" }, { "id": "gone", "deleted": true }, { "id": "ok" }
+      ],
+      "edges": [
+        { "src": "c", "dst": "dismissed", "status": "dismissed", "score": 0.9 },
+        { "src": "c", "dst": "faded", "status": "suggested", "score": 0.9, "expires": -5 },
+        { "src": "c", "dst": "unlinked", "deleted": true },
+        { "src": "c", "dst": "archived" },
+        { "src": "c", "dst": "gone" },
+        { "src": "c", "dst": "ok" }
+      ],
+      "center": "c",
+      "expect": { "first": ["ok"], "suggested": [], "more": 0, "second": [], "via": {}, "edges": ["c>ok"] }
+    },
+    {
+      "name": "a suggestion for a node already linked adds nothing",
+      "nodes": [{ "id": "c" }, { "id": "a" }],
+      "edges": [{ "src": "c", "dst": "a", "status": "suggested", "score": 0.9, "ago": 1 }, { "src": "a", "dst": "c", "ago": 50 }],
+      "center": "c",
+      "expect": { "first": ["a"], "suggested": [], "more": 0, "second": [], "via": {}, "edges": ["a>c"] }
+    },
+    {
+      "name": "two hops reach through labelled neighbours by linked edges, newest first",
+      "nodes": [{ "id": "c" }, { "id": "a" }, { "id": "b" }, { "id": "x" }, { "id": "y" }, { "id": "z" }],
+      "edges": [
+        { "src": "c", "dst": "a", "ago": 40 },
+        { "src": "c", "dst": "b", "ago": 30 },
+        { "src": "a", "dst": "x", "ago": 20 },
+        { "src": "y", "dst": "b", "ago": 10, "type": "mentions" },
+        { "src": "b", "dst": "x", "ago": 5, "status": "kept" },
+        { "src": "a", "dst": "z", "status": "suggested", "score": 0.9 }
+      ],
+      "center": "c",
+      "hops": 2,
+      "expect": {
+        "first": ["b", "a"],
+        "suggested": [],
+        "more": 0,
+        "second": ["x", "y"],
+        "via": { "x": ["b", "a"], "y": ["b"] },
+        "edges": ["a>x", "b>x", "c>a", "c>b", "y>b"]
+      }
+    },
+    {
+      "name": "suggestions don't lead to second hops",
+      "nodes": [{ "id": "c" }, { "id": "s" }, { "id": "beyond" }],
+      "edges": [{ "src": "c", "dst": "s", "status": "suggested", "score": 0.8 }, { "src": "s", "dst": "beyond" }],
+      "center": "c",
+      "hops": 2,
+      "expect": { "first": ["s"], "suggested": ["s"], "more": 0, "second": [], "via": {}, "edges": ["c>s"] }
+    },
+    {
+      "name": "at most 16 second-hop nodes",
+      "nodes": [
+        { "id": "c" }, { "id": "a" },
+        { "id": "h01" }, { "id": "h02" }, { "id": "h03" }, { "id": "h04" }, { "id": "h05" }, { "id": "h06" },
+        { "id": "h07" }, { "id": "h08" }, { "id": "h09" }, { "id": "h10" }, { "id": "h11" }, { "id": "h12" },
+        { "id": "h13" }, { "id": "h14" }, { "id": "h15" }, { "id": "h16" }, { "id": "h17" }, { "id": "h18" }
+      ],
+      "edges": [
+        { "src": "c", "dst": "a", "ago": 100 },
+        { "src": "a", "dst": "h01", "ago": 18 }, { "src": "a", "dst": "h02", "ago": 17 }, { "src": "a", "dst": "h03", "ago": 16 },
+        { "src": "a", "dst": "h04", "ago": 15 }, { "src": "a", "dst": "h05", "ago": 14 }, { "src": "a", "dst": "h06", "ago": 13 },
+        { "src": "a", "dst": "h07", "ago": 12 }, { "src": "a", "dst": "h08", "ago": 11 }, { "src": "a", "dst": "h09", "ago": 10 },
+        { "src": "a", "dst": "h10", "ago": 9 }, { "src": "a", "dst": "h11", "ago": 8 }, { "src": "a", "dst": "h12", "ago": 7 },
+        { "src": "a", "dst": "h13", "ago": 6 }, { "src": "a", "dst": "h14", "ago": 5 }, { "src": "a", "dst": "h15", "ago": 4 },
+        { "src": "a", "dst": "h16", "ago": 3 }, { "src": "a", "dst": "h17", "ago": 2 }, { "src": "a", "dst": "h18", "ago": 1 }
+      ],
+      "center": "c",
+      "hops": 2,
+      "expect": {
+        "first": ["a"],
+        "suggested": [],
+        "more": 0,
+        "second": ["h18", "h17", "h16", "h15", "h14", "h13", "h12", "h11", "h10", "h09", "h08", "h07", "h06", "h05", "h04", "h03"],
+        "via": {
+          "h18": ["a"], "h17": ["a"], "h16": ["a"], "h15": ["a"], "h14": ["a"], "h13": ["a"], "h12": ["a"], "h11": ["a"],
+          "h10": ["a"], "h09": ["a"], "h08": ["a"], "h07": ["a"], "h06": ["a"], "h05": ["a"], "h04": ["a"], "h03": ["a"]
+        },
+        "edges": [
+          "a>h03", "a>h04", "a>h05", "a>h06", "a>h07", "a>h08", "a>h09", "a>h10", "a>h11", "a>h12", "a>h13", "a>h14",
+          "a>h15", "a>h16", "a>h17", "a>h18", "c>a"
+        ]
+      }
+    },
+    {
+      "name": "filters apply to both hops but never hide the centre",
+      "nodes": [
+        { "id": "c", "type": "idea", "created": 50000, "area": "music" },
+        { "id": "recent-music", "created": 10, "area": "music" },
+        { "id": "old-music", "created": 50000, "area": "music" },
+        { "id": "recent-other", "created": 10, "area": "work" },
+        { "id": "recent-idea", "type": "idea", "created": 10, "area": "music" },
+        { "id": "far-music", "created": 10, "area": "music" },
+        { "id": "far-other", "created": 10, "area": "work" }
+      ],
+      "edges": [
+        { "src": "c", "dst": "recent-music", "ago": 5 },
+        { "src": "c", "dst": "old-music", "ago": 4 },
+        { "src": "c", "dst": "recent-other", "ago": 3 },
+        { "src": "c", "dst": "recent-idea", "ago": 2 },
+        { "src": "recent-music", "dst": "far-music", "ago": 1 },
+        { "src": "recent-music", "dst": "far-other", "ago": 1 }
+      ],
+      "center": "c",
+      "hops": 2,
+      "filters": { "types": ["note"], "area": "music", "since": 1440 },
+      "expect": {
+        "first": ["recent-music"],
+        "suggested": [],
+        "more": 0,
+        "second": ["far-music"],
+        "via": { "far-music": ["recent-music"] },
+        "edges": ["c>recent-music", "recent-music>far-music"]
+      }
+    },
+    {
+      "name": "mentions show as links",
+      "nodes": [{ "id": "c" }, { "id": "m" }],
+      "edges": [{ "src": "c", "dst": "m", "type": "mentions" }],
+      "center": "c",
+      "expect": { "first": ["m"], "suggested": [], "more": 0, "second": [], "via": {}, "edges": ["c>m"] }
+    },
+    {
+      "name": "suggested edges show only between the centre and its suggestions",
+      "nodes": [{ "id": "c" }, { "id": "a" }, { "id": "b" }, { "id": "s" }],
+      "edges": [
+        { "src": "c", "dst": "a", "ago": 20 },
+        { "src": "c", "dst": "b", "ago": 10 },
+        { "src": "a", "dst": "b", "status": "suggested", "score": 0.9 },
+        { "src": "c", "dst": "s", "status": "suggested", "score": 0.6 },
+        { "src": "s", "dst": "a", "status": "suggested", "score": 0.9 }
+      ],
+      "center": "c",
+      "expect": { "first": ["s", "b", "a"], "suggested": ["s"], "more": 0, "second": [], "via": {}, "edges": ["c>a", "c>b", "c>s"] }
+    }
+  ]
+}

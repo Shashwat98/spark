@@ -5,7 +5,9 @@
  */
 
 import { type SparkDB, type SyncRow, getDB } from "../../lib/db";
+import { dismissSuggestion, keepSuggestion, restoreSuggestion } from "../../lib/links";
 import { create, remove, restore, update } from "../../lib/repo";
+import { showToast } from "../../lib/toast";
 import { afterNodeSaved } from "../../lib/wikilinks";
 
 async function saveNode(
@@ -69,4 +71,16 @@ export async function createNoteTitled(title: string, db: SparkDB = getDB()): Pr
   );
   await afterNodeSaved(node.id, { created: true }, db);
   return node;
+}
+
+/** Keep a suggested link, with "Linked · Undo" (SCREENS §4.6). Works offline (queued). */
+export async function keepWithUndo(edgeId: string): Promise<void> {
+  await keepSuggestion(edgeId);
+  showToast("Linked", () => void restoreSuggestion(edgeId));
+}
+
+/** Dismiss a suggested link, with "Dismissed · Undo". The pair is never suggested again. */
+export async function dismissWithUndo(edgeId: string): Promise<void> {
+  await dismissSuggestion(edgeId);
+  showToast("Dismissed", () => void restoreSuggestion(edgeId));
 }
