@@ -41,8 +41,10 @@ def check_type_change(old: str, new: str) -> None:
         raise Invalid("A note, idea, topic or person can change type; other nodes keep theirs.")
 
 
-def check_status(new: str, old: str | None) -> None:
-    if new == "suggested" and old != "suggested":
+def check_status(new: str, old: str | None, *, radar_paper: bool = False) -> None:
+    """Only the radar suggests papers; a device may put back a radar paper it kept (Undo of
+    Keep in the research feed, D-082)."""
+    if new == "suggested" and old != "suggested" and not radar_paper:
         raise Invalid("Only the research radar suggests papers.")
 
 

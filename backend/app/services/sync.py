@@ -125,7 +125,13 @@ async def _event(session: AsyncSession, row: EventRow, _existing: Event | None) 
 async def _node(_session: AsyncSession, row: NodeRow, existing: Node | None) -> Columns:
     if existing is not None:
         check_type_change(existing.type, row.type)
-    check_status(row.status, existing.status if existing else None)
+    check_status(
+        row.status,
+        existing.status if existing else None,
+        radar_paper=existing is not None
+        and existing.type == "source"
+        and "radar" in existing.metadata_,
+    )
     source_url = check_capture_fields(row.type, row.source_url)
     body = row.body.strip() if row.body else None
     check_file_title(row.type, source_url, row.title, body)

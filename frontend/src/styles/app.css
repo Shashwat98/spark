@@ -248,3 +248,23 @@
 [data-overview] .graph-node:focus-visible .graph-label {
   opacity: 1;
 }
+
+/* ---------------------------------------------------------------- Research matches (P2-16)
+
+   A paper's title in Fraunces 19/1.25 with WONK off (SCREENS §5.2); a kept or dismissed
+   card collapses out of New over --dur-move (§5.3). */
+.match-title {
+  font-family: var(--font-display);
+  font-size: 1.1875rem;
+  line-height: 1.25;
+  font-variation-settings: "SOFT" 100, "WONK" 0;
+}
+.match-card {
+  transition:
+    opacity var(--dur-move) var(--ease),
+    transform var(--dur-move) var(--ease);
+}
+.match-card-leaving {
+  opacity: 0;
+  transform: scale(0.98);
+}
