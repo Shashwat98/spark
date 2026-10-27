@@ -157,8 +157,8 @@ export function NoteEditor({ nodeId, initial, titles, journal = false, action }:
       {journal && (
         <div className="journal-bar fixed inset-x-0 bottom-0 z-10 border-t border-line bg-paper px-gutter pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 sm:px-10 lg:left-[88px] xl:px-14">
           {/* Lined up with the writing column (the shell's gutters and 680 px). */}
-          <div className="mx-auto flex max-w-[680px] items-center justify-between gap-3 lg:mx-0">
-            <p className="type-caption" aria-live="polite">
+          <div className="mx-auto flex max-w-[680px] flex-wrap items-center justify-between gap-x-3 gap-y-1 lg:mx-0">
+            <p className="type-caption whitespace-nowrap" aria-live="polite">
               {wordsLabel(body)} · {saving ? "saving…" : "saved"}
             </p>
             {action}

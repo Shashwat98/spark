@@ -234,7 +234,13 @@ def jobs_for(arrival: Arrival) -> list[JobSpec]:
         # Metadata changes on a push only when the device changed what ingestion reads
         # ("Also save the PDF"), and then the capture is unprocessed again.
         unprocessed = "metadata_" in arrival.changed and not row.metadata_.get("processed")
-        if arrival.created or arrival.changed & CONTENT_FIELDS or unprocessed:
+        # A Distill proposal (P2-20, D-086) is read once it's kept.
+        kept = (
+            "status" in arrival.changed
+            and row.status == "active"
+            and not row.metadata_.get("processed")
+        )
+        if arrival.created or arrival.changed & CONTENT_FIELDS or unprocessed or kept:
             return [JobSpec("ingest_node", {"node_id": row_id}, dedupe_key=f"ingest_node:{row_id}")]
     if arrival.table == "events" and arrival.created:
         if row.kind == "quick_log":
@@ -269,6 +275,7 @@ async def sweep_unprocessed(session: AsyncSession) -> int:
         select(Node.id)
         .where(
             Node.deleted_at.is_(None),
+            Node.status == "active",  # not a Distill proposal waiting to be kept
             Node.type.in_(CAPTURE_TYPES),
             Node.metadata_["processed"].as_boolean().is_(False),
             ~select(Job.id)

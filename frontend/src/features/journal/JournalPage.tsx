@@ -8,12 +8,14 @@
  *   Fraunces 20 with no tab bar and no toolbar; "{n} words · saved" at the bottom.
  * - Think with me (P2-19, D-085): the list's prompt starts a new entry in it; in an entry,
  *   the Write / Think with me toggle and the bar's button switch to it (?think=1).
- *   Distill comes with P2-20 (the owner's choice: nothing on screen that doesn't work yet).
+ * - Distill (P2-20, D-086): the bar's Distill asks the laptop (a synced event, so it waits
+ *   when offline); proposals show as a dashed panel on the entry and in the Distill sheet.
+ *   Rows say "{n} notes kept", "Thought it through with Spark" or "Not distilled".
  */
 
 import { Link, useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import { useLiveQuery } from "dexie-react-hooks";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { useConnection, useDevState } from "../../app/devState";
 import { Button } from "../../components/Button";
@@ -24,14 +26,28 @@ import { Panel } from "../../components/Panel";
 import { ScreenHeader } from "../../components/ScreenHeader";
 import { StatusPill } from "../../components/StatusPill";
 import { aiUnavailableReason, laptopUnavailableReason } from "../../lib/connection";
-import { getDB } from "../../lib/db";
+import { type SyncRow, getDB } from "../../lib/db";
+import {
+  type DistillInputs,
+  type DistillState,
+  distillInputs,
+  distillState,
+  entryMeta,
+  proposalsLine,
+  requestDistill,
+} from "../../lib/distill";
 import { createEntry, groupEntries, preview, whenOf } from "../../lib/journal";
+import { getSyncEngine } from "../../lib/sync";
 import { hasThinking } from "../../lib/think";
+import { showToast } from "../../lib/toast";
 import { CaptureButton } from "../capture/CaptureButton";
 import { NoteEditor } from "../note/NoteEditor";
 import type { EntrySearch } from "./search";
+import { DistillSheet } from "./DistillSheet";
 import { ThinkWithMe } from "./ThinkWithMe";
 
+// How often the open sheet syncs while the laptop distils the entry.
+const DISTILL_SYNC_MS = 3000;
 const ACCENT_OUTLINE = "border-accent! text-accent! disabled:opacity-60";
 
 function WriteButton() {
@@ -73,13 +89,59 @@ function ThinkPrompt() {
   );
 }
 
+/** Proposals waiting on the entry, or a request the laptop hasn't answered (SCREENS §9.4). */
+function ProposalsWaiting({
+  state,
+  entry,
+  offline,
+  onOpen,
+}: {
+  state: DistillState;
+  entry: SyncRow;
+  offline: boolean;
+  onOpen: () => void;
+}) {
+  const count = state.proposals.length;
+  const line =
+    count > 0
+      ? proposalsLine(count, entry.created_at)
+      : offline
+        ? "I’ll distill this when the laptop’s back."
+        : "Reading this entry for things worth keeping…";
+  return (
+    <div className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-l border border-dashed border-accent bg-accent-soft px-4 py-3">
+      <span className="flex min-w-0 flex-1 basis-56 items-start gap-2">
+        <span className="mt-0.5 shrink-0 text-accent">
+          <CompanionMark size={20} />
+        </span>
+        <span className="type-companion text-[1.0625rem]">{line}</span>
+      </span>
+      {count > 0 && (
+        <Button className={ACCENT_OUTLINE} onClick={onOpen}>
+          Review
+        </Button>
+      )}
+    </div>
+  );
+}
+
+function RowMeta({ entry, inputs }: { entry: SyncRow; inputs: DistillInputs }) {
+  const state = distillState(entry, inputs.nodes, inputs.edges, inputs.events);
+  const text = entryMeta(state, hasThinking(entry.body));
+  return text ? <span className="type-caption mt-1 block">{text}</span> : null;
+}
+
 export function JournalPage() {
   const dev = useDevState();
   const connection = useConnection();
-  const nodes = useLiveQuery(() => getDB().nodes.where("type").equals("journal_entry").toArray(), []);
-  const groups = useMemo(() => groupEntries(nodes ?? []), [nodes]);
+  const data = useLiveQuery(async () => {
+    const nodes = await getDB().nodes.where("type").equals("journal_entry").toArray();
+    return { nodes, inputs: await distillInputs(nodes.map((n) => n.id)) };
+  }, []);
+  const groups = useMemo(() => groupEntries(data?.nodes ?? []), [data]);
 
-  if (nodes === undefined) return null; // the device store answers within a frame
+  if (data === undefined) return null; // the device store answers within a frame
+  const { inputs } = data;
   const empty = dev === "empty" || groups.length === 0;
   // Hidden while the laptop is offline: Write always works (SCREENS §9.1, D-066).
   const prompt = !laptopUnavailableReason(connection);
@@ -124,9 +186,7 @@ export function JournalPage() {
                     ) : (
                       <span className="journal-preview mt-0.5 block text-ink-muted">Nothing written yet.</span>
                     )}
-                    {hasThinking(entry.body) && (
-                      <span className="type-caption mt-1 block">Thought it through with Spark</span>
-                    )}
+                    <RowMeta entry={entry} inputs={inputs} />
                   </Link>
                 </li>
               ))}
@@ -142,8 +202,11 @@ export function EntryPage() {
   const { entryId } = useParams({ from: "/journal/$entryId" });
   const { think } = useSearch({ from: "/journal/$entryId" });
   const navigate = useNavigate();
-  const away = aiUnavailableReason(useConnection());
+  const connection = useConnection();
+  const away = aiUnavailableReason(connection);
+  const offline = laptopUnavailableReason(connection);
   const thinking = think === 1;
+  const [sheet, setSheet] = useState(false);
   const setThinking = (on: boolean) =>
     void navigate({
       to: "/journal/$entryId",
@@ -162,14 +225,34 @@ export function EntryPage() {
           .filter(Boolean),
       ),
     ]);
-    return { entry, titles };
+    return { entry, titles, inputs: await distillInputs([entryId]) };
   }, [entryId]);
+  const pending = data?.entry ? distillState(data.entry, data.inputs.nodes, data.inputs.edges, data.inputs.events).pending : false;
+
+  // While the sheet waits for the laptop's answer, sync every few seconds to bring it in.
+  useEffect(() => {
+    if (!sheet || !pending || offline) return;
+    const timer = setInterval(() => void getSyncEngine().syncNow(), DISTILL_SYNC_MS);
+    return () => clearInterval(timer);
+  }, [sheet, pending, offline]);
 
   if (data === undefined) return null;
-  const { entry, titles } = data;
+  const { entry, titles, inputs } = data;
+  const state = entry ? distillState(entry, inputs.nodes, inputs.edges, inputs.events) : null;
+
+  const distill = async () => {
+    if (!entry) return;
+    if (!state?.pending) await requestDistill(entry.id);
+    if (offline) {
+      showToast("I’ll distill this when the laptop’s back");
+      return;
+    }
+    setSheet(true);
+    void getSyncEngine().syncNow();
+  };
 
   return (
-    <article className="mx-auto max-w-[680px] pb-24">
+    <article className="mx-auto max-w-[680px] pb-32">
       <div className="flex flex-wrap items-center justify-between gap-x-3 pb-4 pt-[22px] lg:pt-10">
         <Link to="/journal" className="type-meta -ml-1 inline-flex min-h-tap items-center gap-1 pr-2">
           <Icon name="chevron" size={18} className="rotate-180" />
@@ -202,8 +285,19 @@ export function EntryPage() {
               </Chip>
             </ChipGroup>
           </div>
+          {state && !thinking && (state.proposals.length > 0 || state.pending) && (
+            <ProposalsWaiting state={state} entry={entry} offline={Boolean(offline)} onOpen={() => setSheet(true)} />
+          )}
           {thinking ? (
-            <ThinkWithMe key={entry.id} entryId={entry.id} onDone={() => setThinking(false)} />
+            <ThinkWithMe
+              key={entry.id}
+              entryId={entry.id}
+              onDone={() => setThinking(false)}
+              onDistill={() => {
+                setThinking(false);
+                void distill();
+              }}
+            />
           ) : (
             <NoteEditor
               key={entry.id}
@@ -212,15 +306,26 @@ export function EntryPage() {
               titles={titles}
               journal
               action={
-                <span className="flex items-center gap-3">
-                  {away && <span className="type-caption">{away}</span>}
-                  <Button className={ACCENT_OUTLINE} disabled={Boolean(away)} onClick={() => setThinking(true)}>
-                    Think with me
+                <span className="flex flex-1 items-center justify-end gap-2">
+                  {/* Offline, Think with me shows disabled in the toggle; the bar keeps Distill. */}
+                  {!offline && (
+                    <Button
+                      className={`whitespace-nowrap px-4! ${ACCENT_OUTLINE}`}
+                      disabled={Boolean(away)}
+                      title={away ?? undefined}
+                      onClick={() => setThinking(true)}
+                    >
+                      Think with me
+                    </Button>
+                  )}
+                  <Button className={`whitespace-nowrap px-4! ${ACCENT_OUTLINE}`} onClick={() => void distill()}>
+                    {offline ? "Distill when the laptop’s back" : "Distill"}
                   </Button>
                 </span>
               }
             />
           )}
+          {state && <DistillSheet open={sheet} onClose={() => setSheet(false)} entry={entry} state={state} />}
         </>
       )}
     </article>

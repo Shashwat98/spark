@@ -6,8 +6,8 @@
  *   with its mark; answers in plain Fraunces 19, indented 30 px. No bubbles.
  * - While a question is being written there's an accent "…" line; typing is never blocked.
  *   Sending an empty answer skips the question (and nothing is written for it).
- * - After about 5 questions: "That's a good place to pause." with Keep going and Done
- *   (Distill joins them with P2-20).
+ * - After about 5 questions: "That's a good place to pause. Want to distill this?" with
+ *   Distill (P2-20), Keep going and Done.
  * - With the laptop or its AI away, the next question waits ("Needs the laptop"); answers
  *   are still written into the entry, on the device.
  */
@@ -40,9 +40,11 @@ function Question({ text, busy = false }: { text: string; busy?: boolean }) {
 interface ThinkWithMeProps {
   entryId: string;
   onDone: () => void;
+  /** "Want to distill this?" at the pause (P2-20). */
+  onDistill: () => void;
 }
 
-export function ThinkWithMe({ entryId, onDone }: ThinkWithMeProps) {
+export function ThinkWithMe({ entryId, onDone, onDistill }: ThinkWithMeProps) {
   const connection = useConnection();
   const away = aiUnavailableReason(connection);
   // What the entry said as the session began (after the editor's last save): read once.
@@ -170,8 +172,11 @@ export function ThinkWithMe({ entryId, onDone }: ThinkWithMeProps) {
 
       {paused && (
         <div className="mt-6">
-          <Question text="That’s a good place to pause." />
+          <Question text="That’s a good place to pause. Want to distill this?" />
           <div className="mt-3 flex flex-wrap gap-3 pl-[30px]">
+            <Button className="border-accent! text-accent!" onClick={onDistill}>
+              Distill
+            </Button>
             <Button onClick={() => setPaused(false)}>
               Keep going
             </Button>

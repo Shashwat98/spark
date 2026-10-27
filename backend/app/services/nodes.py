@@ -7,8 +7,9 @@ unresolved [[links]] (services/wikilinks.py).
 
 - Journal entries are private unless said otherwise; other nodes aren't.
 - A node can change type among note, idea, topic and person; other types stay as made.
-- `suggested` belongs to the radar: a device can keep a suggested paper (active) or
-  archive it, but never make something suggested.
+- `suggested` belongs to the laptop (the radar's papers, Distill's proposals): a device can
+  keep one (active) or archive it, and put back one it kept, but never make anything else
+  suggested.
 """
 
 import re
@@ -41,10 +42,10 @@ def check_type_change(old: str, new: str) -> None:
         raise Invalid("A note, idea, topic or person can change type; other nodes keep theirs.")
 
 
-def check_status(new: str, old: str | None, *, radar_paper: bool = False) -> None:
-    """Only the radar suggests papers; a device may put back a radar paper it kept (Undo of
-    Keep in the research feed, D-082)."""
-    if new == "suggested" and old != "suggested" and not radar_paper:
+def check_status(new: str, old: str | None, *, resuggestable: bool = False) -> None:
+    """Only the laptop suggests nodes; a device may put back a radar paper or a Distill
+    proposal it kept (Undo of Keep, D-082, D-086)."""
+    if new == "suggested" and old != "suggested" and not resuggestable:
         raise Invalid("Only the research radar suggests papers.")
 
 
