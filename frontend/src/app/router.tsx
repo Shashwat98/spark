@@ -14,7 +14,8 @@ import {
 import { LoginPage } from "../features/auth/LoginPage";
 import { BrainPage } from "../features/brain/BrainPage";
 import { validateBrainSearch } from "../features/brain/state";
-import { GoalsPage, JournalPage, ReviewPage } from "../features/later/ComingLater";
+import { EntryPage, JournalPage } from "../features/journal/JournalPage";
+import { GoalsPage, ReviewPage } from "../features/later/ComingLater";
 import { MorePage } from "../features/more/MorePage";
 import { NotePage } from "../features/note/NotePage";
 import { ResearchPage } from "../features/research/ResearchPage";
@@ -55,6 +56,7 @@ const routeTree = rootRoute.addChildren([
     component: NotePage,
   }),
   createRoute({ getParentRoute: parent, path: "/journal", component: JournalPage }),
+  createRoute({ getParentRoute: parent, path: "/journal/$entryId", component: EntryPage }),
   createRoute({ getParentRoute: parent, path: "/more", component: MorePage }),
   createRoute({ getParentRoute: parent, path: "/goals", component: GoalsPage }),
   createRoute({ getParentRoute: parent, path: "/review", component: ReviewPage }),

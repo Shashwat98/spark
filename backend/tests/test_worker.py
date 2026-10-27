@@ -11,7 +11,7 @@ from httpx import AsyncClient
 from sqlalchemy import select, text, update
 
 from app.db import get_sessionmaker
-from app.models import Job
+from app.models import Job, Node
 from app.models.jobs import PRIORITY_BACKGROUND, PRIORITY_INTERACTIVE, PRIORITY_POST_SYNC
 from app.services import jobs as queue
 from app.services.jobs import JobSpec
@@ -444,6 +444,26 @@ async def test_a_capture_from_the_phone_queues_its_ingestion(auth_client: AsyncC
     await push(auth_client, change("nodes", node))  # re-sent: nothing new
 
     assert await queued_kinds() == [("ingest_node", 100, {"node_id": node["id"]})]
+
+
+async def test_a_journal_entry_from_the_phone_is_read_too(auth_client: AsyncClient) -> None:
+    """Journal entries are chunked and embedded for search and chat (P2-17, D-083)."""
+    node = {
+        "id": new_id(),
+        "type": "journal_entry",
+        "title": "Evening, 14 Oct",
+        "body": "Spent the evening reading about plasma propulsion again.",
+        "created_at": at(0),
+        "updated_at": at(0),
+        "origin_device": "phone",
+    }
+
+    await push(auth_client, change("nodes", node))
+
+    assert await queued_kinds() == [("ingest_node", 100, {"node_id": node["id"]})]
+    async with get_sessionmaker()() as session:
+        stored = await session.get(Node, uuid.UUID(node["id"]))
+        assert stored is not None and stored.private  # private by default, so read locally
 
 
 async def test_editing_a_captures_text_queues_it_again_once(auth_client: AsyncClient) -> None:

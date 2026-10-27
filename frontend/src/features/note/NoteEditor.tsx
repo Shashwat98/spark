@@ -2,10 +2,15 @@
  * Edit mode (SCREENS §6.4): the body as a plain Markdown text area in the same type and
  * size as the rendered page, so nothing jumps. Typing `[[` opens a list of matching titles
  * (at most 6); choosing one puts the link in. Saves locally, debounced 1 s, and on leaving.
+ *
+ * In the journal (P2-17, SCREENS §9.2) it's the same editor in the journal's voice
+ * (Fraunces 20/1.65, an accent caret), Enter continues a list, and a bottom bar says
+ * "{n} words · saved".
  */
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 
+import { continueList, wordsLabel } from "../../lib/journal";
 import { type Completion, completionAt, insertCompletion } from "../../lib/notes";
 import { saveBody } from "./actions";
 
@@ -15,10 +20,13 @@ interface NoteEditorProps {
   nodeId: string;
   initial: string;
   titles: string[];
+  /** A journal entry: its type, list shortcuts and the words-and-saved bar. */
+  journal?: boolean;
 }
 
-export function NoteEditor({ nodeId, initial, titles }: NoteEditorProps) {
+export function NoteEditor({ nodeId, initial, titles, journal = false }: NoteEditorProps) {
   const [body, setBody] = useState(initial);
+  const [saving, setSaving] = useState(false);
   const [completion, setCompletion] = useState<Completion | null>(null);
   const [active, setActive] = useState(0);
   const area = useRef<HTMLTextAreaElement>(null);
@@ -31,7 +39,9 @@ export function NoteEditor({ nodeId, initial, titles }: NoteEditorProps) {
     if (pending.current !== null) {
       const text = pending.current;
       pending.current = null;
-      void saveBody(nodeId, text);
+      void saveBody(nodeId, text).finally(() => {
+        if (pending.current === null) setSaving(false);
+      });
     }
   }, [nodeId]);
 
@@ -46,6 +56,7 @@ export function NoteEditor({ nodeId, initial, titles }: NoteEditorProps) {
 
   const change = (text: string, caret: number) => {
     setBody(text);
+    setSaving(true);
     pending.current = text;
     clearTimeout(timer.current);
     timer.current = setTimeout(flush, SAVE_AFTER_MS);
@@ -66,10 +77,16 @@ export function NoteEditor({ nodeId, initial, titles }: NoteEditorProps) {
     });
   };
 
+  const place = (caret: number) =>
+    requestAnimationFrame(() => {
+      area.current?.focus();
+      area.current?.setSelectionRange(caret, caret);
+    });
+
   return (
     <div className="relative">
       <label htmlFor={`${listId}-body`} className="sr-only">
-        Note text
+        {journal ? "Journal entry" : "Note text"}
       </label>
       <textarea
         id={`${listId}-body`}
@@ -78,8 +95,8 @@ export function NoteEditor({ nodeId, initial, titles }: NoteEditorProps) {
         autoFocus
         rows={6}
         spellCheck
-        className="type-journal block w-full resize-none overflow-hidden bg-transparent text-ink outline-none placeholder:text-ink-muted"
-        placeholder="Write here. [[ links to another note."
+        className={`${journal ? "journal-body" : "type-journal"} block w-full resize-none overflow-hidden bg-transparent text-ink outline-none placeholder:text-ink-muted`}
+        placeholder={journal ? "Write what’s on your mind." : "Write here. [[ links to another note."}
         role="combobox"
         aria-expanded={completion !== null}
         aria-controls={listId}
@@ -88,7 +105,17 @@ export function NoteEditor({ nodeId, initial, titles }: NoteEditorProps) {
         onChange={(e) => change(e.target.value, e.target.selectionStart)}
         onBlur={flush}
         onKeyDown={(e) => {
-          if (!completion) return;
+          if (!completion) {
+            if (journal && e.key === "Enter" && !e.shiftKey && !e.metaKey && !e.ctrlKey) {
+              const next = continueList(body, e.currentTarget.selectionStart);
+              if (next) {
+                e.preventDefault();
+                change(next.body, next.caret);
+                place(next.caret);
+              }
+            }
+            return;
+          }
           if (e.key === "ArrowDown" || e.key === "ArrowUp") {
             e.preventDefault();
             const step = e.key === "ArrowDown" ? 1 : -1;
@@ -124,6 +151,14 @@ export function NoteEditor({ nodeId, initial, titles }: NoteEditorProps) {
             </li>
           ))}
         </ul>
+      )}
+      {journal && (
+        <div className="journal-bar fixed inset-x-0 bottom-0 z-10 border-t border-line bg-paper px-gutter pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 sm:px-10 lg:left-[88px] xl:px-14">
+          {/* Lined up with the writing column (the shell's gutters and 680 px). */}
+          <p className="type-caption mx-auto max-w-[680px] lg:mx-0" aria-live="polite">
+            {wordsLabel(body)} · {saving ? "saving…" : "saved"}
+          </p>
+        </div>
       )}
     </div>
   );

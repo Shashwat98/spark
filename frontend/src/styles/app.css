@@ -268,3 +268,34 @@
   opacity: 0;
   transform: scale(0.98);
 }
+
+/* ---------------------------------------------------------------- Journal (P2-17)
+
+   The editor's body (SCREENS §9.2): Fraunces 20/1.65, weight 380, opsz 24, the caret in
+   the companion's blue. Its bottom bar leaves room under the text. */
+.journal-body {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  line-height: 1.65;
+  font-weight: 380;
+  font-variation-settings: "SOFT" 100, "WONK" 0, "opsz" 24;
+  caret-color: var(--accent);
+  padding-bottom: 72px;
+}
+/* An entry's first lines in the list: Fraunces 18/1.4, two lines at most (SCREENS §9.1). */
+.journal-preview {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  line-height: 1.4;
+  font-weight: 380;
+  font-variation-settings: "SOFT" 100, "WONK" 0, "opsz" 24;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+/* The page is the text area: the accent caret shows focus, so no ring around it. */
+.journal-body:focus-visible {
+  outline: none;
+}

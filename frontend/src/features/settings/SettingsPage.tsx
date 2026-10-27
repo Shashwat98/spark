@@ -3,7 +3,7 @@
  * appearance, levels per area, the display name (laptop only, D-030) and export (D-031).
  * The status panel links to the suggested links' keep/dismiss stats (P2-11, D-077); the
  * research radar's section runs it now and says when it last looked (P2-13, D-079).
- * "Always dark in Journal" arrives with the journal (P2-17).
+ * "Always dark in Journal" (P2-17, D-083) sits in Appearance.
  */
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -34,6 +34,7 @@ import { Refused } from "../../lib/http";
 import { update } from "../../lib/repo";
 import { type RadarStatus, fetchRadarStatus, radarBlocker, radarLine, radarNote, runRadar } from "../../lib/radar";
 import { fetchSettings, saveDisplayName, useDisplayName } from "../../lib/settings";
+import { journalDark, setJournalDark } from "../../lib/journal";
 import { loaderOnOpen, setLoaderOnOpen } from "../../lib/splash";
 import { persistenceStatus } from "../../lib/storage";
 import { getSyncEngine } from "../../lib/sync";
@@ -214,6 +215,7 @@ function NameSection() {
 function AppearanceSection() {
   const [choice, setChoice] = useState<ThemeChoice>(getThemeChoice);
   const [sisyphus, setSisyphus] = useState(loaderOnOpen);
+  const [dark, setDark] = useState(journalDark);
   return (
     <Section title="Appearance" caption="Motion follows your system’s reduced-motion setting.">
       <ChipGroup label="Theme" equal className="max-w-[420px]">
@@ -230,6 +232,17 @@ function AppearanceSection() {
           </Chip>
         ))}
       </ChipGroup>
+      <div className="mt-4 max-w-[420px]">
+        <Switch
+          label="Always dark in Journal"
+          description="The journal stays dark for writing at night, whatever the theme."
+          checked={dark}
+          onChange={(on) => {
+            setDark(on);
+            setJournalDark(on);
+          }}
+        />
+      </div>
       <div className="mt-4 max-w-[420px]">
         <Switch
           label="Sisyphus when Spark opens"

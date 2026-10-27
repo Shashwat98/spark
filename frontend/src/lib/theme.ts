@@ -31,8 +31,17 @@ export function getThemeChoice(): ThemeChoice {
   }
 }
 
+/** A theme a screen insists on for now (the journal's "Always dark", D-083), over the choice. */
+let forced: Theme | null = null;
+
+/** Force a theme while a screen is showing (null hands back to the person's choice). */
+export function forceTheme(theme: Theme | null): Theme {
+  forced = theme;
+  return applyTheme();
+}
+
 export function applyTheme(choice: ThemeChoice = getThemeChoice()): Theme {
-  const theme = resolveTheme(choice, darkQuery()?.matches ?? false);
+  const theme = forced ?? resolveTheme(choice, darkQuery()?.matches ?? false);
   document.documentElement.dataset.theme = theme;
   // The phone's status bar follows the app's paper, including a theme chosen in Settings
   // that differs from the system's (index.html's two meta tags only know the system).
