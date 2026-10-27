@@ -15,6 +15,7 @@ import {
   preview,
   setJournalDark,
   weekGroup,
+  whenOf,
   wordsLabel,
 } from "./journal";
 import { applyTheme, forceTheme } from "./theme";
@@ -29,7 +30,16 @@ describe("journal titles and times", () => {
     expect(journalTitle(new Date(2026, 9, 14, 7))).toBe("Morning, 14 Oct");
     expect(journalTitle(new Date(2026, 9, 14, 14))).toBe("Afternoon, 14 Oct");
     expect(journalTitle(new Date(2026, 9, 14, 1))).toBe("Night, 14 Oct");
-    expect(entryWhen(new Date(2026, 9, 14, 21, 40).toISOString())).toBe("Wed 14 Oct · 21:40");
+    expect(entryWhen(new Date(2026, 9, 14, 21, 40).toISOString(), true, NOW)).toBe("Wed 14 Oct · 21:40");
+  });
+
+  it("leave out the time of an imported entry dated by its day alone", () => {
+    const created_at = new Date(2024, 2, 14, 12).toISOString();
+    const entry = (metadata: unknown) => ({ id: "e", created_at, metadata }) as unknown as SyncRow;
+    expect(whenOf(entry({ imported: { time: false } }), new Date(2024, 9, 1))).toBe("Thu 14 Mar");
+    expect(whenOf(entry({ imported: { time: false } }), NOW)).toBe("Thu 14 Mar 2024");
+    expect(whenOf(entry({ imported: { time: true } }), NOW)).toBe("Thu 14 Mar 2024 · 12:00");
+    expect(whenOf(entry({ processed: true }), new Date(2024, 9, 1))).toBe("Thu 14 Mar · 12:00");
   });
 });
 

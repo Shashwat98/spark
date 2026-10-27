@@ -80,6 +80,10 @@ api-types:
     uv run --directory backend python scripts/export_openapi.py --out ../frontend/openapi.json
     pnpm --dir frontend exec openapi-typescript openapi.json -o src/lib/api-types.ts
 
+# Import a folder of journal files (.md, .txt) as private entries (P2-18); add --dry-run to only see what would happen
+import-journal folder *flags:
+    uv run --directory backend python scripts/import_journal.py "{{join(invocation_directory_native(), folder)}}" {{flags}}
+
 # Apply database migrations
 [working-directory: 'backend']
 migrate:

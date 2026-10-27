@@ -3,7 +3,8 @@
  * appearance, levels per area, the display name (laptop only, D-030) and export (D-031).
  * The status panel links to the suggested links' keep/dismiss stats (P2-11, D-077); the
  * research radar's section runs it now and says when it last looked (P2-13, D-079).
- * "Always dark in Journal" (P2-17, D-083) sits in Appearance.
+ * "Always dark in Journal" (P2-17, D-083) sits in Appearance; the Journal section imports
+ * journal files (P2-18, D-084).
  */
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -41,6 +42,7 @@ import { getSyncEngine } from "../../lib/sync";
 import { type ThemeChoice, getThemeChoice, setThemeChoice } from "../../lib/theme";
 import { clockOrDate, timeAgo } from "../../lib/time";
 import { showToast } from "../../lib/toast";
+import { JournalImport } from "./JournalImport";
 
 const THEMES: { value: ThemeChoice; label: string }[] = [
   { value: "system", label: "System" },
@@ -375,6 +377,9 @@ export function SettingsPage() {
       <AppearanceSection />
       <LevelsSection />
       <RadarSection />
+      <Section title="Journal">
+        <JournalImport />
+      </Section>
       <DataSection />
     </>
   );
