@@ -8,7 +8,7 @@
  * "{n} words · saved".
  */
 
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useId, useRef, useState } from "react";
 
 import { continueList, wordsLabel } from "../../lib/journal";
 import { type Completion, completionAt, insertCompletion } from "../../lib/notes";
@@ -22,9 +22,11 @@ interface NoteEditorProps {
   titles: string[];
   /** A journal entry: its type, list shortcuts and the words-and-saved bar. */
   journal?: boolean;
+  /** In the journal's bottom bar, beside the words: Think with me (P2-19). */
+  action?: ReactNode;
 }
 
-export function NoteEditor({ nodeId, initial, titles, journal = false }: NoteEditorProps) {
+export function NoteEditor({ nodeId, initial, titles, journal = false, action }: NoteEditorProps) {
   const [body, setBody] = useState(initial);
   const [saving, setSaving] = useState(false);
   const [completion, setCompletion] = useState<Completion | null>(null);
@@ -155,9 +157,12 @@ export function NoteEditor({ nodeId, initial, titles, journal = false }: NoteEdi
       {journal && (
         <div className="journal-bar fixed inset-x-0 bottom-0 z-10 border-t border-line bg-paper px-gutter pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 sm:px-10 lg:left-[88px] xl:px-14">
           {/* Lined up with the writing column (the shell's gutters and 680 px). */}
-          <p className="type-caption mx-auto max-w-[680px] lg:mx-0" aria-live="polite">
-            {wordsLabel(body)} · {saving ? "saving…" : "saved"}
-          </p>
+          <div className="mx-auto flex max-w-[680px] items-center justify-between gap-3 lg:mx-0">
+            <p className="type-caption" aria-live="polite">
+              {wordsLabel(body)} · {saving ? "saving…" : "saved"}
+            </p>
+            {action}
+          </div>
         </div>
       )}
     </div>

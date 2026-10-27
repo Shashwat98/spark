@@ -12,6 +12,7 @@ from app.worker.tasks import (
     research_form,
     search,
     summarise_node,
+    think_question,
 )
 
 __all__ = [
@@ -26,4 +27,5 @@ __all__ = [
     "research_form",
     "search",
     "summarise_node",
+    "think_question",
 ]
