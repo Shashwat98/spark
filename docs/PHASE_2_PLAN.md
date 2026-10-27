@@ -233,8 +233,8 @@ Tracks: **L** (LLM, worker and processing), **B** (backend APIs and sync), **F**
 **Done when:** a session runs on the phone at this laptop's real speed without blocking typing.
 
 ### P2-20 · Distill to brain
-- [ ] Per SCREENS §9.4: 0–5 proposal cards (Keep / Edit / Drop, Keep all n), kept cards become notes or ideas linked to the entry; "Nothing new to keep from this one. That's fine."
-- [ ] Offline: "Distill when the laptop's back" queues a `distill_requested` event (D-023, C5); proposals arrive later as suggestion cards on the entry
+- [x] Per SCREENS §9.4: 0–5 proposal cards (Keep / Edit / Drop, Keep all n), kept cards become notes or ideas linked to the entry; "Nothing new to keep from this one. That's fine."
+- [x] Offline: "Distill when the laptop's back" queues a `distill_requested` event (D-023, C5); proposals arrive later as suggestion cards on the entry
 
 **Done when:** an offline distill request on the phone produces proposals after reconnecting, and whole transcripts never enter the graph.
 

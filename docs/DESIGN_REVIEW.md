@@ -106,6 +106,13 @@ Tick each item once confirmed or changed. Items marked **Phase 1** or **Phase 2*
 - [ ] **Composed in P1-13, review the screenshots (D-051):** the login screen and its copy, the Switch, the "Your name" section and the "This device" row.
 - [ ] **Composed in P1-10, review the screenshots (D-048):** the More screen, and the "Coming in a later phase" copy for Brain, Journal, Goals and Review. (The app icon was replaced by the designed one, D-058.)
 - [ ] **Composed in P2-05, review the screenshots (D-071):** the AI queue row's paused and off lines ("Paused · Ollama isn't running on the laptop · 4 waiting", "Paused · the worker isn't running on the laptop · 1 waiting", "Off · Ollama isn't running on the laptop"), "Sign in to see it" and "Checking…" in that row, and the plain-verb job names ("Reading a capture", "Reading a quick log", "Distilling an entry", "Checking the AI", "Preparing a note", "Summarising", "Indexing your notes", "Finding connections", "Writing a research form", "Checking new papers", "Matching papers to ideas", "Sketching trackers", and "Working" for anything else). "Synced · AI paused" and "AI is off on the laptop" were the owner's choice.
+- [ ] **Built in P2-20 from SCREENS §9.4 (no mockup); review `artifacts/screens/p2-20/` (D-086).** Composed or chosen:
+  - A dashed panel on the entry while proposals wait ("Two things worth keeping from this morning." + Review) or while the laptop reads it ("Reading this entry for things worth keeping…"; offline "I’ll distill this when the laptop’s back.").
+  - The card's Edit: Keep it as Note / Idea, Title, "In a line", and the links as chips with ✕ to remove; then Keep or Cancel.
+  - "Done. What you kept is in your brain now." when every card is decided; "Kept 1 · Undo", "Dropped · Undo".
+  - The bar wraps on phones: the words on their own line, then Think with me and Distill; offline it shows only "Distill when the laptop’s back" (Think with me is disabled in the toggle).
+  - Think with me's pause: "That’s a good place to pause. Want to distill this?" with Distill, Keep going and Done (SCREENS has no Done; kept from P2-19).
+  - The rows' meta counts ideas as notes ("1 note kept", SCREENS' wording), and shows nothing for an entry distilled with nothing kept.
 - [ ] **Built in P2-19 from SCREENS §9.1–9.3 (no mockup); review `artifacts/screens/p2-19/` (D-085).** Composed or chosen:
   - The Write / Think with me toggle: two chips in a row under the back link and date, beside the sync pill (SCREENS says "in the top bar"; at 360 px the top bar has no room for them).
   - The bar's button reads "Skip" while the answer is empty and "Send" once something is typed; Enter sends, Shift+Enter is a new line.

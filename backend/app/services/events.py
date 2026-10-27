@@ -13,15 +13,16 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models import Event, Metric, Tracker
+from app.models import Event, Metric, Node, Tracker
 from app.schemas.events import EventCreate
 from app.services.errors import Conflict, Invalid, NotFound
 from app.services.tasks import check_task_done
 
 MAX_TEXT_LENGTH = 5000
 
-# Kinds Phase 1 accepts. task_skipped has no screen yet; the rest belong to later phases.
-ACCEPTED_KINDS = {"metric_log", "quick_log", "task_done"}
+# Kinds accepted so far. task_skipped has no screen yet; the rest belong to later tickets.
+# distill_requested: "Distill" on a journal entry, answered by the laptop (P2-20, D-023).
+ACCEPTED_KINDS = {"metric_log", "quick_log", "task_done", "distill_requested"}
 
 
 async def _live_metric(session: AsyncSession, metric_id: uuid.UUID) -> Metric:
@@ -67,10 +68,38 @@ def _check_value(
     return value_num, None
 
 
+async def _distill_request(session: AsyncSession, body: EventCreate) -> dict[str, Any]:
+    """A request to distill a journal entry: its node and nothing else."""
+    if body.node_id is None:
+        raise Invalid("A distill request needs the journal entry's node_id.")
+    if body.metric_id or body.task_id or body.value_num is not None or body.value_text:
+        raise Invalid("A distill request takes a node_id and nothing else.")
+    entry = await session.get(Node, body.node_id)  # it exists; deleted since is fine (sync)
+    if entry is None or entry.type != "journal_entry":
+        raise Invalid(f"Node {body.node_id} isn't a journal entry.")
+    created = body.created_at or datetime.now(UTC)
+    return {
+        "id": body.id,
+        "created_at": created,
+        "updated_at": body.updated_at or created,
+        "origin_device": body.origin_device,
+        "ts": body.ts or created,
+        "kind": body.kind,
+        "node_id": body.node_id,
+        "metric_id": None,
+        "task_id": None,
+        "value_num": None,
+        "value_text": None,
+        "payload": {},
+    }
+
+
 async def check_event(session: AsyncSession, body: EventCreate) -> dict[str, Any]:
     """Validate an event and return the column values to store, or raise Invalid."""
     if body.kind not in ACCEPTED_KINDS:
         raise Invalid(f"Events of kind {body.kind} aren't accepted yet.")
+    if body.kind == "distill_requested":
+        return await _distill_request(session, body)
     if body.node_id is not None:
         raise Invalid(f"A {body.kind} event doesn't link to a node.")
     if body.task_id is not None and body.kind != "task_done":

@@ -52,7 +52,7 @@ from app.schemas.sync import (
 )
 from app.schemas.tasks import TaskOut
 from app.schemas.tracking import AreaOut, MetricOut, TrackerOut
-from app.services import research_forms, wikilinks
+from app.services import distill, research_forms, wikilinks
 from app.services.common import now
 from app.services.edges import check_edge
 from app.services.errors import Invalid
@@ -69,6 +69,7 @@ from app.services.nodes import (
     default_private,
     derive_title,
 )
+from app.services.radar import is_radar_paper
 from app.services.tasks import check_schedule
 from app.services.tracking_rules import check_cadence, check_metric_config
 
@@ -128,9 +129,8 @@ async def _node(_session: AsyncSession, row: NodeRow, existing: Node | None) -> 
     check_status(
         row.status,
         existing.status if existing else None,
-        radar_paper=existing is not None
-        and existing.type == "source"
-        and "radar" in existing.metadata_,
+        resuggestable=existing is not None
+        and (is_radar_paper(existing) or distill.is_proposal(existing)),
     )
     source_url = check_capture_fields(row.type, row.source_url)
     body = row.body.strip() if row.body else None

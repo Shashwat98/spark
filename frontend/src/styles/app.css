@@ -314,6 +314,15 @@
   caret-color: var(--accent);
 }
 
+/* A Distill proposal's title (SCREENS §9.4): Fraunces 18. */
+.distill-title {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  line-height: 1.35;
+  font-weight: 450;
+  font-variation-settings: "SOFT" 100, "WONK" 0, "opsz" 24;
+}
+
 /* The answer box shows focus with its accent caret, like the entry. */
 .journal-answer:focus-visible {
   outline: none;
