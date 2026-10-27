@@ -3,6 +3,7 @@
 from app.worker.tasks import (
     chat_notes,
     chunk_node,
+    companion_note,
     distill_journal,
     embed_node,
     ingest_node,
@@ -21,6 +22,7 @@ from app.worker.tasks import (
 __all__ = [
     "chat_notes",
     "chunk_node",
+    "companion_note",
     "distill_journal",
     "embed_node",
     "ingest_node",

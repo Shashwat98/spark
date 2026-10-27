@@ -1,13 +1,17 @@
 /**
  * Today's header words: the greeting (SCREENS §2.1) and the companion's note (§2.2,
- * D-034). Phase 1 has no LLM, so the note is a calm, non-numeric canned line, one per day,
- * or the welcome-back line after 3+ days away. Never about a missed day, a broken streak
- * or a target not met. TODO(phase-2): the laptop writes the note; these stay the fallback.
+ * D-034, D-089). The laptop writes the day's note from computed facts (P2-23); until it has,
+ * or offline with none kept, a calm, non-numeric canned line, one per day; the welcome-back
+ * line after 3+ days away comes first. Never about a missed day, a broken streak or a target
+ * not met.
  */
 
 import { useLiveQuery } from "dexie-react-hooks";
 import { useEffect } from "react";
 
+import { useConnection } from "../../app/devState";
+import { cachedNote, refreshNote } from "../../lib/companionNote";
+import { aiUnavailableReason } from "../../lib/connection";
 import { type DayKey, daysBetween } from "../../lib/dates";
 import { type SparkDB, getDB, getMeta, setMeta } from "../../lib/db";
 
@@ -55,13 +59,21 @@ export async function recordOpen(day: DayKey, db: SparkDB = getDB()): Promise<vo
   await setMeta(db, LAST_OPENED, day);
 }
 
+/** Welcome back after 3+ days away; else the laptop's note for the day; else a canned line. */
 export async function noteFor(day: DayKey, db: SparkDB = getDB()): Promise<string> {
-  return (await getMeta<DayKey>(db, WELCOME_ON)) === day ? WELCOME_BACK : cannedLine(day);
+  if ((await getMeta<DayKey>(db, WELCOME_ON)) === day) return WELCOME_BACK;
+  return (await cachedNote(day, db)) ?? cannedLine(day);
 }
 
 export function useCompanionNote(day: DayKey): string | undefined {
+  const connection = useConnection();
+  const canAsk = !aiUnavailableReason(connection) && !connection.signedOut;
   useEffect(() => {
     void recordOpen(day);
   }, [day]);
+  // Ask the laptop on opening and after each sync (it decides whether to write a new one).
+  useEffect(() => {
+    if (canAsk) void refreshNote(day);
+  }, [day, canAsk, connection.lastSyncedAt]);
   return useLiveQuery(() => noteFor(day), [day]);
 }
