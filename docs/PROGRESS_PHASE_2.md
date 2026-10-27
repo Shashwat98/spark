@@ -5,7 +5,7 @@ The status board for **Phase 2** (second brain, journal and research radar). **R
 - Ticket detail and acceptance criteria live in `docs/PHASE_2_PLAN.md`; decisions in `docs/DECISIONS.md`.
 - Update this file at the end of every Phase 2 ticket, in the same branch as the ticket.
 
-**Last updated:** 2026-10-27. P2-01 to P2-16 are merged (the last, #46, D-082). **P2-17**, the journal list and editor, is in review (PR #47, D-083). Next is **P2-18**, journal import: start with its briefing below. The Phase 1 gate (14 days of logging) runs alongside.
+**Last updated:** 2026-10-27. P2-01 to P2-17 are merged (the last, #47, D-083). **P2-18**, journal import, is in review (PR PR_NUMBER, D-084). Next is **P2-19**, Think with me: start with its briefing below. The Phase 1 gate (14 days of logging) runs alongside.
 
 ---
 
@@ -14,20 +14,20 @@ The status board for **Phase 2** (second brain, journal and research radar). **R
 | | |
 | --- | --- |
 | Current phase | **2**, built while the **Phase 1 gate** runs (D-060) |
-| Last ticket merged | **P2-16** Research matches feed (PR #46) |
-| In review | **P2-17** Journal: list and editor (PR #47) |
-| Next | **P2-18** Journal import (briefing below) |
+| Last ticket merged | **P2-17** Journal: list and editor (PR #47) |
+| In review | **P2-18** Journal import (PR PR_NUMBER) |
+| Next | **P2-19** Think with me (briefing below) |
 | Phase 1 gate | Day 5 of 14 on 2026-10-27 (logging began 2026-10-23). A bug found while logging comes before the next Phase 2 ticket |
 | Blocked tickets | None. The Phase 2 design defaults are confirmed (D-066) |
 | Dev database | Migrated to **`0007_link_suggestions`** (head) |
 
 **Waiting on you:**
-1. **Review P2-17 (PR #47)**: write in the Journal on the phone, some of it offline, and read it on the laptop; check it stays dark (Settings → "Always dark in Journal"). Then restart `just serve` with Ollama running (it picks up P2-11 to P2-15) and **open Brain on the phone**: the graph opens on your newest idea. Tap a node to re-centre, drag the sheet, keep or dismiss a suggestion (some of it offline), try Everything and the search ("Ask your notes" moved there). Open a note from the panel and edit it, try `[[`. The worker writes your idea's research form and link suggestions; the radar looks for papers nightly (or "Check for papers now" in Settings). Research matches show nowhere yet (the feed is P2-16).
+1. **Review P2-18 (PR PR_NUMBER)**: Settings → Journal → "Import journal files" with a file or two (a name like `2024-03-14.md` dates it), then pick one again after editing it: it updates, never doubles. When your typed-up journal is ready: `just import-journal "<folder>" --dry-run`, then without `--dry-run` (we can do this together). Then restart `just serve` with Ollama running (it picks up P2-11 to P2-15) and **open Brain on the phone**: the graph opens on your newest idea. Tap a node to re-centre, drag the sheet, keep or dismiss a suggestion (some of it offline), try Everything and the search ("Ask your notes" moved there). Open a note from the panel and edit it, try `[[`. The worker writes your idea's research form and link suggestions; the radar looks for papers nightly (or "Check for papers now" in Settings). Research matches show nowhere yet (the feed is P2-16).
    - **Optional:** a free Semantic Scholar API key in `.env` (`SEMANTIC_SCHOLAR_API_KEY`). Without one it answered 429 at once in the real run, so the radar is arXiv only for now.
 2. **Look over the eval sets:** `docs/evals/chat_notes.json` (P2-10), `docs/evals/link_judge.json` (P2-11; topic groups and expected pairs) and `docs/evals/research_form.json` (P2-12; casual ideas and the terms a form should use), and the radar's first real matches in `docs/evals/radar-results.md` (P2-13). All were drafted by Claude for you to approve or change.
 3. **Log daily** for the Phase 1 gate, some of it offline on the phone; run `just serve` whenever the phone should sync.
 4. **When convenient** (not blocking):
-   - the screenshots in `artifacts/screens/p2-17/` (the journal, 33 shots), `artifacts/screens/p2-16/` (the research feed, 32 shots), `artifacts/screens/p2-15/` (the Brain graph, 31 shots against the two canvas mockups in `design/mockups/`), `artifacts/screens/p2-05/` (AI status), `artifacts/screens/p2-07/` (link preview), `artifacts/screens/p2-09/` (PDF capture, "Also save the PDF", page progress), `artifacts/screens/p2-10/` ("Ask your notes") and `artifacts/screens/p2-11/` ("Suggestion quality"), `artifacts/screens/p2-13/` (the radar in Settings) and `artifacts/screens/p2-14/` (the note page), and what they flag in `docs/DESIGN_REVIEW.md` (D-071, D-073, D-075, D-076, D-077, D-079, D-080, D-081, D-082, D-083);
+   - the screenshots in `artifacts/screens/p2-18/` (journal import, 31 shots), `artifacts/screens/p2-17/` (the journal, 33 shots), `artifacts/screens/p2-16/` (the research feed, 32 shots), `artifacts/screens/p2-15/` (the Brain graph, 31 shots against the two canvas mockups in `design/mockups/`), `artifacts/screens/p2-05/` (AI status), `artifacts/screens/p2-07/` (link preview), `artifacts/screens/p2-09/` (PDF capture, "Also save the PDF", page progress), `artifacts/screens/p2-10/` ("Ask your notes") and `artifacts/screens/p2-11/` ("Suggestion quality"), `artifacts/screens/p2-13/` (the radar in Settings) and `artifacts/screens/p2-14/` (the note page), and what they flag in `docs/DESIGN_REVIEW.md` (D-071, D-073, D-075, D-076, D-077, D-079, D-080, D-081, D-082, D-083, D-084);
    - quitting Ollama with `just serve` running, to see "Synced · AI paused" on the phone (P2-25 repeats this).
 5. **Phase 1 leftovers:** reinstall Spark on the phone for the new icon; rename the tracker "Check-in-Laptop-Rename" back to "Check-in"; the backdating proposal (D-053) and the other open items in `docs/DESIGN_REVIEW.md`.
 
@@ -88,9 +88,9 @@ Plan: `docs/PHASE_2_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
 | P2-14 | Note / idea page and editor | S | ✅ | #42 | D-080; `/note/$noteId` from Dexie only; react-markdown 10.1.0; [[links]] resolved/unresolved, `[[` completion; research form with Edit and Regenerate (synced request); Suggested; Linked both ways with Unlink and "Link to…"; ⋯ sheet; Recent on Brain |
 | P2-15 | Brain graph | S | ✅ | #45 | D-081; sigma 3.0.3 with our own shape and dash programs; `lib/graph.ts` twin of `services/graph.py` on 12 shared cases; radial layout as in the mockups (6 o'clock free, labels below); DOM button layer (keyboard, screen readers); Everything with Louvain clusters; mobile sheet (3 snaps), desktop panel and floating card; "Ask your notes" in the search; keep / dismiss offline |
 | P2-16 | Research matches feed | S | ✅ | #46 | D-082; `/brain/research` from Dexie; New (every undecided match) / Kept / per idea; Keep makes the paper `active` and the edge `kept`, offline, with Undo even after sync (sync lets a device put a radar paper back); "Research · n new" chip; caption remembers the last check for offline |
-| P2-17 | Journal: list and editor | S | 🔄 | #47 | D-083; `/journal` grouped by week, `/journal/$entryId` with the note editor in Fraunces 20 (list shortcuts, "{n} words · saved", no tab bar); private entries titled by the date; "Always dark in Journal" (Appearance, per device, on); journal entries now chunked and embedded on the laptop; no AI buttons yet |
-| P2-18 | Journal import | L | ⏳ | | Next. Briefing below |
-| P2-19 | Think with me | S | ⏳ | | |
+| P2-17 | Journal: list and editor | S | ✅ | #47 | D-083; `/journal` grouped by week, `/journal/$entryId` with the note editor in Fraunces 20 (list shortcuts, "{n} words · saved", no tab bar); private entries titled by the date; "Always dark in Journal" (Appearance, per device, on); journal entries now chunked and embedded on the laptop; no AI buttons yet |
+| P2-18 | Journal import | L | 🔄 | PR_NUMBER | D-084; `POST /api/ingest/journal-import` (one raw file), Settings → Journal's file picker and `just import-journal <folder> [--dry-run]`; one file one private entry, dated by its name, a first-line date or its modified time; re-import updates by a uuid5 of name and day; chunked and embedded, never linked; readers per file type, ready for OCR later |
+| P2-19 | Think with me | S | ⏳ | | Next. Briefing below |
 | P2-20 | Distill to brain | S | ⏳ | | |
 | P2-21 | Quick-log mapping and capture suggestions | S | ⏳ | | |
 | P2-22 | Tracker sketch | S | ⏳ | | |
@@ -188,6 +188,9 @@ Plan: `docs/PHASE_2_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
   - `lib/journal.ts` (titles, week groups, words, `continueList`, `createEntry`, the "Always dark" setting, `inJournal`); `forceTheme` in `lib/theme.ts`; the shell forces dark in the Journal tab and hides the phone's tab bar in the editor;
   - `features/journal/JournalPage.tsx` (`JournalPage`, `EntryPage`); `NoteEditor`'s `journal` mode; Settings → Appearance's switch;
   - on the laptop, `journal_entry` is in `CAPTURE_TYPES` (`services/jobs.py`).
+- **Journal import** (P2-18, D-084):
+  - `app/ingest/journal.py` (pure: `READERS`, dates from the name, a first line or the modified time, titles, ids); `services/journal_import.py` (`import_file`, dry run); `api/ingest.py` (`POST /ingest/journal-import`, raw body, 2 MB);
+  - `backend/scripts/import_journal.py` (`just import-journal`); `lib/journalImport.ts` and `features/settings/JournalImport.tsx`; `whenOf` in `lib/journal.ts` (no invented times, the year for other years).
 - **Scripts:**
   - `backend/scripts/radar_eval.py`: one real radar run for the research-form eval's ideas (`_e2e` only);
   - `backend/scripts/research_form_eval.py`: the research-form eval (`_e2e` only; asks arXiv about each query);
@@ -196,7 +199,7 @@ Plan: `docs/PHASE_2_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
   - `backend/scripts/llm_bench.py`: the model benchmark;
   - `scripts/llm_smoke.py`: one real `llm_check` through the queue;
   - `scripts/release_prompts.py`: pins new prompt files.
-- **Tests:** 586 backend, 477 frontend (after P2-17).
+- **Tests:** 612 backend, 481 frontend (after P2-18).
 
 ---
 
@@ -217,33 +220,34 @@ Plan: `docs/PHASE_2_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
 13. **The radar (D-079):** Semantic Scholar answers 429 without a key (arXiv only until a key is set); the OR'd arXiv search finds loosely related papers that the embedding filters; one match per idea per night is a quiet start, now worth revisiting with the feed in use (P2-16); a kept paper isn't read further (no PDF, no chunk beyond its abstract), so Open ↗ always goes to the web.
 14. **The note page (D-080):** research matches don't show on the idea page yet (P2-16 decides how keeping a paper is undone); Regenerate's Undo only works before the request syncs; journal entries will want their own tab (P2-17); the `web-design-guidelines` audit of the Phase 2 screens is P2-25's.
 15. **The Brain graph (D-081):** unkept research matches don't show in the graph or on the idea page (the feed is their home, D-082; kept papers do show); Area filters are multi-select on the device but single on `/api/graph/local` (unused by the app); a kept suggestion slides to its type's place rather than staying at 12 o'clock; at 800 px tall the bottom of the ring sits under the Default sheet; with only two neighbours the ring looks lopsided; WebGL can't run in Vitest, so the canvas is checked in the browser only (the layout, scene and keep / dismiss are unit-tested). The questions are in DESIGN_REVIEW.
+18. **Journal import (D-084):** the real import of the owner's journal is still to do, once it's typed up (a dry run first, with the owner); a first line is a date only with a written year ("# 14 March" alone isn't); the time zone is the laptop's; an edit made in Spark to an imported entry is overwritten if the file changes and is imported again; handwriting (OCR) is a `TODO(phase-N)` reader.
 17. **The journal (D-083):** an entry's title is fixed to its date (no rename in the editor); typing "- " after a continued "- " doubles the marker (Markdown reads it as a nested list); the rows' meta ("Thought it through with Spark", "{n} notes kept", "Not distilled") waits for P2-19 / P2-20; journal entries are never suggested as links (D-077), so they reach the graph only by hand-made links or mentions.
 16. **The research feed (D-082):** nothing marks a match as seen; a match that fades after 30 days untouched leaves New without a trace; the per-idea filter lists only ideas with matches.
 
 ---
 
-## P2-18 briefing (Journal import)
+## P2-19 briefing (Think with me)
 
-Spec: `PHASE_2_PLAN.md` P2-18, ARCHITECTURE §3 ("Ingest": `/ingest/journal-import`) and §6, D-083 (journal entries are chunked and embedded), D-075 (uploads), D-070 (private guard).
+Spec: `PHASE_2_PLAN.md` P2-19, SCREENS §9.3, D-066 (offline: Think with me is hidden), D-070 (private guard), D-076 (partial answers stream into the job row; follow-up 8), D-083 (the journal editor).
 
 **Acceptance criteria:**
-- `POST /ingest/journal-import`: text and Markdown files; dates from the file name (`YYYY-MM-DD*`), a leading heading, or the file's modified time.
-- Imported entries are private, chunked and embedded; nothing goes into the graph until distilled.
-- **Done when:** the owner's existing journal imports with correct dates and nothing duplicated on re-import.
+- Per SCREENS §9.3: one question at a time (`type-companion`), answers indented, about 5 questions then the offer to stop, "Answer, or skip this one…".
+- Saved into the entry as a "Thinking" section; hidden while the laptop is offline (D-066).
+- Private content stays local (router guard).
+- **Done when:** a session runs on the phone at this laptop's real speed without blocking typing.
 
 **What's already there** (paths checked 2026-10-27):
-- Journal entries are `journal_entry` nodes, private by default; since P2-17 the laptop reads them (`CAPTURE_TYPES`): chunked, summarised when long, embedded on the local model. They're never suggested as links (D-077), so they stay out of the graph unless linked by hand.
-- Uploads stream the raw body (`PUT /api/attachments/{id}/file`, D-075); no multipart parser (python-multipart is unneeded).
-- The device's journal list (`features/journal/JournalPage.tsx`) shows whatever syncs down, grouped by `created_at`.
+- The journal editor (`features/journal/JournalPage.tsx`, `NoteEditor`'s `journal` mode) with its bottom bar ("{n} words · saved"), where the Think with me control goes (SCREENS puts the Write / Think with me toggle in the top bar).
+- "Ask your notes" is the model for an interactive job: `lib/askNotes.ts`, `worker/tasks/chat_notes.py`, `queue.report` for partial text and `client.chat_stream` (D-076); prompts in `prompts/<task>/v1.md`, pinned by `scripts/release_prompts.py`.
+- Journal entries are private, so `llm/router.py` keeps them local; `PRIORITY_INTERACTIVE` jumps the queue and a long summary yields to it (D-076).
 
 **Decide or ask at the start:**
-- **Where the import runs:** an API the app calls (a file picker in Settings or the Journal), or a laptop script (`just import-journal <folder>`) since the files are on the laptop?
-- **Where the owner's journal is now:** one file per day, or one big file split by headings? What format are the dates in, and are there entries that should stay out?
-- **Duplicates:** what identifies an entry on re-import (a uuid5 of the file path and date, or of the content), and does an edited file update the entry or add a new one?
-- **Titles and times:** keep "Evening, 14 Oct" (D-083) when only a date is known (no time), or use the file's heading?
-- **The real import** touches the owner's dev database: do it with the owner watching, after a dry run on `spark_e2e`.
+- **One job per question** (`think_question`, input the entry and the exchange so far, streamed) or one session job? One per question is simpler to retry and never holds the worker.
+- **Where the exchange lives while it runs:** in the entry's body as each answer is sent (Dexie first, so it syncs and survives a reload), appended as a "Thinking" section (questions in italics, answers plain). A second session in the same entry: a new section or the same one continued?
+- **The offer after ~5 questions:** "Distill" belongs to P2-20; until then show only "Keep going" (and "Done"), or the Distill button disabled?
+- **Speed:** a question on this laptop takes tens of seconds before the first word (D-067). Check the real time on the phone, and how the "…" line looks while waiting.
 
-**First steps in the new session:** pull `main`, read this file, `PHASE_2_PLAN.md` P2-18, D-075, D-083; check Docker; state P2-18's acceptance criteria and ask the questions above; then branch `p2-18-journal-import`.
+**First steps in the new session:** pull `main`, read this file, `PHASE_2_PLAN.md` P2-19, SCREENS §9.3, D-076, D-083; check Docker and Ollama; state P2-19's acceptance criteria and ask the questions above; then branch `p2-19-think-with-me`.
 
 ## Working notes for Phase 2
 
@@ -313,3 +317,4 @@ Details in `docs/DECISIONS.md`.
 | D-081 | The Brain graph: sigma 3.0.3 with our own programs; a device twin of the local graph on shared cases; the mockups' radial layout; a DOM button layer; Louvain clusters; "Ask your notes" in the search, Recent gone |
 | D-082 | The research feed: `/brain/research` from Dexie; New = every undecided match; Keep brings the paper in, offline; Undo even after sync (a device may put back a radar paper); the chip; the remembered last check |
 | D-083 | The journal: the note editor in Fraunces 20 with list shortcuts; titles from the date; "Always dark in Journal" for the Journal tab; no AI buttons yet; journal entries chunked and embedded |
+| D-084 | Journal import: the API, Settings' picker and `just import-journal`; one file one private entry, dated by its name, a first-line date or its modified time; re-import updates (uuid5 of name and day); never linked; readers per file type for OCR later |

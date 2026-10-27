@@ -684,4 +684,16 @@ Measured on this laptop (`docs/evals/baseline.md`, `backend/scripts/llm_bench.py
 - **Theme:** `forceTheme` in `lib/theme.ts` holds a theme over the person's choice (and over a system change) until it's released.
 - **Composed:** the empty state ("Nothing written yet." / "A calm place to think out loud…" / Write), the placeholder "Write what's on your mind.", the capture "+" beside Write on phones (SCREENS §3.1), "This entry isn't here any more."
 
+**D-084 — Importing journal files (P2-18)** · 2026-10-27 · accepted · D-075, D-083, D-077
+- **The owner chose:**
+  - **both ways in:** `POST /api/ingest/journal-import` does the work, Settings → Journal has "Import journal files" (a file picker, any device), and the laptop has `just import-journal <folder> [--dry-run]`, which calls the same service directly;
+  - **no special parsing for the old journals:** the owner will type them up, so one file is one entry;
+  - **re-import updates:** the id is a uuid5 of the file name and the day; a changed file updates the entry and it's read again, an unchanged one is left alone, never a duplicate;
+  - **titles from the date:** "14 Mar 2024", or "Evening, 14 Mar 2024" when the time is known.
+- **Dates**, in order: the file name (`2024-03-14…`, with an optional time `2024-03-14 21-40`), a first line that is only a date (`# 14 March 2024`, `14/03/2024, 21:40`; day first; it needs a written year, and it's dropped from the text), or the file's modified time. No time known: noon, laptop time, and the app shows the day without a time (`metadata.imported.time`). Dates outside this year show their year in the Journal.
+- **The request:** one file a request as the raw body (like D-075's uploads, no multipart), up to 2 MB; `filename`, `modified` and `dry_run` in the query. UTF-8 (with or without a BOM), else Windows-1252.
+- **What it makes:** a private `journal_entry`, unprocessed, its `ingest_node` queued, so it's chunked and embedded on the local model (D-083). No `[[link]]` edges and never suggested as links (D-077): imports reach the graph only through Distill. Deleted in Spark: skipped on re-import. Skipped with a reason: other file types, no date, nothing written.
+- **Later, handwriting:** text comes from a reader per file type (`READERS` in `app/ingest/journal.py`). An OCR reader for pages written on an iPad (the owner's plan) is one more entry there that returns text; dating, ids and the import don't change. `TODO(phase-N)` marks it.
+- **Composed:** the Settings section ("Journal", the caption, the result line "Imported 2 entries · 1 already here · 1 skipped", the skipped files' reasons).
+
 Open design questions (memory confidence, companion note in Phase 1, recurring tasks in "Still open", and others) are tracked in `DESIGN_REVIEW.md` until answered; record the answers here as new entries.
