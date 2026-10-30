@@ -1,0 +1,233 @@
+{
+  "about": "Chat with notes eval (P2-10, D-076). A public corpus seeded on a throwaway database (spark_e2e) by backend/scripts/chat_eval.py, and hand-made questions with the notes a good answer cites. 'expect' lists titles (any one cited counts as right); an empty list means the notes don't cover it and the answer should say so. Drafted by Claude for the owner to approve; P2-24 added 16 questions (two more the notes don't cover). Journal entries aren't chunked until the journal tickets (P2-17, P2-18), so none is in the set yet.",
+  "corpus": [
+    {
+      "type": "source",
+      "url": "https://en.wikipedia.org/wiki/Ion_thruster"
+    },
+    {
+      "type": "source",
+      "url": "https://en.wikipedia.org/wiki/Solar_sail"
+    },
+    {
+      "type": "source",
+      "url": "https://en.wikipedia.org/wiki/Hall-effect_thruster"
+    },
+    {
+      "type": "source",
+      "url": "https://en.wikipedia.org/wiki/Sourdough"
+    },
+    {
+      "type": "source",
+      "url": "https://en.wikipedia.org/wiki/Spaced_repetition"
+    },
+    {
+      "type": "source",
+      "url": "https://en.wikipedia.org/wiki/Circadian_rhythm"
+    },
+    {
+      "type": "source",
+      "url": "https://en.wikipedia.org/wiki/Mycorrhiza"
+    },
+    {
+      "type": "source",
+      "url": "https://arxiv.org/abs/1706.03762",
+      "save_pdf": true
+    },
+    {
+      "type": "source",
+      "url": "https://arxiv.org/abs/2005.11401"
+    },
+    {
+      "type": "idea",
+      "body": "Sail plus ion drive\n\nA solar sail could carry a tiny ion thruster just for station keeping near the Sun, where light pressure alone can't hold a non-Keplerian orbit steady. The sail does the heavy lifting; the thruster trims."
+    },
+    {
+      "type": "note",
+      "body": "Guitar practice\n\nPractise new pieces at 60 bpm with the metronome until three clean runs in a row, then raise the tempo by 4 bpm. Short daily sessions beat one long weekend session."
+    }
+  ],
+  "questions": [
+    {
+      "q": "Why do the grids of an ion thruster wear out over time?",
+      "expect": [
+        "Ion thruster"
+      ]
+    },
+    {
+      "q": "Which propellant do most gridded ion thrusters use?",
+      "expect": [
+        "Ion thruster"
+      ]
+    },
+    {
+      "q": "How does a solar sail produce thrust?",
+      "expect": [
+        "Solar sail"
+      ]
+    },
+    {
+      "q": "Which spacecraft first demonstrated solar sailing between the planets?",
+      "expect": [
+        "Solar sail"
+      ]
+    },
+    {
+      "q": "How is a Hall-effect thruster different from a gridded ion thruster?",
+      "expect": [
+        "Hall-effect thruster",
+        "Ion thruster"
+      ]
+    },
+    {
+      "q": "What is multi-head attention?",
+      "expect": [
+        "Attention Is All You Need"
+      ]
+    },
+    {
+      "q": "What BLEU score did the Transformer reach on English-to-German translation?",
+      "expect": [
+        "Attention Is All You Need"
+      ]
+    },
+    {
+      "q": "Why does sourdough rise without commercial yeast?",
+      "expect": [
+        "Sourdough"
+      ]
+    },
+    {
+      "q": "What is the spacing effect?",
+      "expect": [
+        "Spaced repetition"
+      ]
+    },
+    {
+      "q": "What sets the circadian clock in mammals?",
+      "expect": [
+        "Circadian rhythm"
+      ]
+    },
+    {
+      "q": "What do mycorrhizal fungi give the plant in return for sugars?",
+      "expect": [
+        "Mycorrhiza"
+      ]
+    },
+    {
+      "q": "What tempo did I decide to start new guitar pieces at?",
+      "expect": [
+        "Guitar practice"
+      ]
+    },
+    {
+      "q": "What was my idea about combining a sail with an ion drive?",
+      "expect": [
+        "Sail plus ion drive"
+      ]
+    },
+    {
+      "q": "What does retrieval-augmented generation combine?",
+      "expect": [
+        "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks"
+      ]
+    },
+    {
+      "q": "What is the boiling point of mercury?",
+      "expect": []
+    },
+    {
+      "q": "What range of specific impulse do ion thrusters reach?",
+      "expect": [
+        "Ion thruster"
+      ]
+    },
+    {
+      "q": "Why is the thrust of an ion thruster so small?",
+      "expect": [
+        "Ion thruster"
+      ]
+    },
+    {
+      "q": "What was IKAROS?",
+      "expect": [
+        "Solar sail"
+      ]
+    },
+    {
+      "q": "How strong is the push of sunlight on a sail near Earth?",
+      "expect": [
+        "Solar sail"
+      ]
+    },
+    {
+      "q": "Who first developed Hall-effect thrusters?",
+      "expect": [
+        "Hall-effect thruster"
+      ]
+    },
+    {
+      "q": "Why does the Transformer need positional encodings?",
+      "expect": [
+        "Attention Is All You Need"
+      ]
+    },
+    {
+      "q": "How many layers are in the Transformer's encoder stack?",
+      "expect": [
+        "Attention Is All You Need"
+      ]
+    },
+    {
+      "q": "What two variants of RAG models did the paper compare?",
+      "expect": [
+        "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks"
+      ]
+    },
+    {
+      "q": "Which bacteria live in a sourdough starter?",
+      "expect": [
+        "Sourdough"
+      ]
+    },
+    {
+      "q": "What is the Leitner system?",
+      "expect": [
+        "Spaced repetition"
+      ]
+    },
+    {
+      "q": "Which hormone links the circadian clock to sleep?",
+      "expect": [
+        "Circadian rhythm"
+      ]
+    },
+    {
+      "q": "What are the main kinds of mycorrhiza?",
+      "expect": [
+        "Mycorrhiza"
+      ]
+    },
+    {
+      "q": "How much do I raise the metronome after three clean runs?",
+      "expect": [
+        "Guitar practice"
+      ]
+    },
+    {
+      "q": "Did I say short daily practice or long weekend sessions work better?",
+      "expect": [
+        "Guitar practice"
+      ]
+    },
+    {
+      "q": "What is the capital of Mongolia?",
+      "expect": []
+    },
+    {
+      "q": "How many calories are in a banana?",
+      "expect": []
+    }
+  ]
+}

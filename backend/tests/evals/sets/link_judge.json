@@ -1,0 +1,1863 @@
+{
+ "about": "Link judge eval (P2-24), frozen by `scripts/eval.py freeze links-chat` from the corpora in tests/evals/corpus/ (chat_notes.json + link_judge.json): each node's real candidates and subject text, as `link_suggest` builds them, with `related` from the topic groups (same group or neighbouring groups).",
+ "cases": [
+  {
+   "id": "ion-thruster-wikipedia",
+   "subject": {
+    "type": "source",
+    "title": "Ion thruster - Wikipedia",
+    "text": "# Ion thruster An **ion thruster**, **ion drive**, or **ion engine** is a form of electric propulsion used for spacecraft propulsion. An ion thruster creates a cloud of positive ions from a neutral gas by ionizing it to extract some electrons from its atoms. The ions are then accelerated using electricity to create thrust. Ion thrusters are categorized as either electrostatic or electromagnetic. Electrostatic thruster ions are accelerated by the Coulomb force along the electric field direction. Temporarily stored electrons are reinjected by a *neutralizer* in the cloud of ions after it has passed through the electrostatic grid, so the gas becomes neutral again and can freely disperse in space without any further electrical interaction with the thruster. By contrast, electromagnetic thruster ions are accelerated by the Lorentz force to accelerate all species (free electrons as well as positive and negative ions) in the same direction whatever their electric charge, and are specifically referred to as plasma propulsion engines, where the electric field is not in the direction of the acceleration.<sup>\\[1\\]</sup><sup>\\[2\\]</sup> Ion thrusters in operation typically consume 1–7 kW of …",
+    "group": "propulsion"
+   },
+   "candidates": [
+    {
+     "type": "source",
+     "title": "Hall-effect thruster - Wikipedia",
+     "snippet": "# Hall-effect thruster In spacecraft propulsion, a **Hall-effect thruster** (**HET,** sometimes referred to as a **Hall thruster** or **Hall-current thruster)** is a type of ion thruster in which the propellant is accelerated by an electric field. Based on the discovery by Edwin Hall, Hall-effect thrusters use a magnetic field to limit the electrons' axial motion and then use them to ionize propellant, efficiently accelerate the ions to produce thrust, and neutralize the ions in the plume. The …",
+     "similarity": 0.8876,
+     "group": "propulsion",
+     "related": true
+    },
+    {
+     "type": "idea",
+     "title": "Sail plus ion drive",
+     "snippet": "Sail plus ion drive A solar sail could carry a tiny ion thruster just for station keeping near the Sun, where light pressure alone can't hold a non-Keplerian orbit steady. The sail does the heavy lifting; the thruster trims.",
+     "similarity": 0.8116,
+     "group": "propulsion",
+     "related": true
+    },
+    {
+     "type": "idea",
+     "title": "Ion engine for asteroid hopping",
+     "snippet": "Ion engine for asteroid hopping A small probe with a gridded ion engine could visit three near-Earth asteroids in one mission, like Dawn did with Vesta and Ceres. Slow thrust, but months of it add up to a big change in velocity.",
+     "similarity": 0.8064,
+     "group": "propulsion",
+     "related": true
+    },
+    {
+     "type": "source",
+     "title": "Solar sail - Wikipedia",
+     "snippet": "### OKEANOS \\[edit\\] OKEANOS (Outsized Kite-craft for Exploration and Astronautics in the Outer Solar System) was a proposed mission concept by Japan's JAXA to Jupiter's Trojan asteroids using a hybrid solar sail for propulsion; the sail would have been covered with thin solar panels to power an ion engine. *In-situ* analysis of the collected samples would have been performed by either direct contact or using a lander carrying a high-resolution mass spectrometer. A lander and a sample-return to…",
+     "similarity": 0.7883,
+     "group": "propulsion",
+     "related": true
+    },
+    {
+     "type": "idea",
+     "title": "Hall thruster cubesat",
+     "snippet": "Hall thruster cubesat Could a cubesat fly a tiny Hall thruster on krypton instead of xenon? Krypton is far cheaper. The catch is the power budget: a 3U cubesat has maybe 20 W, and Hall thrusters lose efficiency when they're scaled down because the channel walls erode faster.",
+     "similarity": 0.7439,
+     "group": "propulsion",
+     "related": true
+    }
+   ]
+  },
+  {
+   "id": "solar-sail-wikipedia",
+   "subject": {
+    "type": "source",
+    "title": "Solar sail - Wikipedia",
+    "text": "# Solar sail **Solar sails** (also known as **lightsails**, **light sails**, and **photon sails**) are a method of spacecraft propulsion using radiation pressure exerted by sunlight on large surfaces. A number of spaceflight missions to test solar propulsion and navigation have been proposed since the 1980s. The two spacecraft to successfully use the technology for propulsion were IKAROS, launched in 2010, and LightSail-2, launched in 2019.<sup>\\[1\\]</sup> A further demonstrator, Advanced Composite Solar Sail System (ACS3), was launched in 2024,<sup>\\[2\\]</sup> and deployed successfully but is not being actively controlled due to a fault.<sup>\\[3\\]</sup> A useful analogy to solar sailing may be a sailing boat; the light exerting a force on the large surface is akin to a sail being blown by the wind. High-energy laser beams could be used as an alternative light source to exert much greater force than would be possible using sunlight, a concept known as beam sailing. Solar sail craft offer the possibility of low-cost operations combined with high speeds (relative to chemical rockets) and long operating lifetimes. Since they have few moving parts and use no propellant, they could pot…",
+    "group": "propulsion"
+   },
+   "candidates": [
+    {
+     "type": "idea",
+     "title": "Sail plus ion drive",
+     "snippet": "Sail plus ion drive A solar sail could carry a tiny ion thruster just for station keeping near the Sun, where light pressure alone can't hold a non-Keplerian orbit steady. The sail does the heavy lifting; the thruster trims.",
+     "similarity": 0.8079,
+     "group": "propulsion",
+     "related": true
+    },
+    {
+     "type": "note",
+     "title": "Sail degradation near the Sun",
+     "snippet": "Sail degradation near the Sun Read that sail films darken and get brittle under UV and heat when you fly close to the Sun. The reflectivity drops, so you get less push exactly where the light is strongest. Coatings matter more than I thought.",
+     "similarity": 0.796,
+     "group": "propulsion",
+     "related": true
+    },
+    {
+     "type": "source",
+     "title": "Ion thruster - Wikipedia",
+     "snippet": "### Proposed missions \\[edit\\] #### MARS-CAT \\[edit\\] The MARS-CAT (Mars Array of ionospheric Research Satellites using the CubeSat Ambipolar Thruster) mission is a two 6U CubeSat concept mission to study Mars' ionosphere. The mission would investigate its plasma and magnetic structure, including transient plasma structures, magnetic field structure, magnetic activity and correlation with solar wind drivers.<sup>\\[74\\]</sup> The CAT thruster is now called the RF thruster and manufactured by Pha…",
+     "similarity": 0.7883,
+     "group": "propulsion",
+     "related": true
+    },
+    {
+     "type": "source",
+     "title": "Hall-effect thruster - Wikipedia",
+     "snippet": "Naval Research Laboratory (Press Release). 3 October 1998. Archived (PDF) from the original on 13 November 2011. 41. ↑ Cornu, Nicolas; Marchandise, Frédéric; Darnon, Franck; Estublier, Denis (2007). *PPS1350 Qualification Demonstration: 10500 hrs on the Ground and 5000 hrs in Flight*. 43rd AIAA/ASME/SAE/ASEE Joint Propulsion Conference & Exhibit. Cincinnati, Ohio. doi:10.2514/6.2007-5197. 42. ↑ \"Ion engine gets SMART-1 to the Moon: Electric Propulsion Subsystem\". ESA. 31 August 2006. Archived f…",
+     "similarity": 0.7565,
+     "group": "propulsion",
+     "related": true
+    },
+    {
+     "type": "source",
+     "title": "Circadian rhythm - Wikipedia",
+     "snippet": "### Arctic animals \\[edit\\] Norwegian researchers at the University of Tromsø have shown that some Arctic animals (e.g., ptarmigan, reindeer) show circadian rhythms only in the parts of the year that have daily sunrises and sunsets. In one study of reindeer, animals at 70 degrees North showed circadian rhythms in the autumn, winter and spring, but not in the summer. Reindeer on Svalbard at 78 degrees North showed such rhythms only in autumn and spring. The researchers suspect that other Arctic …",
+     "similarity": 0.7084,
+     "group": "sleep",
+     "related": false
+    }
+   ]
+  },
+  {
+   "id": "hall-effect-thruster-wikipedia",
+   "subject": {
+    "type": "source",
+    "title": "Hall-effect thruster - Wikipedia",
+    "text": "# Hall-effect thruster In spacecraft propulsion, a **Hall-effect thruster** (**HET,** sometimes referred to as a **Hall thruster** or **Hall-current thruster)** is a type of ion thruster in which the propellant is accelerated by an electric field. Based on the discovery by Edwin Hall, Hall-effect thrusters use a magnetic field to limit the electrons' axial motion and then use them to ionize propellant, efficiently accelerate the ions to produce thrust, and neutralize the ions in the plume. The Hall-effect thruster is classed as a moderate specific impulse (1,600 s) space propulsion technology and has benefited from considerable theoretical and experimental research since the 1960s.<sup>\\[1\\]</sup> Hall thrusters operate on a variety of propellants, the most common being xenon and krypton. Other propellants of interest include argon, bismuth, iodine, magnesium, zinc and adamantane. Hall thrusters are able to accelerate their exhaust to speeds between 10 and 80 km/s (1,000–8,000 s specific impulse), with most models operating between 15 and 30 km/s. The thrust produced depends on the power level. Devices operating at 1.35 kW produce about 83 mN of thrust. High-power models have demo…",
+    "group": "propulsion"
+   },
+   "candidates": [
+    {
+     "type": "source",
+     "title": "Ion thruster - Wikipedia",
+     "snippet": "### Hall-effect thrusters \\[edit\\] Hall-effect thrusters accelerate ions by means of an electric potential between a cylindrical anode and a negatively charged plasma that forms the cathode. The bulk of the propellant (typically xenon) is introduced near the anode, where it ionizes and flows toward the cathode; ions accelerate towards and through it, picking up electrons as they leave to neutralize the beam and leave the thruster at high velocity. The anode is at one end of a cylindrical tube. …",
+     "similarity": 0.9223,
+     "group": "propulsion",
+     "related": true
+    },
+    {
+     "type": "idea",
+     "title": "Hall thruster cubesat",
+     "snippet": "Hall thruster cubesat Could a cubesat fly a tiny Hall thruster on krypton instead of xenon? Krypton is far cheaper. The catch is the power budget: a 3U cubesat has maybe 20 W, and Hall thrusters lose efficiency when they're scaled down because the channel walls erode faster.",
+     "similarity": 0.835,
+     "group": "propulsion",
+     "related": true
+    },
+    {
+     "type": "source",
+     "title": "Solar sail - Wikipedia",
+     "snippet": "\"A Celebration of the Legacy of Physics at Dartmouth\". *Dartmouth Undergraduate Journal of Science*. Dartmouth College. Retrieved 2009-06-11. 12. ↑ Svante Arrhenius (1908) *Worlds in the Making* 13. ↑ Hollerman, William Andrew. \"The Physics of Solar Sails\" (PDF). *NASA Scientific and Technical Information Repository*. Archived from the original on November 12, 2024. Retrieved May 16, 2025.`{{cite web}}`: CS1 maint: bot: original URL status unknown (link) 14. ↑ Urbanczyk, Mgr., \"Solar Sails-A Re…",
+     "similarity": 0.7822,
+     "group": "propulsion",
+     "related": true
+    }
+   ]
+  },
+  {
+   "id": "sourdough-wikipedia",
+   "subject": {
+    "type": "source",
+    "title": "Sourdough - Wikipedia",
+    "text": "# Sourdough | Sourdough bread | | |---|---| | Type | Bread | |---|---| | Main ingredients | | **Sourdough** is a leavening agent containing naturally occurring yeast and lactobacillus bacteria. The term is used to describe bread baked with sourdough, while the sourdough itself is referred to as a *starter*. In addition to leavening the bread, the fermentation process produces lactic acid, which gives the bread its distinctive sour taste and improves its keeping qualities.<sup>\\[1\\]</sup><sup>\\[2\\]</sup> ## History \\[edit\\] Sourdough is one of the most ancient and popular forms of leavening bread. It was the standard method of breadmaking for most of human history until the Middle Ages, when it was replaced by barm. Barm, in turn, was replaced in the late 19th and early 20th centuries by industrially produced baker's yeast. The *Encyclopedia of Food Microbiology* states: \"One of the oldest sourdough breads dates from 3700 BC and was excavated in Switzerland, but the origin of sourdough fermentation likely relates to the origin of agriculture in the Fertile Crescent and Egypt several thousand years earlier\",<sup>\\[3\\]</sup> and \"Bread production relied on the use of sourdough as a l…",
+    "group": "microbes"
+   },
+   "candidates": [
+    {
+     "type": "idea",
+     "title": "Starter as a microbe garden",
+     "snippet": "Starter as a microbe garden My sourdough starter is a little ecosystem of wild yeast and lactic acid bacteria. What if I kept two starters on different flours and tracked how sour each gets? The bacteria make the acid, the yeast make the gas.",
+     "similarity": 0.8,
+     "group": "microbes",
+     "related": true
+    },
+    {
+     "type": "note",
+     "title": "Weekend bread plan",
+     "snippet": "Weekend bread plan Feed the starter Friday night, mix the dough Saturday morning, bulk ferment until it has risen by half, shape, then proof in the fridge overnight and bake Sunday in a hot Dutch oven.",
+     "similarity": 0.771,
+     "group": "microbes",
+     "related": true
+    },
+    {
+     "type": "note",
+     "title": "Rye starter smells like vinegar",
+     "snippet": "Rye starter smells like vinegar The rye starter smells sharp, almost like vinegar, after two days without feeding. That's acetic acid from the bacteria when they run out of food. Feed it twice a day at room temperature and it goes back to yoghurty.",
+     "similarity": 0.7179,
+     "group": "microbes",
+     "related": true
+    },
+    {
+     "type": "source",
+     "title": "Mycorrhiza - Wikipedia",
+     "snippet": "107. ↑ Kamieński, Franciszek (1885). \"Über die auf Wurzelsymbiose beruhende Ernährung gewisser Bäume durch unterirdische Pilze\" \\[On the nourishing, via root symbiosis, of certain trees by underground fungi\\]. *Berichte der Deutschen Botanischen Gesellschaft* (in German). **3**: 128–145. From p. 129: *\"Der ganze Körper ist also weder Baumwurzel noch Pilz allein, sondern ähnlich wie der Thallus der Flechten, eine Vereinigung zweier verschiedener Wesen zu einem einheitlichen morphologischen Organ…",
+     "similarity": 0.6986,
+     "group": "microbes",
+     "related": true
+    },
+    {
+     "type": "idea",
+     "title": "Kombucha mother",
+     "snippet": "Kombucha mother The kombucha SCOBY is a mat of cellulose made by bacteria with yeast living in it. Could I grow one from a bought bottle and compare how sour it gets with green tea versus black tea?",
+     "similarity": 0.6716,
+     "group": "microbes",
+     "related": true
+    },
+    {
+     "type": "source",
+     "title": "Circadian rhythm - Wikipedia",
+     "snippet": "\"Independence of circadian timing from cell division in cyanobacteria\". *Journal of Bacteriology*. **183** (8): 2439–2444. doi:10.1128/JB.183.8.2439-2444.2001. PMC 95159. PMID 11274102. 38. ↑ Hut RA, Beersma DG (July 2011). \"Evolution of time-keeping mechanisms: early emergence and adaptation to photoperiod\". *Philosophical Transactions of the Royal Society of London. Series B, Biological Sciences*. **366** (1574): 2141–2154. doi:10.1098/rstb.2010.0409. PMC 3130368. PMID 21690131. 39. ↑ Dubowy …",
+     "similarity": 0.6524,
+     "group": "sleep",
+     "related": false
+    },
+    {
+     "type": "source",
+     "title": "Spaced repetition - Wikipedia",
+     "snippet": "To optimize review schedules, developments in spaced repetition algorithms focus on predictive modeling. These algorithms use randomly determined equations to determine the most effective timing for review sessions.<sup>\\[40\\]</sup> Further refinements with regard to software: - *Confidence-based repetition*: A user rates their confidence in each digital flashcard, e.g. on a scale of 1–5; a lower-confidence card is repeated more frequently until the user upgrades their confidence rating in it.<…",
+     "similarity": 0.6402,
+     "group": "learning",
+     "related": false
+    },
+    {
+     "type": "note",
+     "title": "Fungi under the forest",
+     "snippet": "Fungi under the forest On the walk today the guide said most trees are joined underground by fungal threads that trade sugar from the tree for water and phosphorus from the soil. The fungi wrap around or grow into the roots.",
+     "similarity": 0.6152,
+     "group": "microbes",
+     "related": true
+    },
+    {
+     "type": "idea",
+     "title": "Learning songs by ear",
+     "snippet": "Learning songs by ear Instead of tabs, what if I learned one song a week only by ear? Slow the recording down, hum the line first, then find it on the fretboard. Probably slower at first but better for my ear.",
+     "similarity": 0.6147,
+     "group": "music",
+     "related": false
+    },
+    {
+     "type": "idea",
+     "title": "Rank my reading list",
+     "snippet": "Rank my reading list Embed every article I save and rank the unread ones by how close they are to what I've been writing about this week. Transformer embeddings should catch topics even when the words differ.",
+     "similarity": 0.6069,
+     "group": "ml",
+     "related": false
+    }
+   ]
+  },
+  {
+   "id": "spaced-repetition-wikipedia",
+   "subject": {
+    "type": "source",
+    "title": "Spaced repetition - Wikipedia",
+    "text": "# Spaced repetition **Spaced repetition** is an evidence-based learning technique that is usually performed with flashcards. Newly introduced and more difficult flashcards are shown more frequently, while older and less difficult flashcards are shown less frequently in order to exploit the psychological spacing effect. The use of spaced repetition has been proven to increase the rate of learning.<sup>\\[1\\]</sup> Although the principle is useful in many contexts, spaced repetition is commonly applied in contexts in which a learner must acquire many items and retain them indefinitely in memory. It is, therefore, well suited for the problem of vocabulary acquisition in the course of second-language learning. A number of spaced repetition software programs have been developed to aid the learning process. It is also possible to perform spaced repetition with physical flashcards using the Leitner system. The testing effect and spaced repetition can be combined to improve long-term memory. Therefore, memorization can be easier to do. ## History \\[edit\\] The method of spaced repetition was first conceived of in the 1880s by German scientist Hermann Ebbinghaus. Ebbinghaus created the 'forg…",
+    "group": "learning"
+   },
+   "candidates": [
+    {
+     "type": "note",
+     "title": "Leitner boxes on paper",
+     "snippet": "Leitner boxes on paper Five shoeboxes for vocabulary cards. A card I get right moves up a box and comes back less often; one I get wrong drops to box one. Low-tech spaced repetition, and oddly satisfying.",
+     "similarity": 0.7786,
+     "group": "learning",
+     "related": true
+    },
+    {
+     "type": "source",
+     "title": "Attention Is All You Need",
+     "snippet": "machine translation architectures. CoRR, abs/1703.03906, 2017. [4] Jianpeng Cheng, Li Dong, and Mirella Lapata. Long short-term memory-networks for machine reading. arXiv preprint arXiv:1601.06733, 2016. 10 [5] Kyunghyun Cho, Bart van Merrienboer, Caglar Gulcehre, Fethi Bougares, Holger Schwenk, and Yoshua Bengio. Learning phrase representations using rnn encoder-decoder for statistical machine translation. CoRR, abs/1406.1078, 2014. [6] Francois Chollet. Xception: Deep learning with depthwise …",
+     "similarity": 0.7535,
+     "group": "ml",
+     "related": true
+    },
+    {
+     "type": "note",
+     "title": "Flashcards before bed",
+     "snippet": "Flashcards before bed Reviewing flashcards in the evening seems to stick better, maybe because sleep consolidates memory. Keep the review short and at the same time each night, and space the cards out over days rather than cramming.",
+     "similarity": 0.7459,
+     "group": "learning",
+     "related": true
+    },
+    {
+     "type": "source",
+     "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+     "snippet": "Large pre-trained language models have been shown to store factual knowledge in their parameters, and achieve state-of-the-art results when fine-tuned on downstream NLP tasks. However, their ability to access and precisely manipulate knowledge is still limited, and hence on knowledge-intensive tasks, their performance lags behind task-specific architectures. Additionally, providing provenance for their decisions and updating their world knowledge remain open research problems. Pre-trained model…",
+     "similarity": 0.7363,
+     "group": "ml",
+     "related": true
+    },
+    {
+     "type": "source",
+     "title": "Circadian rhythm - Wikipedia",
+     "snippet": "\"Shift or night shift work and dementia risk: a systematic review\". *European Review for Medical and Pharmacological Sciences*. **25** (1): 222–232. doi:10.26355/eurrev\\_202101\\_24388. PMID 33506911. 159. ↑ Leong RL, Chee MW (January 2023). \"Understanding the Need for Sleep to Improve Cognition\". *Annual Review of Psychology*. **74**: 27–57. doi:10.1146/annurev-psych-032620-034127. PMID 35961036. 160. ↑ Charest J, Grandner MA (March 2020). \"Sleep and Athletic Performance: Impacts on Physical Pe…",
+     "similarity": 0.7294,
+     "group": "sleep",
+     "related": true
+    },
+    {
+     "type": "idea",
+     "title": "Rank my reading list",
+     "snippet": "Rank my reading list Embed every article I save and rank the unread ones by how close they are to what I've been writing about this week. Transformer embeddings should catch topics even when the words differ.",
+     "similarity": 0.7231,
+     "group": "ml",
+     "related": true
+    },
+    {
+     "type": "idea",
+     "title": "Search my own notes",
+     "snippet": "Search my own notes Instead of a model memorising facts, retrieve the right passage from my own notes and let a small model answer from it, citing where it came from. Dense vectors find meaning, keywords find exact terms; combining both should beat either.",
+     "similarity": 0.6852,
+     "group": "ml",
+     "related": true
+    },
+    {
+     "type": "note",
+     "title": "Sleep before exams",
+     "snippet": "Sleep before exams Pulled an all-nighter before the stats exam and forgot half of what I'd revised. Apparently memories get consolidated during sleep, especially deep sleep early in the night. Sleep is part of studying, not time off from it.",
+     "similarity": 0.6737,
+     "group": "sleep",
+     "related": true
+    },
+    {
+     "type": "source",
+     "title": "Solar sail - Wikipedia",
+     "snippet": "### Trajectory corrections \\[edit\\] The MESSENGER probe orbiting Mercury used light pressure on its solar panels to perform fine trajectory corrections on the way to Mercury.<sup>\\[41\\]</sup> By changing the angle of the solar panels relative to the Sun, the amount of solar radiation pressure was varied to adjust the spacecraft trajectory more delicately than possible with thrusters. Minor errors are greatly amplified by gravity assist maneuvers, so using radiation pressure to make very small c…",
+     "similarity": 0.6638,
+     "group": "propulsion",
+     "related": false
+    },
+    {
+     "type": "note",
+     "title": "Guitar practice",
+     "snippet": "Guitar practice Practise new pieces at 60 bpm with the metronome until three clean runs in a row, then raise the tempo by 4 bpm. Short daily sessions beat one long weekend session.",
+     "similarity": 0.6595,
+     "group": "music",
+     "related": true
+    }
+   ]
+  },
+  {
+   "id": "circadian-rhythm-wikipedia",
+   "subject": {
+    "type": "source",
+    "title": "Circadian rhythm - Wikipedia",
+    "text": "# Circadian rhythm A **circadian rhythm** (/sərˈkeɪdiən/), or **circadian cycle**, is a natural oscillation that repeats roughly every 24 hours. Circadian rhythms can refer to any process that originates within an organism (i.e., endogenous) and responds to the environment (is entrained by the environment). Circadian rhythms are regulated by a circadian clock whose primary function is to rhythmically co-ordinate biological processes so they occur at the correct time to maximize the fitness of an individual. Circadian rhythms have been widely observed in animals, plants, fungi and cyanobacteria and there is evidence that they evolved independently in each of these kingdoms of life.<sup>\\[1\\]</sup><sup>\\[2\\]</sup> The term *circadian* comes from the Latin *circa*, meaning \"around\", and *dies*, meaning \"day\". Processes with 24-hour cycles are more generally called **diurnal rhythms**; diurnal rhythms should not be called circadian rhythms unless they can be confirmed as endogenous, and not environmental.<sup>\\[3\\]</sup> Although circadian rhythms are endogenous, they are adjusted to the local environment by external cues called zeitgebers (from German *Zeitgeber* (German: \\[ˈtsaɪtˌɡe…",
+    "group": "sleep"
+   },
+   "candidates": [
+    {
+     "type": "idea",
+     "title": "Light in the morning",
+     "snippet": "Light in the morning What if I walked outside for ten minutes right after waking, before any screens? Morning daylight is supposed to shift the body clock earlier, so I'd get sleepy at a sane hour.",
+     "similarity": 0.7562,
+     "group": "sleep",
+     "related": true
+    },
+    {
+     "type": "source",
+     "title": "Mycorrhiza - Wikipedia",
+     "snippet": "### Formation \\[edit\\] To successfully engage in mutualistic symbiotic relationships with other organisms, such as mycorrhizal fungi and any of the thousands of microbes that colonize plants, plants must discriminate between mutualists and pathogens, allowing the mutualists to colonize while activating an immune response towards the pathogens. Plant genomes code for potentially hundreds of receptors for detecting chemical signals from other organisms. Plants dynamically adjust their symbiotic a…",
+     "similarity": 0.755,
+     "group": "microbes",
+     "related": false
+    },
+    {
+     "type": "source",
+     "title": "Spaced repetition - Wikipedia",
+     "snippet": "In 1989, C. J. Camp decided that using this technique with Alzheimer's patients may increase their duration of remembering particular things.<sup>\\[3\\]</sup> These results show that the expansion of the time interval shows the strongest benefits for memory.<sup>\\[4\\]</sup> Spaced repetition is a method where the subject is asked to remember a certain fact with the time intervals increasing each time the fact is presented or said. If the subject is able to recall the information correctly the ti…",
+     "similarity": 0.729,
+     "group": "learning",
+     "related": true
+    },
+    {
+     "type": "note",
+     "title": "Guitar practice",
+     "snippet": "Guitar practice Practise new pieces at 60 bpm with the metronome until three clean runs in a row, then raise the tempo by 4 bpm. Short daily sessions beat one long weekend session.",
+     "similarity": 0.6945,
+     "group": "music",
+     "related": false
+    },
+    {
+     "type": "note",
+     "title": "Sleep before exams",
+     "snippet": "Sleep before exams Pulled an all-nighter before the stats exam and forgot half of what I'd revised. Apparently memories get consolidated during sleep, especially deep sleep early in the night. Sleep is part of studying, not time off from it.",
+     "similarity": 0.6861,
+     "group": "sleep",
+     "related": true
+    },
+    {
+     "type": "source",
+     "title": "Solar sail - Wikipedia",
+     "snippet": "### Satellites \\[edit\\] Robert L. Forward has commented that a solar sail could be used to modify the orbit of a satellite about the Earth. In the limit, a sail could be used to \"hover\" a satellite above one pole of the Earth. Spacecraft fitted with solar sails could also be placed in close orbits such that they are stationary with respect to either the Sun or the Earth, a type of satellite named by Forward a \"statite\". This is possible because the propulsion provided by the sail offsets the gr…",
+     "similarity": 0.6809,
+     "group": "propulsion",
+     "related": false
+    },
+    {
+     "type": "note",
+     "title": "Balcony tomatoes",
+     "snippet": "Balcony tomatoes Two tomato plants in pots on the balcony: water deeply every other morning, feed weekly once flowers show, pinch out side shoots. Pots dry out fast in July.",
+     "similarity": 0.6774,
+     "group": "garden",
+     "related": false
+    },
+    {
+     "type": "source",
+     "title": "Sourdough - Wikipedia",
+     "snippet": "Maintaining metabolically active sourdough with high leavening activity typically requires several refreshments per day, which is achieved in bakeries that use sourdough as sole leavening agents but not by amateur bakers that use the sourdough only weekly or even less frequently.<sup>\\[*citation needed*\\]</sup> ### Local methods \\[edit\\] Bakers have devised several ways of encouraging a stable culture of microorganisms in the starter. Unbleached, unbromated flour contains more microorganisms th…",
+     "similarity": 0.6692,
+     "group": "microbes",
+     "related": false
+    },
+    {
+     "type": "source",
+     "title": "Attention Is All You Need",
+     "snippet": "Self-attention, sometimes called intra-attention is an attention mechanism relating different positions of a single sequence in order to compute a representation of the sequence. Self-attention has been used successfully in a variety of tasks including reading comprehension, abstractive summarization, textual entailment and learning task-independent sentence representations [4, 27, 28, 22]. End-to-end memory networks are based on a recurrent attention mechanism instead of sequencealigned recurr…",
+     "similarity": 0.6678,
+     "group": "ml",
+     "related": false
+    },
+    {
+     "type": "note",
+     "title": "Metronome ladder",
+     "snippet": "Metronome ladder New routine: start the hard bar at 50 bpm, play it clean twice, click up by 2. Stop the moment it gets sloppy and write down the tempo. Next day start 6 below yesterday's best.",
+     "similarity": 0.6674,
+     "group": "music",
+     "related": false
+    }
+   ]
+  },
+  {
+   "id": "mycorrhiza-wikipedia",
+   "subject": {
+    "type": "source",
+    "title": "Mycorrhiza - Wikipedia",
+    "text": "# Mycorrhiza A **mycorrhiza** (from Ancient Greek μύκης *(*múkēs*)* 'fungus' and ῥίζα *(*rhíza*)* 'root'; pl. **mycorrhizae**, **mycorrhiza**, or **mycorrhizas**)<sup>\\[1\\]</sup> is a symbiotic association between a fungus and a plant,<sup>\\[2\\]</sup> in which fungal hyphae and plant roots become interconnected and form an interface on the cellular level.<sup>\\[3\\]</sup><sup>\\[4\\]</sup><sup>\\[5\\]</sup> The term mycorrhiza refers to the role of the fungus in the plant's rhizosphere, the plant root system and its surroundings. Mycorrhizae play important roles in plant nutrition, soil biology, and soil chemistry. In a mycorrhizal association, the fungus colonizes the host plant's root tissues, either intracellularly as in arbuscular mycorrhizal fungi, or extracellularly as in ectomycorrhizal fungi.<sup>\\[6\\]</sup> The association is normally mutualistic. In particular species, or in particular circumstances, mycorrhizae may have a parasitic association with host plants.<sup>\\[7\\]</sup> ## Definition \\[edit\\] A mycorrhiza is a symbiotic association between a green plant and a fungus. The plant makes organic molecules by photosynthesis and supplies them to the fungus in the form of sug…",
+    "group": "microbes"
+   },
+   "candidates": [
+    {
+     "type": "note",
+     "title": "Fungi under the forest",
+     "snippet": "Fungi under the forest On the walk today the guide said most trees are joined underground by fungal threads that trade sugar from the tree for water and phosphorus from the soil. The fungi wrap around or grow into the roots.",
+     "similarity": 0.7673,
+     "group": "microbes",
+     "related": true
+    },
+    {
+     "type": "source",
+     "title": "Circadian rhythm - Wikipedia",
+     "snippet": "## In plants \\[edit\\] Plant circadian rhythms tell the plant what season it is and when to flower for the best chance of attracting pollinators. Behaviors showing rhythms include leaf movement (nyctinasty), growth, germination, stomatal/gas exchange, enzyme activity, photosynthetic activity, and fragrance emission, among others.<sup>\\[58\\]</sup> Circadian rhythms occur as a plant entrains to synchronize with the light cycle of its surrounding environment. These rhythms are endogenously generate…",
+     "similarity": 0.755,
+     "group": "sleep",
+     "related": false
+    },
+    {
+     "type": "source",
+     "title": "Sourdough - Wikipedia",
+     "snippet": "1 2 Stolz, Peter; Böcker, Georg; Vogel, Rudi F.; Hammes, Walter P. (1993). \"Utilisation of maltose and glucose by lactobacilli isolated from sourdough\". *FEMS Microbiology Letters*. **109** (2–3): 237–242. doi:10.1016/0378-1097(93)90026-x. ISSN 0378-1097. 24. 1 2 Sugihara TF, Kline L, Miller MW (March 1971). \"Microorganisms of the San Francisco sour dough bread process. I. Yeasts responsible for the leavening action\". *Appl Microbiol*. **21** (3): 456–8. doi:10.1128/AEM.21.3.456-458.1971. PMC 3…",
+     "similarity": 0.6986,
+     "group": "microbes",
+     "related": true
+    },
+    {
+     "type": "idea",
+     "title": "Starter as a microbe garden",
+     "snippet": "Starter as a microbe garden My sourdough starter is a little ecosystem of wild yeast and lactic acid bacteria. What if I kept two starters on different flours and tracked how sour each gets? The bacteria make the acid, the yeast make the gas.",
+     "similarity": 0.6753,
+     "group": "microbes",
+     "related": true
+    },
+    {
+     "type": "idea",
+     "title": "Kombucha mother",
+     "snippet": "Kombucha mother The kombucha SCOBY is a mat of cellulose made by bacteria with yeast living in it. Could I grow one from a bought bottle and compare how sour it gets with green tea versus black tea?",
+     "similarity": 0.6652,
+     "group": "microbes",
+     "related": true
+    },
+    {
+     "type": "source",
+     "title": "Attention Is All You Need",
+     "snippet": "[29] Slav Petrov, Leon Barrett, Romain Thibaux, and Dan Klein. Learning accurate, compact, and interpretable tree annotation. In Proceedings of the 21st International Conference on Computational Linguistics and 44th Annual Meeting of the ACL, pages 433–440. ACL, July 2006. [30] Ofir Press and Lior Wolf. Using the output embedding to improve language models. arXiv preprint arXiv:1608.05859, 2016. [31] Rico Sennrich, Barry Haddow, and Alexandra Birch. Neural machine translation of rare words with…",
+     "similarity": 0.6435,
+     "group": "ml",
+     "related": false
+    },
+    {
+     "type": "source",
+     "title": "Hall-effect thruster - Wikipedia",
+     "snippet": "# Hall-effect thruster In spacecraft propulsion, a **Hall-effect thruster** (**HET,** sometimes referred to as a **Hall thruster** or **Hall-current thruster)** is a type of ion thruster in which the propellant is accelerated by an electric field. Based on the discovery by Edwin Hall, Hall-effect thrusters use a magnetic field to limit the electrons' axial motion and then use them to ionize propellant, efficiently accelerate the ions to produce thrust, and neutralize the ions in the plume. The …",
+     "similarity": 0.6389,
+     "group": "propulsion",
+     "related": false
+    },
+    {
+     "type": "idea",
+     "title": "Search my own notes",
+     "snippet": "Search my own notes Instead of a model memorising facts, retrieve the right passage from my own notes and let a small model answer from it, citing where it came from. Dense vectors find meaning, keywords find exact terms; combining both should beat either.",
+     "similarity": 0.6311,
+     "group": "ml",
+     "related": false
+    },
+    {
+     "type": "source",
+     "title": "Solar sail - Wikipedia",
+     "snippet": "JPL also investigated \"ring sails\" (Spinning Disk Sail in the above diagram), panels attached to the edge of a rotating spacecraft. The panels would have slight gaps, about one to five percent of the total area. Lines would connect the edge of one sail to the other. Masses in the middles of these lines would pull the sails taut against the coning caused by the radiation pressure. JPL researchers said that this might be an attractive sail design for large crewed structures. The inner ring, in pa…",
+     "similarity": 0.6305,
+     "group": "propulsion",
+     "related": false
+    },
+    {
+     "type": "note",
+     "title": "Balcony tomatoes",
+     "snippet": "Balcony tomatoes Two tomato plants in pots on the balcony: water deeply every other morning, feed weekly once flowers show, pinch out side shoots. Pots dry out fast in July.",
+     "similarity": 0.628,
+     "group": "garden",
+     "related": false
+    }
+   ]
+  },
+  {
+   "id": "attention-is-all-you-need",
+   "subject": {
+    "type": "source",
+    "title": "Attention Is All You Need",
+    "text": "Provided proper attribution is provided, Google hereby grants permission to reproduce the tables and figures in this paper solely for use in journalistic or scholarly works. Attention Is All You Need Ashish Vaswani∗ Noam Shazeer∗ Google Brain avaswani@google.com Google Brain noam@google.com Niki Parmar∗ Google Research nikip@google.com Jakob Uszkoreit∗ Google Research usz@google.com Łukasz Kaiser∗ Google Brain lukaszkaiser@google.com Llion Jones∗ Google Research llion@google.com Aidan N. Gomez∗† University of Toronto aidan@cs.toronto.edu Illia Polosukhin∗‡ illia.polosukhin@gmail.com Abstract arXiv:1706.03762v7 [cs.CL] 2 Aug 2023 The dominant sequence transduction models are based on complex recurrent or convolutional neural networks that include an encoder and a decoder. The best performing models also connect the encoder and decoder through an attention mechanism. We propose a new simple network architecture, the Transformer, based solely on attention mechanisms, dispensing with recurrence and convolutions entirely. Experiments on two machine translation tasks show these models to be superior in quality while being more parallelizable and requiring significantly less time to trai…",
+    "group": "ml"
+   },
+   "candidates": [
+    {
+     "type": "source",
+     "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+     "snippet": "Large pre-trained language models have been shown to store factual knowledge in their parameters, and achieve state-of-the-art results when fine-tuned on downstream NLP tasks. However, their ability to access and precisely manipulate knowledge is still limited, and hence on knowledge-intensive tasks, their performance lags behind task-specific architectures. Additionally, providing provenance for their decisions and updating their world knowledge remain open research problems. Pre-trained model…",
+     "similarity": 0.7566,
+     "group": "ml",
+     "related": true
+    },
+    {
+     "type": "source",
+     "title": "Spaced repetition - Wikipedia",
+     "snippet": "\"The Roles of Working Memory and Intervening Task Difficulty in Determining the Benefits of Repetition\". *Psychonomic Bulletin & Review*. **20** (2): 341–347. doi:10.3758/s13423-012-0352-5. PMC 4008940. PMID 23224905. 17. 1 2 3 Pashler, H., Rohrer, D., Cepeda, N., & Carpenter, S. (2007). Enhancing learning and retarding forgetting: Choices and consequences. Psychonomic Bulletin & Review, 14(2), 187–193. 18. ↑ Robertson, Faith C et al. “Applying objective metrics to neurosurgical skill developme…",
+     "similarity": 0.7535,
+     "group": "learning",
+     "related": true
+    },
+    {
+     "type": "idea",
+     "title": "Rank my reading list",
+     "snippet": "Rank my reading list Embed every article I save and rank the unread ones by how close they are to what I've been writing about this week. Transformer embeddings should catch topics even when the words differ.",
+     "similarity": 0.7075,
+     "group": "ml",
+     "related": true
+    },
+    {
+     "type": "idea",
+     "title": "Search my own notes",
+     "snippet": "Search my own notes Instead of a model memorising facts, retrieve the right passage from my own notes and let a small model answer from it, citing where it came from. Dense vectors find meaning, keywords find exact terms; combining both should beat either.",
+     "similarity": 0.686,
+     "group": "ml",
+     "related": true
+    },
+    {
+     "type": "source",
+     "title": "Circadian rhythm - Wikipedia",
+     "snippet": "\"Shift or night shift work and dementia risk: a systematic review\". *European Review for Medical and Pharmacological Sciences*. **25** (1): 222–232. doi:10.26355/eurrev\\_202101\\_24388. PMID 33506911. 159. ↑ Leong RL, Chee MW (January 2023). \"Understanding the Need for Sleep to Improve Cognition\". *Annual Review of Psychology*. **74**: 27–57. doi:10.1146/annurev-psych-032620-034127. PMID 35961036. 160. ↑ Charest J, Grandner MA (March 2020). \"Sleep and Athletic Performance: Impacts on Physical Pe…",
+     "similarity": 0.6746,
+     "group": "sleep",
+     "related": false
+    },
+    {
+     "type": "source",
+     "title": "Hall-effect thruster - Wikipedia",
+     "snippet": "#### Comparison of noble gases \\[edit\\] | Noble gas properties and cost comparison table | | | | | | | | | | |---|---|---|---|---|---|---|---|---|---| | Gas | Symbol | at wt (g/mol) | ionization potential (eV) <sup>\\[26\\]</sup> | unit mass per ionization energy | reference price <sup>\\[29\\]</sup> | cost / m³ (€) | density (g/l) | cost / kg (€) | relative to cheapest | |---|---|---|---|---|---|---|---|---|---| | Xenon | Xe | 131.29 | 12.13 | 10.824 | 25 € / l | 25000 | 5.894 | 4241.60 | 1905 | |…",
+     "similarity": 0.6577,
+     "group": "propulsion",
+     "related": false
+    },
+    {
+     "type": "source",
+     "title": "Mycorrhiza - Wikipedia",
+     "snippet": "PMID 35704030. 47. ↑ den Bakker, Henk C.; Zuccarello, G. C.; Kuyper, Th. W.; Noordeloos, M. E. (July 2004). \"Evolution and host specificity in the ectomycorrhizal genus Leccinum\". *New Phytologist*. **163** (1): 201–215. Bibcode:2004NewPh.163..201D. doi:10.1111/j.1469-8137.2004.01090.x. PMID 33873790. 48. ↑ Saari, S. K.; Campbell, C. D.; Russell, J.; Alexander, I. J.; Anderson, I. C. (14 October 2004). \"Pine microsatellite markers allow roots and ectomycorrhizas to be linked to individual trees…",
+     "similarity": 0.6508,
+     "group": "microbes",
+     "related": false
+    },
+    {
+     "type": "note",
+     "title": "Guitar practice",
+     "snippet": "Guitar practice Practise new pieces at 60 bpm with the metronome until three clean runs in a row, then raise the tempo by 4 bpm. Short daily sessions beat one long weekend session.",
+     "similarity": 0.6405,
+     "group": "music",
+     "related": false
+    },
+    {
+     "type": "source",
+     "title": "Ion thruster - Wikipedia",
+     "snippet": "\"Performance Evaluation of an Iodine Vapor Hall Thruster\". *Journal of Propulsion and Power*. **28** (4): 848–857. doi:10.2514/1.B34291. 67. 1 2 3 4 Szabo, J.; Robin, M.; Paintal, S.; Pote, B.; Hruby, V.; Freeman, C. (2015). \"Iodine Plasma Propulsion Test Results at 1–10 kW\". *IEEE Transactions on Plasma Science*. **43** (1): 141–148. Bibcode:2015ITPS...43..141S. doi:10.1109/TPS.2014.2367417. S2CID 42482511. 68. 1 2 3 \"High Power Electric Propulsion Program (HiPEP)\". NASA. 22 December 2008. Arc…",
+     "similarity": 0.6391,
+     "group": "propulsion",
+     "related": false
+    },
+    {
+     "type": "source",
+     "title": "Sourdough - Wikipedia",
+     "snippet": "Maintaining metabolically active sourdough with high leavening activity typically requires several refreshments per day, which is achieved in bakeries that use sourdough as sole leavening agents but not by amateur bakers that use the sourdough only weekly or even less frequently.<sup>\\[*citation needed*\\]</sup> ### Local methods \\[edit\\] Bakers have devised several ways of encouraging a stable culture of microorganisms in the starter. Unbleached, unbromated flour contains more microorganisms th…",
+     "similarity": 0.6255,
+     "group": "microbes",
+     "related": false
+    }
+   ]
+  },
+  {
+   "id": "retrieval-augmented-generation-for-knowledge-int",
+   "subject": {
+    "type": "source",
+    "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+    "text": "Large pre-trained language models have been shown to store factual knowledge in their parameters, and achieve state-of-the-art results when fine-tuned on downstream NLP tasks. However, their ability to access and precisely manipulate knowledge is still limited, and hence on knowledge-intensive tasks, their performance lags behind task-specific architectures. Additionally, providing provenance for their decisions and updating their world knowledge remain open research problems. Pre-trained models with a differentiable access mechanism to explicit non-parametric memory can overcome this issue, but have so far been only investigated for extractive downstream tasks. We explore a general-purpose fine-tuning recipe for retrieval-augmented generation (RAG) -- models which combine pre-trained parametric and non-parametric memory for language generation. We introduce RAG models where the parametric memory is a pre-trained seq2seq model and the non-parametric memory is a dense vector index of Wikipedia, accessed with a pre-trained neural retriever. We compare two RAG formulations, one which conditions on the same retrieved passages across the whole generated sequence, the other can use diff…",
+    "group": "ml"
+   },
+   "candidates": [
+    {
+     "type": "source",
+     "title": "Attention Is All You Need",
+     "snippet": "machine translation architectures. CoRR, abs/1703.03906, 2017. [4] Jianpeng Cheng, Li Dong, and Mirella Lapata. Long short-term memory-networks for machine reading. arXiv preprint arXiv:1601.06733, 2016. 10 [5] Kyunghyun Cho, Bart van Merrienboer, Caglar Gulcehre, Fethi Bougares, Holger Schwenk, and Yoshua Bengio. Learning phrase representations using rnn encoder-decoder for statistical machine translation. CoRR, abs/1406.1078, 2014. [6] Francois Chollet. Xception: Deep learning with depthwise …",
+     "similarity": 0.7566,
+     "group": "ml",
+     "related": true
+    },
+    {
+     "type": "source",
+     "title": "Spaced repetition - Wikipedia",
+     "snippet": "A study conducted by Bui et al. (2013) examined how the advantages of spaced repetition can be influenced by the difference in working memory and the complexity of tasks that occurs between the repetitions. The researchers found participants with a higher working memory benefited from spaced repetition and showed better performance on challenging tasks.<sup>\\[16\\]</sup> Spaced repetition is typically studied through the use of memorizing facts. Traditionally speaking, it has not been applied to…",
+     "similarity": 0.7363,
+     "group": "learning",
+     "related": true
+    },
+    {
+     "type": "idea",
+     "title": "Search my own notes",
+     "snippet": "Search my own notes Instead of a model memorising facts, retrieve the right passage from my own notes and let a small model answer from it, citing where it came from. Dense vectors find meaning, keywords find exact terms; combining both should beat either.",
+     "similarity": 0.6955,
+     "group": "ml",
+     "related": true
+    },
+    {
+     "type": "idea",
+     "title": "Rank my reading list",
+     "snippet": "Rank my reading list Embed every article I save and rank the unread ones by how close they are to what I've been writing about this week. Transformer embeddings should catch topics even when the words differ.",
+     "similarity": 0.65,
+     "group": "ml",
+     "related": true
+    }
+   ]
+  },
+  {
+   "id": "sail-plus-ion-drive",
+   "subject": {
+    "type": "idea",
+    "title": "Sail plus ion drive",
+    "text": "Sail plus ion drive A solar sail could carry a tiny ion thruster just for station keeping near the Sun, where light pressure alone can't hold a non-Keplerian orbit steady. The sail does the heavy lifting; the thruster trims.",
+    "group": "propulsion"
+   },
+   "candidates": [
+    {
+     "type": "source",
+     "title": "Ion thruster - Wikipedia",
+     "snippet": "# Ion thruster An **ion thruster**, **ion drive**, or **ion engine** is a form of electric propulsion used for spacecraft propulsion. An ion thruster creates a cloud of positive ions from a neutral gas by ionizing it to extract some electrons from its atoms. The ions are then accelerated using electricity to create thrust. Ion thrusters are categorized as either electrostatic or electromagnetic. Electrostatic thruster ions are accelerated by the Coulomb force along the electric field direction.…",
+     "similarity": 0.8116,
+     "group": "propulsion",
+     "related": true
+    },
+    {
+     "type": "source",
+     "title": "Solar sail - Wikipedia",
+     "snippet": "### Satellites \\[edit\\] Robert L. Forward has commented that a solar sail could be used to modify the orbit of a satellite about the Earth. In the limit, a sail could be used to \"hover\" a satellite above one pole of the Earth. Spacecraft fitted with solar sails could also be placed in close orbits such that they are stationary with respect to either the Sun or the Earth, a type of satellite named by Forward a \"statite\". This is possible because the propulsion provided by the sail offsets the gr…",
+     "similarity": 0.8079,
+     "group": "propulsion",
+     "related": true
+    },
+    {
+     "type": "idea",
+     "title": "Ion engine for asteroid hopping",
+     "snippet": "Ion engine for asteroid hopping A small probe with a gridded ion engine could visit three near-Earth asteroids in one mission, like Dawn did with Vesta and Ceres. Slow thrust, but months of it add up to a big change in velocity.",
+     "similarity": 0.7573,
+     "group": "propulsion",
+     "related": true
+    }
+   ]
+  },
+  {
+   "id": "guitar-practice",
+   "subject": {
+    "type": "note",
+    "title": "Guitar practice",
+    "text": "Guitar practice Practise new pieces at 60 bpm with the metronome until three clean runs in a row, then raise the tempo by 4 bpm. Short daily sessions beat one long weekend session.",
+    "group": "music"
+   },
+   "candidates": [
+    {
+     "type": "note",
+     "title": "Metronome ladder",
+     "snippet": "Metronome ladder New routine: start the hard bar at 50 bpm, play it clean twice, click up by 2. Stop the moment it gets sloppy and write down the tempo. Next day start 6 below yesterday's best.",
+     "similarity": 0.7976,
+     "group": "music",
+     "related": true
+    },
+    {
+     "type": "idea",
+     "title": "Learning songs by ear",
+     "snippet": "Learning songs by ear Instead of tabs, what if I learned one song a week only by ear? Slow the recording down, hum the line first, then find it on the fretboard. Probably slower at first but better for my ear.",
+     "similarity": 0.7334,
+     "group": "music",
+     "related": true
+    },
+    {
+     "type": "source",
+     "title": "Circadian rhythm - Wikipedia",
+     "snippet": "## Criteria \\[edit\\] To be called circadian, a biological rhythm must meet these three general criteria:<sup>\\[32\\]</sup> 1. **The rhythm has an endogenously derived free-running period of time that lasts approximately 24 hours.** The rhythm persists in constant conditions, i.e. constant darkness, with a period of about 24 hours. The period of the rhythm in constant conditions is called the free-running period and is denoted by the Greek letter τ (tau). The rationale for this criterion is to di…",
+     "similarity": 0.6945,
+     "group": "sleep",
+     "related": false
+    },
+    {
+     "type": "source",
+     "title": "Spaced repetition - Wikipedia",
+     "snippet": "## Evidence and criticism \\[edit\\] Spaced repetition is widely accepted as a performant learning strategy in a number of domains,<sup>\\[32\\]</sup><sup>\\[33\\]</sup><sup>\\[34\\]</sup> with many researchers suggesting implementing this method in formal education.<sup>\\[35\\]</sup><sup>\\[36\\]</sup> There is evidence that the popular method of \"expanding intervals\" (when the interval between the repetitions increases with each repetition) performs as well as or better than uniformly spaced repetitions…",
+     "similarity": 0.6595,
+     "group": "learning",
+     "related": true
+    },
+    {
+     "type": "source",
+     "title": "Attention Is All You Need",
+     "snippet": "5.2 Hardware and Schedule We trained our models on one machine with 8 NVIDIA P100 GPUs. For our base models using the hyperparameters described throughout the paper, each training step took about 0.4 seconds. We trained the base models for a total of 100,000 steps or 12 hours. For our big models,(described on the bottom line of table 3), step time was 1.0 seconds. The big models were trained for 300,000 steps (3.5 days). 5.3 Optimizer We used the Adam optimizer [20] with β1 = 0.9, β2 = 0.98 and…",
+     "similarity": 0.6405,
+     "group": "ml",
+     "related": false
+    },
+    {
+     "type": "idea",
+     "title": "Light in the morning",
+     "snippet": "Light in the morning What if I walked outside for ten minutes right after waking, before any screens? Morning daylight is supposed to shift the body clock earlier, so I'd get sleepy at a sane hour.",
+     "similarity": 0.64,
+     "group": "sleep",
+     "related": false
+    },
+    {
+     "type": "note",
+     "title": "Sleep before exams",
+     "snippet": "Sleep before exams Pulled an all-nighter before the stats exam and forgot half of what I'd revised. Apparently memories get consolidated during sleep, especially deep sleep early in the night. Sleep is part of studying, not time off from it.",
+     "similarity": 0.6034,
+     "group": "sleep",
+     "related": false
+    }
+   ]
+  },
+  {
+   "id": "hall-thruster-cubesat",
+   "subject": {
+    "type": "idea",
+    "title": "Hall thruster cubesat",
+    "text": "Hall thruster cubesat Could a cubesat fly a tiny Hall thruster on krypton instead of xenon? Krypton is far cheaper. The catch is the power budget: a 3U cubesat has maybe 20 W, and Hall thrusters lose efficiency when they're scaled down because the channel walls erode faster.",
+    "group": "propulsion"
+   },
+   "candidates": [
+    {
+     "type": "source",
+     "title": "Hall-effect thruster - Wikipedia",
+     "snippet": "#### Xenon \\[edit\\] Xenon has been the typical choice of propellant for many electric propulsion systems, including Hall thrusters.<sup>\\[24\\]</sup> Xenon propellant is used because of its high atomic weight and low ionization potential. Xenon is relatively easy to store, and as a gas at spacecraft operating temperatures does not need to be vaporized before usage, unlike metallic propellants such as bismuth. Xenon's high atomic weight means that the ratio of energy expended for ionization per m…",
+     "similarity": 0.835,
+     "group": "propulsion",
+     "related": true
+    },
+    {
+     "type": "source",
+     "title": "Ion thruster - Wikipedia",
+     "snippet": "## Radioisotope thruster \\[edit\\] A theoretical propulsion system has been proposed, based on alpha particles (He<sup>2+</sup> or <sup>4</sup> <sub>2</sub>He<sup>2+</sup> indicating a helium ion with a +2 charge) emitted from a radioisotope uni-directionally through a hole in its chamber. A neutralising electron gun would produce a tiny amount of thrust with high specific impulse in the order of millions of seconds due to the high relativistic speed of alpha particles.<sup>\\[47\\]</sup> A varian…",
+     "similarity": 0.7598,
+     "group": "propulsion",
+     "related": true
+    }
+   ]
+  },
+  {
+   "id": "starter-as-a-microbe-garden",
+   "subject": {
+    "type": "idea",
+    "title": "Starter as a microbe garden",
+    "text": "Starter as a microbe garden My sourdough starter is a little ecosystem of wild yeast and lactic acid bacteria. What if I kept two starters on different flours and tracked how sour each gets? The bacteria make the acid, the yeast make the gas.",
+    "group": "microbes"
+   },
+   "candidates": [
+    {
+     "type": "source",
+     "title": "Sourdough - Wikipedia",
+     "snippet": "## Biology and chemistry \\[edit\\] Sourdough is a stable culture of lactic acid bacteria and yeast in a mixture of flour and water. Broadly speaking, the yeast produces gas (carbon dioxide) which leavens the dough, and the lactic acid bacteria produce lactic acid, which contributes flavor in the form of sourness. The lactic acid bacteria metabolize sugars that the yeast cannot, while the yeast metabolizes the by-products of lactic acid fermentation.<sup>\\[64\\]</sup><sup>\\[65\\]</sup> During sourd…",
+     "similarity": 0.8112,
+     "group": "microbes",
+     "related": true
+    },
+    {
+     "type": "note",
+     "title": "Rye starter smells like vinegar",
+     "snippet": "Rye starter smells like vinegar The rye starter smells sharp, almost like vinegar, after two days without feeding. That's acetic acid from the bacteria when they run out of food. Feed it twice a day at room temperature and it goes back to yoghurty.",
+     "similarity": 0.7227,
+     "group": "microbes",
+     "related": true
+    },
+    {
+     "type": "idea",
+     "title": "Kombucha mother",
+     "snippet": "Kombucha mother The kombucha SCOBY is a mat of cellulose made by bacteria with yeast living in it. Could I grow one from a bought bottle and compare how sour it gets with green tea versus black tea?",
+     "similarity": 0.686,
+     "group": "microbes",
+     "related": true
+    },
+    {
+     "type": "source",
+     "title": "Mycorrhiza - Wikipedia",
+     "snippet": "# Mycorrhiza A **mycorrhiza** (from Ancient Greek μύκης *(*múkēs*)* 'fungus' and ῥίζα *(*rhíza*)* 'root'; pl. **mycorrhizae**, **mycorrhiza**, or **mycorrhizas**)<sup>\\[1\\]</sup> is a symbiotic association between a fungus and a plant,<sup>\\[2\\]</sup> in which fungal hyphae and plant roots become interconnected and form an interface on the cellular level.<sup>\\[3\\]</sup><sup>\\[4\\]</sup><sup>\\[5\\]</sup> The term mycorrhiza refers to the role of the fungus in the plant's rhizosphere, the plant ro…",
+     "similarity": 0.6753,
+     "group": "microbes",
+     "related": true
+    }
+   ]
+  },
+  {
+   "id": "search-my-own-notes",
+   "subject": {
+    "type": "idea",
+    "title": "Search my own notes",
+    "text": "Search my own notes Instead of a model memorising facts, retrieve the right passage from my own notes and let a small model answer from it, citing where it came from. Dense vectors find meaning, keywords find exact terms; combining both should beat either.",
+    "group": "ml"
+   },
+   "candidates": [
+    {
+     "type": "idea",
+     "title": "Rank my reading list",
+     "snippet": "Rank my reading list Embed every article I save and rank the unread ones by how close they are to what I've been writing about this week. Transformer embeddings should catch topics even when the words differ.",
+     "similarity": 0.7379,
+     "group": "ml",
+     "related": true
+    },
+    {
+     "type": "source",
+     "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+     "snippet": "Large pre-trained language models have been shown to store factual knowledge in their parameters, and achieve state-of-the-art results when fine-tuned on downstream NLP tasks. However, their ability to access and precisely manipulate knowledge is still limited, and hence on knowledge-intensive tasks, their performance lags behind task-specific architectures. Additionally, providing provenance for their decisions and updating their world knowledge remain open research problems. Pre-trained model…",
+     "similarity": 0.6955,
+     "group": "ml",
+     "related": true
+    },
+    {
+     "type": "source",
+     "title": "Attention Is All You Need",
+     "snippet": "While for small values of dk the two mechanisms perform similarly, additive attention outperforms dot product attention without scaling for larger values of dk [3]. We suspect that for large values of dk, the dot products grow large in magnitude, pushing the softmax function into regions where it has extremely small gradients 4. To counteract this effect, we scale the dot products by 1 √dk . 3.2.2 Multi-Head Attention Instead of performing a single attention function with dmodel-dimensional key…",
+     "similarity": 0.686,
+     "group": "ml",
+     "related": true
+    },
+    {
+     "type": "source",
+     "title": "Spaced repetition - Wikipedia",
+     "snippet": "To optimize review schedules, developments in spaced repetition algorithms focus on predictive modeling. These algorithms use randomly determined equations to determine the most effective timing for review sessions.<sup>\\[40\\]</sup> Further refinements with regard to software: - *Confidence-based repetition*: A user rates their confidence in each digital flashcard, e.g. on a scale of 1–5; a lower-confidence card is repeated more frequently until the user upgrades their confidence rating in it.<…",
+     "similarity": 0.6852,
+     "group": "learning",
+     "related": true
+    },
+    {
+     "type": "note",
+     "title": "Sleep before exams",
+     "snippet": "Sleep before exams Pulled an all-nighter before the stats exam and forgot half of what I'd revised. Apparently memories get consolidated during sleep, especially deep sleep early in the night. Sleep is part of studying, not time off from it.",
+     "similarity": 0.6614,
+     "group": "sleep",
+     "related": false
+    },
+    {
+     "type": "idea",
+     "title": "Learning songs by ear",
+     "snippet": "Learning songs by ear Instead of tabs, what if I learned one song a week only by ear? Slow the recording down, hum the line first, then find it on the fretboard. Probably slower at first but better for my ear.",
+     "similarity": 0.6587,
+     "group": "music",
+     "related": false
+    },
+    {
+     "type": "note",
+     "title": "Flashcards before bed",
+     "snippet": "Flashcards before bed Reviewing flashcards in the evening seems to stick better, maybe because sleep consolidates memory. Keep the review short and at the same time each night, and space the cards out over days rather than cramming.",
+     "similarity": 0.6549,
+     "group": "learning",
+     "related": true
+    },
+    {
+     "type": "source",
+     "title": "Mycorrhiza - Wikipedia",
+     "snippet": "# Mycorrhiza A **mycorrhiza** (from Ancient Greek μύκης *(*múkēs*)* 'fungus' and ῥίζα *(*rhíza*)* 'root'; pl. **mycorrhizae**, **mycorrhiza**, or **mycorrhizas**)<sup>\\[1\\]</sup> is a symbiotic association between a fungus and a plant,<sup>\\[2\\]</sup> in which fungal hyphae and plant roots become interconnected and form an interface on the cellular level.<sup>\\[3\\]</sup><sup>\\[4\\]</sup><sup>\\[5\\]</sup> The term mycorrhiza refers to the role of the fungus in the plant's rhizosphere, the plant ro…",
+     "similarity": 0.6311,
+     "group": "microbes",
+     "related": false
+    },
+    {
+     "type": "note",
+     "title": "Leitner boxes on paper",
+     "snippet": "Leitner boxes on paper Five shoeboxes for vocabulary cards. A card I get right moves up a box and comes back less often; one I get wrong drops to box one. Low-tech spaced repetition, and oddly satisfying.",
+     "similarity": 0.6277,
+     "group": "learning",
+     "related": true
+    },
+    {
+     "type": "note",
+     "title": "Tax return checklist",
+     "snippet": "Tax return checklist P60 from work, bank interest statements, receipts for the work laptop, last year's return for reference. Deadline is the end of January; do it in November this time.",
+     "similarity": 0.6264,
+     "group": "admin",
+     "related": false
+    }
+   ]
+  },
+  {
+   "id": "flashcards-before-bed",
+   "subject": {
+    "type": "note",
+    "title": "Flashcards before bed",
+    "text": "Flashcards before bed Reviewing flashcards in the evening seems to stick better, maybe because sleep consolidates memory. Keep the review short and at the same time each night, and space the cards out over days rather than cramming.",
+    "group": "learning"
+   },
+   "candidates": [
+    {
+     "type": "note",
+     "title": "Sleep before exams",
+     "snippet": "Sleep before exams Pulled an all-nighter before the stats exam and forgot half of what I'd revised. Apparently memories get consolidated during sleep, especially deep sleep early in the night. Sleep is part of studying, not time off from it.",
+     "similarity": 0.7889,
+     "group": "sleep",
+     "related": true
+    },
+    {
+     "type": "source",
+     "title": "Spaced repetition - Wikipedia",
+     "snippet": "To optimize review schedules, developments in spaced repetition algorithms focus on predictive modeling. These algorithms use randomly determined equations to determine the most effective timing for review sessions.<sup>\\[40\\]</sup> Further refinements with regard to software: - *Confidence-based repetition*: A user rates their confidence in each digital flashcard, e.g. on a scale of 1–5; a lower-confidence card is repeated more frequently until the user upgrades their confidence rating in it.<…",
+     "similarity": 0.7459,
+     "group": "learning",
+     "related": true
+    },
+    {
+     "type": "idea",
+     "title": "Light in the morning",
+     "snippet": "Light in the morning What if I walked outside for ten minutes right after waking, before any screens? Morning daylight is supposed to shift the body clock earlier, so I'd get sleepy at a sane hour.",
+     "similarity": 0.7054,
+     "group": "sleep",
+     "related": true
+    },
+    {
+     "type": "idea",
+     "title": "Rank my reading list",
+     "snippet": "Rank my reading list Embed every article I save and rank the unread ones by how close they are to what I've been writing about this week. Transformer embeddings should catch topics even when the words differ.",
+     "similarity": 0.6916,
+     "group": "ml",
+     "related": true
+    },
+    {
+     "type": "note",
+     "title": "Leitner boxes on paper",
+     "snippet": "Leitner boxes on paper Five shoeboxes for vocabulary cards. A card I get right moves up a box and comes back less often; one I get wrong drops to box one. Low-tech spaced repetition, and oddly satisfying.",
+     "similarity": 0.681,
+     "group": "learning",
+     "related": true
+    },
+    {
+     "type": "source",
+     "title": "Circadian rhythm - Wikipedia",
+     "snippet": "#### Cognitive effects \\[edit\\] Reduced cognitive function (e.g., alertness, mood, social activities, physical performance) has been associated with circadian misalignment.<sup>\\[146\\]</sup> Chronic shift workers display increased rates of operational error, impaired visual-motor performance and processing efficacy which can lead to both a reduction in performance and potential safety issues.<sup>\\[155\\]</sup> Increased risk of dementia is associated with chronic night shift workers compared to…",
+     "similarity": 0.6619,
+     "group": "sleep",
+     "related": true
+    },
+    {
+     "type": "idea",
+     "title": "Search my own notes",
+     "snippet": "Search my own notes Instead of a model memorising facts, retrieve the right passage from my own notes and let a small model answer from it, citing where it came from. Dense vectors find meaning, keywords find exact terms; combining both should beat either.",
+     "similarity": 0.6549,
+     "group": "ml",
+     "related": true
+    },
+    {
+     "type": "idea",
+     "title": "Learning songs by ear",
+     "snippet": "Learning songs by ear Instead of tabs, what if I learned one song a week only by ear? Slow the recording down, hum the line first, then find it on the fretboard. Probably slower at first but better for my ear.",
+     "similarity": 0.6303,
+     "group": "music",
+     "related": true
+    }
+   ]
+  },
+  {
+   "id": "fungi-under-the-forest",
+   "subject": {
+    "type": "note",
+    "title": "Fungi under the forest",
+    "text": "Fungi under the forest On the walk today the guide said most trees are joined underground by fungal threads that trade sugar from the tree for water and phosphorus from the soil. The fungi wrap around or grow into the roots.",
+    "group": "microbes"
+   },
+   "candidates": [
+    {
+     "type": "source",
+     "title": "Mycorrhiza - Wikipedia",
+     "snippet": "## Function \\[edit\\] Mycorrhizal fungi form a mutualistic relationship with the roots of most plant species. In such a relationship, both the plants themselves and those parts of the roots that host the fungi, are said to be mycorrhizal. Relatively few of the mycorrhizal relationships between plant species and fungi have been examined to date, but 95% of the plant families investigated are predominantly mycorrhizal either in the sense that most of their species associate beneficially with mycor…",
+     "similarity": 0.7676,
+     "group": "microbes",
+     "related": true
+    }
+   ]
+  },
+  {
+   "id": "weekend-bread-plan",
+   "subject": {
+    "type": "note",
+    "title": "Weekend bread plan",
+    "text": "Weekend bread plan Feed the starter Friday night, mix the dough Saturday morning, bulk ferment until it has risen by half, shape, then proof in the fridge overnight and bake Sunday in a hot Dutch oven.",
+    "group": "microbes"
+   },
+   "candidates": [
+    {
+     "type": "source",
+     "title": "Sourdough - Wikipedia",
+     "snippet": "In sourdough baking, one or more deep primary cuts are often made to allow controlled expansion during oven spring, and additional shallow slashes are added for decorative effect.<sup>\\[59\\]</sup><sup>\\[60\\]</sup> Once baked, sourdough products keep fresh for a longer time than many other breads, and are good at resisting spoilage and mold without the additives required to retard spoiling of other types of bread.<sup>\\[61\\]</sup> ### Continuing the cycle \\[edit\\] Bakers almost never make a new …",
+     "similarity": 0.771,
+     "group": "microbes",
+     "related": true
+    },
+    {
+     "type": "idea",
+     "title": "Starter as a microbe garden",
+     "snippet": "Starter as a microbe garden My sourdough starter is a little ecosystem of wild yeast and lactic acid bacteria. What if I kept two starters on different flours and tracked how sour each gets? The bacteria make the acid, the yeast make the gas.",
+     "similarity": 0.6511,
+     "group": "microbes",
+     "related": true
+    },
+    {
+     "type": "note",
+     "title": "Rye starter smells like vinegar",
+     "snippet": "Rye starter smells like vinegar The rye starter smells sharp, almost like vinegar, after two days without feeding. That's acetic acid from the bacteria when they run out of food. Feed it twice a day at room temperature and it goes back to yoghurty.",
+     "similarity": 0.6251,
+     "group": "microbes",
+     "related": true
+    },
+    {
+     "type": "source",
+     "title": "Spaced repetition - Wikipedia",
+     "snippet": "To optimize review schedules, developments in spaced repetition algorithms focus on predictive modeling. These algorithms use randomly determined equations to determine the most effective timing for review sessions.<sup>\\[40\\]</sup> Further refinements with regard to software: - *Confidence-based repetition*: A user rates their confidence in each digital flashcard, e.g. on a scale of 1–5; a lower-confidence card is repeated more frequently until the user upgrades their confidence rating in it.<…",
+     "similarity": 0.6218,
+     "group": "learning",
+     "related": false
+    },
+    {
+     "type": "note",
+     "title": "Flashcards before bed",
+     "snippet": "Flashcards before bed Reviewing flashcards in the evening seems to stick better, maybe because sleep consolidates memory. Keep the review short and at the same time each night, and space the cards out over days rather than cramming.",
+     "similarity": 0.6164,
+     "group": "learning",
+     "related": false
+    },
+    {
+     "type": "note",
+     "title": "Metronome ladder",
+     "snippet": "Metronome ladder New routine: start the hard bar at 50 bpm, play it clean twice, click up by 2. Stop the moment it gets sloppy and write down the tempo. Next day start 6 below yesterday's best.",
+     "similarity": 0.6042,
+     "group": "music",
+     "related": false
+    },
+    {
+     "type": "idea",
+     "title": "Light in the morning",
+     "snippet": "Light in the morning What if I walked outside for ten minutes right after waking, before any screens? Morning daylight is supposed to shift the body clock earlier, so I'd get sleepy at a sane hour.",
+     "similarity": 0.5963,
+     "group": "sleep",
+     "related": false
+    }
+   ]
+  },
+  {
+   "id": "ion-engine-for-asteroid-hopping",
+   "subject": {
+    "type": "idea",
+    "title": "Ion engine for asteroid hopping",
+    "text": "Ion engine for asteroid hopping A small probe with a gridded ion engine could visit three near-Earth asteroids in one mission, like Dawn did with Vesta and Ceres. Slow thrust, but months of it add up to a big change in velocity.",
+    "group": "propulsion"
+   },
+   "candidates": [
+    {
+     "type": "source",
+     "title": "Ion thruster - Wikipedia",
+     "snippet": "# Ion thruster An **ion thruster**, **ion drive**, or **ion engine** is a form of electric propulsion used for spacecraft propulsion. An ion thruster creates a cloud of positive ions from a neutral gas by ionizing it to extract some electrons from its atoms. The ions are then accelerated using electricity to create thrust. Ion thrusters are categorized as either electrostatic or electromagnetic. Electrostatic thruster ions are accelerated by the Coulomb force along the electric field direction.…",
+     "similarity": 0.8064,
+     "group": "propulsion",
+     "related": true
+    },
+    {
+     "type": "idea",
+     "title": "Sail plus ion drive",
+     "snippet": "Sail plus ion drive A solar sail could carry a tiny ion thruster just for station keeping near the Sun, where light pressure alone can't hold a non-Keplerian orbit steady. The sail does the heavy lifting; the thruster trims.",
+     "similarity": 0.7573,
+     "group": "propulsion",
+     "related": true
+    },
+    {
+     "type": "source",
+     "title": "Hall-effect thruster - Wikipedia",
+     "snippet": "# Hall-effect thruster In spacecraft propulsion, a **Hall-effect thruster** (**HET,** sometimes referred to as a **Hall thruster** or **Hall-current thruster)** is a type of ion thruster in which the propellant is accelerated by an electric field. Based on the discovery by Edwin Hall, Hall-effect thrusters use a magnetic field to limit the electrons' axial motion and then use them to ionize propellant, efficiently accelerate the ions to produce thrust, and neutralize the ions in the plume. The …",
+     "similarity": 0.7398,
+     "group": "propulsion",
+     "related": true
+    }
+   ]
+  },
+  {
+   "id": "sail-degradation-near-the-sun",
+   "subject": {
+    "type": "note",
+    "title": "Sail degradation near the Sun",
+    "text": "Sail degradation near the Sun Read that sail films darken and get brittle under UV and heat when you fly close to the Sun. The reflectivity drops, so you get less push exactly where the light is strongest. Coatings matter more than I thought.",
+    "group": "propulsion"
+   },
+   "candidates": [
+    {
+     "type": "source",
+     "title": "Solar sail - Wikipedia",
+     "snippet": "### Reflection and emissivity layers \\[edit\\] Aluminium is the common choice for the reflection layer. It typically has a thickness of at least 20 nm, with a reflectivity of 0.88 to 0.90. Chromium is a good choice for the emission layer on the face away from the Sun. It can readily provide emissivity values of 0.63 to 0.73 for thicknesses from 5 to 20 nm on plastic film. Usable emissivity values are empirical because thin-film effects dominate; bulk emissivity values do not hold up in these cas…",
+     "similarity": 0.796,
+     "group": "propulsion",
+     "related": true
+    },
+    {
+     "type": "idea",
+     "title": "Sail plus ion drive",
+     "snippet": "Sail plus ion drive A solar sail could carry a tiny ion thruster just for station keeping near the Sun, where light pressure alone can't hold a non-Keplerian orbit steady. The sail does the heavy lifting; the thruster trims.",
+     "similarity": 0.6889,
+     "group": "propulsion",
+     "related": true
+    }
+   ]
+  },
+  {
+   "id": "metronome-ladder",
+   "subject": {
+    "type": "note",
+    "title": "Metronome ladder",
+    "text": "Metronome ladder New routine: start the hard bar at 50 bpm, play it clean twice, click up by 2. Stop the moment it gets sloppy and write down the tempo. Next day start 6 below yesterday's best.",
+    "group": "music"
+   },
+   "candidates": [
+    {
+     "type": "note",
+     "title": "Guitar practice",
+     "snippet": "Guitar practice Practise new pieces at 60 bpm with the metronome until three clean runs in a row, then raise the tempo by 4 bpm. Short daily sessions beat one long weekend session.",
+     "similarity": 0.7976,
+     "group": "music",
+     "related": true
+    },
+    {
+     "type": "idea",
+     "title": "Learning songs by ear",
+     "snippet": "Learning songs by ear Instead of tabs, what if I learned one song a week only by ear? Slow the recording down, hum the line first, then find it on the fretboard. Probably slower at first but better for my ear.",
+     "similarity": 0.6708,
+     "group": "music",
+     "related": true
+    },
+    {
+     "type": "source",
+     "title": "Circadian rhythm - Wikipedia",
+     "snippet": "# Circadian rhythm A **circadian rhythm** (/sərˈkeɪdiən/), or **circadian cycle**, is a natural oscillation that repeats roughly every 24 hours. Circadian rhythms can refer to any process that originates within an organism (i.e., endogenous) and responds to the environment (is entrained by the environment). Circadian rhythms are regulated by a circadian clock whose primary function is to rhythmically co-ordinate biological processes so they occur at the correct time to maximize the fitness of a…",
+     "similarity": 0.6674,
+     "group": "sleep",
+     "related": false
+    },
+    {
+     "type": "source",
+     "title": "Spaced repetition - Wikipedia",
+     "snippet": "Spaced repetition is a useful tool for learning that is relevant to many domains such as fact learning, mathematics, and procedural skills, and many different tasks (expanding or uniform retrieval).<sup>\\[17\\]</sup> Many studies over the years have contributed to the use and implementation of spaced repetition, and it still remains a subject of interest for many researchers.<sup>\\[20\\]</sup> Over the years, techniques and tests have been formed to better patients with memory difficulties. Space…",
+     "similarity": 0.6495,
+     "group": "learning",
+     "related": true
+    },
+    {
+     "type": "source",
+     "title": "Attention Is All You Need",
+     "snippet": "5.2 Hardware and Schedule We trained our models on one machine with 8 NVIDIA P100 GPUs. For our base models using the hyperparameters described throughout the paper, each training step took about 0.4 seconds. We trained the base models for a total of 100,000 steps or 12 hours. For our big models,(described on the bottom line of table 3), step time was 1.0 seconds. The big models were trained for 300,000 steps (3.5 days). 5.3 Optimizer We used the Adam optimizer [20] with β1 = 0.9, β2 = 0.98 and…",
+     "similarity": 0.6254,
+     "group": "ml",
+     "related": false
+    },
+    {
+     "type": "note",
+     "title": "Flashcards before bed",
+     "snippet": "Flashcards before bed Reviewing flashcards in the evening seems to stick better, maybe because sleep consolidates memory. Keep the review short and at the same time each night, and space the cards out over days rather than cramming.",
+     "similarity": 0.6228,
+     "group": "learning",
+     "related": true
+    },
+    {
+     "type": "idea",
+     "title": "Light in the morning",
+     "snippet": "Light in the morning What if I walked outside for ten minutes right after waking, before any screens? Morning daylight is supposed to shift the body clock earlier, so I'd get sleepy at a sane hour.",
+     "similarity": 0.622,
+     "group": "sleep",
+     "related": false
+    },
+    {
+     "type": "note",
+     "title": "Weekend bread plan",
+     "snippet": "Weekend bread plan Feed the starter Friday night, mix the dough Saturday morning, bulk ferment until it has risen by half, shape, then proof in the fridge overnight and bake Sunday in a hot Dutch oven.",
+     "similarity": 0.6042,
+     "group": "microbes",
+     "related": false
+    }
+   ]
+  },
+  {
+   "id": "learning-songs-by-ear",
+   "subject": {
+    "type": "idea",
+    "title": "Learning songs by ear",
+    "text": "Learning songs by ear Instead of tabs, what if I learned one song a week only by ear? Slow the recording down, hum the line first, then find it on the fretboard. Probably slower at first but better for my ear.",
+    "group": "music"
+   },
+   "candidates": [
+    {
+     "type": "note",
+     "title": "Guitar practice",
+     "snippet": "Guitar practice Practise new pieces at 60 bpm with the metronome until three clean runs in a row, then raise the tempo by 4 bpm. Short daily sessions beat one long weekend session.",
+     "similarity": 0.7334,
+     "group": "music",
+     "related": true
+    },
+    {
+     "type": "note",
+     "title": "Metronome ladder",
+     "snippet": "Metronome ladder New routine: start the hard bar at 50 bpm, play it clean twice, click up by 2. Stop the moment it gets sloppy and write down the tempo. Next day start 6 below yesterday's best.",
+     "similarity": 0.6708,
+     "group": "music",
+     "related": true
+    },
+    {
+     "type": "idea",
+     "title": "Search my own notes",
+     "snippet": "Search my own notes Instead of a model memorising facts, retrieve the right passage from my own notes and let a small model answer from it, citing where it came from. Dense vectors find meaning, keywords find exact terms; combining both should beat either.",
+     "similarity": 0.6587,
+     "group": "ml",
+     "related": false
+    },
+    {
+     "type": "idea",
+     "title": "Rank my reading list",
+     "snippet": "Rank my reading list Embed every article I save and rank the unread ones by how close they are to what I've been writing about this week. Transformer embeddings should catch topics even when the words differ.",
+     "similarity": 0.646,
+     "group": "ml",
+     "related": false
+    },
+    {
+     "type": "source",
+     "title": "Spaced repetition - Wikipedia",
+     "snippet": "In 1989, C. J. Camp decided that using this technique with Alzheimer's patients may increase their duration of remembering particular things.<sup>\\[3\\]</sup> These results show that the expansion of the time interval shows the strongest benefits for memory.<sup>\\[4\\]</sup> Spaced repetition is a method where the subject is asked to remember a certain fact with the time intervals increasing each time the fact is presented or said. If the subject is able to recall the information correctly the ti…",
+     "similarity": 0.6371,
+     "group": "learning",
+     "related": true
+    },
+    {
+     "type": "note",
+     "title": "Flashcards before bed",
+     "snippet": "Flashcards before bed Reviewing flashcards in the evening seems to stick better, maybe because sleep consolidates memory. Keep the review short and at the same time each night, and space the cards out over days rather than cramming.",
+     "similarity": 0.6303,
+     "group": "learning",
+     "related": true
+    },
+    {
+     "type": "source",
+     "title": "Circadian rhythm - Wikipedia",
+     "snippet": "# Circadian rhythm A **circadian rhythm** (/sərˈkeɪdiən/), or **circadian cycle**, is a natural oscillation that repeats roughly every 24 hours. Circadian rhythms can refer to any process that originates within an organism (i.e., endogenous) and responds to the environment (is entrained by the environment). Circadian rhythms are regulated by a circadian clock whose primary function is to rhythmically co-ordinate biological processes so they occur at the correct time to maximize the fitness of a…",
+     "similarity": 0.6276,
+     "group": "sleep",
+     "related": false
+    },
+    {
+     "type": "note",
+     "title": "Sleep before exams",
+     "snippet": "Sleep before exams Pulled an all-nighter before the stats exam and forgot half of what I'd revised. Apparently memories get consolidated during sleep, especially deep sleep early in the night. Sleep is part of studying, not time off from it.",
+     "similarity": 0.6271,
+     "group": "sleep",
+     "related": false
+    },
+    {
+     "type": "source",
+     "title": "Sourdough - Wikipedia",
+     "snippet": "In sourdough baking, one or more deep primary cuts are often made to allow controlled expansion during oven spring, and additional shallow slashes are added for decorative effect.<sup>\\[59\\]</sup><sup>\\[60\\]</sup> Once baked, sourdough products keep fresh for a longer time than many other breads, and are good at resisting spoilage and mold without the additives required to retard spoiling of other types of bread.<sup>\\[61\\]</sup> ### Continuing the cycle \\[edit\\] Bakers almost never make a new …",
+     "similarity": 0.6147,
+     "group": "microbes",
+     "related": false
+    },
+    {
+     "type": "idea",
+     "title": "Light in the morning",
+     "snippet": "Light in the morning What if I walked outside for ten minutes right after waking, before any screens? Morning daylight is supposed to shift the body clock earlier, so I'd get sleepy at a sane hour.",
+     "similarity": 0.6007,
+     "group": "sleep",
+     "related": false
+    }
+   ]
+  },
+  {
+   "id": "sleep-before-exams",
+   "subject": {
+    "type": "note",
+    "title": "Sleep before exams",
+    "text": "Sleep before exams Pulled an all-nighter before the stats exam and forgot half of what I'd revised. Apparently memories get consolidated during sleep, especially deep sleep early in the night. Sleep is part of studying, not time off from it.",
+    "group": "sleep"
+   },
+   "candidates": [
+    {
+     "type": "note",
+     "title": "Flashcards before bed",
+     "snippet": "Flashcards before bed Reviewing flashcards in the evening seems to stick better, maybe because sleep consolidates memory. Keep the review short and at the same time each night, and space the cards out over days rather than cramming.",
+     "similarity": 0.7889,
+     "group": "learning",
+     "related": true
+    },
+    {
+     "type": "idea",
+     "title": "Light in the morning",
+     "snippet": "Light in the morning What if I walked outside for ten minutes right after waking, before any screens? Morning daylight is supposed to shift the body clock earlier, so I'd get sleepy at a sane hour.",
+     "similarity": 0.751,
+     "group": "sleep",
+     "related": true
+    },
+    {
+     "type": "source",
+     "title": "Circadian rhythm - Wikipedia",
+     "snippet": "#### Cognitive effects \\[edit\\] Reduced cognitive function (e.g., alertness, mood, social activities, physical performance) has been associated with circadian misalignment.<sup>\\[146\\]</sup> Chronic shift workers display increased rates of operational error, impaired visual-motor performance and processing efficacy which can lead to both a reduction in performance and potential safety issues.<sup>\\[155\\]</sup> Increased risk of dementia is associated with chronic night shift workers compared to…",
+     "similarity": 0.7077,
+     "group": "sleep",
+     "related": true
+    },
+    {
+     "type": "source",
+     "title": "Spaced repetition - Wikipedia",
+     "snippet": "In 1989, C. J. Camp decided that using this technique with Alzheimer's patients may increase their duration of remembering particular things.<sup>\\[3\\]</sup> These results show that the expansion of the time interval shows the strongest benefits for memory.<sup>\\[4\\]</sup> Spaced repetition is a method where the subject is asked to remember a certain fact with the time intervals increasing each time the fact is presented or said. If the subject is able to recall the information correctly the ti…",
+     "similarity": 0.6737,
+     "group": "learning",
+     "related": true
+    },
+    {
+     "type": "idea",
+     "title": "Search my own notes",
+     "snippet": "Search my own notes Instead of a model memorising facts, retrieve the right passage from my own notes and let a small model answer from it, citing where it came from. Dense vectors find meaning, keywords find exact terms; combining both should beat either.",
+     "similarity": 0.6614,
+     "group": "ml",
+     "related": false
+    },
+    {
+     "type": "idea",
+     "title": "Rank my reading list",
+     "snippet": "Rank my reading list Embed every article I save and rank the unread ones by how close they are to what I've been writing about this week. Transformer embeddings should catch topics even when the words differ.",
+     "similarity": 0.655,
+     "group": "ml",
+     "related": false
+    }
+   ]
+  },
+  {
+   "id": "light-in-the-morning",
+   "subject": {
+    "type": "idea",
+    "title": "Light in the morning",
+    "text": "Light in the morning What if I walked outside for ten minutes right after waking, before any screens? Morning daylight is supposed to shift the body clock earlier, so I'd get sleepy at a sane hour.",
+    "group": "sleep"
+   },
+   "candidates": [
+    {
+     "type": "source",
+     "title": "Circadian rhythm - Wikipedia",
+     "snippet": "## Criteria \\[edit\\] To be called circadian, a biological rhythm must meet these three general criteria:<sup>\\[32\\]</sup> 1. **The rhythm has an endogenously derived free-running period of time that lasts approximately 24 hours.** The rhythm persists in constant conditions, i.e. constant darkness, with a period of about 24 hours. The period of the rhythm in constant conditions is called the free-running period and is denoted by the Greek letter τ (tau). The rationale for this criterion is to di…",
+     "similarity": 0.7562,
+     "group": "sleep",
+     "related": true
+    },
+    {
+     "type": "note",
+     "title": "Sleep before exams",
+     "snippet": "Sleep before exams Pulled an all-nighter before the stats exam and forgot half of what I'd revised. Apparently memories get consolidated during sleep, especially deep sleep early in the night. Sleep is part of studying, not time off from it.",
+     "similarity": 0.751,
+     "group": "sleep",
+     "related": true
+    },
+    {
+     "type": "note",
+     "title": "Flashcards before bed",
+     "snippet": "Flashcards before bed Reviewing flashcards in the evening seems to stick better, maybe because sleep consolidates memory. Keep the review short and at the same time each night, and space the cards out over days rather than cramming.",
+     "similarity": 0.7054,
+     "group": "learning",
+     "related": true
+    }
+   ]
+  },
+  {
+   "id": "rye-starter-smells-like-vinegar",
+   "subject": {
+    "type": "note",
+    "title": "Rye starter smells like vinegar",
+    "text": "Rye starter smells like vinegar The rye starter smells sharp, almost like vinegar, after two days without feeding. That's acetic acid from the bacteria when they run out of food. Feed it twice a day at room temperature and it goes back to yoghurty.",
+    "group": "microbes"
+   },
+   "candidates": [
+    {
+     "type": "idea",
+     "title": "Starter as a microbe garden",
+     "snippet": "Starter as a microbe garden My sourdough starter is a little ecosystem of wild yeast and lactic acid bacteria. What if I kept two starters on different flours and tracked how sour each gets? The bacteria make the acid, the yeast make the gas.",
+     "similarity": 0.7227,
+     "group": "microbes",
+     "related": true
+    },
+    {
+     "type": "source",
+     "title": "Sourdough - Wikipedia",
+     "snippet": "A starter prepared from scratch with a salted wheat-rye dough takes about 54 hours at 27 °C (81 °F) to stabilise at a pH between 4.4 and 4.6.<sup>\\[35\\]</sup> 4% salt inhibits *L. sanfranciscensis*, while *C. milleri* can withstand 8%.<sup>\\[36\\]</sup> A drier and cooler starter has less bacterial activity and more yeast growth, which results in the bacterial production of more acetic acid relative to lactic acid. Conversely, a wetter and warmer starter has more bacterial activity and less yeas…",
+     "similarity": 0.7179,
+     "group": "microbes",
+     "related": true
+    },
+    {
+     "type": "idea",
+     "title": "Kombucha mother",
+     "snippet": "Kombucha mother The kombucha SCOBY is a mat of cellulose made by bacteria with yeast living in it. Could I grow one from a bought bottle and compare how sour it gets with green tea versus black tea?",
+     "similarity": 0.638,
+     "group": "microbes",
+     "related": true
+    },
+    {
+     "type": "note",
+     "title": "Weekend bread plan",
+     "snippet": "Weekend bread plan Feed the starter Friday night, mix the dough Saturday morning, bulk ferment until it has risen by half, shape, then proof in the fridge overnight and bake Sunday in a hot Dutch oven.",
+     "similarity": 0.6251,
+     "group": "microbes",
+     "related": true
+    },
+    {
+     "type": "note",
+     "title": "Flashcards before bed",
+     "snippet": "Flashcards before bed Reviewing flashcards in the evening seems to stick better, maybe because sleep consolidates memory. Keep the review short and at the same time each night, and space the cards out over days rather than cramming.",
+     "similarity": 0.5831,
+     "group": "learning",
+     "related": false
+    },
+    {
+     "type": "note",
+     "title": "Balcony tomatoes",
+     "snippet": "Balcony tomatoes Two tomato plants in pots on the balcony: water deeply every other morning, feed weekly once flowers show, pinch out side shoots. Pots dry out fast in July.",
+     "similarity": 0.5705,
+     "group": "garden",
+     "related": false
+    },
+    {
+     "type": "source",
+     "title": "Circadian rhythm - Wikipedia",
+     "snippet": "# Circadian rhythm A **circadian rhythm** (/sərˈkeɪdiən/), or **circadian cycle**, is a natural oscillation that repeats roughly every 24 hours. Circadian rhythms can refer to any process that originates within an organism (i.e., endogenous) and responds to the environment (is entrained by the environment). Circadian rhythms are regulated by a circadian clock whose primary function is to rhythmically co-ordinate biological processes so they occur at the correct time to maximize the fitness of a…",
+     "similarity": 0.5693,
+     "group": "sleep",
+     "related": false
+    }
+   ]
+  },
+  {
+   "id": "kombucha-mother",
+   "subject": {
+    "type": "idea",
+    "title": "Kombucha mother",
+    "text": "Kombucha mother The kombucha SCOBY is a mat of cellulose made by bacteria with yeast living in it. Could I grow one from a bought bottle and compare how sour it gets with green tea versus black tea?",
+    "group": "microbes"
+   },
+   "candidates": [
+    {
+     "type": "source",
+     "title": "Sourdough - Wikipedia",
+     "snippet": "## Biology and chemistry \\[edit\\] Sourdough is a stable culture of lactic acid bacteria and yeast in a mixture of flour and water. Broadly speaking, the yeast produces gas (carbon dioxide) which leavens the dough, and the lactic acid bacteria produce lactic acid, which contributes flavor in the form of sourness. The lactic acid bacteria metabolize sugars that the yeast cannot, while the yeast metabolizes the by-products of lactic acid fermentation.<sup>\\[64\\]</sup><sup>\\[65\\]</sup> During sourd…",
+     "similarity": 0.6881,
+     "group": "microbes",
+     "related": true
+    },
+    {
+     "type": "idea",
+     "title": "Starter as a microbe garden",
+     "snippet": "Starter as a microbe garden My sourdough starter is a little ecosystem of wild yeast and lactic acid bacteria. What if I kept two starters on different flours and tracked how sour each gets? The bacteria make the acid, the yeast make the gas.",
+     "similarity": 0.686,
+     "group": "microbes",
+     "related": true
+    },
+    {
+     "type": "source",
+     "title": "Mycorrhiza - Wikipedia",
+     "snippet": "### Arbuscular mycorrhiza \\[edit\\] Arbuscular mycorrhizas, (formerly known as vesicular-arbuscular mycorrhizas), have hyphae that penetrate plant cells, producing branching, tree-like structures called arbuscules within the plant cells for nutrient exchange. Often, balloon-like storage structures, termed vesicles, are also produced. In this interaction, fungal hyphae do not in fact penetrate the protoplast (i.e. the interior of the cell), but invaginate the cell membrane, creating a so-called p…",
+     "similarity": 0.6652,
+     "group": "microbes",
+     "related": true
+    },
+    {
+     "type": "note",
+     "title": "Rye starter smells like vinegar",
+     "snippet": "Rye starter smells like vinegar The rye starter smells sharp, almost like vinegar, after two days without feeding. That's acetic acid from the bacteria when they run out of food. Feed it twice a day at room temperature and it goes back to yoghurty.",
+     "similarity": 0.638,
+     "group": "microbes",
+     "related": true
+    }
+   ]
+  },
+  {
+   "id": "rank-my-reading-list",
+   "subject": {
+    "type": "idea",
+    "title": "Rank my reading list",
+    "text": "Rank my reading list Embed every article I save and rank the unread ones by how close they are to what I've been writing about this week. Transformer embeddings should catch topics even when the words differ.",
+    "group": "ml"
+   },
+   "candidates": [
+    {
+     "type": "idea",
+     "title": "Search my own notes",
+     "snippet": "Search my own notes Instead of a model memorising facts, retrieve the right passage from my own notes and let a small model answer from it, citing where it came from. Dense vectors find meaning, keywords find exact terms; combining both should beat either.",
+     "similarity": 0.7379,
+     "group": "ml",
+     "related": true
+    },
+    {
+     "type": "source",
+     "title": "Spaced repetition - Wikipedia",
+     "snippet": "To optimize review schedules, developments in spaced repetition algorithms focus on predictive modeling. These algorithms use randomly determined equations to determine the most effective timing for review sessions.<sup>\\[40\\]</sup> Further refinements with regard to software: - *Confidence-based repetition*: A user rates their confidence in each digital flashcard, e.g. on a scale of 1–5; a lower-confidence card is repeated more frequently until the user upgrades their confidence rating in it.<…",
+     "similarity": 0.7231,
+     "group": "learning",
+     "related": true
+    },
+    {
+     "type": "source",
+     "title": "Attention Is All You Need",
+     "snippet": "0.0 5.77 24.6 0.2 4.95 25.5 0.0 4.67 25.3 0.2 5.47 25.7 (E) positional embedding instead of sinusoids 4.92 25.7 big 6 1024 4096 16 0.3 300K 4.33 26.4 213 development set, newstest2013. We used beam search as described in the previous section, but no checkpoint averaging. We present these results in Table 3. In Table 3 rows (A), we vary the number of attention heads and the attention key and value dimensions, keeping the amount of computation constant, as described in Section 3.2.2. While single…",
+     "similarity": 0.7075,
+     "group": "ml",
+     "related": true
+    },
+    {
+     "type": "note",
+     "title": "Flashcards before bed",
+     "snippet": "Flashcards before bed Reviewing flashcards in the evening seems to stick better, maybe because sleep consolidates memory. Keep the review short and at the same time each night, and space the cards out over days rather than cramming.",
+     "similarity": 0.6916,
+     "group": "learning",
+     "related": true
+    },
+    {
+     "type": "note",
+     "title": "Sleep before exams",
+     "snippet": "Sleep before exams Pulled an all-nighter before the stats exam and forgot half of what I'd revised. Apparently memories get consolidated during sleep, especially deep sleep early in the night. Sleep is part of studying, not time off from it.",
+     "similarity": 0.655,
+     "group": "sleep",
+     "related": false
+    },
+    {
+     "type": "source",
+     "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+     "snippet": "Large pre-trained language models have been shown to store factual knowledge in their parameters, and achieve state-of-the-art results when fine-tuned on downstream NLP tasks. However, their ability to access and precisely manipulate knowledge is still limited, and hence on knowledge-intensive tasks, their performance lags behind task-specific architectures. Additionally, providing provenance for their decisions and updating their world knowledge remain open research problems. Pre-trained model…",
+     "similarity": 0.65,
+     "group": "ml",
+     "related": true
+    }
+   ]
+  },
+  {
+   "id": "leitner-boxes-on-paper",
+   "subject": {
+    "type": "note",
+    "title": "Leitner boxes on paper",
+    "text": "Leitner boxes on paper Five shoeboxes for vocabulary cards. A card I get right moves up a box and comes back less often; one I get wrong drops to box one. Low-tech spaced repetition, and oddly satisfying.",
+    "group": "learning"
+   },
+   "candidates": [
+    {
+     "type": "source",
+     "title": "Spaced repetition - Wikipedia",
+     "snippet": "To optimize review schedules, developments in spaced repetition algorithms focus on predictive modeling. These algorithms use randomly determined equations to determine the most effective timing for review sessions.<sup>\\[40\\]</sup> Further refinements with regard to software: - *Confidence-based repetition*: A user rates their confidence in each digital flashcard, e.g. on a scale of 1–5; a lower-confidence card is repeated more frequently until the user upgrades their confidence rating in it.<…",
+     "similarity": 0.7786,
+     "group": "learning",
+     "related": true
+    },
+    {
+     "type": "note",
+     "title": "Flashcards before bed",
+     "snippet": "Flashcards before bed Reviewing flashcards in the evening seems to stick better, maybe because sleep consolidates memory. Keep the review short and at the same time each night, and space the cards out over days rather than cramming.",
+     "similarity": 0.681,
+     "group": "learning",
+     "related": true
+    },
+    {
+     "type": "idea",
+     "title": "Rank my reading list",
+     "snippet": "Rank my reading list Embed every article I save and rank the unread ones by how close they are to what I've been writing about this week. Transformer embeddings should catch topics even when the words differ.",
+     "similarity": 0.6461,
+     "group": "ml",
+     "related": true
+    },
+    {
+     "type": "idea",
+     "title": "Search my own notes",
+     "snippet": "Search my own notes Instead of a model memorising facts, retrieve the right passage from my own notes and let a small model answer from it, citing where it came from. Dense vectors find meaning, keywords find exact terms; combining both should beat either.",
+     "similarity": 0.6277,
+     "group": "ml",
+     "related": true
+    },
+    {
+     "type": "source",
+     "title": "Attention Is All You Need",
+     "snippet": "Decoder: The decoder is also composed of a stack of N = 6 identical layers. In addition to the two sub-layers in each encoder layer, the decoder inserts a third sub-layer, which performs multi-head attention over the output of the encoder stack. Similar to the encoder, we employ residual connections around each of the sub-layers, followed by layer normalization. We also modify the self-attention sub-layer in the decoder stack to prevent positions from attending to subsequent positions. This mas…",
+     "similarity": 0.6227,
+     "group": "ml",
+     "related": true
+    },
+    {
+     "type": "source",
+     "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+     "snippet": "Large pre-trained language models have been shown to store factual knowledge in their parameters, and achieve state-of-the-art results when fine-tuned on downstream NLP tasks. However, their ability to access and precisely manipulate knowledge is still limited, and hence on knowledge-intensive tasks, their performance lags behind task-specific architectures. Additionally, providing provenance for their decisions and updating their world knowledge remain open research problems. Pre-trained model…",
+     "similarity": 0.6127,
+     "group": "ml",
+     "related": true
+    },
+    {
+     "type": "source",
+     "title": "Sourdough - Wikipedia",
+     "snippet": "In sourdough baking, one or more deep primary cuts are often made to allow controlled expansion during oven spring, and additional shallow slashes are added for decorative effect.<sup>\\[59\\]</sup><sup>\\[60\\]</sup> Once baked, sourdough products keep fresh for a longer time than many other breads, and are good at resisting spoilage and mold without the additives required to retard spoiling of other types of bread.<sup>\\[61\\]</sup> ### Continuing the cycle \\[edit\\] Bakers almost never make a new …",
+     "similarity": 0.6012,
+     "group": "microbes",
+     "related": false
+    },
+    {
+     "type": "note",
+     "title": "Tax return checklist",
+     "snippet": "Tax return checklist P60 from work, bank interest statements, receipts for the work laptop, last year's return for reference. Deadline is the end of January; do it in November this time.",
+     "similarity": 0.6009,
+     "group": "admin",
+     "related": false
+    },
+    {
+     "type": "note",
+     "title": "Weekend bread plan",
+     "snippet": "Weekend bread plan Feed the starter Friday night, mix the dough Saturday morning, bulk ferment until it has risen by half, shape, then proof in the fridge overnight and bake Sunday in a hot Dutch oven.",
+     "similarity": 0.5844,
+     "group": "microbes",
+     "related": false
+    },
+    {
+     "type": "note",
+     "title": "Metronome ladder",
+     "snippet": "Metronome ladder New routine: start the hard bar at 50 bpm, play it clean twice, click up by 2. Stop the moment it gets sloppy and write down the tempo. Next day start 6 below yesterday's best.",
+     "similarity": 0.584,
+     "group": "music",
+     "related": true
+    }
+   ]
+  },
+  {
+   "id": "balcony-tomatoes",
+   "subject": {
+    "type": "note",
+    "title": "Balcony tomatoes",
+    "text": "Balcony tomatoes Two tomato plants in pots on the balcony: water deeply every other morning, feed weekly once flowers show, pinch out side shoots. Pots dry out fast in July.",
+    "group": "garden"
+   },
+   "candidates": [
+    {
+     "type": "source",
+     "title": "Circadian rhythm - Wikipedia",
+     "snippet": "## In plants \\[edit\\] Plant circadian rhythms tell the plant what season it is and when to flower for the best chance of attracting pollinators. Behaviors showing rhythms include leaf movement (nyctinasty), growth, germination, stomatal/gas exchange, enzyme activity, photosynthetic activity, and fragrance emission, among others.<sup>\\[58\\]</sup> Circadian rhythms occur as a plant entrains to synchronize with the light cycle of its surrounding environment. These rhythms are endogenously generate…",
+     "similarity": 0.6774,
+     "group": "sleep",
+     "related": false
+    },
+    {
+     "type": "source",
+     "title": "Mycorrhiza - Wikipedia",
+     "snippet": "### Orchid mycorrhiza \\[edit\\] All orchids are myco-heterotrophic at some stage during their lifecycle, meaning that they can survive only if they form orchid mycorrhizae. Orchid seeds are so small that they contain no nutrition to sustain the germinating seedling, and instead must gain the energy to grow from their fungal symbiont.<sup>\\[42\\]</sup> The OM relationship is asymmetric; the plant seems to benefit more than the fungus, and some orchids are entirely mycoheterotrophic, lacking chloro…",
+     "similarity": 0.628,
+     "group": "microbes",
+     "related": false
+    },
+    {
+     "type": "idea",
+     "title": "Starter as a microbe garden",
+     "snippet": "Starter as a microbe garden My sourdough starter is a little ecosystem of wild yeast and lactic acid bacteria. What if I kept two starters on different flours and tracked how sour each gets? The bacteria make the acid, the yeast make the gas.",
+     "similarity": 0.612,
+     "group": "microbes",
+     "related": false
+    },
+    {
+     "type": "source",
+     "title": "Sourdough - Wikipedia",
+     "snippet": "Maintaining metabolically active sourdough with high leavening activity typically requires several refreshments per day, which is achieved in bakeries that use sourdough as sole leavening agents but not by amateur bakers that use the sourdough only weekly or even less frequently.<sup>\\[*citation needed*\\]</sup> ### Local methods \\[edit\\] Bakers have devised several ways of encouraging a stable culture of microorganisms in the starter. Unbleached, unbromated flour contains more microorganisms th…",
+     "similarity": 0.6056,
+     "group": "microbes",
+     "related": false
+    },
+    {
+     "type": "note",
+     "title": "Fungi under the forest",
+     "snippet": "Fungi under the forest On the walk today the guide said most trees are joined underground by fungal threads that trade sugar from the tree for water and phosphorus from the soil. The fungi wrap around or grow into the roots.",
+     "similarity": 0.6052,
+     "group": "microbes",
+     "related": false
+    },
+    {
+     "type": "source",
+     "title": "Solar sail - Wikipedia",
+     "snippet": "### Inner planets \\[edit\\] For trips within the inner Solar System, they can deliver payloads and then return to Earth for subsequent voyages, operating as an interplanetary shuttle. For Mars in particular, the craft could provide economical means of routinely supplying operations on the planet. According to Jerome Wright, \"The cost of launching the necessary conventional propellants from Earth are enormous for manned missions. Use of sailing ships could potentially save more than $10 billion i…",
+     "similarity": 0.5942,
+     "group": "propulsion",
+     "related": false
+    },
+    {
+     "type": "note",
+     "title": "Sail degradation near the Sun",
+     "snippet": "Sail degradation near the Sun Read that sail films darken and get brittle under UV and heat when you fly close to the Sun. The reflectivity drops, so you get less push exactly where the light is strongest. Coatings matter more than I thought.",
+     "similarity": 0.5894,
+     "group": "propulsion",
+     "related": false
+    },
+    {
+     "type": "idea",
+     "title": "Kombucha mother",
+     "snippet": "Kombucha mother The kombucha SCOBY is a mat of cellulose made by bacteria with yeast living in it. Could I grow one from a bought bottle and compare how sour it gets with green tea versus black tea?",
+     "similarity": 0.5875,
+     "group": "microbes",
+     "related": false
+    },
+    {
+     "type": "note",
+     "title": "Weekend bread plan",
+     "snippet": "Weekend bread plan Feed the starter Friday night, mix the dough Saturday morning, bulk ferment until it has risen by half, shape, then proof in the fridge overnight and bake Sunday in a hot Dutch oven.",
+     "similarity": 0.5838,
+     "group": "microbes",
+     "related": false
+    }
+   ]
+  },
+  {
+   "id": "cheap-flights-to-lisbon",
+   "subject": {
+    "type": "note",
+    "title": "Cheap flights to Lisbon",
+    "text": "Cheap flights to Lisbon Lisbon flights are cheapest on Tuesdays and Wednesdays in February. Book about six weeks ahead. Stay in Alfama, take tram 28 early before the queues.",
+    "group": "travel"
+   },
+   "candidates": [
+    {
+     "type": "note",
+     "title": "Tax return checklist",
+     "snippet": "Tax return checklist P60 from work, bank interest statements, receipts for the work laptop, last year's return for reference. Deadline is the end of January; do it in November this time.",
+     "similarity": 0.5707,
+     "group": "admin",
+     "related": false
+    },
+    {
+     "type": "idea",
+     "title": "Learning songs by ear",
+     "snippet": "Learning songs by ear Instead of tabs, what if I learned one song a week only by ear? Slow the recording down, hum the line first, then find it on the fretboard. Probably slower at first but better for my ear.",
+     "similarity": 0.5657,
+     "group": "music",
+     "related": false
+    },
+    {
+     "type": "source",
+     "title": "Solar sail - Wikipedia",
+     "snippet": "### Inner planets \\[edit\\] For trips within the inner Solar System, they can deliver payloads and then return to Earth for subsequent voyages, operating as an interplanetary shuttle. For Mars in particular, the craft could provide economical means of routinely supplying operations on the planet. According to Jerome Wright, \"The cost of launching the necessary conventional propellants from Earth are enormous for manned missions. Use of sailing ships could potentially save more than $10 billion i…",
+     "similarity": 0.5657,
+     "group": "propulsion",
+     "related": false
+    },
+    {
+     "type": "note",
+     "title": "Flashcards before bed",
+     "snippet": "Flashcards before bed Reviewing flashcards in the evening seems to stick better, maybe because sleep consolidates memory. Keep the review short and at the same time each night, and space the cards out over days rather than cramming.",
+     "similarity": 0.5521,
+     "group": "learning",
+     "related": false
+    }
+   ]
+  },
+  {
+   "id": "tax-return-checklist",
+   "subject": {
+    "type": "note",
+    "title": "Tax return checklist",
+    "text": "Tax return checklist P60 from work, bank interest statements, receipts for the work laptop, last year's return for reference. Deadline is the end of January; do it in November this time.",
+    "group": "admin"
+   },
+   "candidates": [
+    {
+     "type": "idea",
+     "title": "Search my own notes",
+     "snippet": "Search my own notes Instead of a model memorising facts, retrieve the right passage from my own notes and let a small model answer from it, citing where it came from. Dense vectors find meaning, keywords find exact terms; combining both should beat either.",
+     "similarity": 0.6264,
+     "group": "ml",
+     "related": false
+    },
+    {
+     "type": "note",
+     "title": "Flashcards before bed",
+     "snippet": "Flashcards before bed Reviewing flashcards in the evening seems to stick better, maybe because sleep consolidates memory. Keep the review short and at the same time each night, and space the cards out over days rather than cramming.",
+     "similarity": 0.6213,
+     "group": "learning",
+     "related": false
+    },
+    {
+     "type": "source",
+     "title": "Spaced repetition - Wikipedia",
+     "snippet": "To optimize review schedules, developments in spaced repetition algorithms focus on predictive modeling. These algorithms use randomly determined equations to determine the most effective timing for review sessions.<sup>\\[40\\]</sup> Further refinements with regard to software: - *Confidence-based repetition*: A user rates their confidence in each digital flashcard, e.g. on a scale of 1–5; a lower-confidence card is repeated more frequently until the user upgrades their confidence rating in it.<…",
+     "similarity": 0.6123,
+     "group": "learning",
+     "related": false
+    },
+    {
+     "type": "note",
+     "title": "Leitner boxes on paper",
+     "snippet": "Leitner boxes on paper Five shoeboxes for vocabulary cards. A card I get right moves up a box and comes back less often; one I get wrong drops to box one. Low-tech spaced repetition, and oddly satisfying.",
+     "similarity": 0.6009,
+     "group": "learning",
+     "related": false
+    },
+    {
+     "type": "idea",
+     "title": "Rank my reading list",
+     "snippet": "Rank my reading list Embed every article I save and rank the unread ones by how close they are to what I've been writing about this week. Transformer embeddings should catch topics even when the words differ.",
+     "similarity": 0.596,
+     "group": "ml",
+     "related": false
+    },
+    {
+     "type": "source",
+     "title": "Circadian rhythm - Wikipedia",
+     "snippet": "# Circadian rhythm A **circadian rhythm** (/sərˈkeɪdiən/), or **circadian cycle**, is a natural oscillation that repeats roughly every 24 hours. Circadian rhythms can refer to any process that originates within an organism (i.e., endogenous) and responds to the environment (is entrained by the environment). Circadian rhythms are regulated by a circadian clock whose primary function is to rhythmically co-ordinate biological processes so they occur at the correct time to maximize the fitness of a…",
+     "similarity": 0.5876,
+     "group": "sleep",
+     "related": false
+    },
+    {
+     "type": "note",
+     "title": "Sleep before exams",
+     "snippet": "Sleep before exams Pulled an all-nighter before the stats exam and forgot half of what I'd revised. Apparently memories get consolidated during sleep, especially deep sleep early in the night. Sleep is part of studying, not time off from it.",
+     "similarity": 0.5815,
+     "group": "sleep",
+     "related": false
+    },
+    {
+     "type": "idea",
+     "title": "Light in the morning",
+     "snippet": "Light in the morning What if I walked outside for ten minutes right after waking, before any screens? Morning daylight is supposed to shift the body clock earlier, so I'd get sleepy at a sane hour.",
+     "similarity": 0.5769,
+     "group": "sleep",
+     "related": false
+    },
+    {
+     "type": "note",
+     "title": "Metronome ladder",
+     "snippet": "Metronome ladder New routine: start the hard bar at 50 bpm, play it clean twice, click up by 2. Stop the moment it gets sloppy and write down the tempo. Next day start 6 below yesterday's best.",
+     "similarity": 0.5745,
+     "group": "music",
+     "related": false
+    },
+    {
+     "type": "note",
+     "title": "Cheap flights to Lisbon",
+     "snippet": "Cheap flights to Lisbon Lisbon flights are cheapest on Tuesdays and Wednesdays in February. Book about six weeks ahead. Stay in Alfama, take tram 28 early before the queues.",
+     "similarity": 0.5707,
+     "group": "travel",
+     "related": false
+    }
+   ]
+  }
+ ]
+}

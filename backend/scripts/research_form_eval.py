@@ -3,7 +3,7 @@
     $env:DATABASE_URL = "...spark_e2e"; $env:DATA_DIR = "<a scratch folder>"
     uv run python -u scripts/research_form_eval.py
 
-1. Seeds the ideas in docs/evals/research_form.json, once.
+1. Seeds the ideas in tests/evals/corpus/research_form.json, once.
 2. Runs ingestion, chunking, the real `research_form` job and embedding.
 3. Scores each form: how many of the idea's expected terms it uses (in a term, the core
    question or a query), and whether every query found papers on arXiv (its API, 3 s
@@ -43,7 +43,7 @@ from app.services.nodes import create_node
 from scripts.chat_eval import drain
 
 REPO = Path(__file__).resolve().parents[2]
-EVAL = REPO / "docs" / "evals" / "research_form.json"
+EVAL = REPO / "backend" / "tests" / "evals" / "corpus" / "research_form.json"
 REPORT = REPO / "docs" / "evals" / "research_form-results.md"
 PIPELINE = ("ingest_node", "chunk_node", "research_form", "embed_node")
 
@@ -157,7 +157,7 @@ async def report(spec: dict[str, Any], model: str | None) -> str:
         "# Research form eval (P2-12)",
         "",
         f"Run {datetime.now(UTC):%Y-%m-%d %H:%M} UTC with `{model}` on a throwaway database, by"
-        " `backend/scripts/research_form_eval.py` over `docs/evals/research_form.json`"
+        " `backend/scripts/research_form_eval.py` over `tests/evals/corpus/research_form.json`"
         f" ({len(spec['ideas'])} casual ideas).",
         "",
         "## Summary",

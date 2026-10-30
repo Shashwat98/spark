@@ -2,7 +2,7 @@
 
     $env:DATABASE_URL = "...spark_e2e"; uv run python scripts/chat_eval.py
 
-1. Seeds the corpus in docs/evals/chat_notes.json (links are read from the web, the arXiv
+1. Seeds the corpus in tests/evals/corpus/chat_notes.json (links are read from the web, the arXiv
    paper's PDF too), once.
 2. Runs ingestion, chunking and embedding until they're done (no summaries: retrieval
    doesn't need them, and they'd take an hour).
@@ -42,7 +42,7 @@ from app.worker.runner import Worker
 from app.worker.tasks.chat_notes import NOT_IN_NOTES
 
 REPO = Path(__file__).resolve().parents[2]
-EVAL = REPO / "docs" / "evals" / "chat_notes.json"
+EVAL = REPO / "backend" / "tests" / "evals" / "corpus" / "chat_notes.json"
 REPORT = REPO / "docs" / "evals" / "chat_notes-results.md"
 PIPELINE = ("ingest_node", "chunk_node", "embed_node")
 DECLINING = ("don't say", "do not say", "don't state", "do not state", "does not state")

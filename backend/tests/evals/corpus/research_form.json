@@ -1,0 +1,253 @@
+{
+  "about": "The research-form eval (P2-12, D-078): casual ideas, as they'd be captured on the phone, each with a few technical terms a good research form should use (`expect`, matched case-insensitively as words inside any term, the core question or a query). Run with backend/scripts/research_form_eval.py on a throwaway database; each query is also sent to arXiv's API to check it finds related papers. Drafted by Claude for the owner to review; P2-24 added 22 ideas beyond space and physics (sleep, learning, music, food, ecology, energy).",
+  "ideas": [
+    {
+      "body": "Sail plus ion drive\n\nA solar sail could carry a tiny ion thruster just for station-keeping near the Sun, where the light pressure is strongest, and use the sail for everything else.",
+      "expect": [
+        "solar sail",
+        "ion",
+        "station-keeping",
+        "radiation pressure"
+      ]
+    },
+    {
+      "body": "Hall thruster cubesat\n\nCould a cubesat fly a tiny Hall thruster on krypton instead of xenon? Krypton is far cheaper. The catch is the power budget: a 3U cubesat has maybe 20 W, and Hall thrusters lose efficiency when they're scaled down because the channel walls erode faster.",
+      "expect": [
+        "hall",
+        "krypton",
+        "cubesat",
+        "erosion"
+      ]
+    },
+    {
+      "body": "Search my own notes\n\nInstead of a model memorising facts, retrieve the right passage from my own notes and let a small model answer from it, citing where it came from. Dense vectors find meaning, keywords find exact terms; combining both should beat either.",
+      "expect": [
+        "retrieval",
+        "dense",
+        "hybrid",
+        "sparse"
+      ]
+    },
+    {
+      "body": "Moon dust as shielding\n\nWhat if a base on the Moon just piled regolith on top of the habitat to block radiation? How thick would it need to be against cosmic rays and solar flares, and does the dust itself make secondary particles?",
+      "expect": [
+        "regolith",
+        "radiation shielding",
+        "cosmic ray",
+        "secondary"
+      ]
+    },
+    {
+      "body": "Gravity waves from tiny black holes\n\nIf there are lots of small primordial black holes, their mergers would make gravitational waves at really high frequencies. Could a tabletop detector ever hear those?",
+      "expect": [
+        "primordial black hole",
+        "gravitational wave",
+        "high-frequency",
+        "detector"
+      ]
+    },
+    {
+      "body": "Battery that heals itself\n\nLithium batteries die partly because the electrodes crack as they swell and shrink. Could a polymer binder that flows back together keep the electrode in one piece over thousands of cycles?",
+      "expect": [
+        "self-healing",
+        "binder",
+        "electrode",
+        "cycle"
+      ]
+    },
+    {
+      "body": "Quantum sensors for navigation\n\nGPS can be jammed. Atom interferometers measure acceleration and rotation incredibly precisely, so a submarine or plane could navigate without GPS if those sensors got small and robust enough.",
+      "expect": [
+        "atom interferometer",
+        "inertial navigation",
+        "accelerometer",
+        "gyroscope"
+      ]
+    },
+    {
+      "body": "Fusion with magnets that bend\n\nStellarators twist their magnetic field so the plasma doesn't need a current, which avoids disruptions. New high-temperature superconductor tape might make the weird coils cheaper to build.",
+      "expect": [
+        "stellarator",
+        "high-temperature superconductor",
+        "plasma confinement",
+        "coil"
+      ]
+    },
+    {
+      "body": "Sleep and remembering chords\n\nI seem to play a new chord change better the morning after practising it than at the end of the session itself. Is my brain practising while I sleep?",
+      "expect": [
+        "sleep",
+        "memory consolidation",
+        "motor"
+      ]
+    },
+    {
+      "body": "Sourdough acidity by flour\n\nDoes whole rye make a sourer starter than white wheat because there's more for the bacteria to eat? I could measure pH every few hours.",
+      "expect": [
+        "lactic acid",
+        "fermentation",
+        "pH"
+      ]
+    },
+    {
+      "body": "Fungal internet\n\nTrees supposedly share sugar with their seedlings through fungi in the soil. How much actually moves, and is it the trees deciding or the fungi?",
+      "expect": [
+        "mycorrhizal",
+        "carbon",
+        "network"
+      ]
+    },
+    {
+      "body": "Cramming versus spacing\n\nWhy does everything I cram vanish in a week, while things I review a few times over a month stick? Is there a best gap between reviews?",
+      "expect": [
+        "spacing",
+        "forgetting",
+        "retention"
+      ]
+    },
+    {
+      "body": "Phone light at night\n\nDoes looking at my phone in bed actually push my sleep later, or is it just that I'm awake doing stuff? Is it the blue light?",
+      "expect": [
+        "melatonin",
+        "circadian",
+        "light"
+      ]
+    },
+    {
+      "body": "Small model that cites\n\nCould a tiny language model on my laptop answer questions about my notes as well as a big one, if I give it the right passages and make it cite them?",
+      "expect": [
+        "retrieval",
+        "language model",
+        "citation"
+      ]
+    },
+    {
+      "body": "Bees and city gardens\n\nDo balcony flowers in a city actually help wild bees, or are they too scattered to matter?",
+      "expect": [
+        "pollinator",
+        "urban",
+        "habitat"
+      ]
+    },
+    {
+      "body": "Why ice is slippery\n\nIs ice slippery because of a thin water layer on top? Why is it still slippery when it's really cold?",
+      "expect": [
+        "premelting",
+        "friction",
+        "surface"
+      ]
+    },
+    {
+      "body": "Learning by teaching\n\nI understand things much better after explaining them to someone. Is that a real effect or just because I prepared more?",
+      "expect": [
+        "protégé effect",
+        "learning",
+        "explanation"
+      ]
+    },
+    {
+      "body": "Heat pumps in old houses\n\nDo heat pumps still work in a draughty old terraced house in winter, or does the efficiency fall apart when it's below freezing?",
+      "expect": [
+        "heat pump",
+        "coefficient of performance",
+        "insulation"
+      ]
+    },
+    {
+      "body": "Music and running pace\n\nWhen the song tempo matches my running cadence I feel like I run easier. Does syncing steps to the beat change how hard it feels?",
+      "expect": [
+        "cadence",
+        "tempo",
+        "exertion"
+      ]
+    },
+    {
+      "body": "Ear training with spaced repetition\n\nWhat if interval-recognition drills were scheduled like flashcards, coming back just before I'd forget them?",
+      "expect": [
+        "ear training",
+        "interval",
+        "spaced repetition"
+      ]
+    },
+    {
+      "body": "Kombucha cellulose\n\nThe kombucha mat is made of cellulose. Could the same bacteria grow material for packaging or bandages?",
+      "expect": [
+        "bacterial cellulose",
+        "biomaterial",
+        "kombucha"
+      ]
+    },
+    {
+      "body": "Habits and cues\n\nWhy do some habits stick only when tied to something I already do, like stretching right after brushing my teeth?",
+      "expect": [
+        "habit",
+        "cue",
+        "automaticity"
+      ]
+    },
+    {
+      "body": "Embeddings for my journal\n\nCould I find recurring worries in my journal by clustering embeddings of the entries, without reading them all again?",
+      "expect": [
+        "embedding",
+        "clustering",
+        "topic"
+      ]
+    },
+    {
+      "body": "Rain smell\n\nWhy does dry ground smell so strong right when it starts to rain?",
+      "expect": [
+        "petrichor",
+        "geosmin",
+        "aerosol"
+      ]
+    },
+    {
+      "body": "Naps and focus\n\nDoes a twenty-minute nap after lunch actually help afternoon focus, or does it just make me groggy?",
+      "expect": [
+        "nap",
+        "alertness",
+        "sleep inertia"
+      ]
+    },
+    {
+      "body": "Space elevator cable\n\nWhat would a cable to orbit need to be made of so it doesn't snap under its own weight?",
+      "expect": [
+        "space elevator",
+        "tensile strength",
+        "carbon nanotube"
+      ]
+    },
+    {
+      "body": "Bread crust colour\n\nWhy does a crust brown more with a longer cold proof? Is it sugars left over from slower fermentation?",
+      "expect": [
+        "Maillard",
+        "sugar",
+        "fermentation"
+      ]
+    },
+    {
+      "body": "Practising slowly\n\nWhy does practising a passage really slowly make it better at full speed, even though I never play it fast?",
+      "expect": [
+        "deliberate practice",
+        "motor",
+        "tempo"
+      ]
+    },
+    {
+      "body": "Ion drive on solar power\n\nHow much solar panel area would a small ion-thruster probe need to get to Mars in a reasonable time?",
+      "expect": [
+        "solar electric propulsion",
+        "ion",
+        "power"
+      ]
+    },
+    {
+      "body": "Reading on paper versus screen\n\nDo I remember more from books than from the same text on a screen?",
+      "expect": [
+        "reading comprehension",
+        "screen",
+        "paper"
+      ]
+    }
+  ]
+}

@@ -3,7 +3,7 @@
     $env:DATABASE_URL = "...spark_e2e"; $env:DATA_DIR = "<a scratch folder>"
     uv run python -u scripts/radar_eval.py
 
-1. Seeds the casual ideas in docs/evals/research_form.json and writes their research
+1. Seeds the casual ideas in tests/evals/corpus/research_form.json and writes their research
    forms (the real `research_form` job), as the merged worker would.
 2. Queues the radar the way the worker does at night (`radar_if_due`), then runs it for
    real: arXiv and Semantic Scholar, the abstracts' embeddings, and the `radar_judge`.
@@ -71,8 +71,9 @@ async def report(model: str | None, fetch_seconds: float | None) -> str:
         "# Research radar run (P2-13)",
         "",
         f"Run {datetime.now(UTC):%Y-%m-%d %H:%M} UTC with `{model}` on a throwaway database, by"
-        " `backend/scripts/radar_eval.py`: the ideas in `docs/evals/research_form.json`, their"
-        " research forms, then one nightly radar run against the real arXiv and Semantic Scholar.",
+        " `backend/scripts/radar_eval.py`: the ideas in"
+        " `tests/evals/corpus/research_form.json`, their research forms, then one nightly"
+        " radar run against the real arXiv and Semantic Scholar.",
         "",
         "## Summary",
         "",

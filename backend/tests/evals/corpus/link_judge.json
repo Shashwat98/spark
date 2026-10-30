@@ -1,0 +1,208 @@
+{
+  "about": "The suggested-links eval (P2-11, D-077). The chat-with-notes corpus (chat_notes.json) plus these made-up ideas and notes, every item in a topic group. A suggestion inside a group, or between two groups listed in `neighbours`, counts as right; any other is wrong. `expected` lists pairs that should be suggested (by key, either way round). Drafted by Claude for the owner to review; P2-24 added 13 items, three of them loners (garden, travel, admin) that should link to little or nothing. Run with backend/scripts/link_eval.py on a throwaway database.",
+  "groups": {
+    "https://en.wikipedia.org/wiki/Ion_thruster": "propulsion",
+    "https://en.wikipedia.org/wiki/Solar_sail": "propulsion",
+    "https://en.wikipedia.org/wiki/Hall-effect_thruster": "propulsion",
+    "https://en.wikipedia.org/wiki/Sourdough": "microbes",
+    "https://en.wikipedia.org/wiki/Spaced_repetition": "learning",
+    "https://en.wikipedia.org/wiki/Circadian_rhythm": "sleep",
+    "https://en.wikipedia.org/wiki/Mycorrhiza": "microbes",
+    "https://arxiv.org/abs/1706.03762": "ml",
+    "https://arxiv.org/abs/2005.11401": "ml",
+    "Sail plus ion drive": "propulsion",
+    "Guitar practice": "music"
+  },
+  "neighbours": [
+    [
+      "learning",
+      "sleep"
+    ],
+    [
+      "learning",
+      "music"
+    ],
+    [
+      "learning",
+      "ml"
+    ]
+  ],
+  "corpus": [
+    {
+      "key": "Hall thruster cubesat",
+      "group": "propulsion",
+      "type": "idea",
+      "body": "Hall thruster cubesat\n\nCould a cubesat fly a tiny Hall thruster on krypton instead of xenon? Krypton is far cheaper. The catch is the power budget: a 3U cubesat has maybe 20 W, and Hall thrusters lose efficiency when they're scaled down because the channel walls erode faster."
+    },
+    {
+      "key": "Starter as a microbe garden",
+      "group": "microbes",
+      "type": "idea",
+      "body": "Starter as a microbe garden\n\nMy sourdough starter is a little ecosystem of wild yeast and lactic acid bacteria. What if I kept two starters on different flours and tracked how sour each gets? The bacteria make the acid, the yeast make the gas."
+    },
+    {
+      "key": "Search my own notes",
+      "group": "ml",
+      "type": "idea",
+      "body": "Search my own notes\n\nInstead of a model memorising facts, retrieve the right passage from my own notes and let a small model answer from it, citing where it came from. Dense vectors find meaning, keywords find exact terms; combining both should beat either."
+    },
+    {
+      "key": "Flashcards before bed",
+      "group": "learning",
+      "type": "note",
+      "body": "Flashcards before bed\n\nReviewing flashcards in the evening seems to stick better, maybe because sleep consolidates memory. Keep the review short and at the same time each night, and space the cards out over days rather than cramming."
+    },
+    {
+      "key": "Fungi under the forest",
+      "group": "microbes",
+      "type": "note",
+      "body": "Fungi under the forest\n\nOn the walk today the guide said most trees are joined underground by fungal threads that trade sugar from the tree for water and phosphorus from the soil. The fungi wrap around or grow into the roots."
+    },
+    {
+      "key": "Weekend bread plan",
+      "group": "microbes",
+      "type": "note",
+      "body": "Weekend bread plan\n\nFeed the starter Friday night, mix the dough Saturday morning, bulk ferment until it has risen by half, shape, then proof in the fridge overnight and bake Sunday in a hot Dutch oven."
+    },
+    {
+      "key": "Ion engine for asteroid hopping",
+      "group": "propulsion",
+      "type": "idea",
+      "body": "Ion engine for asteroid hopping\n\nA small probe with a gridded ion engine could visit three near-Earth asteroids in one mission, like Dawn did with Vesta and Ceres. Slow thrust, but months of it add up to a big change in velocity."
+    },
+    {
+      "key": "Sail degradation near the Sun",
+      "group": "propulsion",
+      "type": "note",
+      "body": "Sail degradation near the Sun\n\nRead that sail films darken and get brittle under UV and heat when you fly close to the Sun. The reflectivity drops, so you get less push exactly where the light is strongest. Coatings matter more than I thought."
+    },
+    {
+      "key": "Metronome ladder",
+      "group": "music",
+      "type": "note",
+      "body": "Metronome ladder\n\nNew routine: start the hard bar at 50 bpm, play it clean twice, click up by 2. Stop the moment it gets sloppy and write down the tempo. Next day start 6 below yesterday's best."
+    },
+    {
+      "key": "Learning songs by ear",
+      "group": "music",
+      "type": "idea",
+      "body": "Learning songs by ear\n\nInstead of tabs, what if I learned one song a week only by ear? Slow the recording down, hum the line first, then find it on the fretboard. Probably slower at first but better for my ear."
+    },
+    {
+      "key": "Sleep before exams",
+      "group": "sleep",
+      "type": "note",
+      "body": "Sleep before exams\n\nPulled an all-nighter before the stats exam and forgot half of what I'd revised. Apparently memories get consolidated during sleep, especially deep sleep early in the night. Sleep is part of studying, not time off from it."
+    },
+    {
+      "key": "Light in the morning",
+      "group": "sleep",
+      "type": "idea",
+      "body": "Light in the morning\n\nWhat if I walked outside for ten minutes right after waking, before any screens? Morning daylight is supposed to shift the body clock earlier, so I'd get sleepy at a sane hour."
+    },
+    {
+      "key": "Rye starter smells like vinegar",
+      "group": "microbes",
+      "type": "note",
+      "body": "Rye starter smells like vinegar\n\nThe rye starter smells sharp, almost like vinegar, after two days without feeding. That's acetic acid from the bacteria when they run out of food. Feed it twice a day at room temperature and it goes back to yoghurty."
+    },
+    {
+      "key": "Kombucha mother",
+      "group": "microbes",
+      "type": "idea",
+      "body": "Kombucha mother\n\nThe kombucha SCOBY is a mat of cellulose made by bacteria with yeast living in it. Could I grow one from a bought bottle and compare how sour it gets with green tea versus black tea?"
+    },
+    {
+      "key": "Rank my reading list",
+      "group": "ml",
+      "type": "idea",
+      "body": "Rank my reading list\n\nEmbed every article I save and rank the unread ones by how close they are to what I've been writing about this week. Transformer embeddings should catch topics even when the words differ."
+    },
+    {
+      "key": "Leitner boxes on paper",
+      "group": "learning",
+      "type": "note",
+      "body": "Leitner boxes on paper\n\nFive shoeboxes for vocabulary cards. A card I get right moves up a box and comes back less often; one I get wrong drops to box one. Low-tech spaced repetition, and oddly satisfying."
+    },
+    {
+      "key": "Balcony tomatoes",
+      "group": "garden",
+      "type": "note",
+      "body": "Balcony tomatoes\n\nTwo tomato plants in pots on the balcony: water deeply every other morning, feed weekly once flowers show, pinch out side shoots. Pots dry out fast in July."
+    },
+    {
+      "key": "Cheap flights to Lisbon",
+      "group": "travel",
+      "type": "note",
+      "body": "Cheap flights to Lisbon\n\nLisbon flights are cheapest on Tuesdays and Wednesdays in February. Book about six weeks ahead. Stay in Alfama, take tram 28 early before the queues."
+    },
+    {
+      "key": "Tax return checklist",
+      "group": "admin",
+      "type": "note",
+      "body": "Tax return checklist\n\nP60 from work, bank interest statements, receipts for the work laptop, last year's return for reference. Deadline is the end of January; do it in November this time."
+    }
+  ],
+  "expected": [
+    [
+      "Sail plus ion drive",
+      "https://en.wikipedia.org/wiki/Solar_sail"
+    ],
+    [
+      "Sail plus ion drive",
+      "https://en.wikipedia.org/wiki/Ion_thruster"
+    ],
+    [
+      "Hall thruster cubesat",
+      "https://en.wikipedia.org/wiki/Hall-effect_thruster"
+    ],
+    [
+      "Starter as a microbe garden",
+      "https://en.wikipedia.org/wiki/Sourdough"
+    ],
+    [
+      "Weekend bread plan",
+      "https://en.wikipedia.org/wiki/Sourdough"
+    ],
+    [
+      "Search my own notes",
+      "https://arxiv.org/abs/2005.11401"
+    ],
+    [
+      "Flashcards before bed",
+      "https://en.wikipedia.org/wiki/Spaced_repetition"
+    ],
+    [
+      "Fungi under the forest",
+      "https://en.wikipedia.org/wiki/Mycorrhiza"
+    ],
+    [
+      "https://en.wikipedia.org/wiki/Ion_thruster",
+      "https://en.wikipedia.org/wiki/Hall-effect_thruster"
+    ],
+    [
+      "Ion engine for asteroid hopping",
+      "https://en.wikipedia.org/wiki/Ion_thruster"
+    ],
+    [
+      "Sail degradation near the Sun",
+      "https://en.wikipedia.org/wiki/Solar_sail"
+    ],
+    [
+      "Metronome ladder",
+      "Guitar practice"
+    ],
+    [
+      "Light in the morning",
+      "https://en.wikipedia.org/wiki/Circadian_rhythm"
+    ],
+    [
+      "Rye starter smells like vinegar",
+      "https://en.wikipedia.org/wiki/Sourdough"
+    ],
+    [
+      "Leitner boxes on paper",
+      "https://en.wikipedia.org/wiki/Spaced_repetition"
+    ]
+  ]
+}
