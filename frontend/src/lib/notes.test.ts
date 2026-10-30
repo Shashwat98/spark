@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createNoteTitled, deleteNode, saveBody, undeleteNode } from "../features/note/actions";
 import { SparkDB, type SyncRow } from "./db";
 import {
+  bodyWithoutTitle,
   completionAt,
   insertCompletion,
   linkedGroups,
@@ -227,5 +228,29 @@ describe("saving from the page, offline", () => {
     expect((row?.metadata as Record<string, unknown>).processed).toBe(true);
     const queued = (await db.outbox.toArray()).filter((e) => e.row_id === idea.id);
     expect((queued[0]?.row.metadata as Record<string, unknown>).research_form_requested).toBe(false);
+  });
+});
+
+describe("bodyWithoutTitle", () => {
+  it("leaves out a first line that only repeats the title, and the blank lines after it", () => {
+    expect(bodyWithoutTitle("Sail plus ion drive\n\nA sail carries a thruster.", "Sail plus ion drive")).toBe(
+      "A sail carries a thruster.",
+    );
+    expect(bodyWithoutTitle("\n# Sail plus ion drive\nA sail.", "sail plus  ion drive")).toBe("A sail.");
+  });
+
+  it("keeps the body when its first line says more than the title", () => {
+    const body = "Sail plus ion drive, near the Sun\n\nA sail.";
+    expect(bodyWithoutTitle(body, "Sail plus ion drive")).toBe(body);
+    expect(bodyWithoutTitle("A long first line…", "A long first…")).toBe("A long first line…");
+  });
+
+  it("keeps the body without a title", () => {
+    expect(bodyWithoutTitle("Just text", null)).toBe("Just text");
+    expect(bodyWithoutTitle("", "Title")).toBe("");
+  });
+
+  it("leaves nothing when the body is only its title", () => {
+    expect(bodyWithoutTitle("Magnetic sail\n", "Magnetic sail")).toBe("");
   });
 });

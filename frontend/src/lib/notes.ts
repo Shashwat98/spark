@@ -39,6 +39,22 @@ export function typeWord(type: unknown): string {
   return TYPE_WORDS[String(type)]?.one ?? "Note";
 }
 
+/**
+ * The body as read under its title. A capture's title is its first line (`deriveTitle`), so a
+ * first line that only repeats the title is left out and the title doesn't show twice (P2-25).
+ * Display only: Edit and the stored text keep it.
+ */
+export function bodyWithoutTitle(body: string, title: unknown): string {
+  const lines = body.split("\n");
+  const first = lines.findIndex((line) => line.trim());
+  if (first < 0 || typeof title !== "string" || !title.trim()) return body;
+  const line = lines[first]!.trim().replace(/^#+\s*/, "");
+  if (normaliseTitle(line) !== normaliseTitle(title)) return body;
+  const rest = lines.slice(first + 1);
+  while (rest.length && !rest[0]!.trim()) rest.shift();
+  return rest.join("\n");
+}
+
 /** "Idea · Learning · added 12 Oct" (SCREENS §6.2). */
 export function metaCaption(node: SyncRow, areaName: string | null): string {
   const parts = [typeWord(node.type)];

@@ -258,7 +258,8 @@ export function EntryPage() {
           <Icon name="chevron" size={18} className="rotate-180" />
           Journal
         </Link>
-        {entry && <p className="type-meta">{whenOf(entry)}</p>}
+        {/* The date is the entry's title (D-083), so it is the page's heading. */}
+        {entry && <h1 className="type-meta">{whenOf(entry)}</h1>}
       </div>
       {!entry || entry.deleted_at ? (
         <EmptyState

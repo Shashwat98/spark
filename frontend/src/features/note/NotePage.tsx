@@ -24,7 +24,7 @@ import { Icon } from "../../components/icons";
 import { NodeShape } from "../../components/NodeShape";
 import { StatusPill } from "../../components/StatusPill";
 import { getDB } from "../../lib/db";
-import { linkedGroups, metaCaption, sourceLine, suggestionsFor, titleMap } from "../../lib/notes";
+import { bodyWithoutTitle, linkedGroups, metaCaption, sourceLine, suggestionsFor, titleMap } from "../../lib/notes";
 import { LinkedSection } from "./LinkedSection";
 import { NoteBody } from "./NoteBody";
 import { NoteEditor } from "./NoteEditor";
@@ -134,7 +134,7 @@ export function NotePage() {
         {editing ? (
           <NoteEditor key={noteId} nodeId={noteId} initial={String(node.body ?? "")} titles={titles} />
         ) : node.body ? (
-          <NoteBody body={String(node.body)} resolved={resolved} />
+          <NoteBody body={bodyWithoutTitle(String(node.body), node.title)} resolved={resolved} />
         ) : (
           <button
             type="button"
