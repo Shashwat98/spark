@@ -269,10 +269,12 @@ Tracks: **L** (LLM, worker and processing), **B** (backend APIs and sync), **F**
 
 ### P2-25 · Phone pass, screenshot pass, audit
 - [ ] Offline checklist for the new captures (PDF share, distill queued offline, keep/dismiss offline), as in `docs/SETUP_PHONE.md`
-- [ ] `playwright-cli` screenshots of every Phase 2 screen and state (360×800, 1280×800, light, dark, plus the AI states); `?loader=off` for page loads
-- [ ] `web-design-guidelines` audit of the Phase 2 screens; fix what doesn't conflict with the design docs
+- [x] `playwright-cli` screenshots of every Phase 2 screen and state (360×800, 1280×800, light, dark, plus the AI states); `?loader=off` for page loads
+- [x] `web-design-guidelines` audit of the Phase 2 screens; fix what doesn't conflict with the design docs
 
 **Done when:** the checklist passes end to end and the audit's must-fix items are resolved.
+
+**So far (D-091):** 44 screenshots of the gaps (AI paused from P2-18 on) and of the screens later tickets changed; the audit's must-fix items fixed (page headings, a note's title shown twice), the rest in DESIGN_REVIEW. The phone checklist is `docs/SETUP_PHONE.md` §5 (F–J), still to run with the owner.
 
 ---
 
