@@ -259,11 +259,13 @@ Tracks: **L** (LLM, worker and processing), **B** (backend APIs and sync), **F**
 **Done when:** a week of notes reads as kind, specific and never guilty, and offline still shows a canned line.
 
 ### P2-24 · Model evals per task
-- [ ] `backend/tests/evals/`: ~30 real inputs per task (link judge, research form, distill, quick-log mapping, tracker sketch, chat with notes, companion note) with expected properties
-- [ ] Run the candidate models; keep the best keep-rate at a tolerable latency on this laptop; results in `docs/evals/`
-- [ ] Set the per-task routes in config
+- [x] `backend/tests/evals/`: ~30 real inputs per task (link judge, research form, distill, quick-log mapping, tracker sketch, chat with notes, companion note) with expected properties
+- [x] Run the candidate models; keep the best keep-rate at a tolerable latency on this laptop; results in `docs/evals/`
+- [x] Set the per-task routes in config
 
 **Done when:** every LLM task has a recorded eval and a chosen model.
+
+**Done (D-090):** ten tasks, 30–37 cases each, asked the way the worker asks (`backend/tests/evals/`, `backend/scripts/eval.py`; results in `docs/evals/models.md`). `gemma4:e4b` kept as many answers as `qwen3.5:4b` or more on every task but the radar judge, most clearly on Distill (27/30 against 21/30), Think with me (30/30 against 27/30) and tracker sketches (24/30 against 22/30), and is faster on sketches and research forms. So `LLM_MODEL=gemma4:e4b`, with `radar_judge` routed to `qwen3.5:4b`. `llama3.1:8b` never led. The owner's blind sample (`docs/evals/blind-sample.md`) is still to tick.
 
 ### P2-25 · Phone pass, screenshot pass, audit
 - [ ] Offline checklist for the new captures (PDF share, distill queued offline, keep/dismiss offline), as in `docs/SETUP_PHONE.md`

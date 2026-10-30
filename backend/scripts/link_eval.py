@@ -5,8 +5,8 @@
 
 (DATA_DIR too: the arXiv paper's PDF is downloaded, and must not land among real files.)
 
-1. Seeds the chat-with-notes corpus (docs/evals/chat_notes.json) and the extra ideas and
-   notes in docs/evals/link_judge.json, once.
+1. Seeds the chat-with-notes corpus (tests/evals/corpus/chat_notes.json) and the extra ideas and
+   notes in tests/evals/corpus/link_judge.json, once.
 2. Runs ingestion, chunking and embedding (no summaries); embedding queues `link_suggest`
    for each node, and the real judge runs.
 3. Scores every judged pair by topic group: a suggestion inside a group (or between
@@ -44,8 +44,8 @@ from app.services.nodes import create_node
 from scripts.chat_eval import PIPELINE, drain, seed
 
 REPO = Path(__file__).resolve().parents[2]
-CHAT = REPO / "docs" / "evals" / "chat_notes.json"
-EVAL = REPO / "docs" / "evals" / "link_judge.json"
+CHAT = REPO / "backend" / "tests" / "evals" / "corpus" / "chat_notes.json"
+EVAL = REPO / "backend" / "tests" / "evals" / "corpus" / "link_judge.json"
 REPORT = REPO / "docs" / "evals" / "link_judge-results.md"
 THRESHOLDS = (0.3, 0.4, 0.5, 0.6)
 
@@ -142,8 +142,9 @@ async def report(spec: dict[str, Any], model: str | None) -> str:
         "# Suggested links eval (P2-11)",
         "",
         f"Run {datetime.now(UTC):%Y-%m-%d %H:%M} UTC with `{model}` on a throwaway database, by"
-        " `backend/scripts/link_eval.py` over `docs/evals/link_judge.json` (the chat-with-notes"
-        " corpus plus six made-up ideas and notes). Thresholds as built: similarity ≥"
+        " `backend/scripts/link_eval.py` over `tests/evals/corpus/link_judge.json` (the"
+        f" chat-with-notes corpus plus {len(spec['corpus'])} made-up ideas and notes)."
+        " Thresholds as built: similarity ≥"
         f" {suggestions.MIN_SIMILARITY}, score ≥ {suggestions.MIN_SCORE}, at most"
         f" {suggestions.MAX_SUGGESTIONS} suggestions per node,"
         f" idea↔source ×{suggestions.IDEA_SOURCE_WEIGHT}.",

@@ -1,0 +1,60 @@
+{
+  "about": "Quick-log mapping eval (P2-24). Quick logs as typed on Today, with one of three people's metric lists, and the values a careful reader would take (none when the note gives none; a vague 'feeling good' is left alone). Metrics are named as the prompt shows them ('Tracker · Metric' when the names differ). Durations in minutes. Drafted by Claude for the owner to approve.",
+  "profiles": {
+    "A": [
+      {"tracker": "Sleep", "type": "number", "unit": "h"},
+      {"tracker": "Mood", "type": "scale"},
+      {"tracker": "Guitar", "type": "duration"},
+      {"tracker": "Run", "type": "boolean"},
+      {"tracker": "Reading", "type": "duration"},
+      {"tracker": "Water", "type": "number", "unit": "glasses"}
+    ],
+    "B": [
+      {"tracker": "Gym", "name": "Workout", "type": "choice", "choices": ["Weights", "Yoga", "Swim", "Climb"]},
+      {"tracker": "Gym", "name": "Time", "type": "duration"},
+      {"tracker": "Energy", "type": "scale"},
+      {"tracker": "Coffee", "type": "number", "unit": "cups"},
+      {"tracker": "Meditation", "type": "boolean"},
+      {"tracker": "Gratitude", "type": "text"}
+    ],
+    "C": [
+      {"tracker": "Reading", "name": "Pages", "type": "number", "unit": "pages"},
+      {"tracker": "Spanish", "type": "duration"},
+      {"tracker": "Screen time", "type": "number", "unit": "h"},
+      {"tracker": "Walk", "name": "Steps", "type": "number", "unit": "steps"},
+      {"tracker": "Walk", "name": "Distance", "type": "number", "unit": "km"}
+    ]
+  },
+  "cases": [
+    {"id": "a01", "profile": "A", "text": "Played guitar for half an hour", "expect": [{"metric": "Guitar", "value": 30}]},
+    {"id": "a02", "profile": "A", "text": "Slept about seven and a half hours", "expect": [{"metric": "Sleep", "value": 7.5}]},
+    {"id": "a03", "profile": "A", "text": "went for a run this morning, 5k", "expect": [{"metric": "Run", "value": true}]},
+    {"id": "a04", "profile": "A", "text": "Mood 2 today, rough day at work", "expect": [{"metric": "Mood", "value": 2}]},
+    {"id": "a05", "profile": "A", "text": "Read for 45 minutes before bed", "expect": [{"metric": "Reading", "value": 45}]},
+    {"id": "a06", "profile": "A", "text": "drank 6 glasses of water", "expect": [{"metric": "Water", "value": 6}]},
+    {"id": "a07", "profile": "A", "text": "slept 6h, guitar 20 min, mood 4/5", "expect": [{"metric": "Sleep", "value": 6}, {"metric": "Guitar", "value": 20}, {"metric": "Mood", "value": 4}]},
+    {"id": "a08", "profile": "A", "text": "Bought a new lamp for the desk", "expect": []},
+    {"id": "a09", "profile": "A", "text": "an hour and a half of guitar!", "expect": [{"metric": "Guitar", "value": 90}]},
+    {"id": "a10", "profile": "A", "text": "No run today, legs too sore", "expect": [{"metric": "Run", "value": false}]},
+    {"id": "a11", "profile": "A", "text": "Read a bit on the train", "expect": []},
+    {"id": "a12", "profile": "A", "text": "Slept terribly, maybe 5 hours", "expect": [{"metric": "Sleep", "value": 5}]},
+    {"id": "b01", "profile": "B", "text": "Yoga class, 50 minutes", "expect": [{"metric": "Gym · Workout", "value": "Yoga"}, {"metric": "Gym · Time", "value": 50}]},
+    {"id": "b02", "profile": "B", "text": "two coffees so far", "expect": [{"metric": "Coffee", "value": 2}]},
+    {"id": "b03", "profile": "B", "text": "Meditated 10 min this morning", "expect": [{"metric": "Meditation", "value": true}]},
+    {"id": "b04", "profile": "B", "text": "Energy is a 3 today", "expect": [{"metric": "Energy", "value": 3}]},
+    {"id": "b05", "profile": "B", "text": "Grateful for the sunny walk with Sam", "expect": [{"metric": "Gratitude", "value": "the sunny walk with Sam"}]},
+    {"id": "b06", "profile": "B", "text": "Climbing at the wall for an hour, energy 5 after", "expect": [{"metric": "Gym · Workout", "value": "Climb"}, {"metric": "Gym · Time", "value": 60}, {"metric": "Energy", "value": 5}]},
+    {"id": "b07", "profile": "B", "text": "Swam 40 lengths", "expect": [{"metric": "Gym · Workout", "value": "Swim"}]},
+    {"id": "b08", "profile": "B", "text": "Called mum about the holidays", "expect": []},
+    {"id": "b09", "profile": "B", "text": "Weights, 45 min, then 1 coffee", "expect": [{"metric": "Gym · Workout", "value": "Weights"}, {"metric": "Gym · Time", "value": 45}, {"metric": "Coffee", "value": 1}]},
+    {"id": "b10", "profile": "B", "text": "No meditation today, too busy", "expect": [{"metric": "Meditation", "value": false}]},
+    {"id": "c01", "profile": "C", "text": "Read 30 pages of Dune", "expect": [{"metric": "Reading · Pages", "value": 30}]},
+    {"id": "c02", "profile": "C", "text": "Spanish practice 15 min on the app", "expect": [{"metric": "Spanish", "value": 15}]},
+    {"id": "c03", "profile": "C", "text": "Screen time was 3.5 hours, oops", "expect": [{"metric": "Screen time", "value": 3.5}]},
+    {"id": "c04", "profile": "C", "text": "Walked 8,200 steps, about 6 km", "expect": [{"metric": "Walk · Steps", "value": 8200}, {"metric": "Walk · Distance", "value": 6}]},
+    {"id": "c05", "profile": "C", "text": "A quarter of an hour of Spanish and 12 pages of my book", "expect": [{"metric": "Spanish", "value": 15}, {"metric": "Reading · Pages", "value": 12}]},
+    {"id": "c06", "profile": "C", "text": "Lovely dinner with friends", "expect": []},
+    {"id": "c07", "profile": "C", "text": "walk to the shops and back, 2.5km", "expect": [{"metric": "Walk · Distance", "value": 2.5}]},
+    {"id": "c08", "profile": "C", "text": "Spanish for twenty minutes", "expect": [{"metric": "Spanish", "value": 20}]}
+  ]
+}

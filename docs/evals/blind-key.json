@@ -1,0 +1,218 @@
+{
+ "sketch_trackers/s04/A": {
+  "model": "llama3.1:8b"
+ },
+ "sketch_trackers/s04/B": {
+  "model": "gemma4:e4b"
+ },
+ "sketch_trackers/s04/C": {
+  "model": "qwen3.5:4b"
+ },
+ "sketch_trackers/s07/A": {
+  "model": "llama3.1:8b"
+ },
+ "sketch_trackers/s07/B": {
+  "model": "gemma4:e4b"
+ },
+ "sketch_trackers/s07/C": {
+  "model": "qwen3.5:4b"
+ },
+ "sketch_trackers/s10/A": {
+  "model": "gemma4:e4b"
+ },
+ "sketch_trackers/s10/B": {
+  "model": "llama3.1:8b"
+ },
+ "sketch_trackers/s10/C": {
+  "model": "qwen3.5:4b"
+ },
+ "sketch_trackers/s16/A": {
+  "model": "llama3.1:8b"
+ },
+ "sketch_trackers/s16/B": {
+  "model": "gemma4:e4b"
+ },
+ "sketch_trackers/s16/C": {
+  "model": "qwen3.5:4b"
+ },
+ "sketch_trackers/s19/A": {
+  "model": "gemma4:e4b"
+ },
+ "sketch_trackers/s19/B": {
+  "model": "qwen3.5:4b"
+ },
+ "sketch_trackers/s19/C": {
+  "model": "llama3.1:8b"
+ },
+ "sketch_trackers/s28/A": {
+  "model": "llama3.1:8b"
+ },
+ "sketch_trackers/s28/B": {
+  "model": "gemma4:e4b"
+ },
+ "sketch_trackers/s28/C": {
+  "model": "qwen3.5:4b"
+ },
+ "think_question/t01/A": {
+  "model": "gemma4:e4b"
+ },
+ "think_question/t01/B": {
+  "model": "llama3.1:8b"
+ },
+ "think_question/t01/C": {
+  "model": "qwen3.5:4b"
+ },
+ "think_question/t07/A": {
+  "model": "qwen3.5:4b"
+ },
+ "think_question/t07/B": {
+  "model": "gemma4:e4b"
+ },
+ "think_question/t07/C": {
+  "model": "llama3.1:8b"
+ },
+ "think_question/t10/A": {
+  "model": "gemma4:e4b"
+ },
+ "think_question/t10/B": {
+  "model": "llama3.1:8b"
+ },
+ "think_question/t10/C": {
+  "model": "qwen3.5:4b"
+ },
+ "think_question/t16/A": {
+  "model": "llama3.1:8b"
+ },
+ "think_question/t16/B": {
+  "model": "gemma4:e4b"
+ },
+ "think_question/t16/C": {
+  "model": "qwen3.5:4b"
+ },
+ "think_question/t19/A": {
+  "model": "gemma4:e4b"
+ },
+ "think_question/t19/B": {
+  "model": "llama3.1:8b"
+ },
+ "think_question/t19/C": {
+  "model": "qwen3.5:4b"
+ },
+ "think_question/t25/A": {
+  "model": "qwen3.5:4b"
+ },
+ "think_question/t25/B": {
+  "model": "gemma4:e4b"
+ },
+ "think_question/t25/C": {
+  "model": "llama3.1:8b"
+ },
+ "distill_journal/d01/A": {
+  "model": "llama3.1:8b"
+ },
+ "distill_journal/d01/B": {
+  "model": "gemma4:e4b"
+ },
+ "distill_journal/d01/C": {
+  "model": "qwen3.5:4b"
+ },
+ "distill_journal/d04/A": {
+  "model": "qwen3.5:4b"
+ },
+ "distill_journal/d04/B": {
+  "model": "gemma4:e4b"
+ },
+ "distill_journal/d04/C": {
+  "model": "llama3.1:8b"
+ },
+ "distill_journal/d07/A": {
+  "model": "llama3.1:8b"
+ },
+ "distill_journal/d07/B": {
+  "model": "qwen3.5:4b"
+ },
+ "distill_journal/d07/C": {
+  "model": "gemma4:e4b"
+ },
+ "distill_journal/d16/A": {
+  "model": "gemma4:e4b"
+ },
+ "distill_journal/d16/B": {
+  "model": "qwen3.5:4b"
+ },
+ "distill_journal/d16/C": {
+  "model": "llama3.1:8b"
+ },
+ "distill_journal/d25/A": {
+  "model": "gemma4:e4b"
+ },
+ "distill_journal/d25/B": {
+  "model": "qwen3.5:4b"
+ },
+ "distill_journal/d25/C": {
+  "model": "llama3.1:8b"
+ },
+ "distill_journal/d28/A": {
+  "model": "llama3.1:8b"
+ },
+ "distill_journal/d28/B": {
+  "model": "qwen3.5:4b"
+ },
+ "distill_journal/d28/C": {
+  "model": "gemma4:e4b"
+ },
+ "companion_note/n04/A": {
+  "model": "qwen3.5:4b"
+ },
+ "companion_note/n04/B": {
+  "model": "gemma4:e4b"
+ },
+ "companion_note/n04/C": {
+  "model": "llama3.1:8b"
+ },
+ "companion_note/n07/A": {
+  "model": "llama3.1:8b"
+ },
+ "companion_note/n07/B": {
+  "model": "gemma4:e4b"
+ },
+ "companion_note/n07/C": {
+  "model": "qwen3.5:4b"
+ },
+ "companion_note/n16/A": {
+  "model": "gemma4:e4b"
+ },
+ "companion_note/n16/B": {
+  "model": "qwen3.5:4b"
+ },
+ "companion_note/n16/C": {
+  "model": "llama3.1:8b"
+ },
+ "companion_note/n22/A": {
+  "model": "llama3.1:8b"
+ },
+ "companion_note/n22/B": {
+  "model": "gemma4:e4b"
+ },
+ "companion_note/n22/C": {
+  "model": "qwen3.5:4b"
+ },
+ "companion_note/n25/A": {
+  "model": "llama3.1:8b"
+ },
+ "companion_note/n25/B": {
+  "model": "gemma4:e4b"
+ },
+ "companion_note/n25/C": {
+  "model": "qwen3.5:4b"
+ },
+ "companion_note/n28/A": {
+  "model": "llama3.1:8b"
+ },
+ "companion_note/n28/B": {
+  "model": "qwen3.5:4b"
+ },
+ "companion_note/n28/C": {
+  "model": "gemma4:e4b"
+ }
+}
