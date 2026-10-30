@@ -386,7 +386,7 @@ Sigma.js (WebGL) and graphology, chosen by the owner over plain SVG.
 - **No push notifications** for research matches; they surface on Brain and in the weekly review.
 - **An unresolved `[[link]]`, when tapped,** creates an empty note with that title and opens it in Edit (SCREENS §6).
 
-**D-067 — Default models: `qwen3.5:4b` and `nomic-embed-text` (768)** · 2026-10-23 · accepted · from P2-01
+**D-067 — Default models: `qwen3.5:4b` and `nomic-embed-text` (768)** · 2026-10-23 · accepted · from P2-01 · default instruction model superseded by D-090
 Measured on this laptop (`docs/evals/baseline.md`, `backend/scripts/llm_bench.py`):
 - **Ollama upgraded 0.20.5 → 0.40.8** (winget, with the owner's go-ahead), because the newer same-size models in D-061 need it. The candidates became `qwen3.5:4b` and `gemma4:e4b`.
 - **Embedding: `nomic-embed-text`, `EMBED_DIM=768`.**
@@ -751,5 +751,28 @@ Measured on this laptop (`docs/evals/baseline.md`, `backend/scripts/llm_bench.py
 - **The guard** (`companion.check_note`): one or two sentences, under 180 characters; no guilt or pressure words (missed, behind, streak, only, failed, should, must, didn't, forgot, late, catch up, yet, so far, soon, need to, try to, get back, logged, lower, worse, less, dropped, …); every number in it, digits or words ("forty-five"), must be one of the facts' numbers. Numbers come from SQL; the model only narrates.
 - **The prompt** (`companion_note/v1`, temperature 0.6) gets the facts as plain lines ("Today: Guitar 30 min. Yesterday: Sleep 7 h. Days with something this week, per tracker: …"), so today and yesterday can't be mixed up. Concrete examples in the prompt were copied into notes, so it describes the voice instead. Always the local model.
 - **A week on the real model** (`scripts/companion_eval.py` → `docs/evals/companion-notes.md`): seven notes, 11–26 s each, all kind and specific, none guilty. Two put this week's added idea on the wrong day. In the browser the guard parked a note ending "so far" twice and Today kept its canned line, as intended.
+
+**D-090 — Model evals per task; `gemma4:e4b` becomes the default, the radar judge stays on `qwen3.5:4b` (P2-24)** · 2026-10-31 · accepted · D-061, D-067, D-069, ARCHITECTURE §7
+- **The owner chose:** one harness in `backend/tests/evals/` (the old sets move to `tests/evals/corpus/`, their e2e scripts kept); Claude drafts the inputs for the owner to approve; tiered runs (`qwen3.5:4b` on every full set, the challengers on every third case, then the full set where a challenger wasn't behind); automatic properties plus a blind sample the owner ticks; routes decided from the automatic results now, ticks added later.
+- **The harness** (`tests/evals/harness.py`, `tasks.py`): a case is the handler's prompt variables, built with the handler's own helpers, plus what a good answer looks like. `run_case` asks a model exactly as the worker does (the released prompt, schema, temperature, token budget, one retry with the error) and checks the answer with the handler's own validators, then the task's properties. Keep = valid and every property true. No database: link candidates, chat passages, chunks and radar papers were frozen once from a throwaway database (`scripts/eval.py freeze`), so every model reads the same inputs. Ten tasks, 30–37 cases each; `llm_check` is a health check and `summary_reduce` follows `chunk_summary`. `scripts/eval.py run` is resumable (`docs/evals/runs/*.jsonl`); `report` scores stored answers again with the current properties, so a fairer check needs no model calls.
+- **Results** (`docs/evals/models.md`; keep-rate on the full set, median seconds):
+
+  | Task | `qwen3.5:4b` | `gemma4:e4b` | `llama3.1:8b` (subset) |
+  | --- | --- | --- | --- |
+  | distill_journal | 21/30, 18 s | **27/30**, 17 s | 6/10 |
+  | think_question | 27/30, 6 s | **30/30**, 6 s | 8/10 |
+  | sketch_trackers | 22/30, 19 s | **24/30**, 5 s | 7/10 |
+  | chunk_summary | 28/33, 36 s | **32/33**, 29 s | 8/11 |
+  | research_form | 29/30, 40 s | **30/30**, 22 s | 9/10 |
+  | map_quick_log | 28/30, 10 s | 29/30, 8 s | 4/10 |
+  | companion_note | 29/30, 10 s | 28/30 (all valid), 10 s | 9/10 |
+  | link_judge (subset of 10) | 9/10, 54 s | 9/10, 39 s | 9/10 |
+  | chat_notes (subset of 11) | 10/11, 42 s | 10/11, 37 s | 9/11 |
+  | radar_judge (subset of 13) | **7/13**, 65 s | 4/13, 57 s | 4/13 |
+
+  `llama3.1:8b` never led, so it ran no full sets.
+- **Routes:** `LLM_MODEL=gemma4:e4b`; `LLM_ROUTES={"radar_judge": {"model": "qwen3.5:4b"}}` (it runs at night, so the one model swap costs nothing). This reverses D-067's default: the evals found the gain D-067 hadn't measured. The cost is memory: `gemma4:e4b` commits ~7.7 GB while loaded (with it loaded and Docker off, 1.9 GB of RAM was free); Ollama unloads it after 5 idle minutes. Worth watching during the Phase 1 gate.
+- **What the models still get wrong** (follow-ups): chat hedges ("Your notes don't say…, though…") when the passage answers; the radar judge (both models) often picks a loosely related paper on a quiet night; sketches name metrics by their type ("Duration") or use one-day "days" for "weekly"; quick logs invent a duration ("read a bit" → 30 min); summaries of bibliography chunks describe themselves ("This section lists references", follow-up 1).
+- **Sets:** drafted by Claude for the owner to approve, as before. The link set labels by topic group (neighbouring groups count as related, which is lenient); the radar papers were labelled by Claude from titles and abstracts.
 
 Open design questions (memory confidence, companion note in Phase 1, recurring tasks in "Still open", and others) are tracked in `DESIGN_REVIEW.md` until answered; record the answers here as new entries.

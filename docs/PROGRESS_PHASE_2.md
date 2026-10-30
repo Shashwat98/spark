@@ -5,7 +5,7 @@ The status board for **Phase 2** (second brain, journal and research radar). **R
 - Ticket detail and acceptance criteria live in `docs/PHASE_2_PLAN.md`; decisions in `docs/DECISIONS.md`.
 - Update this file at the end of every Phase 2 ticket, in the same branch as the ticket.
 
-**Last updated:** 2026-10-27. P2-01 to P2-23 are merged (the last, #53, D-089); nothing is in review. Next is **P2-24**, model evals per task: start with its briefing below. After it, only **P2-25** (phone pass, screenshot pass, audit) remains before the Phase 2 gate. The Phase 1 gate (14 days of logging) runs alongside.
+**Last updated:** 2026-10-31. P2-01 to P2-23 are merged; **P2-24** (model evals, D-090) is in review. Next is **P2-25** (phone pass, screenshot pass, audit), the last ticket before the Phase 2 gate: start with its briefing below. The Phase 1 gate (14 days of logging) runs alongside.
 
 ---
 
@@ -15,13 +15,14 @@ The status board for **Phase 2** (second brain, journal and research radar). **R
 | --- | --- |
 | Current phase | **2**, built while the **Phase 1 gate** runs (D-060) |
 | Last ticket merged | **P2-23** Today's companion note (PR #53) |
-| In review | Nothing |
-| Next | **P2-24** Model evals per task (briefing below), then **P2-25** |
-| Phase 1 gate | Day 5 of 14 on 2026-10-27 (logging began 2026-10-23). A bug found while logging comes before the next Phase 2 ticket |
+| In review | **P2-24** Model evals per task (PR #55) |
+| Next | **P2-25** Phone pass, screenshot pass, audit (briefing below) |
+| Phase 1 gate | Day 9 of 14 on 2026-10-31 (logging began 2026-10-23). A bug found while logging comes before the next Phase 2 ticket |
 | Blocked tickets | None. The Phase 2 design defaults are confirmed (D-066) |
 | Dev database | Migrated to **`0007_link_suggestions`** (head) |
 
 **Waiting on you:**
+0. **The models changed (P2-24, D-090):** `.env` now has `LLM_MODEL=gemma4:e4b` and `LLM_ROUTES={"radar_judge": {"model": "qwen3.5:4b"}}`; restart `just serve` to use them. Tick the blind sample in `docs/evals/blind-sample.md` (71 answers, model names hidden; Claude then runs `scripts/eval.py report`), and look over the new eval sets in `backend/tests/evals/sets/`. If the laptop feels short of memory while the AI works, say so: `gemma4:e4b` commits ~7.7 GB while loaded.
 1. **Try Phase 2 on the phone** (restart `just serve` with Ollama running; the worker does the AI work):
    - **Brain** (P2-15): the graph opens on your newest idea; tap to re-centre, drag the sheet, Everything, search with "Ask your notes"; keep or dismiss suggested links (some offline). **Research · n new** (P2-16) shows the radar's papers; Keep / Dismiss / Undo.
    - **Notes** (P2-14): open one from the panel, edit, `[[` links, the research form on ideas.
@@ -102,8 +103,8 @@ Plan: `docs/PHASE_2_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
 | P2-21 | Quick-log mapping and capture suggestions | S | ✅ | #51 | D-087; `map_quick_log` writes ≤3 proposed `metric_log` events (checked like any log, local model); Today's cards, Confirm / Not quite offline with Undo; "Link it to these?" chips from the laptop's search, saved as manual links; ~10 s a mapping |
 | P2-22 | Tracker sketch | S | ✅ | #52 | D-088; `POST /trackers/propose` (interactive `sketch_trackers`, checked with the hand-made rules, ≤6 trackers); the sketch kept on the device until Keep; SCREENS §7.2's editing through the sheets' draft mode; Keep in one transaction, Undo brings the sketch back; first run, Today's empty state, "Describe new trackers"; 38–59 s |
 | P2-23 | Today's companion note | S | ✅ | #53 | D-089; facts from SQL (what happened only, nothing private); `POST /companion/note` answers at once or queues `companion_note`; a guard against guilt and pressure words and any number not in the facts, retried once then the canned line; cached on the device for the day; a week of real notes in `docs/evals/companion-notes.md`; 11–26 s a note |
-| P2-24 | Model evals per task | L | ⏳ | | Next. Briefing below |
-| P2-25 | Phone pass, screenshot pass, audit | — | ⏳ | | |
+| P2-24 | Model evals per task | L | 🔄 | #55 | D-090; `backend/tests/evals/` (ten tasks, 30–37 cases, asked as the worker asks, no database) and `scripts/eval.py` (freeze, run, blind, report); `gemma4:e4b` the default, `radar_judge` on `qwen3.5:4b`; results in `docs/evals/models.md`; blind sample to tick |
+| P2-25 | Phone pass, screenshot pass, audit | — | ⏳ | | Next. Briefing below |
 
 **Phase 2 gate:** 50+ notes in the brain (including imported journal entries), at least one research match the owner found useful, and more suggested links kept than dismissed. The Phase 1 gate must pass first (D-060).
 
@@ -213,6 +214,9 @@ Plan: `docs/PHASE_2_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
 - **Today's companion note** (P2-23, D-089):
   - `services/companion.py` (`facts`, `facts_text`, `check_note`, `fresh`, `gave_up`), `worker/tasks/companion_note.py`, `prompts/companion_note/v1.md`, `api/companion.py`; `scripts/companion_eval.py` (a week on the real model, throwaway database);
   - `lib/companionNote.ts` (`refreshNote`, `cachedNote`) and `features/today/companion.ts` (`noteFor`: welcome back → the day's note → canned).
+- **Model evals** (P2-24, D-090):
+  - `tests/evals/harness.py` (`Task`, `run_case`, `Result`) and `tests/evals/tasks.py` (ten tasks, built with each handler's own helpers and validators); `tests/evals/sets/*.json` (four frozen from a throwaway database, the rest drafted); `tests/evals/corpus/` (the chat, link and research-form corpora, moved from `docs/evals/`); `tests/evals/test_eval_sets.py`;
+  - `scripts/eval.py` (`freeze links-chat|radar`, `run --task --model [--subset]`, `blind`, `report`); answers in `docs/evals/runs/<task>/<model>.jsonl`, the report in `docs/evals/models.md`, the blind sample in `docs/evals/blind-sample.md` (key: `blind-key.json`).
 - **Scripts:**
   - `backend/scripts/radar_eval.py`: one real radar run for the research-form eval's ideas (`_e2e` only);
   - `backend/scripts/research_form_eval.py`: the research-form eval (`_e2e` only; asks arXiv about each query);
@@ -221,7 +225,7 @@ Plan: `docs/PHASE_2_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
   - `backend/scripts/llm_bench.py`: the model benchmark;
   - `scripts/llm_smoke.py`: one real `llm_check` through the queue;
   - `scripts/release_prompts.py`: pins new prompt files.
-- **Tests:** 653 backend, 505 frontend (after P2-23).
+- **Tests:** 676 backend, 505 frontend (after P2-24).
 
 ---
 
@@ -242,6 +246,7 @@ Plan: `docs/PHASE_2_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
 13. **The radar (D-079):** Semantic Scholar answers 429 without a key (arXiv only until a key is set); the OR'd arXiv search finds loosely related papers that the embedding filters; one match per idea per night is a quiet start, now worth revisiting with the feed in use (P2-16); a kept paper isn't read further (no PDF, no chunk beyond its abstract), so Open ↗ always goes to the web.
 14. **The note page (D-080):** research matches don't show on the idea page yet (P2-16 decides how keeping a paper is undone); Regenerate's Undo only works before the request syncs; journal entries will want their own tab (P2-17); the `web-design-guidelines` audit of the Phase 2 screens is P2-25's.
 15. **The Brain graph (D-081):** unkept research matches don't show in the graph or on the idea page (the feed is their home, D-082; kept papers do show); Area filters are multi-select on the device but single on `/api/graph/local` (unused by the app); a kept suggestion slides to its type's place rather than staying at 12 o'clock; at 800 px tall the bottom of the ring sits under the Default sheet; with only two neighbours the ring looks lopsided; WebGL can't run in Vitest, so the canvas is checked in the browser only (the layout, scene and keep / dismiss are unit-tested). The questions are in DESIGN_REVIEW.
+24. **Model evals (D-090):** `gemma4:e4b` commits ~7.7 GB while loaded (1.9 GB of RAM was left free with Docker off), so watch the laptop during the gate; link judge and chat moved to it on a 10-case tie, not a full set; the radar judge often picks a loosely related paper on a quiet night (both models), worth a `radar_judge` v2 or a higher bar; chat hedges when the passage answers; sketches name metrics by type and use one-day "days" for "weekly" (a `sketch_trackers` v2); quick logs invent durations; the link set's topic groups are lenient (neighbouring groups count as related); the blind sample is still to tick.
 23. **Today's note (D-089):** the model sometimes puts this week's counts on the wrong day (the guard checks numbers exist, not what they belong to); the facts use the laptop's time zone; the note is one per day on the laptop, so two devices share it; a note can only change on a sync or a reopen, not live; quality across many weeks isn't measured yet (P2-24).
 22. **The tracker sketch (D-088):** the sketch lives on one device (another device doesn't see it); a sketch job that fails twice is parked, and the device says so; the model sometimes names a metric by its type ("Duration") or uses "days" with one day instead of "weekly"; in the sketch, metrics and trackers can't be reordered (they can on Track after keeping); sketch quality isn't measured yet (P2-24).
 21. **Quick logs and capture suggestions (D-087):** the mapping waits behind other queued work at priority 50 (in the real run the card took 55 s while the worker read new notes, 23 s otherwise); a quick log edited after it was read isn't read again; the shared paper's "Matches your idea" card (SCREENS §3.5) and "Not related" on chips are still to build; chips for a Link come only from a shared title (a typed URL isn't searched); mapping quality isn't measured yet (P2-24).
@@ -253,29 +258,24 @@ Plan: `docs/PHASE_2_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
 
 ---
 
-## P2-24 briefing (Model evals per task)
+## P2-25 briefing (Phone pass, screenshot pass, audit)
 
-Spec: `PHASE_2_PLAN.md` P2-24, D-061 (model candidates), D-067 (the laptop's speed), D-069 (validation and retries), `docs/evals/` (what exists), ARCHITECTURE §7 (`LLM_ROUTES`).
+Spec: `PHASE_2_PLAN.md` P2-25, `docs/SETUP_PHONE.md`, CLAUDE.md "UI and design", SCREENS §0 (the four connection states), Phase 1's pass in `docs/PROGRESS.md` (P1-20) for how it went last time.
 
 **Acceptance criteria:**
-- `backend/tests/evals/`: ~30 real inputs per task (link judge, research form, distill, quick-log mapping, tracker sketch, chat with notes, companion note) with expected properties.
-- Run the candidate models; keep the best keep-rate at a tolerable latency on this laptop; results in `docs/evals/`.
-- Set the per-task routes in config.
-- **Done when:** every LLM task has a recorded eval and a chosen model.
+- Offline checklist for the new captures (PDF share, Distill queued offline, keep/dismiss offline), as in `docs/SETUP_PHONE.md`, on the real phone.
+- `playwright-cli` screenshots of every Phase 2 screen and state (360×800, 1280×800, light, dark, plus the AI states; `?loader=off` for page loads).
+- The `web-design-guidelines` audit of the Phase 2 screens; fix what doesn't conflict with the design docs.
+- **Done when:** the checklist passes end to end and the audit's must-fix items are resolved.
 
-**What's already there** (paths checked 2026-10-27):
-- Evals with their own sets and scripts: `docs/evals/chat_notes.json` + `scripts/chat_eval.py`, `link_judge.json` + `link_eval.py`, `research_form.json` + `research_form_eval.py`, the radar's `radar_eval.py`, and `companion_eval.py` (a week of notes); `docs/evals/baseline.md` (model speeds, D-067).
-- Not yet evaluated: `think_question`, `distill_journal`, `map_quick_log`, `sketch_trackers` (and chunk summaries). Each has validators that make "passes validation" one measurable property.
-- Models on this laptop (D-067): `qwen3.5:4b` (default), `gemma4:e4b`, `llama3.1:8b`; routes per task through `LLM_ROUTES` in `.env` (`config.LlmRoute`).
+**What's already there:** screenshots per ticket in `artifacts/screens/p2-05/` to `p2-23/`; the composed-screen questions in `docs/DESIGN_REVIEW.md` (D-071 to D-089); the real-phone AI check (quit Ollama → "Synced · AI paused", follow-up 5) not yet done.
 
 **Decide or ask at the start:**
-- **Where the sets live:** the plan says `backend/tests/evals/`; today they're in `docs/evals/*.json` with scripts in `backend/scripts/`. Move them, or keep that layout and add the missing tasks?
-- **Who writes the ~30 inputs per task:** Claude drafts them (as before) for you to approve, or some from your own (anonymised) data?
-- **The properties per task:** e.g. quick-log mapping: right metric and value; sketch: trackers named, cadence days right; distill: 0–5, no transcript, links sensible; Think with me: one open question, no advice; companion note: no guilt, numbers from facts, kind (a rubric you score?).
-- **Which models and how long:** each task × 3 models × ~30 inputs at 10–60 s each is hours on this laptop; run overnight, or a subset per model?
-- **"Keep-rate"** for tasks with no keep/dismiss (note, sketch): your judgement on a sample, or the automatic properties only?
+- **The phone part needs the owner:** which day, and with `just serve` running on the new models (D-090).
+- **Screenshot scope:** a full fresh pass of every Phase 2 screen, or only screens changed since their ticket's shots plus the states never shot?
+- **Audit fixes vs. DESIGN_REVIEW:** the open composed-screen questions; fix only what the audit marks must-fix, and list the rest?
 
-**First steps in the new session:** pull `main`, read this file, `PHASE_2_PLAN.md` P2-24, D-061, D-067, `docs/evals/`; check Docker and Ollama (`ollama list`); state P2-24's acceptance criteria and ask the questions above; then branch `p2-24-model-evals`.
+**First steps in the new session:** pull `main`, read this file, `PHASE_2_PLAN.md` P2-25 and `SETUP_PHONE.md`; check Docker and Ollama; state P2-25's acceptance criteria and ask the questions above; then branch `p2-25-phone-audit`.
 
 ## Working notes for Phase 2
 
@@ -311,6 +311,7 @@ General notes (tool paths, shell quirks, running the app, signing a test browser
 - **The chat eval:** `backend/scripts/chat_eval.py` (with `DATABASE_URL` on `spark_e2e`) seeds `docs/evals/chat_notes.json`, processes it (no summaries) and asks every question, writing `docs/evals/chat_notes-results.md`. `--ask-only` skips seeding; `--rescore` scores the stored answers without asking again. A full run is ~15 minutes on this laptop. Run Python with `-u` so its progress shows in the log.
 - **Testing PDFs:** make them with pymupdf (`page.insert_textbox`); `tests/test_pdf.py` has `make_pdf`, `book` and `scanned`. For the share target, use the built PWA (`app.serve` on :8001 against `spark_e2e`), let the service worker take control, go offline, `fetch("/share-target", {method: "POST", body: formData})`, then open "/". Playwright can't pass a buffer over 50 MB to `setInputFiles`; build the file in the page with `DataTransfer` instead.
 - **Signing a test browser in:** never let the generated login code reach the output. `playwright-cli run-code` echoes the code it ran, so filter its output to the result line only (P2-09 leaked the token that way).
+- **Model evals (P2-24):** `uv run python -u scripts/eval.py run --task <task|a,b|all> --model <model> [--subset]` from `backend/` needs only Ollama (no database); it resumes where it stopped. `report` rescores stored answers with the current properties. Keep the laptop awake for long runs: one case stalled 5½ hours when it slept. Rebuilding a frozen set (`freeze links-chat`, ~5 min; `freeze radar`, ~40 min with real arXiv) needs `DATABASE_URL` on `spark_e2e` and a scratch `DATA_DIR`. A new prompt version or model: run its task on the full set and compare in `models.md` before changing a route.
 - **Python edit scripts in heredocs** turn `"\n"` into real newlines. Use the Edit tool for any line that holds `\n`.
 
 ---
@@ -351,3 +352,4 @@ Details in `docs/DECISIONS.md`.
 | D-087 | Quick logs: the laptop writes ≤3 proposed `metric_log` events (checked like any log); Today's Confirm / Not quite; "Link it to these?" chips from the laptop's search, saved as manual links |
 | D-088 | The tracker sketch: an interactive job, kept on the device until Keep; checked with the hand-made rules, ≤6 trackers; SCREENS §7.2 editing through the sheets' draft mode; Keep in one transaction, Undo restores the sketch |
 | D-089 | Today's note: facts from SQL (what happened, nothing private); asked by the device and cached for the day; rewritten when facts change, at most every 2 h; a guard against guilt/pressure words and numbers not in the facts; retry once, then the canned line |
+| D-090 | Model evals per task: a harness asking as the worker asks, inputs frozen from a throwaway database; `gemma4:e4b` the default, `radar_judge` on `qwen3.5:4b`; blind sample for the owner |
