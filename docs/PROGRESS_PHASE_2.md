@@ -5,7 +5,7 @@ The status board for **Phase 2** (second brain, journal and research radar). **R
 - Ticket detail and acceptance criteria live in `docs/PHASE_2_PLAN.md`; decisions in `docs/DECISIONS.md`.
 - Update this file at the end of every Phase 2 ticket, in the same branch as the ticket.
 
-**Last updated:** 2026-10-31. P2-01 to P2-23 are merged; **P2-24** (model evals, D-090) is in review. Next is **P2-25** (phone pass, screenshot pass, audit), the last ticket before the Phase 2 gate: start with its briefing below. The Phase 1 gate (14 days of logging) runs alongside.
+**Last updated:** 2026-10-31. P2-01 to P2-24 are merged (the last, #55, D-090); nothing is in review. Next is **P2-25** (phone pass, screenshot pass, audit), the last ticket before the Phase 2 gate: start with its briefing below. The Phase 1 gate (14 days of logging) runs alongside.
 
 ---
 
@@ -14,8 +14,8 @@ The status board for **Phase 2** (second brain, journal and research radar). **R
 | | |
 | --- | --- |
 | Current phase | **2**, built while the **Phase 1 gate** runs (D-060) |
-| Last ticket merged | **P2-23** Today's companion note (PR #53) |
-| In review | **P2-24** Model evals per task (PR #55) |
+| Last ticket merged | **P2-24** Model evals per task (PR #55) |
+| In review | Nothing |
 | Next | **P2-25** Phone pass, screenshot pass, audit (briefing below) |
 | Phase 1 gate | Day 9 of 14 on 2026-10-31 (logging began 2026-10-23). A bug found while logging comes before the next Phase 2 ticket |
 | Blocked tickets | None. The Phase 2 design defaults are confirmed (D-066) |
@@ -103,7 +103,7 @@ Plan: `docs/PHASE_2_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
 | P2-21 | Quick-log mapping and capture suggestions | S | ✅ | #51 | D-087; `map_quick_log` writes ≤3 proposed `metric_log` events (checked like any log, local model); Today's cards, Confirm / Not quite offline with Undo; "Link it to these?" chips from the laptop's search, saved as manual links; ~10 s a mapping |
 | P2-22 | Tracker sketch | S | ✅ | #52 | D-088; `POST /trackers/propose` (interactive `sketch_trackers`, checked with the hand-made rules, ≤6 trackers); the sketch kept on the device until Keep; SCREENS §7.2's editing through the sheets' draft mode; Keep in one transaction, Undo brings the sketch back; first run, Today's empty state, "Describe new trackers"; 38–59 s |
 | P2-23 | Today's companion note | S | ✅ | #53 | D-089; facts from SQL (what happened only, nothing private); `POST /companion/note` answers at once or queues `companion_note`; a guard against guilt and pressure words and any number not in the facts, retried once then the canned line; cached on the device for the day; a week of real notes in `docs/evals/companion-notes.md`; 11–26 s a note |
-| P2-24 | Model evals per task | L | 🔄 | #55 | D-090; `backend/tests/evals/` (ten tasks, 30–37 cases, asked as the worker asks, no database) and `scripts/eval.py` (freeze, run, blind, report); `gemma4:e4b` the default, `radar_judge` on `qwen3.5:4b`; results in `docs/evals/models.md`; blind sample to tick |
+| P2-24 | Model evals per task | L | ✅ | #55 | D-090; `backend/tests/evals/` (ten tasks, 30–37 cases, asked as the worker asks, no database) and `scripts/eval.py` (freeze, run, blind, report); `gemma4:e4b` the default, `radar_judge` on `qwen3.5:4b`; results in `docs/evals/models.md`; blind sample to tick |
 | P2-25 | Phone pass, screenshot pass, audit | — | ⏳ | | Next. Briefing below |
 
 **Phase 2 gate:** 50+ notes in the brain (including imported journal entries), at least one research match the owner found useful, and more suggested links kept than dismissed. The Phase 1 gate must pass first (D-060).
