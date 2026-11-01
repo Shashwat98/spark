@@ -5,7 +5,7 @@ The status board for **Phase 2** (second brain, journal and research radar). **R
 - Ticket detail and acceptance criteria live in `docs/PHASE_2_PLAN.md`; decisions in `docs/DECISIONS.md`.
 - Update this file at the end of every Phase 2 ticket, in the same branch as the ticket.
 
-**Last updated:** 2026-10-31. P2-01 to P2-24 are merged (the last, #55, D-090); nothing is in review. Next is **P2-25** (phone pass, screenshot pass, audit), the last ticket before the Phase 2 gate: start with its briefing below. The Phase 1 gate (14 days of logging) runs alongside.
+**Last updated:** 2026-10-31. P2-01 to P2-24 are merged (the last, #55, D-090). **P2-25** is half done on branch `p2-25-phone-audit` (pushed, no PR yet): screenshots and audit fixes are in (D-091); the **real-phone checklist** (`docs/SETUP_PHONE.md` §5) is all that's left, with the owner. Then the **Phase 1 and Phase 2 gates**, then `PHASE_3_PLAN.md`. Start with the briefing below.
 
 ---
 
@@ -15,9 +15,10 @@ The status board for **Phase 2** (second brain, journal and research radar). **R
 | --- | --- |
 | Current phase | **2**, built while the **Phase 1 gate** runs (D-060) |
 | Last ticket merged | **P2-24** Model evals per task (PR #55) |
-| In review | Nothing |
-| Next | **P2-25** Phone pass, screenshot pass, audit (briefing below) |
-| Phase 1 gate | Day 9 of 14 on 2026-10-31 (logging began 2026-10-23). A bug found while logging comes before the next Phase 2 ticket |
+| In review | Nothing (`docs-after-p2-24`, #56, a tracker-only PR, may still be open) |
+| In progress | **P2-25** on `p2-25-phone-audit`: screenshots + audit done, phone checklist to run (briefing below) |
+| Next | Finish P2-25 → check the gates → write `PHASE_3_PLAN.md` (Phase 3: goal guide) |
+| Phase 1 gate | Day 9 of 14 on 2026-10-31 (logging began 2026-10-23, so day 14 is 2026-11-05). A bug found while logging comes before the next Phase 2 ticket |
 | Blocked tickets | None. The Phase 2 design defaults are confirmed (D-066) |
 | Dev database | Migrated to **`0007_link_suggestions`** (head) |
 
@@ -104,7 +105,7 @@ Plan: `docs/PHASE_2_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
 | P2-22 | Tracker sketch | S | ✅ | #52 | D-088; `POST /trackers/propose` (interactive `sketch_trackers`, checked with the hand-made rules, ≤6 trackers); the sketch kept on the device until Keep; SCREENS §7.2's editing through the sheets' draft mode; Keep in one transaction, Undo brings the sketch back; first run, Today's empty state, "Describe new trackers"; 38–59 s |
 | P2-23 | Today's companion note | S | ✅ | #53 | D-089; facts from SQL (what happened only, nothing private); `POST /companion/note` answers at once or queues `companion_note`; a guard against guilt and pressure words and any number not in the facts, retried once then the canned line; cached on the device for the day; a week of real notes in `docs/evals/companion-notes.md`; 11–26 s a note |
 | P2-24 | Model evals per task | L | ✅ | #55 | D-090; `backend/tests/evals/` (ten tasks, 30–37 cases, asked as the worker asks, no database) and `scripts/eval.py` (freeze, run, blind, report); `gemma4:e4b` the default, `radar_judge` on `qwen3.5:4b`; results in `docs/evals/models.md`; blind sample to tick |
-| P2-25 | Phone pass, screenshot pass, audit | — | ⏳ | | Next. Briefing below |
+| P2-25 | Phone pass, screenshot pass, audit | — | 🔄 | | D-091 (draft); 44 screenshots in `artifacts/screens/p2-25/`; fixed: the journal entry's `h1`, Today's heading levels, a note's title shown twice (`bodyWithoutTitle`); four items to DESIGN_REVIEW; phone checklist `SETUP_PHONE.md` §5 still to run |
 
 **Phase 2 gate:** 50+ notes in the brain (including imported journal entries), at least one research match the owner found useful, and more suggested links kept than dismissed. The Phase 1 gate must pass first (D-060).
 
@@ -217,6 +218,7 @@ Plan: `docs/PHASE_2_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
 - **Model evals** (P2-24, D-090):
   - `tests/evals/harness.py` (`Task`, `run_case`, `Result`) and `tests/evals/tasks.py` (ten tasks, built with each handler's own helpers and validators); `tests/evals/sets/*.json` (four frozen from a throwaway database, the rest drafted); `tests/evals/corpus/` (the chat, link and research-form corpora, moved from `docs/evals/`); `tests/evals/test_eval_sets.py`;
   - `scripts/eval.py` (`freeze links-chat|radar`, `run --task --model [--subset]`, `blind`, `report`); answers in `docs/evals/runs/<task>/<model>.jsonl`, the report in `docs/evals/models.md`, the blind sample in `docs/evals/blind-sample.md` (key: `blind-key.json`).
+- **The P2-25 pass** (D-091): `bodyWithoutTitle` in `lib/notes.ts` (the note page reads a body without a first line that repeats its title); the journal entry's date is its `h1`; Today's tracker panels are `h2`; `docs/SETUP_PHONE.md` §5 (the Phase 2 phone checklist F–J); `artifacts/shoot-p2-25.js` and `artifacts/audit-p2-25.js` (not committed: the screenshot pass and the DOM probe, run with `playwright-cli run-code --filename`).
 - **Scripts:**
   - `backend/scripts/radar_eval.py`: one real radar run for the research-form eval's ideas (`_e2e` only);
   - `backend/scripts/research_form_eval.py`: the research-form eval (`_e2e` only; asks arXiv about each query);
@@ -225,7 +227,7 @@ Plan: `docs/PHASE_2_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
   - `backend/scripts/llm_bench.py`: the model benchmark;
   - `scripts/llm_smoke.py`: one real `llm_check` through the queue;
   - `scripts/release_prompts.py`: pins new prompt files.
-- **Tests:** 676 backend, 505 frontend (after P2-24).
+- **Tests:** 676 backend, 509 frontend (P2-25 so far).
 
 ---
 
@@ -258,24 +260,24 @@ Plan: `docs/PHASE_2_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
 
 ---
 
-## P2-25 briefing (Phone pass, screenshot pass, audit)
+## Next-session briefing: finish P2-25, the gates, then Phase 3
 
-Spec: `PHASE_2_PLAN.md` P2-25, `docs/SETUP_PHONE.md`, CLAUDE.md "UI and design", SCREENS §0 (the four connection states), Phase 1's pass in `docs/PROGRESS.md` (P1-20) for how it went last time.
+**Where things stand:** branch `p2-25-phone-audit` holds three commits on top of `docs-after-p2-24` (#56): the audit fixes, D-091, DESIGN_REVIEW's P2-25 items, and `SETUP_PHONE.md` §5. Lint and tests passed after the fixes. Nothing about the phone has been run yet.
 
-**Acceptance criteria:**
-- Offline checklist for the new captures (PDF share, Distill queued offline, keep/dismiss offline), as in `docs/SETUP_PHONE.md`, on the real phone.
-- `playwright-cli` screenshots of every Phase 2 screen and state (360×800, 1280×800, light, dark, plus the AI states; `?loader=off` for page loads).
-- The `web-design-guidelines` audit of the Phase 2 screens; fix what doesn't conflict with the design docs.
-- **Done when:** the checklist passes end to end and the audit's must-fix items are resolved.
+**1. Finish P2-25 (with the owner, ~20 minutes):**
+- Merge or rebase onto `main` once #56 is merged (#56 only touches the tracker).
+- The owner restarts `just serve` with Ollama running (`gemma4:e4b` since D-090), with a small PDF on the phone.
+- Walk `docs/SETUP_PHONE.md` §5 F–J: a PDF share offline, Distill queued offline, keep/dismiss offline, a quick log offline, quitting Ollama for "Synced · AI paused". Check the laptop side of each from the **dev** database (read only), then make sure the test items are deleted (tombstoned) at the end: it holds the owner's real data.
+- Add the results to D-091 (and anything that broke as a fix or a follow-up), tick the plan's first box, update this file, `just lint` + `just test`, push, open the PR, add its number here before CI, wait for both jobs.
 
-**What's already there:** screenshots per ticket in `artifacts/screens/p2-05/` to `p2-23/`; the composed-screen questions in `docs/DESIGN_REVIEW.md` (D-071 to D-089); the real-phone AI check (quit Ollama → "Synced · AI paused", follow-up 5) not yet done.
+**2. The gates** (PHASE_2_PLAN, "Phase 2 gate"; D-060):
+- **Phase 1:** 14 of 14 days logged since 2026-10-23 (day 14 is 2026-11-05). Check from the dev database, read only, with the owner.
+- **Phase 2:** 50+ notes in the brain (journal entries count, so the journal import, P2-18, helps); at least one research match the owner found useful; more suggested links kept than dismissed (Settings → Suggestion quality, `GET /api/links/stats`). The Phase 2 gate can't pass before Phase 1's.
+- If a gate isn't met, say what's missing; don't build Phase 3 meanwhile (ROADMAP; D-060 was for Phase 2 only).
 
-**Decide or ask at the start:**
-- **The phone part needs the owner:** which day, and with `just serve` running on the new models (D-090).
-- **Screenshot scope:** a full fresh pass of every Phase 2 screen, or only screens changed since their ticket's shots plus the states never shot?
-- **Audit fixes vs. DESIGN_REVIEW:** the open composed-screen questions; fix only what the audit marks must-fix, and list the rest?
+**3. Then Phase 3 (goal guide):** read `docs/ROADMAP.md` §Phase 3, PRODUCT, ARCHITECTURE, DATA_MODEL and DESIGN_REVIEW (the goals list isn't designed yet); draft `docs/PHASE_3_PLAN.md` the way `PHASE_2_PLAN.md` was (decisions to settle first, then tickets with a build order), ask the owner the open questions, record answers as D-entries; start `docs/PROGRESS_PHASE_3.md` as the new tracker and point CLAUDE.md's "Current phase" at it.
 
-**First steps in the new session:** pull `main`, read this file, `PHASE_2_PLAN.md` P2-25 and `SETUP_PHONE.md`; check Docker and Ollama; state P2-25's acceptance criteria and ask the questions above; then branch `p2-25-phone-audit`.
+**Owner items still open** (see "Waiting on you" above): tick the blind sample (`docs/evals/blind-sample.md`), approve the eval sets, the DESIGN_REVIEW items from D-071 to D-091, the journal import of the owner's own journal.
 
 ## Working notes for Phase 2
 
@@ -311,6 +313,7 @@ General notes (tool paths, shell quirks, running the app, signing a test browser
 - **The chat eval:** `backend/scripts/chat_eval.py` (with `DATABASE_URL` on `spark_e2e`) seeds `docs/evals/chat_notes.json`, processes it (no summaries) and asks every question, writing `docs/evals/chat_notes-results.md`. `--ask-only` skips seeding; `--rescore` scores the stored answers without asking again. A full run is ~15 minutes on this laptop. Run Python with `-u` so its progress shows in the log.
 - **Testing PDFs:** make them with pymupdf (`page.insert_textbox`); `tests/test_pdf.py` has `make_pdf`, `book` and `scanned`. For the share target, use the built PWA (`app.serve` on :8001 against `spark_e2e`), let the service worker take control, go offline, `fetch("/share-target", {method: "POST", body: formData})`, then open "/". Playwright can't pass a buffer over 50 MB to `setInputFiles`; build the file in the page with `DataTransfer` instead.
 - **Signing a test browser in:** never let the generated login code reach the output. `playwright-cli run-code` echoes the code it ran, so filter its output to the result line only (P2-09 leaked the token that way).
+- **Screenshot passes (P2-25):** seed a throwaway `spark_e2e` with a script that uses the services (`create_node`, `distill.save`, `quick_logs.propose`, `companion.save`) so ids and links are real; run an API on :8001 and Vite on :5175 (`SPARK_API=http://127.0.0.1:8001`); sign in with a generated script that reads the token and prints only the status; then `playwright-cli run-code --filename=artifacts/shoot-p2-25.js`. Drop `spark_e2e` and free :8001/:5175 afterwards.
 - **Model evals (P2-24):** `uv run python -u scripts/eval.py run --task <task|a,b|all> --model <model> [--subset]` from `backend/` needs only Ollama (no database); it resumes where it stopped. `report` rescores stored answers with the current properties. Keep the laptop awake for long runs: one case stalled 5½ hours when it slept. Rebuilding a frozen set (`freeze links-chat`, ~5 min; `freeze radar`, ~40 min with real arXiv) needs `DATABASE_URL` on `spark_e2e` and a scratch `DATA_DIR`. A new prompt version or model: run its task on the full set and compare in `models.md` before changing a route.
 - **Python edit scripts in heredocs** turn `"\n"` into real newlines. Use the Edit tool for any line that holds `\n`.
 
@@ -353,3 +356,4 @@ Details in `docs/DECISIONS.md`.
 | D-088 | The tracker sketch: an interactive job, kept on the device until Keep; checked with the hand-made rules, ≤6 trackers; SCREENS §7.2 editing through the sheets' draft mode; Keep in one transaction, Undo restores the sketch |
 | D-089 | Today's note: facts from SQL (what happened, nothing private); asked by the device and cached for the day; rewritten when facts change, at most every 2 h; a guard against guilt/pressure words and numbers not in the facts; retry once, then the canned line |
 | D-090 | Model evals per task: a harness asking as the worker asks, inputs frozen from a throwaway database; `gemma4:e4b` the default, `radar_judge` on `qwen3.5:4b`; blind sample for the owner |
+| D-091 | The Phase 2 screenshot pass and audit: gaps and changed screens shot; page headings and a note's repeated title fixed; four items to DESIGN_REVIEW; phone checklist `SETUP_PHONE.md` §5 (results to add) |

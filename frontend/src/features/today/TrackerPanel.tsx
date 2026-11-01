@@ -185,7 +185,7 @@ export function TrackerPanel({ tracker, day }: { tracker: TodayTracker; day: Day
     <Panel role="group" aria-labelledby={titleId}>
       <div className="flex items-baseline justify-between gap-3">
         {/* The name and the caption open metric history (SCREENS §8.1). */}
-        <h3 id={titleId} className="type-title">
+        <h2 id={titleId} className="type-title">
           <Link
             to="/history/$metricId"
             params={{ metricId: tracker.metrics[0]!.id }}
@@ -193,7 +193,7 @@ export function TrackerPanel({ tracker, day }: { tracker: TodayTracker; day: Day
           >
             {tracker.name}
           </Link>
-        </h3>
+        </h2>
         {tracker.caption && (
           <Link
             to="/history/$metricId"

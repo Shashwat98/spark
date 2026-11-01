@@ -80,6 +80,11 @@ Tick each item once confirmed or changed. Items marked **Phase 1** or **Phase 2*
   - The "Tap anywhere to continue" hint uses `--ink-dim`, below 4.5:1 by design. Keep, or use `--ink-muted` at caption size?
   - A share from another app ("Share → Spark") that cold-starts Spark now waits behind Sisyphus for 8 s (or a tap) before the pre-filled sheet. Skip the loader for shares?
   - Where should the in-app logo (`spark-mark-mono.svg`) appear, if anywhere: the login screen, the top of the loader (the mockup shows "Spark" there), the desktop rail?
+- [ ] **From the P2-25 audit (D-091), decide:**
+  - A journal row whose Distill proposals are waiting shows no meta line (SCREENS §9.1 lists only "Thought it through with Spark", "{n} notes kept" and "Not distilled"). Proposal: "{n} waiting" in `type-caption`, like the entry's panel.
+  - A quick-log card that arrives after a sync isn't announced to screen readers (Confirm's result is, through the Undo toast). Proposal: a polite live region around Today's proposed-log cards.
+  - Settings → Suggestion quality: the keep rates sit in a right-hand column without tabular figures, so they don't line up. Proposal: `tabular-nums` on that column.
+  - The Describe field's example ("Sleep, and practising guitar three times a week.") in Fraunces at `--ink-muted` reads close to typed text in light mode (every placeholder uses `--ink-muted`). Keep, or something lighter for placeholders in Fraunces?
 - [ ] **From the P1-19 audit (D-057), decide:**
   - Secondary buttons and chips have no hover state on desktop (only the ghost button's underline is specified). Proposal: a `--surface` fill on hover for pointer devices.
   - On metric history, the "aim 7½" label can sit on the line where the data crosses the aim near the right edge. Proposal: move the label to the left end when the last values are within a few pixels of it.
