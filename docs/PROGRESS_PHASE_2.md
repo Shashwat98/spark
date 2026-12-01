@@ -5,7 +5,7 @@ The status board for **Phase 2** (second brain, journal and research radar). **R
 - Ticket detail and acceptance criteria live in `docs/PHASE_2_PLAN.md`; decisions in `docs/DECISIONS.md`.
 - Update this file at the end of every Phase 2 ticket, in the same branch as the ticket.
 
-**Last updated:** 2026-10-31. P2-01 to P2-24 are merged (the last, #55, D-090). **P2-25** is half done on branch `p2-25-phone-audit` (pushed, no PR yet): screenshots and audit fixes are in (D-091); the **real-phone checklist** (`docs/SETUP_PHONE.md` §5) is all that's left, with the owner. Then the **Phase 1 and Phase 2 gates**, then `PHASE_3_PLAN.md`. Start with the briefing below.
+**Last updated:** 2026-12-01. **All Phase 2 tickets are done**: P2-01 to P2-25 (#57 merged the screenshots and audit; `p2-25-close` records the phone checklist, which passed on the owner's phone). Next: check the **Phase 1 and Phase 2 gates** with the owner, then write `PHASE_3_PLAN.md`. Start with the briefing below.
 
 ---
 
@@ -14,11 +14,11 @@ The status board for **Phase 2** (second brain, journal and research radar). **R
 | | |
 | --- | --- |
 | Current phase | **2**, built while the **Phase 1 gate** runs (D-060) |
-| Last ticket merged | **P2-24** Model evals per task (PR #55) |
-| In review | Nothing (`docs-after-p2-24`, #56, a tracker-only PR, may still be open) |
-| In progress | **P2-25** on `p2-25-phone-audit`: screenshots + audit done, phone checklist to run (briefing below) |
-| Next | Finish P2-25 → check the gates → write `PHASE_3_PLAN.md` (Phase 3: goal guide) |
-| Phase 1 gate | Day 9 of 14 on 2026-10-31 (logging began 2026-10-23, so day 14 is 2026-11-05). A bug found while logging comes before the next Phase 2 ticket |
+| Last ticket merged | **P2-25** Phone pass, screenshot pass, audit (PR #57; close-out on `p2-25-close`) |
+| In review | `p2-25-close` (docs only: the phone checklist's result) |
+| In progress | Nothing: the gates are next (briefing below) |
+| Next | Check the gates → write `PHASE_3_PLAN.md` (Phase 3: goal guide) |
+| Phase 1 gate | Logging began 2026-10-23; day 14 was 2026-11-05. Not checked yet (next session, from the dev database, read only) |
 | Blocked tickets | None. The Phase 2 design defaults are confirmed (D-066) |
 | Dev database | Migrated to **`0007_link_suggestions`** (head) |
 
@@ -105,7 +105,7 @@ Plan: `docs/PHASE_2_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
 | P2-22 | Tracker sketch | S | ✅ | #52 | D-088; `POST /trackers/propose` (interactive `sketch_trackers`, checked with the hand-made rules, ≤6 trackers); the sketch kept on the device until Keep; SCREENS §7.2's editing through the sheets' draft mode; Keep in one transaction, Undo brings the sketch back; first run, Today's empty state, "Describe new trackers"; 38–59 s |
 | P2-23 | Today's companion note | S | ✅ | #53 | D-089; facts from SQL (what happened only, nothing private); `POST /companion/note` answers at once or queues `companion_note`; a guard against guilt and pressure words and any number not in the facts, retried once then the canned line; cached on the device for the day; a week of real notes in `docs/evals/companion-notes.md`; 11–26 s a note |
 | P2-24 | Model evals per task | L | ✅ | #55 | D-090; `backend/tests/evals/` (ten tasks, 30–37 cases, asked as the worker asks, no database) and `scripts/eval.py` (freeze, run, blind, report); `gemma4:e4b` the default, `radar_judge` on `qwen3.5:4b`; results in `docs/evals/models.md`; blind sample to tick |
-| P2-25 | Phone pass, screenshot pass, audit | — | 🔄 | | D-091 (draft); 44 screenshots in `artifacts/screens/p2-25/`; fixed: the journal entry's `h1`, Today's heading levels, a note's title shown twice (`bodyWithoutTitle`); four items to DESIGN_REVIEW; phone checklist `SETUP_PHONE.md` §5 still to run |
+| P2-25 | Phone pass, screenshot pass, audit | — | ✅ | #57 | D-091; 44 screenshots in `artifacts/screens/p2-25/`; fixed: the journal entry's `h1`, Today's heading levels, a note's title shown twice (`bodyWithoutTitle`); five items to DESIGN_REVIEW; phone checklist `SETUP_PHONE.md` §5 passed on the phone 2026-12-01 (laptop-side checks skipped at the owner's request) |
 
 **Phase 2 gate:** 50+ notes in the brain (including imported journal entries), at least one research match the owner found useful, and more suggested links kept than dismissed. The Phase 1 gate must pass first (D-060).
 
@@ -237,7 +237,8 @@ Plan: `docs/PHASE_2_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
 2. **Summaries are slow:** ~41 s per chunk on this laptop, so a 400-page PDF takes ~4½ hours (D-074). A big PDF's summary runs at priority 200 in 2-minute slices (D-075) and yields to a waiting question before its next chunk (D-076), so a question waits for one chunk at most (~40 s) on top of its own ~50 s.
 3. **Link preview quirks (D-073):** Wikipedia's site shows as its publisher ("Wikimedia Foundation, Inc."), and its year is the article's first date. Both are flagged in DESIGN_REVIEW.
 4. **Composed copy awaiting review:** the AI queue lines and job names (D-071), and the link preview card (D-073), in DESIGN_REVIEW.
-5. **The real-phone AI check** (quit Ollama → "Synced · AI paused") hasn't been done on the phone yet; P2-25 repeats it.
+5. ~~The real-phone AI check~~: done in P2-25's checklist (D-091).
+25. **Finding a new capture (D-091):** Brain opens on the newest idea and "Recent" is gone (P2-15), so a new unlinked capture (the offline PDF in P2-25) shows only through Brain's search or Everything. In DESIGN_REVIEW with three options. Also, `tailscale serve` had lost its config by 2026-12-01; `tailscale serve --bg 8000` restores it (`SETUP_PHONE.md`).
 6. ~~Keep/dismiss stats~~: done (D-077), read from the edges' current status rather than counted in `set_status`.
 7. ~~The radar schedule~~: done (D-079); fading needed no schedule (D-077).
 8. **Partial answers** stream into the job row and the app polls (D-076); Think with me reuses it (D-085).
@@ -260,15 +261,11 @@ Plan: `docs/PHASE_2_PLAN.md`. Status key: ✅ merged · 🔄 in review or in pro
 
 ---
 
-## Next-session briefing: finish P2-25, the gates, then Phase 3
+## Next-session briefing: the gates, then Phase 3
 
-**Where things stand:** branch `p2-25-phone-audit` holds three commits on top of `docs-after-p2-24` (#56): the audit fixes, D-091, DESIGN_REVIEW's P2-25 items, and `SETUP_PHONE.md` §5. Lint and tests passed after the fixes. Nothing about the phone has been run yet.
+**Where things stand:** every Phase 2 ticket is done (P2-25's phone checklist passed on 2026-12-01). `main` has everything but the close-out PR `p2-25-close` (docs only).
 
-**1. Finish P2-25 (with the owner, ~20 minutes):**
-- Merge or rebase onto `main` once #56 is merged (#56 only touches the tracker).
-- The owner restarts `just serve` with Ollama running (`gemma4:e4b` since D-090), with a small PDF on the phone.
-- Walk `docs/SETUP_PHONE.md` §5 F–J: a PDF share offline, Distill queued offline, keep/dismiss offline, a quick log offline, quitting Ollama for "Synced · AI paused". Check the laptop side of each from the **dev** database (read only), then make sure the test items are deleted (tombstoned) at the end: it holds the owner's real data.
-- Add the results to D-091 (and anything that broke as a fix or a follow-up), tick the plan's first box, update this file, `just lint` + `just test`, push, open the PR, add its number here before CI, wait for both jobs.
+**1. Before checking:** `just db` (Docker Desktop must be running), and `just serve` plus `tailscale serve --bg 8000` if the phone should sync first.
 
 **2. The gates** (PHASE_2_PLAN, "Phase 2 gate"; D-060):
 - **Phase 1:** 14 of 14 days logged since 2026-10-23 (day 14 is 2026-11-05). Check from the dev database, read only, with the owner.
