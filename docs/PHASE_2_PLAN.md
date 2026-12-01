@@ -268,13 +268,13 @@ Tracks: **L** (LLM, worker and processing), **B** (backend APIs and sync), **F**
 **Done (D-090):** ten tasks, 30–37 cases each, asked the way the worker asks (`backend/tests/evals/`, `backend/scripts/eval.py`; results in `docs/evals/models.md`). `gemma4:e4b` kept as many answers as `qwen3.5:4b` or more on every task but the radar judge, most clearly on Distill (27/30 against 21/30), Think with me (30/30 against 27/30) and tracker sketches (24/30 against 22/30), and is faster on sketches and research forms. So `LLM_MODEL=gemma4:e4b`, with `radar_judge` routed to `qwen3.5:4b`. `llama3.1:8b` never led. The owner's blind sample (`docs/evals/blind-sample.md`) is still to tick.
 
 ### P2-25 · Phone pass, screenshot pass, audit
-- [ ] Offline checklist for the new captures (PDF share, distill queued offline, keep/dismiss offline), as in `docs/SETUP_PHONE.md`
+- [x] Offline checklist for the new captures (PDF share, distill queued offline, keep/dismiss offline), as in `docs/SETUP_PHONE.md`
 - [x] `playwright-cli` screenshots of every Phase 2 screen and state (360×800, 1280×800, light, dark, plus the AI states); `?loader=off` for page loads
 - [x] `web-design-guidelines` audit of the Phase 2 screens; fix what doesn't conflict with the design docs
 
 **Done when:** the checklist passes end to end and the audit's must-fix items are resolved.
 
-**So far (D-091):** 44 screenshots of the gaps (AI paused from P2-18 on) and of the screens later tickets changed; the audit's must-fix items fixed (page headings, a note's title shown twice), the rest in DESIGN_REVIEW. The phone checklist is `docs/SETUP_PHONE.md` §5 (F–J), still to run with the owner.
+**So far (D-091):** 44 screenshots of the gaps (AI paused from P2-18 on) and of the screens later tickets changed; the audit's must-fix items fixed (page headings, a note's title shown twice), the rest in DESIGN_REVIEW. The phone checklist, `docs/SETUP_PHONE.md` §5 (F–J), passed on the owner's phone on 2026-12-01 (laptop-side checks skipped at the owner's request).
 
 ---
 
