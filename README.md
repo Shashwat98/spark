@@ -8,7 +8,7 @@ Everything runs on my laptop (FastAPI, Postgres + pgvector, and local LLMs throu
 
 | Today | Brain |
 | --- | --- |
-| ![Today screen: quick capture, tasks and one-tap tracker forms](artifacts/screens/p1-15/1280-light.png) | ![Brain screen: knowledge graph centred on an idea, with its linked note](artifacts/screens/p2-25/d-synced-light-brain.png) |
+| ![Today screen: quick capture, tasks and one-tap tracker forms](docs/images/today.png) | ![Brain screen: knowledge graph centred on an idea, with its linked note](docs/images/brain.png) |
 
 ## What it does
 
