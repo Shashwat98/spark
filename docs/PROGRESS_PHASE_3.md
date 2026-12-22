@@ -6,7 +6,7 @@ The status board for **Phase 3** (goal guide and Google Calendar). **Read this f
 - Ticket detail and acceptance criteria live in `docs/PHASE_3_PLAN.md`; decisions in `docs/DECISIONS.md`.
 - Update this file at the end of every Phase 3 ticket, in the same branch as the ticket.
 
-**Last updated:** 2026-12-22. P3-01 is merged (#62). **P3-02** (goal services) is done on `p3-02-goals` and waiting for review. Next: **P3-03** fit and progress numbers.
+**Last updated:** 2026-12-22. P3-02 is merged (#63). **P3-03** (fit and progress numbers) is in progress on `p3-03-fit`.
 
 ---
 
@@ -15,10 +15,10 @@ The status board for **Phase 3** (goal guide and Google Calendar). **Read this f
 | | |
 | --- | --- |
 | Current phase | **3**: goal guide and Google Calendar (the Phase 1 and 2 gates passed, D-092) |
-| Last ticket merged | **P3-01** Phase 3 schema (#62) |
-| In review | **P3-02** `p3-02-goals`, PR #63 |
-| In progress | Nothing |
-| Next | **P3-03** Fit and progress numbers (briefing below) |
+| Last ticket merged | **P3-02** Goal services (#63) |
+| In review | Nothing |
+| In progress | **P3-03** Fit and progress numbers, `p3-03-fit` |
+| Next | **P3-04** The goal conversation |
 | Blocked tickets | **P3-10 to P3-12** need a Google Cloud OAuth client (owner, ~10 minutes; P3-10 writes the steps). Nothing else is blocked |
 | Dev database | Migrated to **`0008_phase3_schema`** (head) |
 
@@ -46,8 +46,8 @@ Same rhythm as Phases 1 and 2:
 | # | Ticket | Status | PR |
 | --- | --- | --- | --- |
 | P3-01 | Phase 3 schema: task times, calendar tables, goal metadata | Done (D-099) | #62 |
-| P3-02 | Goal services: plan shape, start, pause, finish, versions | In review (D-100) | #63 |
-| P3-03 | Fit and progress numbers | Next | |
+| P3-02 | Goal services: plan shape, start, pause, finish, versions | Done (D-100) | #63 |
+| P3-03 | Fit and progress numbers | In progress | |
 | P3-04 | The goal conversation (`goal_clarify`) | | |
 | P3-05 | Plan generation, auto-trim and Trim it (`plan_goal`) | | |
 | P3-06 | Goal guide: the conversation screen | | |
