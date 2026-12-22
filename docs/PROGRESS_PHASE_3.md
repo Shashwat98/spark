@@ -6,7 +6,7 @@ The status board for **Phase 3** (goal guide and Google Calendar). **Read this f
 - Ticket detail and acceptance criteria live in `docs/PHASE_3_PLAN.md`; decisions in `docs/DECISIONS.md`.
 - Update this file at the end of every Phase 3 ticket, in the same branch as the ticket.
 
-**Last updated:** 2026-12-22. P3-03 is merged (#64). **P3-04** (the goal conversation) is in progress on `p3-04-clarify`.
+**Last updated:** 2026-12-22. P3-03 is merged (#64). **P3-04** (the goal conversation) is done on `p3-04-clarify` and waiting for review. Next: **P3-05** plan generation and trim.
 
 ---
 
@@ -16,17 +16,18 @@ The status board for **Phase 3** (goal guide and Google Calendar). **Read this f
 | --- | --- |
 | Current phase | **3**: goal guide and Google Calendar (the Phase 1 and 2 gates passed, D-092) |
 | Last ticket merged | **P3-03** Fit and progress numbers (#64) |
-| In review | Nothing |
-| In progress | **P3-04** The goal conversation, `p3-04-clarify` |
-| Next | **P3-05** Plan generation and trim |
+| In review | **P3-04** `p3-04-clarify`, PR #PRNUM |
+| In progress | Nothing |
+| Next | **P3-05** Plan generation and trim (briefing below) |
 | Blocked tickets | **P3-10 to P3-12** need a Google Cloud OAuth client (owner, ~10 minutes; P3-10 writes the steps). Nothing else is blocked |
 | Dev database | Migrated to **`0008_phase3_schema`** (head) |
 
 **Waiting on you:**
 1. **The defaults in D-098** still stand unless you change them: a plan as nodes started on the device; targets only on existing metrics; how done hours are counted; the free window; calendar conflict rules.
 2. **P3-03's choices (D-101)**, if you'd like any different: the week total is a server setting, set in **Settings → Goals** (composed; screenshots in `artifacts/screens/p3-03/`, flagged in DESIGN_REVIEW). The day a goal is paused or finished still counts in that week. A daily metric target counts each day as one of the "3 of 5". Limits (`at_most` targets) carry no hours.
-3. **Before P3-10:** have a Google account ready for a Google Cloud project. P3-10's `docs/SETUP_CALENDAR.md` walks through the OAuth client; nothing to do yet.
-4. **Still open from Phase 2** (not blocking): the blind sample in `docs/evals/blind-sample.md`, the eval sets, the DESIGN_REVIEW items from D-071 to D-091, and the import of your own journal.
+3. **P3-04 (D-102):** read `docs/evals/goal_clarify-results.md` (five conversations on the real model). The copy to check: the fixed fallback questions ("By when would you like this to be true?", "How much time could you give this each week?", "And how many hours a week do you have for all your goals together?", "What makes this matter to you?"), the week-total replies "6 h / 10 h / 15 or more", and the defaults when nothing was said: 13 weeks, 4 h a week. The AI queue row names the job "Talking through a goal".
+4. **Before P3-10:** have a Google account ready for a Google Cloud project. P3-10's `docs/SETUP_CALENDAR.md` walks through the OAuth client; nothing to do yet.
+5. **Still open from Phase 2** (not blocking): the blind sample in `docs/evals/blind-sample.md`, the eval sets, the DESIGN_REVIEW items from D-071 to D-091, and the import of your own journal.
 
 ---
 
@@ -49,7 +50,7 @@ Same rhythm as Phases 1 and 2:
 | P3-01 | Phase 3 schema: task times, calendar tables, goal metadata | Done (D-099) | #62 |
 | P3-02 | Goal services: plan shape, start, pause, finish, versions | Done (D-100) | #63 |
 | P3-03 | Fit and progress numbers | Done (D-101) | #64 |
-| P3-04 | The goal conversation (`goal_clarify`) | In progress | |
+| P3-04 | The goal conversation (`goal_clarify`) | In review (D-102) | #PRNUM |
 | P3-05 | Plan generation, auto-trim and Trim it (`plan_goal`) | | |
 | P3-06 | Goal guide: the conversation screen | | |
 | P3-07 | The plan screen and Start this plan | | |
@@ -69,31 +70,35 @@ Same rhythm as Phases 1 and 2:
 2. **Plan size on a CPU:** a full plan (milestones, targets, actions) is the longest structured output so far. With the auto-trim retry (D-095), the wait may reach 2–3 minutes. P3-05 measures it; if it's too slow, split milestones from weekly targets into two jobs.
 3. **Calendar is the first outward write:** a bug could duplicate or delete events in a real calendar. P3-12 tests against a throwaway Google calendar first, and every outgoing event carries `spark_task_id` so a rerun finds it instead of adding another.
 4. **Time zones:** goal weeks, Sundays and calendar days use the laptop's time zone, as Today's note does (D-089). On the phone, `goalStats.ts` uses the device's own days, as Today does.
-5. **A goal mid-conversation (for P3-04):** the plan keeps the conversation on the draft goal node (`metadata.clarify`), but `GoalMeta` requires `outcome`, `weeks` and `weekly_minutes`, and sync checks plan-node metadata whole (D-100). P3-04 must choose: allow a draft goal (those fields optional until it's complete), or keep the turns on the laptop until it's done. See the briefing.
+5. **Draft goals (P3-04, D-102):** P3-06 must call `finishDraft` when a turn comes back done, and save the returned week total with `saveGoalWeekMinutes` (it needs the laptop, which the conversation has anyway). P3-08's goals list should show drafts as "Still talking it through" and resume them. A draft abandoned forever just sits there: P3-08 can offer to delete it (a tombstone, with Undo).
 6. **Goal numbers use the current plan version only (D-101):** after an adjust, an earlier week is counted with the new targets, and a resumed goal counts its paused days again. That's fine for "this week" and Weekly adjust's last week (read before the adjust is written). If history views ever need old weeks exactly, they'll need the version per week.
+8. **Turn speed:** about 12 s a turn on gemma4:e4b; the first turn after the model loads took up to 70 s. P3-06 shows the question streaming in, so the wait reads as typing.
 7. **Free hours with the calendar (P3-11):** the free window setting and "window − busy − other goals" are still to build. `fit` already returns `busy_minutes` (timed busy events in the week), and there's a `TODO(phase-3)` in both `stats/goals.py` and `goalStats.ts`.
 
 ---
 
-## Next-session briefing: P3-04
+## Next-session briefing: P3-05
 
-**Before:** `just db`, and Ollama running for the real-model check. Branch `p3-04-clarify` from `main` once P3-03 is merged.
+**Before:** `just db`, and Ollama running for the real-model check. Branch `p3-05-plan` from `main` once P3-04 is merged.
 
-**What to build** (PHASE_3_PLAN P3-04):
-- `prompts/goal_clarify/v1.md`: one companion question per turn, toward outcome, timeframe, reason and weekly hours.
-  - The weekly-hours question always offers 3–5 h / 6–8 h / 10 or more.
-  - At most 6 questions; then the remaining fields get defaults, marked `assumed` (`GoalMeta.assumed`).
-  - A Pydantic-validated output: a question or done, the quick replies, and the fields known so far.
-- A `goal_clarify` job per turn at priority 10, streaming into the job row like Think with me (D-085): `api/journal.py` (`POST /journal/think` and its poll) and `worker/tasks/think_question.py`. Register the kind in `worker/tasks/__init__.py`; ARCHITECTURE names `POST /goals/clarify`, which goes in `api/goals.py` (P3-03 made it).
-- The prompt sees the person's areas, active goals with their hours, and the week's load as numbers (P3-03):
-  - `stats.plan_minutes` per goal;
-  - `settings.goal_week_minutes`: when it's null, the conversation asks "hours a week for all goals" once (D-094), saved with `PATCH /api/settings {goal_week_minutes}`;
-  - `stats.busy_minutes` (0 until P3-11).
-- Real-model check on `spark_e2e` with 5 goals of different kinds; results in `docs/evals/goal_clarify-results.md`.
+**What to build** (PHASE_3_PLAN P3-05):
+- `prompts/plan_goal/v1.md` with a Pydantic schema:
+  - 2–4 monthly milestones;
+  - weekly targets with hours, each a recurring action (`rrule`, `est_minutes`) or a target on an **existing** metric;
+  - the first week's one-off actions, each optionally reusing an open task id.
+  - Invented ids fail validation (one retry with the error).
+- The worker writes the proposal as **suggested** nodes with `goals.build(draft, status="suggested")` (P3-02). The laptop writes these, so a whole goal from the conversation (`draft: false`) gets its milestones and targets from the laptop.
+- **The fit check before anyone sees it (D-095):** `stats.plan_minutes` against the goal's `weekly_minutes`, and with `stats.running_goals` against the week total (`settings.goal_week_minutes`). Over budget → **one** retry with a budget line ("fit in {n} hours"); still over → stored as it is, marked over budget.
+- **Trim it** queues a trim of the current proposal, including the person's own edits.
+- **Context for the model:** the goal (outcome, why, weeks, hours), other goals' plans, open tasks (titles and ids only), live metrics (names, types, units). Never private nodes.
+- **Real-model check** with the same 5 goals (reuse the people in `scripts/goal_clarify_check.py`), plus a seeded tight week for the over-budget path. Results in `docs/evals/plan_goal-results.md`.
 
-**Decide first (follow-up 5):** where a half-finished conversation lives. The plan says the draft goal node's `metadata.clarify`, so leaving and coming back resumes it. But a goal node's metadata must pass `GoalMeta` (outcome, weeks, weekly_minutes required), on the laptop and in sync. The simplest fit is probably a draft goal whose fields are optional until the conversation is done and that can't start. That changes D-099/D-100's models, so record it, and ask if it isn't clear-cut.
+**Where P3-04 left things (D-102):**
+- **Streaming:** `client.chat_json_stream` streams schema-constrained JSON; `goal_clarify.partial_question` shows how to pull one field out while it streams.
+- **Checking the answer:** do the checks in code and fall back instead of parking where you can (`goal_clarify.check`). The model ignored "never ask X again" until the code told it exactly what had been asked.
+- **The suggested-status writer:** a goal that's been through the conversation is `active` with `draft: false` and no `starts_on`, while P3-05's targets and milestones are `suggested`. Check that `goals.start` makes the suggested ones `active` when the goal itself is already `active` (P3-02 covers a fully suggested proposal and a hand-written active one, not the mix).
 
-**Done when:** each of the 5 goals reaches a complete goal in ≤ 6 questions, and the conversation never asks for something it was already told.
+**Done when:** each of the 5 goals gets a valid plan, no invented ids survive, and the over-budget path is shown by a seeded tight week.
 
 ---
 
@@ -105,6 +110,7 @@ Same rhythm as Phases 1 and 2:
 - **Goal numbers change in two places too (P3-03):** `app/stats/goals.py` and `lib/goalStats.ts`, checked against `goalStats.cases.json`. Its numbers are written by hand in `scripts/goal_stats_cases.py` (with the sums in comments), because the SQL side needs a database. Change the Python first and regenerate the file (`uv run python scripts/goal_stats_cases.py`); both tests then run the cases. Keep the same order of operations on both sides so they round alike (`round_half_up` is `floor(x + 0.5)`, never Python's `round`).
 - **The case tests run in UTC:** `test_goal_stats.py` passes `tz=UTC`, and `goalStats.test.ts` sets `process.env.TZ` for its file and puts it back after (Node honours the change at run time; the first test checks it).
 - **Loading case rows into Postgres:** `tests/test_goal_stats.py` `load_world` inserts JSON rows table by table, converting strings by each column's Python type. Reuse it for later shared cases.
+- **Real-model checks for the goal tasks (P3-04):** `scripts/goal_clarify_check.py` seeds `spark_e2e` (areas, one running goal), runs each turn as a real job through `Worker`, and writes the results file; it refuses any database not ending in `_e2e`. Run it with `$env:DATABASE_URL` set to `spark_e2e` (the scratch helper builds it from `.env` without printing it), then drop the database. Unreleased prompts can change in place; run `scripts/release_prompts.py` only once the check passes.
 - **Testing sync with a fake device clock:** keep its times in the past (sync clamps anything more than 24 h ahead), and stamp edits later than the row's `updated_at`, as `nextTimestamp` does; otherwise last-write-wins quietly keeps the older row (`tests/test_goals.py`, `Device`).
 
 ---
@@ -125,3 +131,4 @@ Details in `docs/DECISIONS.md`.
 | D-099 | The Phase 3 schema as built (P3-01) |
 | D-100 | Goal plans as built (P3-02) |
 | D-101 | Goal numbers as built (P3-03): the week total is a server setting |
+| D-102 | The goal conversation as built (P3-04): a draft goal node, turns written by the device |

@@ -886,4 +886,23 @@ The owner wants Spark to know how the week's hours really look. Spark uses the G
 - **`GET /api/goals/{id}/fit?week=`** returns `{fit, week}` for the worker's prompts; `week` is any day in the week (default today, laptop time).
 - **Defaults the owner may change:** the pause day counting; a daily metric target counting each day as a thing; limits carrying no hours.
 
+**D-102 — The goal conversation as built (P3-04)** · 2026-12-22 · accepted · D-085, D-094, D-098f; the owner chose the draft goal node
+- **A goal being talked through is a draft goal node** (the owner's choice): `metadata.draft: true` with the conversation in `metadata.clarify` (`{turns: [{question, asks, replies, answer}], done}`, at most 6 turns). While it's a draft, `outcome`, `weeks` and `weekly_minutes` may be missing (`GoalMeta`, on both sides). A draft can't start (`goal.draft` from `validate`), and it isn't in the graph, on either side, or in link suggestions. When the conversation is done, the device fills the fields, sets the outcome as the title, and turns `draft` off. Nothing is started; P3-05 proposes the plan.
+- **The device writes the conversation, the laptop only asks** (as Think with me, D-085). `POST /api/goals/clarify {goal_id, turns}` queues a `goal_clarify` job at priority 10, and the app polls `GET /api/goals/clarify/{job_id}`. The laptop never writes the draft, so sync can't drop a turn. Device helpers are in `lib/goalClarify.ts`; the screen is P3-06.
+- **The first question needs no model:** "What would you like to be true in three months?" (SCREENS §10.2).
+- **Each later turn is schema-constrained JSON, streamed** (a new `client.chat_json_stream`), so the question shows as it's written. It holds `known` (outcome, why, weeks, weekly and all-goals minutes, area), `done`, and `asks` / `question` / `replies`. It's always the local model.
+- **Checked in code, not trusted to the model:**
+  - one question ending in "?";
+  - never a topic already asked, even if skipped (a skip means "I'd rather not say");
+  - never something it already knows;
+  - the week total (D-094) only while it's unset;
+  - the replies to the weekly-hours and week-total questions are fixed ("3–5 h / 6–8 h / 10 or more"; "6 h / 10 h / 15 or more"), and a tapped reply sets the minutes itself: 240, 420, 600 (the middle of each) and 360, 600, 900;
+  - a week total is kept only when they answered that question.
+- **The conversation never stalls on the model.** A broken rule is sent back once with the reason. On the last try, or when the model says it's done while something required was never asked, the code asks a fixed question for the next missing topic (timeframe, weekly hours, the week total; then why).
+- **After 6 questions it's done.** Whatever's missing gets a default marked `assumed`: the outcome from their first answer, 13 weeks, 240 min a week. Why may stay empty.
+- **The real-model check** (`scripts/goal_clarify_check.py`, five scripted people on `spark_e2e`; `docs/evals/goal_clarify-results.md`) passes 5 of 5 on gemma4:e4b at about 12 s a turn. Getting there took three runs:
+  - The first run passed 2 of 5. The model re-asked a skipped "why" five times and asked about hours it had been told, which parked two conversations. It missed a timeframe and hours given in the first answer, and it gave the week-total question the per-goal reply chips.
+  - The prompt now gets today's date, an "already asked / not asked yet" list and stronger reading instructions; the code fallbacks above were added at the same time.
+  - The second run showed the model inventing a week total, which is now dropped.
+
 Open design questions (memory confidence, companion note in Phase 1, recurring tasks in "Still open", and others) are tracked in `DESIGN_REVIEW.md` until answered; record the answers here as new entries.
