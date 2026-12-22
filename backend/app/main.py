@@ -14,6 +14,7 @@ from app.api import (
     edges,
     events,
     export,
+    goals,
     health,
     ingest,
     journal,
@@ -92,6 +93,7 @@ def create_app(pwa_dist: Path | None = None) -> FastAPI:
     api.include_router(companion.router)
     api.include_router(search.router)
     api.include_router(radar.router)
+    api.include_router(goals.router)
     app.include_router(api)
     if pwa_dist is not None:
         mount_pwa(app, pwa_dist)  # last, so the API's routes win

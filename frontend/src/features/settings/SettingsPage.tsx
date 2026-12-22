@@ -4,7 +4,8 @@
  * The status panel links to the suggested links' keep/dismiss stats (P2-11, D-077); the
  * research radar's section runs it now and says when it last looked (P2-13, D-079).
  * "Always dark in Journal" (P2-17, D-083) sits in Appearance; the Journal section imports
- * journal files (P2-18, D-084).
+ * journal files (P2-18, D-084). Goals holds the hours a week for all goals (P3-03, D-101), a
+ * server setting like the name (composed, not designed; flagged in DESIGN_REVIEW).
  */
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -34,7 +35,14 @@ import {
 import { Refused } from "../../lib/http";
 import { update } from "../../lib/repo";
 import { type RadarStatus, fetchRadarStatus, radarBlocker, radarLine, radarNote, runRadar } from "../../lib/radar";
-import { fetchSettings, saveDisplayName, useDisplayName } from "../../lib/settings";
+import {
+  fetchSettings,
+  saveDisplayName,
+  saveGoalWeekMinutes,
+  useDisplayName,
+  useGoalWeekMinutes,
+  weekMinutesFrom,
+} from "../../lib/settings";
 import { journalDark, setJournalDark } from "../../lib/journal";
 import { loaderOnOpen, setLoaderOnOpen } from "../../lib/splash";
 import { persistenceStatus } from "../../lib/storage";
@@ -214,6 +222,63 @@ function NameSection() {
   );
 }
 
+/** Minutes as hours for the field: "6", "7.5". */
+const hoursText = (minutes: number | null | undefined) => (minutes == null ? "" : String(Math.round(minutes / 6) / 10));
+
+function GoalsSection() {
+  const connection = useConnection();
+  const offline = laptopUnavailableReason(connection);
+  const cached = useGoalWeekMinutes();
+  const [draft, setDraft] = useState<string | null>(null);
+  const server = useQuery({
+    queryKey: ["settings"],
+    queryFn: fetchSettings,
+    enabled: connection.laptopReachable === true && !connection.signedOut,
+    retry: false,
+  });
+  const save = useMutation({
+    mutationFn: saveGoalWeekMinutes,
+    onSuccess: () => {
+      setDraft(null);
+      showToast("Saved");
+    },
+  });
+  const value = draft ?? hoursText(server.data ? server.data.goal_week_minutes : cached);
+  const minutes = draft === null ? null : weekMinutesFrom(draft);
+  const locked = Boolean(offline) || Boolean(connection.signedOut);
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    if (minutes !== null) save.mutate(minutes);
+  };
+
+  return (
+    <Section title="Goals" caption="All your goals together. Each plan also fits the hours you gave its goal.">
+      <form onSubmit={submit} className="flex flex-wrap items-end gap-3">
+        <TextField
+          label="Hours a week for all goals"
+          value={value}
+          inputMode="decimal"
+          placeholder="Not set yet"
+          disabled={locked}
+          onChange={(event) => setDraft(event.target.value)}
+          className="min-w-0 flex-1 basis-56"
+        />
+        <Button type="submit" disabled={locked || minutes === null || save.isPending}>
+          Save
+        </Button>
+      </form>
+      {locked && (
+        <p className="type-caption mt-2">{connection.signedOut ? "Sign in to change it" : offline}</p>
+      )}
+      {!locked && draft !== null && draft.trim() !== "" && minutes === null && (
+        <p className="type-caption mt-2">Up to 168 hours, the whole week.</p>
+      )}
+      {save.isError && <p className="type-body-s mt-2">That didn’t save. Try again.</p>}
+    </Section>
+  );
+}
+
 function AppearanceSection() {
   const [choice, setChoice] = useState<ThemeChoice>(getThemeChoice);
   const [sisyphus, setSisyphus] = useState(loaderOnOpen);
@@ -374,6 +439,7 @@ export function SettingsPage() {
       <ScreenHeader title="Settings" back={{ to: "/more", label: "More" }} />
       <StatusPanel />
       <NameSection />
+      <GoalsSection />
       <AppearanceSection />
       <LevelsSection />
       <RadarSection />

@@ -5,6 +5,7 @@ import { Switch } from "../../components/Switch";
 import { type ConnectionState, getConnection, setConnection } from "../../lib/connection";
 import { type ExportResult, backupProblem, exportBlocker, lastExportLine } from "../../lib/export";
 import { Refused, SignedOut, Unreachable, apiFetch } from "../../lib/http";
+import { weekMinutesFrom } from "../../lib/settings";
 import { clockOrDate, timeAgo } from "../../lib/time";
 
 describe("status-row time phrases", () => {
@@ -21,6 +22,22 @@ describe("status-row time phrases", () => {
   it("shows a clock time today and a date otherwise", () => {
     expect(clockOrDate("2026-10-21T08:00:00Z", now)).toBe("21 Oct");
     expect(clockOrDate(now.toISOString(), now)).toMatch(/^\d{2}:\d{2}$/);
+  });
+});
+
+describe("hours a week for all goals", () => {
+  it.each([
+    ["8", 480],
+    [" 7.5 ", 450],
+    ["7,5", 450],
+    ["0", 0],
+    ["168", 10080],
+    ["", null],
+    ["169", null],
+    ["-1", null],
+    ["lots", null],
+  ])("%j → %j minutes", (text, minutes) => {
+    expect(weekMinutesFrom(text)).toBe(minutes);
   });
 });
 

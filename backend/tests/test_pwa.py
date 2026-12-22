@@ -59,7 +59,7 @@ async def test_hashed_assets_are_cached_and_the_worker_is_not(web: AsyncClient) 
 
 async def test_the_api_still_wins(web: AsyncClient) -> None:
     assert (await web.get("/health")).json()["status"] == "ok"
-    assert (await web.get("/api/settings")).json() == {"display_name": "Shash"}
+    assert (await web.get("/api/settings")).json()["display_name"] == "Shash"
     assert (await web.get("/api/nope")).status_code == 404  # never the shell
 
 
