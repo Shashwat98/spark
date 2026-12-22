@@ -12,6 +12,8 @@ again by **Trim it**. One interactive job:
    10% over (the owner's choice) → one more try at once, with "fit in {n} hours"; the
    lighter of the two is kept. A trim always carries that line, and sees the current
    proposal as the person left it, edits included.
+   **Change** (P3-06, D-104) carries what the person would like changed, in their words: the
+   model sees it with the current proposal and changes just that.
 3. **Save** as suggested nodes (`services/goal_proposals.py`), replacing the unstarted
    proposal, and note on the goal what happened (`metadata.proposal`).
 
@@ -143,7 +145,9 @@ def current_text(ctx: proposals.Context) -> str:
     )
 
 
-def variables(ctx: proposals.Context, *, today: str, budget: int | None) -> dict[str, str]:
+def variables(
+    ctx: proposals.Context, *, today: str, budget: int | None, note: str | None = None
+) -> dict[str, str]:
     meta = ctx.goal.metadata_ or {}
     metrics = []
     for label, metric in ctx.offered.metrics.items():
@@ -166,6 +170,7 @@ def variables(ctx: proposals.Context, *, today: str, budget: int | None) -> dict
         "metrics": _lines(metrics, "(none)"),
         "current": current_text(ctx) if ctx.current else "(none yet)",
         "budget": budget_line,
+        "note": note or "(nothing: this is their first look)",
     }
 
 
@@ -178,12 +183,12 @@ async def propose(
     *,
     today: str,
     budget: int | None,
+    note: str | None = None,
 ) -> tuple[goals.Plan, list[goals.Op]]:
     """Ask once and check everything; InvalidOutput says what to fix."""
     prompt = prompts.load("plan_goal")
-    out = await generate(
-        ctx, prompt, variables(plan_ctx, today=today, budget=budget), PlanOut, private=True
-    )
+    values = variables(plan_ctx, today=today, budget=budget, note=note)
+    out = await generate(ctx, prompt, values, PlanOut, private=True)
     try:
         plan = proposals.to_plan(
             plan_ctx,
@@ -202,6 +207,7 @@ async def propose(
 @handler("plan_goal", uses_llm=True)
 async def plan_goal(ctx: JobContext) -> dict[str, Any]:
     trim = bool(ctx.input.get("trim"))
+    note = ctx.input.get("note") or None  # "Change": what they'd like changed (D-104)
     today = datetime.now(tzlocal()).date().isoformat()
     async with get_sessionmaker()() as session:
         goal = await session.get(Node, ctx.input["goal_id"])
@@ -214,7 +220,9 @@ async def plan_goal(ctx: JobContext) -> dict[str, Any]:
         if trim and not plan_ctx.current:
             trim = False  # nothing to trim: an ordinary proposal
 
-        plan, ops = await propose(ctx, plan_ctx, today=today, budget=weekly if trim else None)
+        plan, ops = await propose(
+            ctx, plan_ctx, today=today, budget=weekly if trim else None, note=note
+        )
         planned = proposals.planned_minutes(plan)
         trimmed = False
         if proposals.over_slack(planned, weekly):
@@ -222,7 +230,9 @@ async def plan_goal(ctx: JobContext) -> dict[str, Any]:
             # or isn't lighter, the first plan stands.
             retry = replace(ctx, previous_error=None)
             try:
-                lighter, lighter_ops = await propose(retry, plan_ctx, today=today, budget=weekly)
+                lighter, lighter_ops = await propose(
+                    retry, plan_ctx, today=today, budget=weekly, note=note
+                )
             except InvalidOutput:
                 lighter = None
             finally:
@@ -236,6 +246,7 @@ async def plan_goal(ctx: JobContext) -> dict[str, Any]:
             "at": utcnow().isoformat(),
             "planned_minutes": planned,
             "trim": trim,
+            "note": note,
             "trimmed": trimmed,
             "over_budget": planned > weekly,
         }

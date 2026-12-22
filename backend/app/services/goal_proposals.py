@@ -186,7 +186,7 @@ def clean_title(title: str) -> str:
 
 
 class UnknownLabel(ValueError):
-    """The model referred to something it wasn't offered."""
+    """The model referred to something it wasn't offered, or gave a value that can't be."""
 
 
 def rule_for(days: Sequence[str]) -> str:
@@ -248,6 +248,16 @@ def to_plan(ctx: Context, out: dict[str, Any], *, job_id: uuid.UUID, today: date
                 f"metric_targets[{n}].metric: {label!r} isn't one of the metrics listed "
                 f"({', '.join(ctx.offered.metrics) or 'none: leave metric_targets empty'})"
             )
+        if metric.type == DURATION and weekly["minutes_a_week"] > 0:
+            # The time it asks for is the time it takes: more than three times that is a
+            # mix-up of units (P3-06's walk-through got 7200 for "2 h a week", in seconds).
+            per_week = weekly["value"] * (7 if weekly["per"] == "day" else 1)
+            if per_week > 3 * weekly["minutes_a_week"]:
+                raise UnknownLabel(
+                    f"metric_targets[{n}].value: {weekly['value']:g} minutes a {weekly['per']} "
+                    f"doesn't match minutes_a_week {weekly['minutes_a_week']}; a duration's "
+                    "value is in minutes"
+                )
         value = weekly["value"] * (60 if metric.type == DURATION else 1)
         target_meta = {
             "kind": "metric",

@@ -77,7 +77,7 @@ async def propose_plan(goal_id: uuid.UUID, body: PlanIn, session: Session) -> Pl
         raise NotFound(f"Goal {goal_id} isn't on the laptop yet; sync, then ask again.")
     if reason is not None:
         raise Conflict(_NOT_YET[reason])
-    job_input = {"goal_id": str(goal_id), "trim": body.trim}
+    job_input = {"goal_id": str(goal_id), "trim": body.trim, "note": body.note or None}
     job = await asking.start(session, "plan_goal", job_input)
     await session.commit()
     return PlanJobOut.from_job(job)

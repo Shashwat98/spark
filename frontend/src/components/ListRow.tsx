@@ -11,13 +11,15 @@ interface ListRowProps {
   trailing?: ReactNode;
   /** When set, the row is a link with a chevron. */
   to?: LinkProps["to"];
+  /** The route's params, e.g. { goalId } for "/goals/$goalId". */
+  params?: LinkProps["params"];
 }
 
 /**
  * A list row: at least 52 px, title in type-body, meta in type-caption, a hairline
  * between rows (decorative `--line`). Used for More, Settings and the Track overview.
  */
-export function ListRow({ title, meta, trailing, to }: ListRowProps) {
+export function ListRow({ title, meta, trailing, to, params }: ListRowProps) {
   const body = (
     <>
       <span className="min-w-0 flex-1">
@@ -32,7 +34,7 @@ export function ListRow({ title, meta, trailing, to }: ListRowProps) {
   return (
     <li className="border-b border-line last:border-b-0">
       {to ? (
-        <Link to={to} className={`${row} rounded-s`}>
+        <Link to={to} params={params} className={`${row} rounded-s`}>
           {body}
         </Link>
       ) : (

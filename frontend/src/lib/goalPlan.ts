@@ -34,17 +34,23 @@ export const PLAN_POLL_MS = 1500;
  */
 export async function askPlan(
   goalId: string,
-  { trim = false, sync = () => getSyncEngine().syncNow() }: { trim?: boolean; sync?: () => Promise<void> } = {},
+  {
+    trim = false,
+    note = null,
+    sync = () => getSyncEngine().syncNow(),
+  }: { trim?: boolean; note?: string | null; sync?: () => Promise<void> } = {},
 ): Promise<PlanJob> {
   await sync();
-  return apiJson<PlanJob>(`/api/goals/${goalId}/plan`, jsonBody({ trim }));
+  const clean = note?.trim() || null; // "Change": what they'd like changed (D-104)
+  return apiJson<PlanJob>(`/api/goals/${goalId}/plan`, jsonBody(clean ? { trim, note: clean } : { trim }));
 }
 
 export function readPlan(jobId: string): Promise<PlanJob> {
   return apiJson<PlanJob>(`/api/goals/plan/${jobId}`);
 }
 
-const waiting = (job: PlanJob | undefined) => !job || job.status === "queued" || job.status === "running";
+export const isPlanWaiting = (job: PlanJob | undefined) =>
+  !job || job.status === "queued" || job.status === "running";
 
 /** Poll a plan job until it's done (the nodes then come with the next sync). */
 export function usePlanJob(jobId: string | null): PlanJob | undefined {
@@ -52,7 +58,7 @@ export function usePlanJob(jobId: string | null): PlanJob | undefined {
     queryKey: ["goal-plan", jobId],
     queryFn: () => readPlan(jobId!),
     enabled: jobId !== null,
-    refetchInterval: (q) => (waiting(q.state.data) ? PLAN_POLL_MS : false),
+    refetchInterval: (q) => (isPlanWaiting(q.state.data) ? PLAN_POLL_MS : false),
     retry: false,
   });
   return query.data;

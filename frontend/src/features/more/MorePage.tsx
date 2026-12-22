@@ -10,7 +10,7 @@ export function MorePage() {
     <>
       <ScreenHeader title="More" />
       <List label="More">
-        <ListRow title="Goals" meta="Coming in a later phase" to="/goals" />
+        <ListRow title="Goals" meta="Plan a goal that fits your week" to="/goals" />
         <ListRow title="Review" meta="Coming in a later phase" to="/review" />
         <ListRow title="Settings" meta="Sync, appearance, your data" to="/settings" />
       </List>

@@ -1,0 +1,107 @@
+/**
+ * A plan's lines as SCREENS §10.3 lists them: monthly milestones (month in Fraunces 16, then
+ * the milestone), every week (target and its hours), and this week's actions. While it's a
+ * proposal (not started) each section is a dashed accent panel, and a tap on a line opens its
+ * edit sheet. Shared by the guide's steps 2 and 3 and the plan screen.
+ */
+
+import type { ReactNode } from "react";
+
+import type { Row } from "../../lib/goals";
+import { duration, metaOf, monthOf, weeklyCaption } from "./guide";
+
+interface SectionProps {
+  label: string;
+  proposal: boolean;
+  children: ReactNode;
+}
+
+function Section({ label, proposal, children }: SectionProps) {
+  return (
+    <section aria-label={label} className="flex flex-col gap-2">
+      <h2 className="type-meta">{label}</h2>
+      <ul
+        className={
+          "flex flex-col rounded-l px-4 py-1 " +
+          (proposal ? "border border-dashed border-accent" : "bg-surface")
+        }
+      >
+        {children}
+      </ul>
+    </section>
+  );
+}
+
+interface LineProps {
+  lead?: ReactNode;
+  title: string;
+  caption?: string;
+  onEdit?: () => void;
+}
+
+function Line({ lead, title, caption, onEdit }: LineProps) {
+  const body = (
+    <>
+      {lead && <span className="w-24 shrink-0 font-display text-base [font-variation-settings:'SOFT'_100]">{lead}</span>}
+      <span className="min-w-0 flex-1">
+        <span className="type-body block text-ink">{title}</span>
+        {caption && <span className="type-caption block">{caption}</span>}
+      </span>
+    </>
+  );
+  return (
+    <li className="border-b border-line last:border-b-0">
+      {onEdit ? (
+        <button type="button" onClick={onEdit} className="flex min-h-[52px] w-full items-center gap-3 py-2.5 text-left">
+          {body}
+        </button>
+      ) : (
+        <div className="flex min-h-[52px] items-center gap-3 py-2.5">{body}</div>
+      )}
+    </li>
+  );
+}
+
+interface PlanSectionsProps {
+  milestones?: Row[];
+  weekly?: Row[];
+  once?: Row[];
+  metrics?: Row[];
+  /** Before Start: dashed accent panels, lines editable. */
+  proposal: boolean;
+  onEdit?: (line: Row) => void;
+}
+
+export function PlanSections({ milestones, weekly, once, metrics = [], proposal, onEdit }: PlanSectionsProps) {
+  const metricOf = (t: Row) => metrics.find((m) => m.id === metaOf(t).metric_id);
+  const edit = (line: Row) => (onEdit ? () => onEdit(line) : undefined);
+  return (
+    <div className="flex flex-col gap-5">
+      {milestones && milestones.length > 0 && (
+        <Section label="Monthly milestones" proposal={proposal}>
+          {milestones.map((m) => (
+            <Line key={m.id} lead={monthOf(metaOf(m).period_start)} title={String(m.title)} onEdit={edit(m)} />
+          ))}
+        </Section>
+      )}
+      {weekly && weekly.length > 0 && (
+        <Section label="Every week" proposal={proposal}>
+          {weekly.map((t) => (
+            <Line key={t.id} title={String(t.title)} caption={weeklyCaption(t, metricOf(t))} onEdit={edit(t)} />
+          ))}
+        </Section>
+      )}
+      {once && once.length > 0 && (
+        <Section label="This week’s actions" proposal={proposal}>
+          {once.map((t) => {
+            const m = metaOf(t);
+            const caption = [duration(Number(m.est_minutes ?? 0)), m.task_id ? "already on your list" : null]
+              .filter(Boolean)
+              .join(" · ");
+            return <Line key={t.id} title={String(t.title)} caption={caption} onEdit={edit(t)} />;
+          })}
+        </Section>
+      )}
+    </div>
+  );
+}
