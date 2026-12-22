@@ -79,6 +79,41 @@ export async function putDerived(table: SyncTable, row: SyncRow, db: SparkDB = g
   return row;
 }
 
+/** One write of a batch: a new row with a fixed id, or some fields of an existing one. */
+export interface RowWrite {
+  table: SyncTable;
+  id: string;
+  create: boolean;
+  set: Record<string, unknown>;
+}
+
+/**
+ * Apply several writes in one transaction, so they're saved and queued together or not at
+ * all (a goal plan's Start, P3-02). A create of a row that's already here (the same derived
+ * id) updates it instead.
+ */
+export async function applyOps(writes: readonly RowWrite[], db: SparkDB = getDB()): Promise<SyncRow[]> {
+  if (!writes.length) return [];
+  const origin = await deviceName(db);
+  const tables = [...new Set(writes.map((w) => w.table))].map((t) => db.table_(t));
+  return db.transaction("rw", [...tables, db.outbox], async () => {
+    const saved: SyncRow[] = [];
+    for (const write of writes) {
+      const table = db.table_(write.table);
+      const current = await table.get(write.id);
+      if (!current && !write.create) throw new Error(`${write.table} ${write.id} isn't on this device`);
+      const now = new Date().toISOString();
+      const row: SyncRow = current
+        ? { ...current, ...write.set, id: write.id, updated_at: nextTimestamp(current.updated_at), origin_device: origin }
+        : { ...write.set, id: write.id, created_at: now, updated_at: now, deleted_at: null, origin_device: origin };
+      await table.put(row);
+      await queue(db, write.table, row);
+      saved.push(row);
+    }
+    return saved;
+  });
+}
+
 /** Change some fields of a row and queue it. */
 export async function update(
   table: SyncTable,

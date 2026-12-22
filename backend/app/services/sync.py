@@ -36,6 +36,7 @@ from app.schemas.attachments import AttachmentOut
 from app.schemas.calendar import CalendarEventOut
 from app.schemas.edges import EdgeOut
 from app.schemas.events import EventOut
+from app.schemas.goals import PLAN_METADATA
 from app.schemas.nodes import NodeOut
 from app.schemas.sync import (
     SERVER_OWNED_FIELDS,
@@ -168,7 +169,19 @@ async def _node(_session: AsyncSession, row: NodeRow, existing: Node | None) -> 
             save_pdf=row.metadata.save_pdf,
         ),
     }
+    if row.type in PLAN_METADATA:
+        columns["metadata_"] = _plan_metadata(row.type, columns["metadata_"], row.metadata)
     return _with_form_edit(columns, row)
+
+
+def _plan_metadata(node_type: str, current: dict[str, Any], sent: BaseModel) -> dict[str, Any]:
+    """A goal, milestone or target's metadata as a device wrote it, checked (D-098a). The
+    laptop's own keys (`processed`, `unresolved_links`, later the conversation) stay."""
+    try:
+        plan = PLAN_METADATA[node_type].model_validate(sent.model_dump())
+    except ValidationError as exc:
+        raise Invalid(f"metadata: {_first_error(exc)}") from exc
+    return current | plan.model_dump(mode="json")
 
 
 def _with_form_edit(columns: Columns, row: NodeRow) -> Columns:

@@ -100,6 +100,7 @@ create index on events (kind, ts);
 ```
 
 Rules:
+- `plan_committed` and `plan_adjusted` (P3-02, D-100): `node_id` is the goal, `payload` is exactly `{plan_version}`, nothing else. Their id is a uuid5 of (kind, goal, version), so a plan version is recorded once.
 - Events are **append-only** in normal use. Correcting a log is an edit (LWW) and is rare; deleting is a tombstone.
 - A `quick_log` attached to a tracker in the capture sheet stores `payload.tracker_id` (D-028).
 - `quick_log` events store the raw text immediately. The LLM mapping (Phase 2) writes proposed `metric_log` events with `payload.source_quick_log = <id>` and `payload.status = 'proposed'` until confirmed. As built (P2-21, D-087): the laptop writes them (id = uuid5 of the quick log and the metric; `ts` = the quick log's; at most three, one per metric; the quick log's tracker's metrics when one was picked, else all live ones; each value checked like any log). The device confirms by setting `payload.status = 'confirmed'` (the same row, an edit) or drops it with a tombstone. A quick log with any proposal, even a dropped one, isn't read again. Proposed logs are left out of Today, history, stats and the export.
@@ -191,9 +192,16 @@ Node types (D-072): every type can be created. Journal entries are `private` unl
 | idea | `domain_tags` (e.g. ["propulsion","plasma"]); `research_form` (P2-12, D-078): `core_question`, `terms`, `subfields`, `queries`, `written_by` (`spark` / `you`), `at`, and for Spark's own `source_sha` (the idea text it was written from), `prompt` and `model`. A device may set it only as an edit (`written_by: "you"`), which makes it the person's; and `research_form_requested` (P2-14, D-080): "Regenerate" from a device, which makes Spark write a new form (even over the person's) and is dropped once it has |
 | goal | `outcome`, `why`, `weeks` (the timeframe, 1–104), `weekly_minutes` (the hours for this goal, D-094), `plan_version`, `starts_on` (set by Start), `paused_at`, `finished_at` (a finished goal is also `archived`; never both), `assumed` (fields the conversation filled by default). Validated by `schemas/goals.py` (P3-01, D-098a) |
 | milestone | `goal_id`, `plan_version`, `period_start`, `period_end` (in order), `est_minutes` |
-| target | `goal_id`, `milestone_id`, `plan_version`, `kind` (`action` / `metric`), `est_minutes` (a week). An action has `rrule` (proposed) or `task_id` (once started); a metric target has `metric_id`, `target` (as `metrics.target`) and `previous_target` (restored on pause or finish, D-098b) |
+| target | `goal_id`, `milestone_id`, `plan_version`, `kind`, `est_minutes`. `action`: recurring (`rrule`, daily or weekly; `est_minutes` a week; `task_id` once started). `once`: a one-off (`due_date`, else the start day; `est_minutes` in all; `task_id` once started, or an existing task the plan reuses). `metric`: `metric_id`, `target` (as `metrics.target`) and `previous_target` (restored on pause or finish, D-098b) |
 | journal_entry | `mode` (free/guided/chat), `prompt`, `chat_transcript_ref` |
 | review | `period` (week/month), `period_start`, `stats_snapshot` |
+
+**Goal plans** (P3-02, D-098a, D-100):
+- A plan is the goal node plus its milestones and targets, each linked to the goal by a `part_of` edge (child → goal; id a uuid5 of the pair). Only the current `plan_version`'s live milestones and targets make up the plan; an adjust archives the targets it leaves out.
+- **A device writes a plan node's metadata whole**, checked by `schemas/goals.py` (for every other type, a device's metadata beyond its few keys is ignored). The laptop's own keys (`processed`, `unresolved_links`) stay.
+- **States:** a proposal is `suggested` (the laptop's, P3-05); a plan written by hand is `active` with no `starts_on`; **started** means `starts_on` is set. Start makes every node `active`; paused is `paused_at`; finished is `archived` with `finished_at`.
+- **Start** creates a task per action (id a uuid5 of the target, so starting twice is a no-op; a recurring task's `est_minutes` is the target's weekly minutes over its days a week, rounded half up) or links the task the plan reuses (`goal_id` only), and sets each metric target. Pause and finish archive the recurring tasks and put each metric's `previous_target` back; resume opens them again. One-off tasks stay the person's, except a plan-made one an adjust drops.
+- The logic lives twice, in `services/goals.py` and `frontend/src/lib/goals.ts`, checked by the same cases (`frontend/src/lib/goals.cases.json`, written by `backend/scripts/goal_cases.py`).
 
 ## Link suggestions (server-only, P2-11)
 

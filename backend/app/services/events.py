@@ -22,7 +22,8 @@ MAX_TEXT_LENGTH = 5000
 
 # Kinds accepted so far. task_skipped has no screen yet; the rest belong to later tickets.
 # distill_requested: "Distill" on a journal entry, answered by the laptop (P2-20, D-023).
-ACCEPTED_KINDS = {"metric_log", "quick_log", "task_done", "distill_requested"}
+PLAN_KINDS = {"plan_committed", "plan_adjusted"}  # a goal plan started or changed (P3-02)
+ACCEPTED_KINDS = {"metric_log", "quick_log", "task_done", "distill_requested"} | PLAN_KINDS
 
 
 async def _live_metric(session: AsyncSession, metric_id: uuid.UUID) -> Metric:
@@ -68,6 +69,36 @@ def check_value(
     return value_num, None
 
 
+async def _plan_event(session: AsyncSession, body: EventCreate) -> dict[str, Any]:
+    """A goal plan started (`plan_committed`) or changed (`plan_adjusted`): its goal node and
+    the plan version, nothing else (P3-02, D-100)."""
+    if body.node_id is None:
+        raise Invalid(f"A {body.kind} event needs its goal's node_id.")
+    if body.metric_id or body.task_id or body.value_num is not None or body.value_text:
+        raise Invalid(f"A {body.kind} event takes a goal and a plan version, nothing else.")
+    version = body.payload.get("plan_version")
+    if set(body.payload) != {"plan_version"} or type(version) is not int or version < 1:
+        raise Invalid(f"A {body.kind} event's payload is {{plan_version}}, a whole number ≥ 1.")
+    goal = await session.get(Node, body.node_id)  # it exists; deleted since is fine (sync)
+    if goal is None or goal.type != "goal":
+        raise Invalid(f"Node {body.node_id} isn't a goal.")
+    created = body.created_at or datetime.now(UTC)
+    return {
+        "id": body.id,
+        "created_at": created,
+        "updated_at": body.updated_at or created,
+        "origin_device": body.origin_device,
+        "ts": body.ts or created,
+        "kind": body.kind,
+        "node_id": body.node_id,
+        "metric_id": None,
+        "task_id": None,
+        "value_num": None,
+        "value_text": None,
+        "payload": {"plan_version": version},
+    }
+
+
 async def _distill_request(session: AsyncSession, body: EventCreate) -> dict[str, Any]:
     """A request to distill a journal entry: its node and nothing else."""
     if body.node_id is None:
@@ -100,6 +131,8 @@ async def check_event(session: AsyncSession, body: EventCreate) -> dict[str, Any
         raise Invalid(f"Events of kind {body.kind} aren't accepted yet.")
     if body.kind == "distill_requested":
         return await _distill_request(session, body)
+    if body.kind in PLAN_KINDS:
+        return await _plan_event(session, body)
     if body.node_id is not None:
         raise Invalid(f"A {body.kind} event doesn't link to a node.")
     if body.task_id is not None and body.kind != "task_done":
