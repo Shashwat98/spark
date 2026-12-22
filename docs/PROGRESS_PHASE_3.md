@@ -6,7 +6,7 @@ The status board for **Phase 3** (goal guide and Google Calendar). **Read this f
 - Ticket detail and acceptance criteria live in `docs/PHASE_3_PLAN.md`; decisions in `docs/DECISIONS.md`.
 - Update this file at the end of every Phase 3 ticket, in the same branch as the ticket.
 
-**Last updated:** 2026-12-22. P3-02 is merged (#63). **P3-03** (fit and progress numbers) is done on `p3-03-fit` and waiting for review. Next: **P3-04** the goal conversation.
+**Last updated:** 2026-12-22. P3-03 is merged (#64). **P3-04** (the goal conversation) is in progress on `p3-04-clarify`.
 
 ---
 
@@ -15,10 +15,10 @@ The status board for **Phase 3** (goal guide and Google Calendar). **Read this f
 | | |
 | --- | --- |
 | Current phase | **3**: goal guide and Google Calendar (the Phase 1 and 2 gates passed, D-092) |
-| Last ticket merged | **P3-02** Goal services (#63) |
-| In review | **P3-03** `p3-03-fit`, PR #64 |
-| In progress | Nothing |
-| Next | **P3-04** The goal conversation (briefing below) |
+| Last ticket merged | **P3-03** Fit and progress numbers (#64) |
+| In review | Nothing |
+| In progress | **P3-04** The goal conversation, `p3-04-clarify` |
+| Next | **P3-05** Plan generation and trim |
 | Blocked tickets | **P3-10 to P3-12** need a Google Cloud OAuth client (owner, ~10 minutes; P3-10 writes the steps). Nothing else is blocked |
 | Dev database | Migrated to **`0008_phase3_schema`** (head) |
 
@@ -48,8 +48,8 @@ Same rhythm as Phases 1 and 2:
 | --- | --- | --- | --- |
 | P3-01 | Phase 3 schema: task times, calendar tables, goal metadata | Done (D-099) | #62 |
 | P3-02 | Goal services: plan shape, start, pause, finish, versions | Done (D-100) | #63 |
-| P3-03 | Fit and progress numbers | In review (D-101) | #64 |
-| P3-04 | The goal conversation (`goal_clarify`) | | |
+| P3-03 | Fit and progress numbers | Done (D-101) | #64 |
+| P3-04 | The goal conversation (`goal_clarify`) | In progress | |
 | P3-05 | Plan generation, auto-trim and Trim it (`plan_goal`) | | |
 | P3-06 | Goal guide: the conversation screen | | |
 | P3-07 | The plan screen and Start this plan | | |
