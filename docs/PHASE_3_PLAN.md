@@ -150,13 +150,15 @@ Tracks: **L** (LLM, worker), **B** (backend, sync, calendar), **S** (screens). B
 **Done when:** each of the 5 goals gets a valid plan, no invented ids survive, and the over-budget path is shown by a seeded tight week.
 
 ### P3-06 · Goal guide: the conversation screen
-- [ ] SCREENS §10.2:
+- [x] SCREENS §10.2:
   - full screen; "Step n of 4 · {name}" and the 4-segment bar;
   - turns styled like Think with me; 44 px quick replies; "Or type your answer…";
   - the footer caption;
   - steps 2 and 3 show the proposal inline with "Looks right" / "Change", and tapping a line edits it.
-- [ ] Waiting: the inline thinking state (not the loader). Laptop offline: "Needs the laptop" plus **Write a plan yourself**. AI off: "AI is off on the laptop".
-- [ ] The four connection states and the dev states; screenshots in `artifacts/screens/p3-06/`.
+- [x] Waiting: the inline thinking state (not the loader). Laptop offline: "Needs the laptop" plus **Write a plan yourself**. AI off: "AI is off on the laptop".
+- [x] The four connection states and the dev states; screenshots in `artifacts/screens/p3-06/`.
+
+**Done (D-104):** the guide runs from + New goal to step 4. Change sends what you'd like changed to Spark (`plan_goal` v2, the owner's choice). With the laptop away, only Write a plan yourself is offered. It was walked end to end on the real model.
 
 **Done when:** a goal goes from the first question to step 4 on the phone, and offline offers only Write a plan yourself.
 

@@ -1,9 +1,9 @@
 """A goal's plan proposal (P3-05, D-103): `POST /goals/{id}/plan` and its poll."""
 
 import uuid
-from typing import Any
+from typing import Annotated, Any
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, StringConstraints
 
 from app.models import Job
 from app.schemas.jobs import JobStatus
@@ -13,6 +13,8 @@ class PlanIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     trim: bool = False  # Trim it: a lighter version of the current proposal, edits included
+    # "Change" (P3-06, D-104): what the person would like changed, in their words.
+    note: Annotated[str, StringConstraints(strip_whitespace=True, max_length=300)] | None = None
 
 
 class PlanJobOut(BaseModel):

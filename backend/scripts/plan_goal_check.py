@@ -11,7 +11,8 @@ docs/evals/plan_goal-results.md with every plan and the checks:
 - valid on the first or second try;
 - every task and metric in a plan exists (nothing invented survives);
 - its hours a week counted in code, and within the goal's hours (+10%) or marked over budget;
-- Trim it makes the edited plan lighter.
+- Trim it makes the edited plan lighter;
+- Change (P3-06, D-104) on the guitar plan takes Fridays and weekends out.
 Refuses to run unless the database name ends in `_e2e`.
 """
 
@@ -55,6 +56,7 @@ GOALS = [
     ("Tight week", "Career", "Land a junior machine learning engineer job",
      "Work that feels meaningful and pays the bills", 26, 45),
 ]  # fmt: skip
+CHANGE = "No practice on Fridays or weekends, I work late and visit family"
 TASKS = [
     "Buy running shoes",
     "Draft cover letter for ML role",
@@ -136,9 +138,13 @@ async def seed() -> dict[str, uuid.UUID]:
     return goal_ids
 
 
-async def one_plan(goal_id: uuid.UUID, *, trim: bool = False) -> tuple[Job, float]:
+async def one_plan(
+    goal_id: uuid.UUID, *, trim: bool = False, note: str | None = None
+) -> tuple[Job, float]:
     async with get_sessionmaker()() as s, s.begin():
-        job = await asking.start(s, "plan_goal", {"goal_id": str(goal_id), "trim": trim})
+        job = await asking.start(
+            s, "plan_goal", {"goal_id": str(goal_id), "trim": trim, "note": note}
+        )
         job_id = job.id
     root = get_settings().ollama_root
     worker = Worker(
@@ -287,6 +293,34 @@ async def main() -> int:
         if result["nodes"]:
             section += describe(result)
         section += [f"- **Problems:** {'; '.join(result['problems']) or 'none'}.", ""]
+        if name == "Guitar" and result["nodes"]:
+            print(f"  Change: {CHANGE}…", flush=True)
+            change_job, change_seconds = await one_plan(goal_ids[name], note=CHANGE)
+            changed = await look(goal_ids[name], change_job, minutes)
+            days = {
+                day
+                for n in changed["nodes"]
+                if n.type == "target" and n.metadata_["kind"] == "action"
+                for day in n.metadata_["rrule"].rpartition("BYDAY=")[2].split(",")
+            }
+            if days & {"FR", "SA", "SU"} or any(
+                "DAILY" in (n.metadata_.get("rrule") or "") for n in changed["nodes"]
+            ):
+                changed["problems"].append("Change didn't take Fridays and weekends out")
+            runs += 1
+            passed += not changed["problems"]
+            print(f"  problems: {changed['problems'] or 'none'}")
+            section += [
+                f"### After Change: “{CHANGE}”",
+                "",
+                f"{change_seconds:.0f} s, {change_job.attempts} "
+                f"{'try' if change_job.attempts == 1 else 'tries'}. "
+                f"Planned **{changed.get('planned')} of {minutes} min** a week.",
+                "",
+            ]
+            if changed["nodes"]:
+                section += describe(changed)
+            section += [f"- **Problems:** {'; '.join(changed['problems']) or 'none'}.", ""]
         if name == "Tight week" and result["nodes"]:
             edited = await edit_over(goal_ids[name])
             over_budget_path |= edited > minutes
@@ -329,7 +363,7 @@ async def main() -> int:
     lines = [
         "# Plan proposals on the real model (P3-05)",
         "",
-        f"Model `{s.llm_model}`, prompt `plan_goal` v1, "
+        f"Model `{s.llm_model}`, prompt `plan_goal` v2, "
         f"run {datetime.now(UTC):%Y-%m-%d %H:%M} UTC by `scripts/plan_goal_check.py` on a "
         "throwaway database. The five goals from the conversation check (P3-04), as it left "
         "them, plus the career goal again with a tight week (45 min), which is then edited by "
@@ -342,7 +376,8 @@ async def main() -> int:
         "",
         f"**{passed} of {runs} plans passed** every check: valid on the first or second try, "
         "nothing invented, 2–4 milestones, hours counted in code and within the goal's hours "
-        "(+10%) or marked over budget; Trim it lighter than the edit. "
+        "(+10%) or marked over budget; Trim it lighter than the edit; Change follows what was "
+        "said. "
         + (
             "The over-budget path ran (an automatic trim, a plan marked over budget, or an "
             "edit over budget then Trim it)."

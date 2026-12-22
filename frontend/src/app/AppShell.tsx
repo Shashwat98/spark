@@ -62,7 +62,8 @@ export function AppShell() {
   const wide = path === "/";
   const bleed = path === "/brain";
   // The journal's editor is distraction-free: no tab bar on phones (SCREENS §9.2).
-  const writing = path.startsWith("/journal/");
+  // The goal guide is full screen too (SCREENS §10.2).
+  const writing = path.startsWith("/journal/") || /^\/goals\/[^/]+\/guide$/.test(path);
   // "Always dark in Journal" (D-083): the Journal tab is dark whatever the theme.
   useEffect(() => {
     forceTheme(inJournal(path) && journalDark() ? "dark" : null);

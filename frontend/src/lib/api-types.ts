@@ -2037,6 +2037,8 @@ export interface components {
         };
         /** PlanIn */
         PlanIn: {
+            /** Note */
+            note?: string | null;
             /**
              * Trim
              * @default false

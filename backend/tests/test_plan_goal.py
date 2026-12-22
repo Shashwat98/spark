@@ -262,6 +262,25 @@ async def test_a_goal_is_offered_its_own_areas_metrics(
     assert "Sleep (minutes)" in prompt_text(ollama.chats[1])  # no area: all of them
 
 
+async def test_a_duration_in_the_wrong_unit_is_sent_back(
+    auth_client: AsyncClient, ollama: FakeOllama
+) -> None:
+    area = await make_area(auth_client, name="Music")
+    tracker = await make_tracker(auth_client, area["id"], name="Guitar")
+    await make_metric(auth_client, tracker["id"], name="Practice", type="duration")
+    goal_id = await setup_goal(auth_client)
+    seconds = plan([metric_target("Practise", "M1", 7200, 120)])  # 2 h a week, in seconds
+    minutes = plan([metric_target("Practise", "M1", 120, 120)])
+    ollama.answers = [seconds, minutes]
+
+    out = await ask(auth_client, goal_id)
+
+    assert out["status"] == "done" and len(ollama.chats) == 2
+    assert "a duration's value is in minutes" in prompt_text(ollama.chats[1])
+    _, nodes = await plan_of(goal_id)
+    assert next(n for n in nodes if n.type == "target").metadata_["target"]["value"] == 7200
+
+
 # ---------------------------------------------------------------- fit
 
 
@@ -358,6 +377,30 @@ async def test_trim_sees_the_persons_edits_and_replaces_the_proposal(
     assert {n.id for n in before} == {n.id for n in after if n.status == "archived"}
     assert [n.metadata_["est_minutes"] for n in live if n.type == "target"] == [100]
     assert goal.metadata_["proposal"]["trim"] is True
+
+
+async def test_change_sends_what_they_said_with_the_plan_as_it_stands(
+    auth_client: AsyncClient, ollama: FakeOllama
+) -> None:
+    goal_id = await setup_goal(auth_client)
+    ollama.answers = [SMALL, plan([action("Practise chords", ["MO", "WE"], 90)])]
+    await ask(auth_client, goal_id)
+
+    started = await auth_client.post(
+        f"/api/goals/{goal_id}/plan", json={"note": "  No Fridays, I work late  "}
+    )
+    await run("plan_goal")
+
+    assert started.status_code == 202
+    assert "(nothing: this is their first look)" in prompt_text(ollama.chats[0])
+    sent = prompt_text(ollama.chats[1])
+    assert "What they'd like changed: No Fridays, I work late" in sent
+    assert "Practise chords: 30 min each time, on MO,WE,FR" in sent
+    assert "Budget: (none)" in sent  # a change isn't a trim
+    goal, nodes = await plan_of(goal_id)
+    live = [n for n in nodes if n.status == "suggested" and n.type == "target"]
+    assert [n.metadata_["rrule"] for n in live] == ["FREQ=WEEKLY;BYDAY=MO,WE"]
+    assert goal.metadata_["proposal"]["note"] == "No Fridays, I work late"
 
 
 # ---------------------------------------------------------------- asking
