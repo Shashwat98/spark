@@ -6,7 +6,7 @@ The status board for **Phase 3** (goal guide and Google Calendar). **Read this f
 - Ticket detail and acceptance criteria live in `docs/PHASE_3_PLAN.md`; decisions in `docs/DECISIONS.md`.
 - Update this file at the end of every Phase 3 ticket, in the same branch as the ticket.
 
-**Last updated:** 2026-12-22. P3-06 is merged (#67). **P3-07** (the plan screen and Start this plan) is done on `p3-07-plan-screen` and waiting for review. Next: **P3-08**, the goals list and goal page.
+**Last updated:** 2026-12-22. P3-07 is merged (#68). **P3-08** (the goals list and goal page) is in progress on `p3-08-goals`.
 
 ---
 
@@ -15,10 +15,10 @@ The status board for **Phase 3** (goal guide and Google Calendar). **Read this f
 | | |
 | --- | --- |
 | Current phase | **3**: goal guide and Google Calendar (the Phase 1 and 2 gates passed, D-092) |
-| Last ticket merged | **P3-06** Goal guide: the conversation screen (#67) |
-| In review | **P3-07** `p3-07-plan-screen`, PR #68 |
-| In progress | Nothing |
-| Next | **P3-08** Goals list and goal page (briefing below) |
+| Last ticket merged | **P3-07** The plan screen and Start this plan (#68) |
+| In review | Nothing |
+| In progress | **P3-08** Goals list and goal page, on `p3-08-goals` (briefing below) |
+| Next | **P3-09** Weekly adjust |
 | Blocked tickets | **P3-10 to P3-12** need a Google Cloud OAuth client (owner, ~10 minutes; P3-10 writes the steps). Nothing else is blocked |
 | Dev database | Migrated to **`0008_phase3_schema`** (head) |
 
@@ -56,8 +56,8 @@ Same rhythm as Phases 1 and 2:
 | P3-04 | The goal conversation (`goal_clarify`) | Done (D-102) | #65 |
 | P3-05 | Plan generation, auto-trim and Trim it (`plan_goal`) | Done (D-103) | #66 |
 | P3-06 | Goal guide: the conversation screen | Done (D-104) | #67 |
-| P3-07 | The plan screen and Start this plan | In review (D-105) | #68 |
-| P3-08 | Goals list and goal page | | |
+| P3-07 | The plan screen and Start this plan | Done (D-105) | #68 |
+| P3-08 | Goals list and goal page | In progress | |
 | P3-09 | Weekly adjust | | |
 | P3-10 | Google Calendar: connect (OAuth) and pick calendars | | |
 | P3-11 | Calendar read: events on Today, busy hours | | |
