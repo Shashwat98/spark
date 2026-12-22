@@ -113,6 +113,16 @@ Tick each item once confirmed or changed. Items marked **Phase 1** or **Phase 2*
 - [ ] **Composed in P1-13, review the screenshots (D-051):** the login screen and its copy, the Switch, the "Your name" section and the "This device" row.
 - [ ] **Composed in P1-10, review the screenshots (D-048):** the More screen, and the "Coming in a later phase" copy for Brain, Journal, Goals and Review. (The app icon was replaced by the designed one, D-058.)
 - [ ] **Composed in P2-05, review the screenshots (D-071):** the AI queue row's paused and off lines ("Paused · Ollama isn't running on the laptop · 4 waiting", "Paused · the worker isn't running on the laptop · 1 waiting", "Off · Ollama isn't running on the laptop"), "Sign in to see it" and "Checking…" in that row, and the plain-verb job names ("Reading a capture", "Reading a quick log", "Distilling an entry", "Checking the AI", "Preparing a note", "Summarising", "Indexing your notes", "Finding connections", "Writing a research form", "Checking new papers", "Matching papers to ideas", "Sketching trackers", and "Working" for anything else). "Synced · AI paused" and "AI is off on the laptop" were the owner's choice.
+- [ ] **Composed in P3-07, review `artifacts/screens/p3-07/` (D-105): the plan screen's words, and writing a plan by hand.** SCREENS §10.3 gives the layout; these were composed:
+  - the slack captions ("Leaves an hour of slack, based on the hours you gave.", "Uses all the hours you gave.") and the over-budget line in the companion's colour with a dashed **Trim it** chip;
+  - the all-goals line, shown only when every goal together passes the week total: "With your other goals, that's about 1.5 hours more than the 10 you have for goals each week.";
+  - **Change the goal or its hours** (a ghost button under the title) and its sheet "Your goal";
+  - "Add a milestone", "Add something weekly", "Add something for this week", and a milestone's month chips;
+  - plain panels (not dashed accent) for lines written by hand before Start;
+  - on phones the footer stacks **Start this plan** above **Change something**; "Add something weekly or for this week to start." while it's empty; "Started. This week's actions are on Today." once started;
+  - Write a plan yourself on a draft: the title "Write a plan yourself" with the outcome, weeks (13) and hours (4), then **Next**;
+  - Remove in the line sheet, with the toast "Removed “…”" and Undo;
+  - in the graph, milestones wear the goal's diamond (no glyph of their own in design-system §7) and sit under the Goals filter; the legend still says "Goal".
 - [ ] **Composed in P3-06, review `artifacts/screens/p3-06/` (D-104): the goal guide's own words and the Goals list.** SCREENS §10.2 gives the layout but not these lines:
   - step 2's "Here's how the months could go.";
   - step 3's "And each week: about {planned} of the {hours} you have for it.", which still reads the same when it's over (P3-07's panel says so);

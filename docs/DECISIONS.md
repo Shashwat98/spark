@@ -948,4 +948,27 @@ The owner wants Spark to know how the week's hours really look. Spark uses the G
 - **The real-model check** adds Change ("No practice on Fridays or weekends…" on the guitar plan). It still passes 8 of 8, and the Fridays and weekends were gone. The end-to-end walk on `spark_e2e`: four questions, a plan, Change, both steps, and the plan page. The screenshots are in `artifacts/screens/p3-06/`.
 - **Goals** is no longer "Coming in a later phase". It's a composed list (+ New goal; each goal with "Still talking it through", "Plan not started" or "Under way"), so conversations can be picked up again until P3-08 builds the real list.
 
+**D-105 — The plan screen as built (P3-07)** · 2026-12-22 · accepted · SCREENS §10.2–10.3, D-094, D-095, D-104
+- **Where it lives:** `/goals/$goalId`, with the tab bar. The guide's step 4 lands here, and so does **Write a plan yourself**.
+  - The caption is "Area · {weeks} weeks · {first month}–{last month}", then the outcome as the title.
+  - Before Start, **Change the goal or its hours** opens a sheet with the outcome, weeks and hours a week.
+- **Fits your week** (a `--surface` panel) says P3-03's numbers (`goalFit`, on the device and offline).
+  - It reads "{planned} of {available} hours", with a 10 px bar (an outline in `line-strong`, ink for what's planned). The slack caption reads "Leaves {an hour / n hours / n minutes} of slack, based on the hours you gave." or "Uses all the hours you gave."
+  - **Over budget,** the fill stops at the end. The caption, in the companion's colour, says "About {n} more than you have. Want me to trim it?", with **Trim it** as a dashed suggestion chip (`askPlan(trim)`); it needs the laptop, and when the laptop is away its reason shows under the chip. While Spark works, the companion's "…" line shows. Once a plan has started, the caption drops the question.
+  - **All goals together** (D-094): one more caption, only when every running goal plus this plan passes the week total: "With your other goals, that's about {n} more than the {week} you have for goals each week."
+  - No red, no warning icon.
+- **Sections** come from the guide's `PlanSections`.
+  - A proposal's panels are dashed accent. Lines written by hand are the person's own, so their panels are plain `--surface` even before Start (blue stays the companion's).
+  - Before Start, every line opens its sheet. **Remove** takes a line out with a toast and Undo (no dialog). Each section ends with "Add a milestone", "Add something weekly" or "Add something for this week".
+  - A milestone takes one of the goal's months, as chips; its period is that month clipped to the goal's span.
+  - Once started, the panels are solid and read-only. Changing a running plan is Weekly adjust (P3-09).
+- **Write a plan yourself:**
+  - A draft goal (the conversation never finished) first asks for the outcome, the weeks (13 by default) and the hours a week (4). That makes it whole (`saveGoalFields`) and clears those fields from `assumed`.
+  - The empty plan comes next, and lines are added one at a time (`addLine`: an `active` node of the plan's version plus its `part_of` link). Removing one tombstones the node and its links, and Undo restores both.
+  - All of it works offline. `addLine` is device only; the laptop never writes a single line, and it checks each row when it syncs.
+- **Footer:** **Change something** opens the guide at step 3 with "What would you change?" already asked (`?change=1`). **Start this plan** (`startGoal`, offline) shows the toast "Plan started", and the panels turn solid. It needs at least one weekly or this-week line; until then the caption reads "Add something weekly or for this week to start."
+- **Start puts this week's actions on Today:** a one-off linked to an existing open task with no date and no repeat gets the plan's day (its target's `due_date`, else today). A date the person gave it stays. This changed in `services/goals.py` and `lib/goals.ts` together, with a new shared case.
+- **The graph:** a started goal shows with its milestones. `milestone` is a brain type, drawn with the goal's diamond and filed under the Goals filter. A plan's targets stay out of the graph, even around their goal (they're Today's tasks); the side panel still lists them as links.
+- **A sync fix found on the way:** when the database refused a change to a row that had already arrived earlier in the same batch, rolling back the savepoint expired that row. The links pass after the batch then read it and failed the whole push with a 500. Push now reloads expired rows before that work, and the safe wrappers log ids read beforehand. There's a test (`test_sync.py`). A device's outbox sends a row once per batch, so phones weren't hitting it.
+
 Open design questions (memory confidence, companion note in Phase 1, recurring tasks in "Still open", and others) are tracked in `DESIGN_REVIEW.md` until answered; record the answers here as new entries.

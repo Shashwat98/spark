@@ -163,16 +163,18 @@ Tracks: **L** (LLM, worker), **B** (backend, sync, calendar), **S** (screens). B
 **Done when:** a goal goes from the first question to step 4 on the phone, and offline offers only Write a plan yourself.
 
 ### P3-07 · The plan screen and Start this plan
-- [ ] SCREENS §10.3:
+- [x] SCREENS §10.3:
   - caption and title;
   - the **Fits your week** panel (10 px bar, slack caption, the over-budget state with [Trim it], and the all-goals line from D-094);
   - milestones, Every week, This week's actions;
   - dashed accent panels before starting; tap a row for the edit sheet;
   - **Change something** goes back to the conversation with its context;
   - **Start this plan** shows the toast "Plan started".
-- [ ] Write a plan yourself: the same screen, empty and editable, startable offline.
-- [ ] After Start, this week's actions appear on Today, and the goal's diamond appears in the graph with its milestones (`part_of`).
-- [ ] Screenshots in light and dark at both sizes, for: a proposal, over budget, started, and written by hand.
+- [x] Write a plan yourself: the same screen, empty and editable, startable offline.
+- [x] After Start, this week's actions appear on Today, and the goal's diamond appears in the graph with its milestones (`part_of`).
+- [x] Screenshots in light and dark at both sizes, for: a proposal, over budget, started, and written by hand.
+
+**Done (D-105):** the plan screen at `/goals/$goalId`; lines added and removed by hand before Start; Start gives an undated linked one-off the plan's day so it's on Today; milestones in the graph, targets kept out. Also fixed a sync crash when a refused change expired a row that had arrived in the same batch.
 
 **Done when:** a started plan's tasks show on Today on the phone, offline included, and the numbers match P3-03.
 
