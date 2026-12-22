@@ -292,7 +292,7 @@ export function AdjustPage() {
             max={60}
             unit="h"
           />
-          <p className="type-caption">The plan takes {hours(planned)} h a week.</p>
+          <p className="type-caption">The weekly plan takes {hours(planned)} h.</p>
         </div>
 
         {tighter && (
