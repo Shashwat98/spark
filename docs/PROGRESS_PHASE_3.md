@@ -16,7 +16,7 @@ The status board for **Phase 3** (goal guide and Google Calendar). **Read this f
 | --- | --- |
 | Current phase | **3**: goal guide and Google Calendar (the Phase 1 and 2 gates passed, D-092) |
 | Last ticket merged | **P3-01** Phase 3 schema (#62) |
-| In review | **P3-02** `p3-02-goals` (PR below) |
+| In review | **P3-02** `p3-02-goals`, PR #63 |
 | In progress | Nothing |
 | Next | **P3-03** Fit and progress numbers (briefing below) |
 | Blocked tickets | **P3-10 to P3-12** need a Google Cloud OAuth client (owner, ~10 minutes; P3-10 writes the steps). Nothing else is blocked |
@@ -46,7 +46,7 @@ Same rhythm as Phases 1 and 2:
 | # | Ticket | Status | PR |
 | --- | --- | --- | --- |
 | P3-01 | Phase 3 schema: task times, calendar tables, goal metadata | Done (D-099) | #62 |
-| P3-02 | Goal services: plan shape, start, pause, finish, versions | In review (D-100) | |
+| P3-02 | Goal services: plan shape, start, pause, finish, versions | In review (D-100) | #63 |
 | P3-03 | Fit and progress numbers | Next | |
 | P3-04 | The goal conversation (`goal_clarify`) | | |
 | P3-05 | Plan generation, auto-trim and Trim it (`plan_goal`) | | |

@@ -365,7 +365,7 @@ def render(cases: dict[str, Any]) -> str:
 
 
 def main() -> None:
-    OUT.write_text(render(build_cases()), encoding="utf-8")
+    OUT.write_text(render(build_cases()), encoding="utf-8", newline="\n")  # LF on Windows too
     print(f"Wrote {OUT}")
 
 
