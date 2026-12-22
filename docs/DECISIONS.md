@@ -971,4 +971,25 @@ The owner wants Spark to know how the week's hours really look. Spark uses the G
 - **The graph:** a started goal shows with its milestones. `milestone` is a brain type, drawn with the goal's diamond and filed under the Goals filter. A plan's targets stay out of the graph, even around their goal (they're Today's tasks); the side panel still lists them as links.
 - **A sync fix found on the way:** when the database refused a change to a row that had already arrived earlier in the same batch, rolling back the savepoint expired that row. The links pass after the batch then read it and failed the whole push with a 500. Push now reloads expired rows before that work, and the safe wrappers log ids read beforehand. There's a test (`test_sync.py`). A device's outbox sends a row once per batch, so phones weren't hitting it.
 
+**D-106 — The goals list and goal page as built (P3-08)** · 2026-12-22 · accepted · SCREENS §10.1, §10.4, D-098f, D-101, D-105
+- **One address per goal (the owner's choice):** `/goals/$goalId` is the plan screen (P3-07) until Start and the goal page after it, so links from Today and Brain keep working. A draft still opens the guide.
+- **The list** (More → Goals): goals being worked on first, in the order they were made, then a quiet **Finished** heading, newest first (the owner's choice).
+  - A running goal's line is P3-03's `weekStats(...).line` from Dexie ("Week 2 of 13 · 2 of 5 this week"), so it matches the laptop and works offline.
+  - Other lines: "Still talking it through", "Plan not started", "Paused", "Finished in {month}". A goal archived some other way (not finished) isn't listed.
+  - A row with actions has ⋯ in place of the chevron.
+- **The ⋯ menu** is a sheet titled with the goal, like the note page's (D-080). It holds Pause or Resume and Finish once started, and Delete for a draft (follow-up 5). An unstarted plan and a finished goal have no menu.
+  - Pause and Resume ask nothing. Their toasts, "Paused" and "Resumed", carry Undo.
+  - Delete tombstones the draft and its links (`deleteDraftGoal`), with the toast "Deleted" and Undo.
+- **Finish** (the owner's choice: the drawing, then Undo) opens a sheet with the goal's name, "That's done." and the summit drawing: the key frames' planet, moon and shrubs with the boulder at rest on the summit, built from the loader's geometry, no figure, no motion. No confetti.
+  - The sheet covers the toast, so it carries its own **Undo**. Closing it leaves the toast "Finished" with Undo.
+- **Undo is device only** (`undoOf`, `applyWithUndo` in `lib/goals.ts`). Before applying a change it reads the values of the fields it will set, and Undo writes them back in reverse. A row the change created gets a tombstone. The laptop sees ordinary later edits, so no Python twin is needed; a test pushes pause, resume, finish and Undo one batch at a time. `pauseGoal`, `resumeGoal` and `finishGoal` now return their undo.
+- **The goal page** (not designed; composed and flagged):
+  - The caption and title as on the plan screen, ⋯ in the top bar. A paused goal says "Paused. Resume it whenever you like."; a finished one "Finished in {month}. That's done."
+  - **Why it matters** (the goal's `why`), and the outcome when it differs from the title.
+  - **This week** (a `--surface` panel): "Week n of N", "{planned} h planned · about {done} h done" (SCREENS §10.4's words), a 10 px bar (outline: planned; ink: done) and "{done} of {n} this week". Paused all week, only "Paused, so nothing's counted this week." shows. A finished goal has no week panel.
+  - **Adjust this week** is disabled until P3-09, with "Weekly adjust arrives with the next update." (the owner's choice).
+  - The plan's lines, solid and read-only (`PlanSections`). Its one-offs are headed "First week's actions", and one that's done says "done".
+  - **See it in Brain** (`/brain?node=`), left out once finished, because Brain hides archived nodes.
+- The plan screen lost its "Started…" read-only footer, since a started plan now shows the goal page.
+
 Open design questions (memory confidence, companion note in Phase 1, recurring tasks in "Still open", and others) are tracked in `DESIGN_REVIEW.md` until answered; record the answers here as new entries.

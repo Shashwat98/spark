@@ -6,7 +6,7 @@ The status board for **Phase 3** (goal guide and Google Calendar). **Read this f
 - Ticket detail and acceptance criteria live in `docs/PHASE_3_PLAN.md`; decisions in `docs/DECISIONS.md`.
 - Update this file at the end of every Phase 3 ticket, in the same branch as the ticket.
 
-**Last updated:** 2026-12-22. P3-06 is merged (#67). **P3-07** (the plan screen and Start this plan) is done on `p3-07-plan-screen` and waiting for review. Next: **P3-08**, the goals list and goal page.
+**Last updated:** 2026-12-22. P3-07 is merged (#68). **P3-08** (the goals list and goal page) is done on `p3-08-goals` and waiting for review. Next: **P3-09**, Weekly adjust.
 
 ---
 
@@ -15,10 +15,10 @@ The status board for **Phase 3** (goal guide and Google Calendar). **Read this f
 | | |
 | --- | --- |
 | Current phase | **3**: goal guide and Google Calendar (the Phase 1 and 2 gates passed, D-092) |
-| Last ticket merged | **P3-06** Goal guide: the conversation screen (#67) |
-| In review | **P3-07** `p3-07-plan-screen`, PR #68 |
+| Last ticket merged | **P3-07** The plan screen and Start this plan (#68) |
+| In review | **P3-08** `p3-08-goals`, PR #69 |
 | In progress | Nothing |
-| Next | **P3-08** Goals list and goal page (briefing below) |
+| Next | **P3-09** Weekly adjust (briefing below) |
 | Blocked tickets | **P3-10 to P3-12** need a Google Cloud OAuth client (owner, ~10 minutes; P3-10 writes the steps). Nothing else is blocked |
 | Dev database | Migrated to **`0008_phase3_schema`** (head) |
 
@@ -29,8 +29,9 @@ The status board for **Phase 3** (goal guide and Google Calendar). **Read this f
 4. **P3-05 (D-103):** read `docs/evals/plan_goal-results.md` (seven plans on the real model). Plans use about a third to three quarters of the hours given, which is on the light side; say if you'd like the prompt to aim closer to your hours. The AI queue names the job "Drafting a plan".
 5. **P3-06 (D-104):** look at `artifacts/screens/p3-06/` (the walk is `walk-*`, the states `m-*`/`d-*`) and the new copy listed in DESIGN_REVIEW. Change is built your way (say what to change; `plan_goal` v2).
 6. **P3-07 (D-105):** look at `artifacts/screens/p3-07/` (`*-proposal`, `*-over`, `*-hand-*`, `*-started`, `*-today`, `*-brain`) and the copy listed in DESIGN_REVIEW. Two choices to check: Start gives a linked first-week task with no date the plan's day (so it's on Today), and a plan's targets stay out of the graph (only the goal and its milestones show).
-7. **Before P3-10:** have a Google account ready for a Google Cloud project. P3-10's `docs/SETUP_CALENDAR.md` walks through the OAuth client; nothing to do yet.
-8. **Still open from Phase 2** (not blocking): the blind sample in `docs/evals/blind-sample.md`, the eval sets, the DESIGN_REVIEW items from D-071 to D-091, and the import of your own journal.
+7. **P3-08 (D-106):** look at `artifacts/screens/p3-08/` (the list `*-list`, the goal page `*-goal`, `*-goal-end`, `*-paused`, `*-finished`, and the walk `m-offline-light-menu*`, `*-paused-toast`, `*-finished`, `*-finished-toast`, `*-finish-undone`) and the questions in DESIGN_REVIEW: the drawing's size, a finished goal's week panel, and deleting an unstarted plan.
+8. **Before P3-10:** have a Google account ready for a Google Cloud project. P3-10's `docs/SETUP_CALENDAR.md` walks through the OAuth client; nothing to do yet.
+9. **Still open from Phase 2** (not blocking): the blind sample in `docs/evals/blind-sample.md`, the eval sets, the DESIGN_REVIEW items from D-071 to D-091, and the import of your own journal.
 
 ---
 
@@ -56,8 +57,8 @@ Same rhythm as Phases 1 and 2:
 | P3-04 | The goal conversation (`goal_clarify`) | Done (D-102) | #65 |
 | P3-05 | Plan generation, auto-trim and Trim it (`plan_goal`) | Done (D-103) | #66 |
 | P3-06 | Goal guide: the conversation screen | Done (D-104) | #67 |
-| P3-07 | The plan screen and Start this plan | In review (D-105) | #68 |
-| P3-08 | Goals list and goal page | | |
+| P3-07 | The plan screen and Start this plan | Done (D-105) | #68 |
+| P3-08 | Goals list and goal page | In review (D-106) | #69 |
 | P3-09 | Weekly adjust | | |
 | P3-10 | Google Calendar: connect (OAuth) and pick calendars | | |
 | P3-11 | Calendar read: events on Today, busy hours | | |
@@ -69,11 +70,11 @@ Same rhythm as Phases 1 and 2:
 
 ## Follow-ups and known risks (Phase 3)
 
-1. **Composed screens to review** (no design): the goals list's ⋯ menu, the goal page, calendar events in Today's path, a task's time field, and the calendar in Settings. Each ticket adds its screenshots to `docs/DESIGN_REVIEW.md`.
+1. **Composed screens to review** (no design): the goals list's ⋯ menu and the goal page (P3-08, flagged), calendar events in Today's path, a task's time field, and the calendar in Settings. Each ticket adds its screenshots to `docs/DESIGN_REVIEW.md`.
 2. **Plan size on a CPU (measured in P3-05, D-103):** a plan takes 30–70 s on gemma4:e4b, and about 2 min when it's trimmed automatically. That's fine for one job. P3-06 shows the inline thinking state while it waits.
 3. **Calendar is the first outward write:** a bug could duplicate or delete events in a real calendar. P3-12 tests against a throwaway Google calendar first, and every outgoing event carries `spark_task_id` so a rerun finds it instead of adding another.
 4. **Time zones:** goal weeks, Sundays and calendar days use the laptop's time zone, as Today's note does (D-089). On the phone, `goalStats.ts` uses the device's own days, as Today does.
-5. **Draft goals (P3-04, D-102):** P3-06 must call `finishDraft` when a turn comes back done, and save the returned week total with `saveGoalWeekMinutes` (it needs the laptop, which the conversation has anyway). P3-08's goals list should show drafts as "Still talking it through" and resume them. A draft abandoned forever just sits there: P3-08 can offer to delete it (a tombstone, with Undo).
+5. **Draft goals (P3-04, D-102):** P3-06 must call `finishDraft` when a turn comes back done, and save the returned week total with `saveGoalWeekMinutes` (it needs the laptop, which the conversation has anyway). Done in P3-08: drafts read "Still talking it through", resume the guide, and can be deleted from ⋯ (a tombstone, with Undo). An unstarted plan left alone still can't be deleted.
 6. **Goal numbers use the current plan version only (D-101):** after an adjust, an earlier week is counted with the new targets, and a resumed goal counts its paused days again. That's fine for "this week" and Weekly adjust's last week (read before the adjust is written). If history views ever need old weeks exactly, they'll need the version per week.
 7. **Free hours with the calendar (P3-11):** the free window setting and "window − busy − other goals" are still to build. `fit` already returns `busy_minutes` (timed busy events in the week), and there's a `TODO(phase-3)` in both `stats/goals.py` and `goalStats.ts`.
 8. **Turn speed:** about 12 s a turn on gemma4:e4b; the first turn after the model loads took up to 70 s. P3-06 shows the question streaming in, so the wait reads as typing.
@@ -86,6 +87,11 @@ Same rhythm as Phases 1 and 2:
    - The goal page's side panel in Brain still lists a goal's targets as links (the canvas leaves them out).
    - Milestones drawn as the goal's diamond; a glyph of their own would need design-system §7.
    - Trim it on the plan screen wasn't run on the real model in this ticket (P3-05's check presses it on the laptop side); P3-14's phone pass should press it once.
+12. **The goals list and goal page (P3-08, D-106):**
+   - Undo (pause, resume, finish, delete a draft) is device only: `undoOf` writes back the fields a change set. If another device edits the same row in between, Undo overwrites those fields (last-write-wins), which is fine for one person.
+   - The caption of a goal near a year long reads "52 weeks · December–December" (P3-07's caption names months, not years).
+   - A finished goal is hidden in Brain (archived), so its page has no Brain link.
+   - The dark theme follows the system only when a page loads, so a screenshot that switches the scheme mid-page stays light (`artifacts/shoot-p3-08.js` reloads instead).
 9. **Plan proposals (P3-05, D-103):**
    - Plans come out light (about a third to three quarters of the hours given).
    - A first-week one-off sometimes repeats a weekly action.
@@ -93,36 +99,27 @@ Same rhythm as Phases 1 and 2:
 
 ---
 
-## Next-session briefing: P3-08
+## Next-session briefing: P3-09
 
-**Before:** `just db`. Branch `p3-08-goals` from `main` once P3-07 is merged.
+**Before:** `just db`. Branch `p3-09-adjust` from `main` once P3-08 is merged.
 
-**What to build** (PHASE_3_PLAN P3-08, SCREENS §10.1):
-- **More → Goals:** replace the stand-in list (`features/goals/GoalsPage.tsx`) with the real one.
-  - Each goal has its weekly status line, "Week 2 of 13 · 3 of 5 this week", from P3-03's `weekStats(...).line` (`lib/goalStats.ts`; null before Start).
-  - **+ New goal** stays as it is (`startDraftGoal`, then the guide).
-  - A draft reads "Still talking it through" and resumes the guide. A whole goal not yet started opens its plan.
-  - Follow-up 5: a draft left alone can be deleted, as a tombstone with Undo.
-- **The ⋯ menu:**
-  - **Pause / Resume** (`pauseGoal` / `resumeGoal` in `lib/goals.ts`): no reason asked, no guilt copy.
-  - **Finish** (`finishGoal`): the summit line drawing (the boulder at rest on the planet, from the key frames) and "That's done." No confetti.
-- **Goal page** (not designed; compose it and flag it in DESIGN_REVIEW):
-  - the outcome and why;
-  - this week's planned and done (`weekStats`);
-  - milestones with their months, and the plan's tasks and targets (`PlanSections`, solid);
-  - **Adjust this week** as a stand-in until P3-09;
-  - a link to the goal in Brain (`/brain?node=`).
-  - It could live on `/goals/$goalId` once the plan has started, with the plan screen (P3-07) staying as the pre-Start view. Decide, and record it in a D-entry.
-- Remove the "Coming in a later phase" placeholder for Goals if any remains (P3-06 took it out of More).
+**What to build** (PHASE_3_PLAN P3-09, SCREENS §10.4, D-093, D-096):
+- **Weekly adjust**, opened from the goal page's **Adjust this week**. Replace the disabled stand-in in `features/goals/GoalPage.tsx` (there's a `TODO(phase-3)`).
+- **Companion note** (`prompts/adjust_note/v1.md`, a new LLM task): it narrates SQL numbers and leads with what got done, never with what didn't. The numbers come from `weekStats` for last week, read before any adjust is written (follow-up 6).
+- **Planned and done:** done (an ink-filled circle with a check, muted text), partly done ("3 of 5"), not started + **Carry over**. The caption is "{planned} h planned · about {done} h done"; `weekWords` in `features/goals/plan.ts` already writes that line. No crosses, no strikethrough, no "missed".
+- **Hours free next week:** ask here, defaulting to P3-03's free hours. If they're fewer than planned, show the lighter-week card (`prompts/lighten_week/v1.md`) with [Use the lighter week] [Keep the full plan]. It never lightens by itself.
+- **Next week's one-offs** are proposed (D-096) with keep / change / skip. Accepting writes a new plan version through `adjustGoal` (`lib/goals.ts`; its Python twin is `goals.adjust`) when targets change.
+- **Sundays** (laptop time zone): Today's companion note links to each active goal's adjust ("Your goals' week is ready to look at"). It's a link, not a badge.
+- **Offline:** the note and the lighter-week card wait; carry over and next week's actions still work.
 
-**Where P3-07 left things (D-105):**
-- `features/goals/GoalPlanPage.tsx` is the plan screen. Once started, it's read-only and says "Started. This week's actions are on Today."
-- `features/goals/plan.ts`: `fitWords`, `hours`, `about`, `monthsOf`, `newLine`.
-- `lib/goals.ts`: `addLine`/`removeLine`/`restoreLine`, `saveGoalFields`.
-- `lib/goalPlan.ts`: `usePlanRequest`, which follows a plan job until its nodes sync in.
-- The guide takes `?change=1`.
+**Where P3-08 left things (D-106):**
+- `/goals/$goalId` renders `GoalPage` once started (from `GoalPlanPage`). The goal page has `weekStats` for this week; adjust will need last week's (`addDays(startOfWeek(today), -7)`).
+- `features/goals/list.ts`: `goalState`, `actionsFor`, `goalLine`, `groupGoals`. `GoalMenu.tsx`: `useGoalMenu` (Pause / Resume / Finish / Delete with Undo). `Summit.tsx`: the summit drawing.
+- `lib/goals.ts`: `undoOf` and `applyWithUndo` give any set of ops an Undo. Carry over and Use the lighter week can use them for their toasts.
+- `PlanSections` takes `onceLabel` and `doneTaskIds`.
 
-**Done when:** pause, resume and finish work offline and sync, and the list's status line matches P3-03.
+**Done when:** a seeded 2-week goal can be adjusted on the phone, the lighter week is offered only when the hours drop, and nothing changes without a tap.
+
 ---
 
 ## Working notes for Phase 3
@@ -141,6 +138,7 @@ Same rhythm as Phases 1 and 2:
   - Each answer has to land before the next wait, or the script answers a question twice.
   - Afterwards: stop the tasks, and check port 5175, because Vite's node process can outlive its task. Then drop `spark_e2e` (`WITH (FORCE)` if a connection lingers).
 - **Screenshots of the plan screen (P3-07):** the scratch `seed_p307.py` writes proposals through `to_plan` → `goals.build` → `goal_proposals.save` from fixed answers (no model), plus a draft, a running goal and a week total. `artifacts/shoot-p3-07.js` then shoots each state, writes a plan by hand through the screen, and starts one. The browser profile is in-memory, so `playwright-cli close` clears the device store before a fresh run.
+- **Screenshots of the goals list and goal page (P3-08):** `artifacts/shoot-p3-08.js` seeds on the device itself: in Vite dev, `page.evaluate` can `import('/src/lib/goals.ts')` and the other modules, so `savePlan`, `startGoal(id, date)`, `pauseGoal` and `finishGoal` write rows as a phone does, and `syncNow` sends them to `spark_e2e`. No seed script on the laptop. Setup: the scratch `e2e.py` (create, `api` on :8001, drop; it builds the URL from `.env` without printing it) and Vite on :5175 with `SPARK_API`. The dev server has no service worker, so `setOffline(true)` only after a page has loaded, then move by clicking (a `goto` offline fails). A failed run can leave the seeded goals changed, so empty `spark_e2e` and `playwright-cli close` before running again.
 - **A push batch in a test sends each row once, as the outbox does.** A test that sends a row twice and gets a later copy refused used to crash the push (D-105, now fixed). Node rows in tests should carry every column a device sends (`body`, `area_id`, `private`, `source_url`), or the database refuses a later change to them.
 - **Testing a job that calls `generate` (not streamed)** uses `tests/test_pipeline.FakeOllama`. The streaming fake in `test_search` only answers streamed calls.
 - **Testing sync with a fake device clock:** keep its times in the past (sync clamps anything more than 24 h ahead), and stamp edits later than the row's `updated_at`, as `nextTimestamp` does; otherwise last-write-wins quietly keeps the older row (`tests/test_goals.py`, `Device`).
@@ -167,3 +165,4 @@ Details in `docs/DECISIONS.md`.
 | D-103 | Plan proposals as built (P3-05): labels not ids, hours from code, one retry past 10% over |
 | D-104 | The goal guide as built (P3-06): four steps, Change sends a note (`plan_goal` v2) |
 | D-105 | The plan screen as built (P3-07): Fits your week, lines by hand, Start puts the week on Today |
+| D-106 | The goals list and goal page as built (P3-08): one address per goal, Finish with Undo |

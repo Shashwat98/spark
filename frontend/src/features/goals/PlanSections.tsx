@@ -92,9 +92,24 @@ interface PlanSectionsProps {
   onAdd?: (kind: LineKind) => void;
   /** Started: every first-week action has its task, so "already on your list" says nothing. */
   started?: boolean;
+  /** The one-off section's heading; the goal page says "First week’s actions" (P3-08). */
+  onceLabel?: string;
+  /** Tasks already done (the goal page): their one-off line says "done". */
+  doneTaskIds?: ReadonlySet<string>;
 }
 
-export function PlanSections({ milestones, weekly, once, metrics = [], proposal, onEdit, onAdd, started = false }: PlanSectionsProps) {
+export function PlanSections({
+  milestones,
+  weekly,
+  once,
+  metrics = [],
+  proposal,
+  onEdit,
+  onAdd,
+  started = false,
+  onceLabel = "This week’s actions",
+  doneTaskIds,
+}: PlanSectionsProps) {
   const metricOf = (t: Row) => metrics.find((m) => m.id === metaOf(t).metric_id);
   const edit = (line: Row) => (onEdit ? () => onEdit(line) : undefined);
   const shows = (rows: Row[] | undefined): rows is Row[] => rows !== undefined && (rows.length > 0 || !!onAdd);
@@ -117,10 +132,15 @@ export function PlanSections({ milestones, weekly, once, metrics = [], proposal,
         </Section>
       )}
       {shows(once) && (
-        <Section label="This week’s actions" proposal={proposal}>
+        <Section label={onceLabel} proposal={proposal}>
           {once.map((t) => {
             const m = metaOf(t);
-            const caption = [duration(Number(m.est_minutes ?? 0)), m.task_id && !started ? "already on your list" : null]
+            const done = typeof m.task_id === "string" && !!doneTaskIds?.has(m.task_id);
+            const caption = [
+              duration(Number(m.est_minutes ?? 0)),
+              m.task_id && !started ? "already on your list" : null,
+              done ? "done" : null,
+            ]
               .filter(Boolean)
               .join(" · ");
             return <Line key={t.id} title={String(t.title)} caption={caption} onEdit={edit(t)} />;

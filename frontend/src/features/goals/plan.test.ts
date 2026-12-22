@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 import { type SyncRow, getDB } from "../../lib/db";
 import { GRAPH_TYPES, edgesByNode, localGraph } from "../../lib/graph";
-import type { Fit } from "../../lib/goalStats";
+import type { Fit, WeekStats } from "../../lib/goalStats";
 import { goalFit } from "../../lib/goalStats";
 import {
   PlanError,
@@ -17,7 +17,7 @@ import {
   taskIdFor,
 } from "../../lib/goals";
 import { type Rows, buildToday } from "../today/data";
-import { about, fitWords, hours, monthsOf, newLine } from "./plan";
+import { about, fitWords, hours, monthsOf, newLine, weekWords } from "./plan";
 
 const fit = (planned: number, goal: number, extra: Partial<Fit> = {}): Fit => ({
   planned_minutes: planned,
@@ -221,5 +221,42 @@ describe("Write a plan yourself", () => {
   it("refuses goal fields that wouldn't be valid", async () => {
     await expect(saveGoalFields(GOAL, { outcome: "  ", weeks: 8, weekly_minutes: 180 })).rejects.toThrow(PlanError);
     await expect(saveGoalFields(GOAL, { outcome: "Run", weeks: 0, weekly_minutes: 180 })).rejects.toThrow(PlanError);
+  });
+});
+
+describe("this week on the goal page (P3-08)", () => {
+  const stats = (fields: Partial<WeekStats>): WeekStats => ({
+    week_number: 2,
+    weeks: 13,
+    days: 7,
+    planned_minutes: 270,
+    done_minutes: 90,
+    things: 5,
+    things_done: 3,
+    line: "Week 2 of 13 · 3 of 5 this week",
+    ...fields,
+  });
+
+  it("says planned and done as SCREENS §10.4 does, with the count", () => {
+    expect(weekWords(stats({}), false)).toEqual({
+      figures: "4.5 h planned · about 1.5 h done",
+      fill: 90 / 270,
+      caption: "3 of 5 this week",
+    });
+  });
+
+  it("fills no further than the planned hours", () => {
+    expect(weekWords(stats({ done_minutes: 400 }), false).fill).toBe(1);
+    expect(weekWords(stats({ planned_minutes: 0, done_minutes: 0, things: 0, things_done: 0 }), false)).toMatchObject({
+      fill: 0,
+      caption: "Nothing planned for this week.",
+    });
+  });
+
+  it("says why nothing is counted, never that something was missed", () => {
+    const none = { days: 0, things: 0, things_done: 0 };
+    expect(weekWords(stats(none), true).caption).toBe("Paused, so nothing’s counted this week.");
+    expect(weekWords(stats(none), false).caption).toBe("Nothing to count this week yet.");
+    expect(weekWords(stats({ days: 3 }), true).caption).toBe("3 of 5 this week, until it was paused");
   });
 });

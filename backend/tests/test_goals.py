@@ -433,6 +433,156 @@ async def test_a_plan_written_line_by_line_on_the_plan_screen_is_accepted(
         assert sorted(t.title for t in tasks) == ["Buy shoes", "Run"]
 
 
+def undo_of(device: Device, ops: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """As `undoOf` in lib/goals.ts: each updated field's value before the ops, in reverse."""
+    undo = []
+    for o in ops:
+        row = device.rows[(o["table"], o["id"])]
+        undo.append({**o, "create": False, "set": {k: row.get(k) for k in o["set"]}})
+    return undo[::-1]
+
+
+async def test_pause_resume_finish_and_undo_sync_one_by_one(auth_client: AsyncClient) -> None:
+    """P3-08's ⋯ menu, used offline: each change waits on the device and syncs later, as its own
+    batch. Undo of Finish is ordinary later edits, and the laptop takes them."""
+    area = await make_area(auth_client)
+    tracker = await make_tracker(auth_client, area["id"])
+    metric = await make_metric(
+        auth_client, tracker["id"], target={"value": 900, "per": "day", "direction": "at_least"}
+    )
+    device = Device()
+    device.add("metrics", metric)
+    goal_id, run, practice = new_id(), new_id(), new_id()
+    draft = {
+        "goal": {
+            "id": goal_id,
+            "title": "Run 5 km",
+            "area_id": area["id"],
+            "metadata": {"outcome": "Run 5 km", "weeks": 8, "weekly_minutes": 300},
+        },
+        "milestones": [],
+        "targets": [
+            {
+                "id": run,
+                "title": "Run",
+                "metadata": {
+                    "goal_id": goal_id,
+                    "plan_version": 1,
+                    "kind": "action",
+                    "rrule": "FREQ=WEEKLY;BYDAY=TU,TH",
+                    "est_minutes": 80,
+                },
+            },
+            {
+                "id": practice,
+                "title": "Stretch",
+                "metadata": {
+                    "goal_id": goal_id,
+                    "plan_version": 1,
+                    "kind": "metric",
+                    "metric_id": metric["id"],
+                    "target": {"value": 1800, "per": "day", "direction": "at_least"},
+                    "est_minutes": 60,
+                },
+            },
+        ],
+        "metrics": [metric],
+    }
+    built = device.changes(goals.build(draft, status="active"))
+
+    def plan() -> dict[str, Any]:
+        return {
+            "goal": device.rows[("nodes", goal_id)],
+            "milestones": [],
+            "targets": [device.rows[("nodes", t)] for t in (run, practice)],
+            "metrics": [device.rows[("metrics", metric["id"])]],
+            "tasks": [r for (table, _), r in device.rows.items() if table == "tasks"],
+        }
+
+    started = device.changes(goals.start(plan(), today="2026-12-28", now=device.stamp()))
+    assert (await push(auth_client, *built, *started))["rejected"] == []
+    task_id = goals.task_id_for(run)
+
+    async def laptop() -> tuple[Node, Task, Metric]:
+        async with get_sessionmaker()() as session:
+            goal = await session.get(Node, uuid.UUID(goal_id))
+            task = await session.get(Task, uuid.UUID(task_id))
+            stored = await session.get(Metric, uuid.UUID(metric["id"]))
+            assert goal is not None and task is not None and stored is not None
+            return goal, task, stored
+
+    paused = device.changes(goals.pause(plan(), now=device.stamp()))
+    assert (await push(auth_client, *paused))["rejected"] == []
+    goal, task, stored = await laptop()
+    assert goal.metadata_["paused_at"] is not None
+    assert task.status == "archived"
+    assert stored.target is not None and stored.target["value"] == 900
+
+    resumed = device.changes(goals.resume(plan(), today="2026-12-30"))
+    assert (await push(auth_client, *resumed))["rejected"] == []
+    goal, task, stored = await laptop()
+    assert goal.metadata_.get("paused_at") is None
+    assert task.status == "open"
+    assert stored.target is not None and stored.target["value"] == 1800
+
+    finish_ops = goals.finish(plan(), now=device.stamp())
+    undo = undo_of(device, finish_ops)
+    finished = device.changes(finish_ops)
+    assert (await push(auth_client, *finished))["rejected"] == []
+    goal, task, stored = await laptop()
+    assert goal.status == "archived" and goal.metadata_["finished_at"] is not None
+    assert task.status == "archived"
+
+    undone = device.changes(undo)
+    assert (await push(auth_client, *undone))["rejected"] == []
+    goal, task, stored = await laptop()
+    assert goal.status == "active" and goal.metadata_.get("finished_at") is None
+    assert task.status == "open"
+    assert stored.target is not None and stored.target["value"] == 1800
+
+
+async def test_a_draft_goal_deleted_and_brought_back_syncs(auth_client: AsyncClient) -> None:
+    """A draft left alone is deleted as a tombstone (follow-up 5); Undo clears it again."""
+    device = Device()
+    goal_id = new_id()
+    columns = {
+        "body": None,
+        "status": "active",
+        "area_id": None,
+        "private": False,
+        "source_url": None,
+    }
+    created = device.changes(
+        [
+            {
+                "table": "nodes",
+                "id": goal_id,
+                "create": True,
+                "set": columns
+                | {
+                    "type": "goal",
+                    "title": "New goal",
+                    "metadata": {"draft": True, "clarify": {"turns": [], "done": False}},
+                },
+            }
+        ]
+    )
+    delete = [
+        {"table": "nodes", "id": goal_id, "create": False, "set": {"deleted_at": device.stamp()}}
+    ]
+    undo = undo_of(device, delete)
+    deleted = device.changes(delete)
+    assert (await push(auth_client, *created, *deleted))["rejected"] == []
+    async with get_sessionmaker()() as session:
+        goal = await session.get(Node, uuid.UUID(goal_id))
+        assert goal is not None and goal.deleted_at is not None
+
+    assert (await push(auth_client, *device.changes(undo)))["rejected"] == []
+    async with get_sessionmaker()() as session:
+        goal = await session.get(Node, uuid.UUID(goal_id))
+        assert goal is not None and goal.deleted_at is None
+
+
 async def test_a_plan_nodes_metadata_is_checked(auth_client: AsyncClient) -> None:
     row = {
         "id": new_id(),

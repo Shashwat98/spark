@@ -10,6 +10,7 @@ import {
   PlanError,
   adjust,
   build,
+  deleteDraftGoal,
   finish,
   finishGoal,
   loadPlan,
@@ -23,8 +24,10 @@ import {
   start,
   startGoal,
   taskIdFor,
+  undoOf,
   validate,
 } from "./goals";
+import { applyOps } from "./repo";
 import cases from "./goals.cases.json";
 
 type Case = Record<string, unknown> & { name: string; ops?: Op[]; error?: string[] };
@@ -177,6 +180,60 @@ describe("a plan on the device", () => {
     expect((await db.metrics.get(METRIC))!.target).toBeNull();
   });
 
+  it("undoes a finish exactly, and the undo is queued like any edit (P3-08)", async () => {
+    const db = getDB();
+    await savePlan(draft());
+    await startGoal(GOAL);
+    const taskId = await taskIdFor(RUN);
+    const goalBefore = (await db.nodes.get(GOAL))!;
+
+    const undo = await finishGoal(GOAL);
+    expect((await db.nodes.get(GOAL))!.status).toBe("archived");
+
+    await applyOps(undo);
+
+    const goal = (await db.nodes.get(GOAL))!;
+    expect(goal.status).toBe("active");
+    expect(goal.metadata).toEqual(goalBefore.metadata);
+    expect((await db.tasks.get(taskId))!.status).toBe("open");
+    expect((await db.metrics.get(METRIC))!.target).toEqual({ value: 5, per: "week", direction: "at_least" });
+    const queued = (await db.outbox.toArray()).filter((e) => e.table === "nodes" && e.row.id === GOAL);
+    expect(queued.at(-1)!.row.status).toBe("active"); // the laptop gets the undo too
+  });
+
+  it("undoes a pause and a resume", async () => {
+    const db = getDB();
+    await savePlan(draft());
+    await startGoal(GOAL);
+    const taskId = await taskIdFor(RUN);
+    const pausedAt = async () => ((await db.nodes.get(GOAL))!.metadata as Record<string, unknown>).paused_at ?? null;
+
+    await applyOps(await pauseGoal(GOAL));
+    expect(await pausedAt()).toBeNull();
+    expect((await db.tasks.get(taskId))!.status).toBe("open");
+
+    await pauseGoal(GOAL);
+    await applyOps(await resumeGoal(GOAL));
+    expect(await pausedAt()).toEqual(expect.any(String));
+    expect((await db.tasks.get(taskId))!.status).toBe("archived");
+  });
+
+  it("finishing a finished goal changes nothing and has nothing to undo", async () => {
+    await savePlan(draft());
+    await startGoal(GOAL);
+    await finishGoal(GOAL);
+    const before = await getDB().outbox.count();
+
+    expect(await finishGoal(GOAL)).toEqual([]);
+    expect(await getDB().outbox.count()).toBe(before);
+  });
+
+  it("an undo of a create is a tombstone", async () => {
+    const undo = await undoOf([{ table: "nodes", id: GOAL, create: true, set: { title: "x" } }]);
+    expect(undo).toHaveLength(1);
+    expect(undo[0]!.set).toHaveProperty("deleted_at", expect.any(String));
+  });
+
   it("reads back the plan it wrote", async () => {
     await savePlan(draft());
 
@@ -191,6 +248,39 @@ describe("a plan on the device", () => {
     (bad.targets[0]!.metadata as Record<string, unknown>).rrule = "FREQ=MONTHLY";
 
     await expect(savePlan(bad)).rejects.toThrow(PlanError);
+    expect(await getDB().outbox.count()).toBe(0);
+  });
+});
+
+describe("deleting a draft goal (P3-08)", () => {
+  beforeEach(async () => {
+    const db = getDB();
+    await Promise.all([db.nodes.clear(), db.edges.clear(), db.outbox.clear()]);
+  });
+
+  it("tombstones a draft and its links, and Undo brings them back", async () => {
+    const db = getDB();
+    await db.nodes.put(synced({ id: GOAL, type: "goal", title: "New goal", status: "active", metadata: { draft: true } }));
+    await db.edges.put(synced({ id: RUN, src: LOG, dst: GOAL, type: "related", status: "active" }));
+    await db.edges.put(synced({ id: METRIC, src: LOG, dst: RUN, type: "related", status: "active" }));
+
+    const undo = await deleteDraftGoal(GOAL);
+
+    expect((await db.nodes.get(GOAL))!.deleted_at).toEqual(expect.any(String));
+    expect((await db.edges.get(RUN))!.deleted_at).toEqual(expect.any(String));
+    expect((await db.edges.get(METRIC))!.deleted_at).toBeNull(); // not the goal's link
+    expect(new Set((await db.outbox.toArray()).map((e) => e.table))).toEqual(new Set(["nodes", "edges"]));
+
+    await applyOps(undo);
+    expect((await db.nodes.get(GOAL))!.deleted_at).toBeNull();
+    expect((await db.edges.get(RUN))!.deleted_at).toBeNull();
+  });
+
+  it("refuses a goal past its conversation", async () => {
+    const metadata = { outcome: "Run 5 km", weeks: 8, weekly_minutes: 180 };
+    await getDB().nodes.put(synced({ id: GOAL, type: "goal", title: "Run 5 km", status: "active", metadata }));
+
+    await expect(deleteDraftGoal(GOAL)).rejects.toThrow(PlanError);
     expect(await getDB().outbox.count()).toBe(0);
   });
 });

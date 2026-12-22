@@ -179,14 +179,16 @@ Tracks: **L** (LLM, worker), **B** (backend, sync, calendar), **S** (screens). B
 **Done when:** a started plan's tasks show on Today on the phone, offline included, and the numbers match P3-03.
 
 ### P3-08 · Goals list and goal page
-- [ ] More → **Goals** (SCREENS §10.1): each goal with its weekly status line; **+ New goal**. The ⋯ menu has Pause / Resume (no reason, no guilt copy) and Finish (the summit drawing, "That's done.").
-- [ ] **Goal page** (not designed; composed, flagged):
+- [x] More → **Goals** (SCREENS §10.1): each goal with its weekly status line; **+ New goal**. The ⋯ menu has Pause / Resume (no reason, no guilt copy) and Finish (the summit drawing, "That's done.").
+- [x] **Goal page** (not designed; composed, flagged):
   - the outcome and why;
   - this week's planned and done;
   - milestones with their months;
   - the plan's tasks and targets;
   - **Adjust this week** (P3-09); a link to the goal in Brain.
-- [ ] The "Coming in a later phase" placeholder for Goals goes away.
+- [x] The "Coming in a later phase" placeholder for Goals goes away.
+
+**Done (D-106):** the list with P3-03's status line and a Finished section; ⋯ with Pause / Resume, Finish (the summit drawing, Undo) and Delete for drafts, all offline with Undo; the goal page on `/goals/$goalId` once started (the plan screen before); Adjust this week disabled until P3-09.
 
 **Done when:** pause, resume and finish work offline and sync, and the list's status line matches P3-03.
 
