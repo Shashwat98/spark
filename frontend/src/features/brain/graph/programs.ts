@@ -26,6 +26,7 @@ export const SHAPES: Record<string, number> = {
   source: 2,
   topic: 3,
   goal: 4,
+  milestone: 4, // a goal's milestone wears its diamond (P3-07)
   journal_entry: 5,
 };
 

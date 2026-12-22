@@ -172,6 +172,9 @@ def with_target(plan: dict[str, Any], target_id: str, **meta: Any) -> dict[str, 
 
 def build_cases() -> dict[str, Any]:
     fresh = guitar()
+    # The person had already put the linked task on a day of their own (P3-07).
+    dated = copy.deepcopy(fresh)
+    dated["tasks"][0]["due_date"] = "2027-01-04"
     started = apply(fresh, goals.start(fresh, today=TODAY, now=NOW))
     paused = apply(started, goals.pause(started, now=LATER))
     # While paused, the person set their own target on the metric.
@@ -297,6 +300,13 @@ def build_cases() -> dict[str, Any]:
         "start": [
             {"name": "start a proposal", "plan": fresh, "today": TODAY, "now": NOW}
             | outcome(lambda: goals.start(fresh, today=TODAY, now=NOW)),
+            {
+                "name": "a linked task keeps the date it has",
+                "plan": dated,
+                "today": TODAY,
+                "now": NOW,
+            }
+            | outcome(lambda: goals.start(dated, today=TODAY, now=NOW)),
             {"name": "starting twice does nothing", "plan": started, "today": TODAY, "now": NOW}
             | outcome(lambda: goals.start(started, today=TODAY, now=NOW)),
             {

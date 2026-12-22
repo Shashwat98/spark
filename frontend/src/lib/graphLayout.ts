@@ -55,7 +55,7 @@ export const MOBILE: Metrics = { ring: [105, 120], center: 48, first: 30, second
 export const DESKTOP: Metrics = { ring: [200, 230], center: 66, first: 42, second: 12, hop: [60, 90], fan: 25, label: 170 };
 
 /** The type order of the ring (SCREENS §4.3). */
-const TYPE_ORDER = ["topic", "source", "note", "person", "journal_entry", "goal", "idea"];
+const TYPE_ORDER = ["topic", "source", "note", "person", "journal_entry", "goal", "milestone", "idea"];
 const typeRank = (node: SyncRow) => {
   const i = TYPE_ORDER.indexOf(String(node.type));
   return i < 0 ? TYPE_ORDER.length : i;

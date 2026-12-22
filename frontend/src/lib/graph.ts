@@ -117,7 +117,9 @@ export function localGraph(
   if (!isLiveNode(center)) return null;
   const live = (id: string) => {
     const node = nodes.get(id);
-    return isLiveNode(node) ? node : undefined;
+    // A plan's targets are its tasks and metric targets, shown on Today and Track; around a
+    // goal the graph shows its milestones (P3-07).
+    return isLiveNode(node) && node.type !== "target" ? node : undefined;
   };
 
   // One entry per neighbour: its most important edge decides its place.
@@ -205,5 +207,6 @@ export function defaultCenter(nodes: Iterable<SyncRow>): string | null {
   return (idea ?? any)?.id ?? null;
 }
 
-/** The types that live in the brain (reviews and plans stay out of the graph's default view). */
-export const GRAPH_TYPES = new Set(["idea", "note", "source", "topic", "person", "goal", "journal_entry"]);
+/** The types that live in the brain: a goal comes with its milestones once its plan starts (P3-07);
+ * reviews and a plan's targets stay out. */
+export const GRAPH_TYPES = new Set(["idea", "note", "source", "topic", "person", "goal", "milestone", "journal_entry"]);

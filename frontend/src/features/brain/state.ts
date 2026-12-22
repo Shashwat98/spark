@@ -24,7 +24,7 @@ export const FILTER_TYPES = [
   { key: "note", label: "Notes", types: ["note", "person"] },
   { key: "source", label: "Papers", types: ["source"] },
   { key: "topic", label: "Topics", types: ["topic"] },
-  { key: "goal", label: "Goals", types: ["goal"] },
+  { key: "goal", label: "Goals", types: ["goal", "milestone"] },
   { key: "journal_entry", label: "Journal", types: ["journal_entry"] },
 ] as const;
 

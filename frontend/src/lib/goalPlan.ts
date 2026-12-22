@@ -8,6 +8,7 @@
  */
 
 import { useQuery } from "@tanstack/react-query";
+import { useEffect } from "react";
 
 import type { components } from "./api-types";
 import type { SyncRow } from "./db";
@@ -27,6 +28,8 @@ export interface Proposal {
 }
 
 export const PLAN_POLL_MS = 1500;
+/** How often to pull while a finished plan's nodes are on their way. */
+export const ARRIVAL_SYNC_MS = 2_000;
 
 /**
  * Ask for the goal's plan (or, with `trim`, a lighter one). Syncs first, so the laptop has the
@@ -81,3 +84,32 @@ export function proposalOf(goal: SyncRow): Proposal | null {
 
 /** Has the proposal from this job reached the device yet? */
 export const arrived = (goal: SyncRow, jobId: string): boolean => proposalOf(goal)?.jobId === jobId;
+
+export interface PlanRequest {
+  job: PlanJob | undefined;
+  /** The job's proposal is on the device. */
+  landed: boolean;
+  /** Asked, and its proposal isn't here yet. */
+  waiting: boolean;
+  /** The job failed or was skipped. */
+  failed: boolean;
+}
+
+/**
+ * Follow a plan job to the device: poll it, then, once it's done, pull until its nodes have
+ * synced in (the guide's steps 2–3 and the plan screen's Trim it).
+ */
+export function usePlanRequest(goal: SyncRow | undefined, jobId: string | null): PlanRequest {
+  const job = usePlanJob(jobId);
+  const landed = !!goal && !!job && job.status === "done" && arrived(goal, job.job_id);
+  const failed = !!job && !isPlanWaiting(job) && (job.status !== "done" || !!job.skipped);
+  const waiting = jobId !== null && !landed && !failed;
+  const pulling = !!job && job.status === "done" && !job.skipped && !landed;
+  useEffect(() => {
+    if (!pulling) return;
+    void getSyncEngine().syncNow();
+    const timer = setInterval(() => void getSyncEngine().syncNow(), ARRIVAL_SYNC_MS);
+    return () => clearInterval(timer);
+  }, [pulling]);
+  return { job, landed, waiting, failed };
+}

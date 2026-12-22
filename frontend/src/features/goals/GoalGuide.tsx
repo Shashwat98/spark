@@ -17,7 +17,7 @@
  * off on the laptop".
  */
 
-import { Link, useNavigate, useParams } from "@tanstack/react-router";
+import { Link, useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import { useLiveQuery } from "dexie-react-hooks";
 import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
 
@@ -40,18 +40,16 @@ import {
   nextStep,
   useClarifyTurn,
 } from "../../lib/goalClarify";
-import { arrived, askPlan, isPlanWaiting, usePlanJob } from "../../lib/goalPlan";
+import { askPlan, usePlanRequest } from "../../lib/goalPlan";
 import { type Plan, type Row, loadPlan } from "../../lib/goals";
 import { planMinutes } from "../../lib/goalStats";
 import { Refused, Unreachable } from "../../lib/http";
 import { saveGoalWeekMinutes } from "../../lib/settings";
-import { getSyncEngine } from "../../lib/sync";
 import { type Passed, STEPS, duration, hasProposal, isDraft, metaOf, proposalOf, readPassed, stepOf, writePassed } from "./guide";
 import { PlanLineSheet } from "./PlanLineSheet";
 import { PlanSections } from "./PlanSections";
 
 const CHANGE_QUESTION = "What would you change?";
-const ARRIVAL_SYNC_MS = 2_000;
 
 function Question({ text, busy = false }: { text: string; busy?: boolean }) {
   return (
@@ -106,6 +104,7 @@ interface Note {
 
 export function GoalGuidePage() {
   const { goalId } = useParams({ from: "/goals/$goalId/guide" });
+  const search = useSearch({ from: "/goals/$goalId/guide" });
   const navigate = useNavigate();
   const dev = useDevState();
   const connection = useConnection();
@@ -122,14 +121,14 @@ export function GoalGuidePage() {
   const [planJobId, setPlanJobId] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [notes, setNotes] = useState<Note[]>([]);
-  const [changing, setChanging] = useState(false);
+  const [changing, setChanging] = useState(search.change === true);
   const [editing, setEditing] = useState<Row | null>(null);
   const [draft, setDraft] = useState("");
   const input = useRef<HTMLTextAreaElement>(null);
   const busy = useRef(false);
   const handled = useRef<string | null>(null);
   const clarifyJob = useClarifyTurn(clarifyJobId);
-  const planJob = usePlanJob(planJobId);
+  const { waiting: planWaiting, failed: planFailed } = usePlanRequest(data?.goal ?? undefined, planJobId);
 
   const goal = data?.goal;
   const plan = data?.plan;
@@ -137,11 +136,7 @@ export function GoalGuidePage() {
   const clarify: Clarify = (goal && (metaOf(goal).clarify as Clarify | undefined)) || { turns: [], done: false };
   const next = goal && isDraft(goal) ? nextStep(clarify) : "done";
   const proposal = plan && hasProposal(plan) ? proposalOf(plan) : null;
-  const planArrived = !!goal && !!planJob && planJob.status === "done" && arrived(goal, planJob.job_id);
-  const planWaiting =
-    planJobId !== null && !planArrived && (isPlanWaiting(planJob) || (planJob?.status === "done" && !planJob.skipped));
   const clarifyFailed = !!clarifyJob && !isWaiting(clarifyJob) && clarifyJob.status !== "done";
-  const planFailed = !!planJob && !isPlanWaiting(planJob) && (planJob.status !== "done" || !!planJob.skipped);
   const shownProblem =
     problem ??
     (clarifyFailed ? "Spark couldn’t think of a question just now." : null) ??
@@ -196,15 +191,6 @@ export function GoalGuidePage() {
         busy.current = false;
       });
   }, [goal, proposal, planJobId, away, problem, goalId, fail]);
-
-  // A finished plan job: its nodes come with the next sync, so pull until they're here.
-  useEffect(() => {
-    if (!planJob || isPlanWaiting(planJob) || planArrived) return;
-    if (planJob.status !== "done" || planJob.skipped) return; // shown as a problem, below
-    void getSyncEngine().syncNow();
-    const timer = setInterval(() => void getSyncEngine().syncNow(), ARRIVAL_SYNC_MS);
-    return () => clearInterval(timer);
-  }, [planJob, planArrived]);
 
   // Step 4 is the plan screen.
   useEffect(() => {

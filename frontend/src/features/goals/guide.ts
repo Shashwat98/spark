@@ -123,6 +123,17 @@ export function editedAction(meta: Meta, each: number, days: readonly number[]):
   return { ...meta, rrule: ruleFor(unique), est_minutes: Math.max(0, Math.round(each)) * unique.length };
 }
 
+// ---------------------------------------------------------------- the route's search
+
+export interface GuideSearch {
+  /** From the plan screen's Change something (P3-07): open with "What would you change?" asked. */
+  change?: true;
+}
+
+export function validateGuideSearch(search: Record<string, unknown>): GuideSearch {
+  return search.change === true || search.change === "1" || search.change === 1 ? { change: true } : {};
+}
+
 // ---------------------------------------------------------------- passed steps
 
 const key = (goalId: string) => `spark.guide.${goalId}`;

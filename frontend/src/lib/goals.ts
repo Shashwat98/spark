@@ -334,7 +334,15 @@ async function applyTarget(plan: Plan, target: Row, today: string): Promise<[Op[
   const m = meta(target);
   const ops: Op[] = [];
   if ((m.kind === "action" || m.kind === "once") && m.task_id != null) {
-    ops.push(set("tasks", m.task_id as string, { goal_id: goal.id })); // linked, not copied
+    const linked: Record<string, unknown> = { goal_id: goal.id }; // linked, not copied
+    const task = findTask(plan, m.task_id as string);
+    const undated = task !== undefined && task.due_date == null && task.rrule == null;
+    if (m.kind === "once" && undated && task.status === "open") {
+      // A first-week action is on Today (P3-07): an undated task gets the plan's day; a date
+      // the person gave it stays.
+      linked.due_date = (m.due_date as string | null | undefined) || today;
+    }
+    ops.push(set("tasks", m.task_id as string, linked));
   } else if (m.kind === "action" || m.kind === "once") {
     const taskId = await taskIdFor(target.id);
     const recurring = m.kind === "action";
@@ -595,6 +603,76 @@ export async function loadPlan(goalId: string, db: SparkDB = getDB()): Promise<P
 /** Save a plan written by hand (or edited before starting) on this device. */
 export async function savePlan(draft: Plan, db: SparkDB = getDB()): Promise<void> {
   await applyOps(await build(draft, "active"), db);
+}
+
+// ---------------------------------------------------------------- lines by hand (P3-07)
+
+/**
+ * A line added by hand to a plan that hasn't started (SCREENS §10.2 "Write a plan yourself",
+ * §10.3): a milestone or a target of the plan's current version, `active`, with its `part_of`
+ * link to the goal. Device only: the laptop writes whole proposals (P3-05), never one line, so
+ * this has no Python twin; the laptop still checks the row when it syncs.
+ */
+export async function addLine(plan: Plan, type: "milestone" | "target", row: Row): Promise<Op[]> {
+  if (started(plan)) throw new PlanError([{ code: "goal.started", id: plan.goal.id }]);
+  const line: Row = { ...row, metadata: { ...meta(row), goal_id: plan.goal.id, plan_version: versionOf(plan) } };
+  const errors = validate(
+    type === "milestone"
+      ? { ...plan, milestones: [...plan.milestones, line] }
+      : { ...plan, targets: [...plan.targets, line] },
+  );
+  if (errors.length) throw new PlanError(errors);
+  return [nodeCreate(line, type, "active", plan.goal.area_id), await edgeCreate(line.id, plan.goal.id)];
+}
+
+/** Take a line out of a plan that hasn't started: tombstones for it and its links. */
+export async function removeLine(plan: Plan, lineId: string, db: SparkDB = getDB()): Promise<Op[]> {
+  if (started(plan)) throw new PlanError([{ code: "goal.started", id: plan.goal.id }]);
+  const now = new Date().toISOString();
+  const edges = await db.edges.where("src").equals(lineId).filter((e) => e.deleted_at == null).toArray();
+  return [set("nodes", lineId, { deleted_at: now }), ...edges.map((e) => set("edges", e.id, { deleted_at: now }))];
+}
+
+/** Bring a removed line back (Undo). */
+export async function restoreLine(lineId: string, db: SparkDB = getDB()): Promise<void> {
+  const node = await db.nodes.get(lineId);
+  if (!node?.deleted_at) return;
+  const edges = await db.edges.where("src").equals(lineId).filter((e) => e.deleted_at === node.deleted_at).toArray();
+  await applyOps([set("nodes", lineId, { deleted_at: null }), ...edges.map((e) => set("edges", e.id, { deleted_at: null }))], db);
+}
+
+export interface GoalFields {
+  outcome: string;
+  weeks: number;
+  weekly_minutes: number;
+}
+
+/**
+ * The goal's outcome, weeks and hours, typed on the plan screen before it starts. Finishes a
+ * draft by hand when the conversation can't run (SCREENS §10.2's laptop offline), and clears
+ * the fields it sets from `assumed` (they're the person's now).
+ */
+export async function saveGoalFields(goalId: string, fields: GoalFields, db: SparkDB = getDB()): Promise<void> {
+  const goal = await db.nodes.get(goalId);
+  if (!goal || goal.deleted_at || goal.type !== "goal") throw new Error(`Goal ${goalId} isn't on this device`);
+  const m = meta(goal);
+  if (m.starts_on != null) throw new PlanError([{ code: "goal.started", id: goalId }]);
+  const outcome = fields.outcome.trim();
+  const assumed = Array.isArray(m.assumed)
+    ? (m.assumed as string[]).filter((f) => !["outcome", "weeks", "weekly_minutes"].includes(f))
+    : undefined;
+  const metadata: Meta = { ...m, draft: false, outcome, weeks: fields.weeks, weekly_minutes: fields.weekly_minutes };
+  if (assumed) metadata.assumed = assumed;
+  if (!goalValid(metadata)) throw new PlanError([{ code: "goal.metadata", id: goalId }]);
+  await applyOps([set("nodes", goalId, { title: outcome, metadata })], db);
+}
+
+export async function addPlanLine(goalId: string, type: "milestone" | "target", row: Row, db: SparkDB = getDB()): Promise<void> {
+  await applyOps(await addLine(await loadPlan(goalId, db), type, row), db);
+}
+
+export async function removePlanLine(goalId: string, lineId: string, db: SparkDB = getDB()): Promise<void> {
+  await applyOps(await removeLine(await loadPlan(goalId, db), lineId, db), db);
 }
 
 export async function startGoal(goalId: string, now: Date = new Date(), db: SparkDB = getDB()): Promise<Op[]> {

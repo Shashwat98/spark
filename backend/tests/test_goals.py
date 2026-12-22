@@ -115,14 +115,17 @@ def test_starting_turns_targets_into_tasks_and_metric_targets() -> None:
     assert scales["goal_id"] == G.GOAL and scales["area_id"] == G.AREA
     songs = op(ops, "tasks", goals.task_id_for(G.T3))["set"]
     assert (songs["due_date"], songs["rrule"], songs["est_minutes"]) == (G.TODAY, None, 30)
-    # An existing task is linked, not copied.
+    # An existing task is linked, not copied; undated, it gets the plan's day (it's on Today).
     assert op(ops, "tasks", G.OLD_TASK) == {
         "table": "tasks",
         "id": G.OLD_TASK,
         "create": False,
-        "set": {"goal_id": G.GOAL},
+        "set": {"goal_id": G.GOAL, "due_date": G.TODAY},
     }
     assert not any(o["table"] == "tasks" and o["create"] and o["id"] == G.OLD_TASK for o in ops)
+    # A date the person gave it stays.
+    dated = ops_of("start", "a linked task keeps the date it has")
+    assert op(dated, "tasks", G.OLD_TASK)["set"] == {"goal_id": G.GOAL}
     # The metric's target is set, and its earlier one remembered.
     assert op(ops, "metrics", G.METRIC)["set"]["target"]["value"] == 1800
     practice = op(ops, "nodes", G.T2)["set"]["metadata"]
@@ -318,6 +321,116 @@ async def test_a_plan_written_and_started_offline_arrives_whole(auth_client: Asy
         }
         event = (await session.scalars(select(Event).where(Event.kind == "plan_committed"))).one()
         assert (str(event.node_id), event.payload) == (goal_id, {"plan_version": 1})
+
+
+async def test_a_plan_written_line_by_line_on_the_plan_screen_is_accepted(
+    auth_client: AsyncClient,
+) -> None:
+    """P3-07's Write a plan yourself: a draft finished by hand (the conversation never ended),
+    lines added one at a time with their links, one taken out again, then Start."""
+    # Every column a device's node row carries (`startDraftGoal`, `addLine`).
+    columns = {
+        "body": None,
+        "status": "active",
+        "area_id": None,
+        "private": False,
+        "source_url": None,
+    }
+    device = Device()
+    goal_id, keep, drop, once = new_id(), new_id(), new_id(), new_id()
+    draft = device.changes(
+        [
+            {
+                "table": "nodes",
+                "id": goal_id,
+                "create": True,
+                "set": columns
+                | {
+                    "type": "goal",
+                    "title": "New goal",
+                    "metadata": {"draft": True, "clarify": {"turns": [], "done": False}},
+                },
+            }
+        ]
+    )
+    whole = device.changes(
+        [
+            {
+                "table": "nodes",
+                "id": goal_id,
+                "create": False,
+                "set": {
+                    "title": "Run 5 km",
+                    "metadata": {
+                        "draft": False,
+                        "clarify": {"turns": [], "done": False},
+                        "outcome": "Run 5 km",
+                        "weeks": 8,
+                        "weekly_minutes": 180,
+                    },
+                },
+            }
+        ]
+    )
+
+    def line(target_id: str, title: str, meta: dict[str, Any]) -> list[dict[str, Any]]:
+        return [
+            {
+                "table": "nodes",
+                "id": target_id,
+                "create": True,
+                "set": columns
+                | {
+                    "type": "target",
+                    "title": title,
+                    "metadata": {"goal_id": goal_id, "plan_version": 1} | meta,
+                },
+            },
+            {
+                "table": "edges",
+                "id": goals.part_of_id(target_id, goal_id),
+                "create": True,
+                "set": {"src": target_id, "dst": goal_id, "type": "part_of", "status": "manual"},
+            },
+        ]
+
+    run = {"kind": "action", "rrule": "FREQ=WEEKLY;BYDAY=TU,TH", "est_minutes": 80}
+    lines = device.changes(
+        line(keep, "Run", run)
+        + line(drop, "Swim", run)
+        + line(once, "Buy shoes", {"kind": "once", "est_minutes": 30})
+    )
+    gone = device.stamp()
+    removed = device.changes(
+        [
+            {"table": "nodes", "id": drop, "create": False, "set": {"deleted_at": gone}},
+            {
+                "table": "edges",
+                "id": goals.part_of_id(drop, goal_id),
+                "create": False,
+                "set": {"deleted_at": gone},
+            },
+        ]
+    )
+    plan = {
+        "goal": device.rows[("nodes", goal_id)],
+        "milestones": [],
+        "targets": [device.rows[("nodes", t)] for t in (keep, once)],
+        "metrics": [],
+        "tasks": [],
+    }
+    started = device.changes(goals.start(plan, today="2026-12-29", now=device.stamp()))
+
+    result = await push(auth_client, *draft, *whole, *lines, *removed, *started)
+
+    assert result["rejected"] == []
+    async with get_sessionmaker()() as session:
+        goal = await session.get(Node, uuid.UUID(goal_id))
+        assert goal is not None and goal.metadata_["starts_on"] == "2026-12-29"
+        swim = await session.get(Node, uuid.UUID(drop))
+        assert swim is not None and swim.deleted_at is not None
+        tasks = (await session.scalars(select(Task).where(Task.goal_id == goal.id))).all()
+        assert sorted(t.title for t in tasks) == ["Buy shoes", "Run"]
 
 
 async def test_a_plan_nodes_metadata_is_checked(auth_client: AsyncClient) -> None:
