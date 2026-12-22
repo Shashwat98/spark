@@ -1,27 +1,79 @@
 /**
- * The plan (SCREENS §10.3): step 4 of the guide. P3-06 shows it read-only so the guide has
- * somewhere to land: caption, the outcome as the title, then the milestones, every week and
- * this week's actions (dashed while it's a proposal).
- * TODO(phase-3): P3-07 adds the Fits your week panel, editing, Write a plan yourself and
- * Start this plan here.
+ * The plan (P3-07, SCREENS §10.3): step 4 of the guide, and where **Write a plan yourself**
+ * lands (§10.2).
+ *
+ * 1. Caption "Area · duration · months", then the outcome as the title.
+ * 2. **Fits your week**: P3-03's numbers (`goalFit`, offline), a 10 px bar (outline: hours
+ *    available; ink: hours planned) and the slack caption. Over budget, the fill reaches the
+ *    end and Spark offers [Trim it], which needs the laptop. Never red. A line about all goals
+ *    together shows only when they pass the week total (D-094).
+ * 3–5. Milestones, every week and this week's actions (`PlanSections`). Before Start they're
+ *    editable: tap a line for its sheet, or add one. A proposal's panels are dashed accent;
+ *    lines written by hand are the person's own, so their panels are plain.
+ *
+ * Footer: **Change something** goes back to the guide with "What would you change?" asked;
+ * **Start this plan** starts it on the device (offline) and says "Plan started". A draft
+ * goal (the conversation never finished) first asks for its outcome, weeks and hours.
  */
 
-import { useParams } from "@tanstack/react-router";
+import { useNavigate, useParams } from "@tanstack/react-router";
 import { useLiveQuery } from "dexie-react-hooks";
+import { useState } from "react";
 
+import { useConnection, useDevState } from "../../app/devState";
+import { Button } from "../../components/Button";
+import { Chip } from "../../components/Chip";
+import { TextField } from "../../components/Input";
 import { ScreenHeader } from "../../components/ScreenHeader";
+import { Sheet } from "../../components/Sheet";
+import { Stepper } from "../../components/Stepper";
+import { aiUnavailableReason } from "../../lib/connection";
+import { dayKey, startOfWeek } from "../../lib/dates";
 import { getDB } from "../../lib/db";
-import { loadPlan } from "../../lib/goals";
-import { hasProposal, isDraft, metaOf, proposalOf } from "./guide";
+import { askPlan, usePlanRequest } from "../../lib/goalPlan";
+import { type GoalFields, type Row, loadPlan, removePlanLine, restoreLine, saveGoalFields, startGoal } from "../../lib/goals";
+import { goalFit } from "../../lib/goalStats";
+import { NEW_GOAL_TITLE } from "../../lib/goalClarify";
+import { Refused, Unreachable } from "../../lib/http";
+import { showToast } from "../../lib/toast";
+import { isDraft, metaOf, proposalOf, writePassed } from "./guide";
+import { type LineKind, fitWords, monthsOf } from "./plan";
+import { PlanLineSheet } from "./PlanLineSheet";
 import { PlanSections } from "./PlanSections";
+
+const DEFAULT_WEEKS = 13; // the conversation's defaults (D-102)
+const DEFAULT_HOURS = 4;
+
+function caption(area: string | null, weeks: number, from: string): string {
+  const months = monthsOf(from, weeks);
+  const span = months.length > 1 ? `${months[0]!.label}–${months[months.length - 1]!.label}` : (months[0]?.label ?? "");
+  return [area, weeks ? `${weeks} weeks` : null, span || null].filter(Boolean).join(" · ");
+}
 
 export function GoalPlanPage() {
   const { goalId } = useParams({ from: "/goals/$goalId" });
+  const navigate = useNavigate();
+  const dev = useDevState();
+  const away = aiUnavailableReason(useConnection());
+  const today = dayKey();
   const data = useLiveQuery(async () => {
-    const goal = await getDB().nodes.get(goalId);
+    const db = getDB();
+    const goal = await db.nodes.get(goalId);
     if (!goal || goal.deleted_at || goal.type !== "goal") return null;
-    return { goal, plan: isDraft(goal) ? undefined : await loadPlan(goalId) };
-  }, [goalId]);
+    const area = goal.area_id ? await db.areas.get(goal.area_id as string) : undefined;
+    if (isDraft(goal)) return { goal, area: null, plan: undefined, fit: undefined };
+    const [plan, fit] = await Promise.all([loadPlan(goalId), goalFit(goalId, startOfWeek(today))]);
+    return { goal, area: area && !area.deleted_at ? String(area.name) : null, plan, fit };
+  }, [goalId, today]);
+
+  const [editing, setEditing] = useState<Row | null>(null);
+  const [adding, setAdding] = useState<LineKind | null>(null);
+  const [goalSheet, setGoalSheet] = useState(false);
+  const [trimJobId, setTrimJobId] = useState<string | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
+  const [trimProblem, setTrimProblem] = useState<string | null>(null);
+  const [starting, setStarting] = useState(false);
+  const trim = usePlanRequest(data?.goal ?? undefined, trimJobId);
 
   if (data === undefined) return null;
   if (data === null) {
@@ -32,27 +84,214 @@ export function GoalPlanPage() {
       </>
     );
   }
-  const { goal, plan } = data;
+
+  const { goal, area, plan, fit } = data;
   const meta = metaOf(goal);
-  const weeks = Number(meta.weeks ?? 0);
-  const caption = weeks ? `${weeks} weeks · about ${Math.round(weeks / 4.35)} months` : undefined;
-  const parts = plan && hasProposal(plan) ? proposalOf(plan) : null;
   const started = meta.starts_on != null;
+  const weeks = Number(meta.weeks ?? 0);
+  const from = String(meta.starts_on ?? today);
+  const months = monthsOf(from, weeks || DEFAULT_WEEKS);
+  const back = { to: "/goals" as const, label: "Goals" };
+
+  // A draft: the conversation didn't finish, so the goal itself comes first.
+  if (isDraft(goal) || !plan || !fit) {
+    return (
+      <>
+        <ScreenHeader title="Write a plan yourself" back={back} />
+        <GoalForm goalId={goalId} goal={goal} />
+      </>
+    );
+  }
+
+  const parts = dev === "empty" ? { milestones: [], weekly: [], once: [] } : proposalOf(plan);
+  const lines = [...parts.milestones, ...parts.weekly, ...parts.once];
+  const proposal = !started && lines.some((l) => l.status === "suggested");
+  const words = fitWords(fit);
+  const trimShown = trimProblem ?? (trim.failed || dev === "error" ? "Spark couldn’t trim it just now." : null);
+  const canStart = parts.weekly.length + parts.once.length > 0 && !starting;
+
+  const askTrim = () => {
+    setTrimProblem(null);
+    setTrimJobId(null);
+    askPlan(goalId, { trim: true }).then(
+      (job) => setTrimJobId(job.job_id),
+      (e: unknown) => {
+        if (!(e instanceof Unreachable)) setTrimProblem(e instanceof Refused ? e.message : "Spark couldn’t trim it just now.");
+      },
+    );
+  };
+
+  const changeSomething = () => {
+    writePassed(goalId, "milestones"); // the guide opens at step 3, with the plan in view
+    void navigate({ to: "/goals/$goalId/guide", params: { goalId }, search: { change: true } });
+  };
+
+  const start = async () => {
+    setStarting(true);
+    setProblem(null);
+    try {
+      await startGoal(goalId);
+      showToast("Plan started");
+    } catch {
+      setProblem("Something in this plan needs a look before it can start.");
+    } finally {
+      setStarting(false);
+    }
+  };
+
+  const remove = async (line: Row) => {
+    setEditing(null);
+    await removePlanLine(goalId, line.id);
+    showToast(`Removed “${String(line.title)}”`, () => void restoreLine(line.id));
+  };
 
   return (
     <>
-      <ScreenHeader title={String(goal.title)} meta={caption} back={{ to: "/goals", label: "Goals" }} />
-      {parts ? (
-        <PlanSections
-          milestones={parts.milestones}
-          weekly={parts.weekly}
-          once={parts.once}
-          metrics={plan?.metrics}
-          proposal={!started}
-        />
+      <ScreenHeader title={String(goal.title)} meta={caption(area, weeks, from)} back={back} />
+
+      {!started && (
+        <div className="-mt-3 mb-5">
+          <Button variant="ghost" className="-ml-3" onClick={() => setGoalSheet(true)}>
+            Change the goal or its hours
+          </Button>
+        </div>
+      )}
+
+      <section aria-label="Fits your week" className="mb-7 rounded-l bg-surface px-4 py-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+          <h2 className="type-body text-ink">Fits your week</h2>
+          <p className="type-body-s text-ink">{words.figures}</p>
+        </div>
+        <div
+          className="mt-3 h-[10px] overflow-hidden rounded-full border border-line-strong"
+          role="meter"
+          aria-label="Hours planned of the hours you have"
+          aria-valuemin={0}
+          aria-valuemax={fit.goal_minutes}
+          aria-valuenow={Math.min(fit.planned_minutes, fit.goal_minutes)}
+        >
+          <div className="h-full rounded-full bg-ink" style={{ width: `${words.fill * 100}%` }} />
+        </div>
+        {words.over && !started ? (
+          <div className="mt-3 flex flex-col items-start gap-3">
+            <p className="type-body-s text-accent">{words.caption}</p>
+            {trim.waiting ? (
+              <p className="type-companion" aria-label="Spark is trimming the plan">
+                …
+              </p>
+            ) : (
+              <Chip suggested disabled={Boolean(away)} onClick={askTrim}>
+                Trim it
+              </Chip>
+            )}
+            {away && !trim.waiting && <p className="type-caption">{away}</p>}
+            {trimShown && !trim.waiting && <p className="type-caption">{trimShown}</p>}
+          </div>
+        ) : (
+          <p className="type-caption mt-2">
+            {words.over ? words.caption.replace(" Want me to trim it?", "") : words.caption}
+          </p>
+        )}
+        {words.allGoals && <p className="type-caption mt-2">{words.allGoals}</p>}
+      </section>
+
+      <PlanSections
+        milestones={parts.milestones}
+        weekly={parts.weekly}
+        once={parts.once}
+        metrics={plan.metrics}
+        proposal={proposal}
+        onEdit={started ? undefined : setEditing}
+        onAdd={started ? undefined : setAdding}
+        started={started}
+      />
+
+      {started ? (
+        <p className="type-caption mt-6">
+          Started. This week’s actions are on Today.
+        </p>
       ) : (
-        <p className="type-body text-ink-muted">Nothing planned yet.</p>
+        <div className="mt-8 flex flex-col gap-3 pb-6">
+          {problem && <p className="type-body-s">{problem}</p>}
+          <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-end [&>*]:w-full sm:[&>*]:w-auto">
+            <Button onClick={changeSomething}>Change something</Button>
+            <Button variant="primary" disabled={!canStart} onClick={() => void start()}>
+              Start this plan
+            </Button>
+          </div>
+          {!canStart && !starting && (
+            <p className="type-caption sm:text-right">Add something weekly or for this week to start.</p>
+          )}
+        </div>
+      )}
+
+      {editing && (
+        <PlanLineSheet
+          line={editing}
+          metric={plan.metrics?.find((m) => m.id === metaOf(editing).metric_id)}
+          months={months}
+          onRemove={() => void remove(editing)}
+          onClose={() => setEditing(null)}
+        />
+      )}
+      {adding && <PlanLineSheet kind={adding} goalId={goalId} months={months} onClose={() => setAdding(null)} />}
+      {goalSheet && (
+        <Sheet open onClose={() => setGoalSheet(false)} title="Your goal">
+          <GoalForm goalId={goalId} goal={goal} onSaved={() => setGoalSheet(false)} />
+        </Sheet>
       )}
     </>
+  );
+}
+
+/** The goal's outcome, weeks and hours a week, typed by hand. */
+function GoalForm({ goalId, goal, onSaved }: { goalId: string; goal: Row; onSaved?: () => void }) {
+  const meta = metaOf(goal);
+  const known = meta.outcome ?? (goal.title !== NEW_GOAL_TITLE ? goal.title : "");
+  const [outcome, setOutcome] = useState(String(known ?? ""));
+  const [weeks, setWeeks] = useState(Number(meta.weeks ?? DEFAULT_WEEKS));
+  const [hoursAWeek, setHours] = useState(meta.weekly_minutes != null ? Number(meta.weekly_minutes) / 60 : DEFAULT_HOURS);
+  const [saving, setSaving] = useState(false);
+  const ready = outcome.trim().length > 0 && !saving;
+
+  const save = async () => {
+    setSaving(true);
+    const fields: GoalFields = { outcome, weeks, weekly_minutes: Math.round(hoursAWeek * 60) };
+    try {
+      await saveGoalFields(goalId, fields);
+      onSaved?.();
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <form
+      className="flex flex-col gap-6"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (ready) void save();
+      }}
+    >
+      <TextField
+        label="What would you like to be true?"
+        value={outcome}
+        maxLength={200}
+        onChange={(e) => setOutcome(e.target.value)}
+      />
+      <div className="flex flex-col gap-2">
+        <span className="type-meta">How long</span>
+        <Stepper label="Weeks" value={weeks} onChange={setWeeks} min={1} max={104} unit="weeks" />
+      </div>
+      <div className="flex flex-col gap-2">
+        <span className="type-meta">Hours a week for it</span>
+        <Stepper label="Hours a week" value={hoursAWeek} onChange={setHours} step={0.5} min={0.5} max={60} unit="h" />
+      </div>
+      <div className="flex justify-end">
+        <Button variant="primary" type="submit" disabled={!ready}>
+          {onSaved ? "Save" : "Next"}
+        </Button>
+      </div>
+    </form>
   );
 }

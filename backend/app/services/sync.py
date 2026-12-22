@@ -15,7 +15,7 @@ from datetime import datetime, timedelta
 from typing import Any
 
 from pydantic import BaseModel, ValidationError
-from sqlalchemy import select
+from sqlalchemy import inspect, select
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -385,35 +385,49 @@ async def push(session: AsyncSession, changes: Sequence[Change]) -> PushResult:
     # distill), in the same transaction.
     for arrival in arrivals:
         if arrival.table == "nodes":
+            await _fresh(session, arrival.row)
             await _relink_safely(session, arrival)
             if arrival.created or "metadata_" in arrival.changed:
+                await _fresh(session, arrival.row)
                 await _apply_form_safely(session, arrival)
+    for arrival in arrivals:
+        await _fresh(session, arrival.row)
     await enqueue_for(session, arrivals)
     return PushResult(accepted=accepted, rejected=rejected)
+
+
+async def _fresh(session: AsyncSession, row: SyncableMixin) -> None:
+    """Reload a row a rolled-back savepoint expired (a later change to it was refused, or the
+    work on it failed): reading an expired attribute would load it outside the async context."""
+    state = inspect(row, raiseerr=False)
+    if state is not None and state.expired_attributes:
+        await session.refresh(row)
 
 
 async def _relink_safely(session: AsyncSession, arrival: Arrival) -> None:
     """Update mentions for a node that arrived; a failure here never loses the push."""
     node = arrival.row
+    node_id = node.id  # the log line mustn't touch the row a failure expired
     try:
         async with session.begin_nested():
             await wikilinks.after_node_saved(
                 session, node, created=arrival.created, changed=arrival.changed, at=node.updated_at
             )
     except Exception:
-        log.exception("Couldn't update the [[links]] of node %s", node.id)
+        log.exception("Couldn't update the [[links]] of node %s", node_id)
 
 
 async def _apply_form_safely(session: AsyncSession, arrival: Arrival) -> None:
     """A research form edited on a device: its chunk and radar queries follow (P2-12)."""
+    node_id = arrival.row.id
     try:
         async with session.begin_nested():
             await research_forms.apply(session, arrival.row)
             asked = arrival.row.metadata_.get(research_forms.REQUESTED)  # Regenerate (P2-14)
             if asked and research_forms.needs_form(arrival.row, arrival.row.body or ""):
-                await queue_job(session, research_forms.job(arrival.row.id))
+                await queue_job(session, research_forms.job(node_id))
     except Exception:
-        log.exception("Couldn't apply the research form of node %s", arrival.row.id)
+        log.exception("Couldn't apply the research form of node %s", node_id)
 
 
 def _rejected(change: Change, reason: str) -> Rejected:

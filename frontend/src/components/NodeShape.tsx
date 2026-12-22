@@ -26,6 +26,7 @@ function shape(type: string) {
         </>
       );
     case "goal":
+    case "milestone":
       return <path d="M12 3.5 20.5 12 12 20.5 3.5 12z" />;
     case "journal_entry":
       return (

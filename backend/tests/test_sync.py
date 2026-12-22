@@ -238,6 +238,35 @@ async def test_one_bad_change_doesnt_sink_the_batch(auth_client: AsyncClient) ->
     assert len(result["rejected"]) == 4
 
 
+async def test_a_refused_change_to_a_row_that_already_arrived_doesnt_sink_the_batch(
+    auth_client: AsyncClient,
+) -> None:
+    """Rolling back a refused change's savepoint expires the row it touched, which may have
+    arrived earlier in the same batch; the work after the batch (links, forms, jobs) must
+    still read it (found in P3-07). A device's outbox sends a row once, but a batch may not
+    come from one."""
+    # Without `private` (devices always send it) the insert takes the default, and a later
+    # change to the row is refused by the database's not-null.
+    note = {
+        "id": new_id(),
+        "type": "note",
+        "title": "First",
+        "body": "About the first",
+        "status": "active",
+        "created_at": at(0),
+        "updated_at": at(0),
+        "origin_device": "phone",
+    }
+    refused = note | {"deleted_at": at(5), "updated_at": at(5)}
+
+    result = await push(auth_client, change("nodes", note), change("nodes", refused))
+
+    assert result["accepted"] == [note["id"]]
+    assert [(r["id"], r["reason"]) for r in result["rejected"]] == [
+        (note["id"], "The database refused it.")
+    ]
+
+
 async def test_a_reference_later_in_the_same_batch_is_retried(auth_client: AsyncClient) -> None:
     area = area_row()
     tracker = {

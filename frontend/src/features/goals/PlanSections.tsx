@@ -2,13 +2,16 @@
  * A plan's lines as SCREENS §10.3 lists them: monthly milestones (month in Fraunces 16, then
  * the milestone), every week (target and its hours), and this week's actions. While it's a
  * proposal (not started) each section is a dashed accent panel, and a tap on a line opens its
- * edit sheet. Shared by the guide's steps 2 and 3 and the plan screen.
+ * edit sheet. Shared by the guide's steps 2 and 3 and the plan screen; the plan screen also
+ * adds lines by hand before it starts (`onAdd`, P3-07), so its sections show even when empty.
  */
 
 import type { ReactNode } from "react";
 
+import { Icon } from "../../components/icons";
 import type { Row } from "../../lib/goals";
 import { duration, metaOf, monthOf, weeklyCaption } from "./guide";
+import type { LineKind } from "./plan";
 
 interface SectionProps {
   label: string;
@@ -62,6 +65,21 @@ function Line({ lead, title, caption, onEdit }: LineProps) {
   );
 }
 
+function AddLine({ label, onAdd }: { label: string; onAdd: () => void }) {
+  return (
+    <li className="border-b border-line last:border-b-0">
+      <button
+        type="button"
+        onClick={onAdd}
+        className="type-body-s flex min-h-tap w-full items-center gap-2 py-2 text-left text-ink-muted"
+      >
+        <Icon name="plus" size={18} />
+        {label}
+      </button>
+    </li>
+  );
+}
+
 interface PlanSectionsProps {
   milestones?: Row[];
   weekly?: Row[];
@@ -70,36 +88,44 @@ interface PlanSectionsProps {
   /** Before Start: dashed accent panels, lines editable. */
   proposal: boolean;
   onEdit?: (line: Row) => void;
+  /** Before Start on the plan screen: "Add …" at the end of each section (P3-07). */
+  onAdd?: (kind: LineKind) => void;
+  /** Started: every first-week action has its task, so "already on your list" says nothing. */
+  started?: boolean;
 }
 
-export function PlanSections({ milestones, weekly, once, metrics = [], proposal, onEdit }: PlanSectionsProps) {
+export function PlanSections({ milestones, weekly, once, metrics = [], proposal, onEdit, onAdd, started = false }: PlanSectionsProps) {
   const metricOf = (t: Row) => metrics.find((m) => m.id === metaOf(t).metric_id);
   const edit = (line: Row) => (onEdit ? () => onEdit(line) : undefined);
+  const shows = (rows: Row[] | undefined): rows is Row[] => rows !== undefined && (rows.length > 0 || !!onAdd);
   return (
     <div className="flex flex-col gap-5">
-      {milestones && milestones.length > 0 && (
+      {shows(milestones) && (
         <Section label="Monthly milestones" proposal={proposal}>
           {milestones.map((m) => (
             <Line key={m.id} lead={monthOf(metaOf(m).period_start)} title={String(m.title)} onEdit={edit(m)} />
           ))}
+          {onAdd && <AddLine label="Add a milestone" onAdd={() => onAdd("milestone")} />}
         </Section>
       )}
-      {weekly && weekly.length > 0 && (
+      {shows(weekly) && (
         <Section label="Every week" proposal={proposal}>
           {weekly.map((t) => (
             <Line key={t.id} title={String(t.title)} caption={weeklyCaption(t, metricOf(t))} onEdit={edit(t)} />
           ))}
+          {onAdd && <AddLine label="Add something weekly" onAdd={() => onAdd("action")} />}
         </Section>
       )}
-      {once && once.length > 0 && (
+      {shows(once) && (
         <Section label="This week’s actions" proposal={proposal}>
           {once.map((t) => {
             const m = metaOf(t);
-            const caption = [duration(Number(m.est_minutes ?? 0)), m.task_id ? "already on your list" : null]
+            const caption = [duration(Number(m.est_minutes ?? 0)), m.task_id && !started ? "already on your list" : null]
               .filter(Boolean)
               .join(" · ");
             return <Line key={t.id} title={String(t.title)} caption={caption} onEdit={edit(t)} />;
           })}
+          {onAdd && <AddLine label="Add something for this week" onAdd={() => onAdd("once")} />}
         </Section>
       )}
     </div>

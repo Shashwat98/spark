@@ -258,7 +258,14 @@ def _apply_target(plan: Plan, target: Row, today: str) -> tuple[list[Op], dict[s
     meta = _meta(target)
     ops: list[Op] = []
     if meta["kind"] in ("action", "once") and meta.get("task_id") is not None:
-        ops.append(_set("tasks", meta["task_id"], goal_id=str(goal["id"])))  # linked, not copied
+        linked: dict[str, Any] = {"goal_id": str(goal["id"])}  # linked, not copied
+        task = _task(plan, meta["task_id"])
+        undated = task is not None and task.get("due_date") is None and task.get("rrule") is None
+        if meta["kind"] == "once" and undated and task is not None and task.get("status") == "open":
+            # A first-week action is on Today (P3-07): an undated task gets the plan's day; a
+            # date the person gave it stays.
+            linked["due_date"] = meta.get("due_date") or today
+        ops.append(_set("tasks", meta["task_id"], **linked))
     elif meta["kind"] in ("action", "once"):
         task_id = task_id_for(str(target["id"]))
         recurring = meta["kind"] == "action"
