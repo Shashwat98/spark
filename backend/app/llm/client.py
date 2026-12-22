@@ -80,6 +80,41 @@ async def chat_json(
     return content
 
 
+async def chat_json_stream(
+    route: Route,
+    messages: list[dict[str, str]],
+    schema: dict[str, Any],
+    *,
+    name: str,
+    temperature: float = 0.0,
+    max_tokens: int | None = None,
+) -> AsyncIterator[str]:
+    """`chat_json`, streamed: the raw JSON text piece by piece, so an interactive job can show
+    part of the answer while it's written (the goal conversation, P3-04). Validate the whole
+    text once it's done."""
+    check_route(route)
+    try:
+        stream = await get_client(route).chat.completions.create(
+            model=route.model,
+            messages=cast(list[ChatCompletionMessageParam], messages),
+            temperature=temperature,
+            max_tokens=max_tokens,
+            response_format={
+                "type": "json_schema",
+                "json_schema": {"name": name, "schema": schema, "strict": True},
+            },
+            reasoning_effort="none" if route.is_local else openai.omit,
+            stream=True,
+        )
+        async for event in stream:
+            if event.choices and event.choices[0].delta.content:
+                yield event.choices[0].delta.content
+    except openai.NotFoundError as exc:
+        raise Park(f"{route.model} isn't available at {route.base_url}: pull it first.") from exc
+    except (openai.APIConnectionError, openai.RateLimitError, openai.InternalServerError) as exc:
+        raise Transient(f"{type(exc).__name__}: {exc}") from exc
+
+
 async def chat_stream(
     route: Route,
     messages: list[dict[str, str]],

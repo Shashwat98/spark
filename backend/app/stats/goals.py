@@ -320,21 +320,10 @@ async def fit(
     """
     tz = tz or tzlocal()
     goal = await _goal(session, goal_id)
-    others = [
-        g
-        for g in await session.scalars(
-            select(Node).where(
-                Node.type == "goal",
-                Node.deleted_at.is_(None),
-                Node.status == "active",
-                Node.id != goal.id,
-            )
-        )
-        if _running(g.metadata_ or {})
-    ]
+    others = await _running_goals(session, exclude=goal.id)
     targets = await _targets(session, [goal, *others])
     planned = plan_minutes(targets[goal.id])
-    goal_minutes: int = (goal.metadata_ or {}).get("weekly_minutes", 0)
+    goal_minutes: int = (goal.metadata_ or {}).get("weekly_minutes") or 0  # none in a draft
     all_goals = planned + sum(plan_minutes(targets[g.id]) for g in others)
     week_minutes = await settings.goal_week_minutes(session)
     over_all = None if week_minutes is None else max(0, all_goals - week_minutes)
@@ -349,6 +338,31 @@ async def fit(
         "all_goals_over_minutes": over_all,
         "busy_minutes": await busy_minutes(session, week_start, tz=tz),
     }
+
+
+async def _running_goals(session: AsyncSession, *, exclude: uuid.UUID | None = None) -> list[Node]:
+    rows = await session.scalars(
+        select(Node)
+        .where(Node.type == "goal", Node.deleted_at.is_(None), Node.status == "active")
+        .order_by(Node.created_at, Node.id)
+    )
+    return [g for g in rows if g.id != exclude and _running(g.metadata_ or {})]
+
+
+async def running_goals(session: AsyncSession) -> list[Meta]:
+    """The goals running now, with the hours each was given and its plan's hours a week
+    (for the goal prompts, P3-04)."""
+    goals = await _running_goals(session)
+    targets = await _targets(session, goals)
+    return [
+        {
+            "id": str(g.id),
+            "title": g.title,
+            "weekly_minutes": (g.metadata_ or {}).get("weekly_minutes") or 0,
+            "planned_minutes": plan_minutes(targets[g.id]),
+        }
+        for g in goals
+    ]
 
 
 def _running(meta: Meta) -> bool:

@@ -322,6 +322,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/goals/clarify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Next Turn */
+        post: operations["next_turn_api_goals_clarify_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/goals/clarify/{job_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Turn */
+        get: operations["read_turn_api_goals_clarify__job_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/goals/{goal_id}/fit": {
         parameters: {
             query?: never;
@@ -1128,6 +1162,71 @@ export interface components {
              */
             status: "queued" | "running" | "done" | "failed" | "parked";
         };
+        /**
+         * ClarifyIn
+         * @description The draft goal and its conversation so far, every question answered ("" skipped).
+         */
+        ClarifyIn: {
+            /**
+             * Goal Id
+             * Format: uuid
+             */
+            goal_id: string;
+            /**
+             * Turns
+             * @default []
+             */
+            turns: components["schemas"]["ClarifyTurn"][];
+        };
+        /** ClarifyJobOut */
+        ClarifyJobOut: {
+            /**
+             * Assumed
+             * @default []
+             */
+            assumed: string[];
+            /**
+             * Done
+             * @default false
+             */
+            done: boolean;
+            /** Error */
+            error?: string | null;
+            /**
+             * Job Id
+             * Format: uuid
+             */
+            job_id: string;
+            known?: components["schemas"]["KnownSoFar"] | null;
+            /**
+             * Partial
+             * @default true
+             */
+            partial: boolean;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "queued" | "running" | "done" | "failed" | "parked";
+            turn?: components["schemas"]["NextTurn"] | null;
+        };
+        /**
+         * ClarifyTurn
+         * @description One companion question and the person's answer (None until answered; "" skipped).
+         */
+        ClarifyTurn: {
+            /** Answer */
+            answer?: string | null;
+            /**
+             * Asks
+             * @enum {string}
+             */
+            asks: "outcome" | "timeframe" | "why" | "weekly_hours" | "week_total";
+            /** Question */
+            question: string;
+            /** Replies */
+            replies?: string[];
+        };
         /** CurrentJob */
         CurrentJob: {
             /** Kind */
@@ -1505,6 +1604,21 @@ export interface components {
             /** Written At */
             written_at?: string | null;
         };
+        /** KnownSoFar */
+        KnownSoFar: {
+            /** Area Id */
+            area_id?: string | null;
+            /** Outcome */
+            outcome?: string | null;
+            /** Week Minutes */
+            week_minutes?: number | null;
+            /** Weekly Minutes */
+            weekly_minutes?: number | null;
+            /** Weeks */
+            weeks?: number | null;
+            /** Why */
+            why?: string | null;
+        };
         /** LinkPreviewOut */
         LinkPreviewOut: {
             /**
@@ -1754,6 +1868,18 @@ export interface components {
             unit?: string | null;
             /** Updated At */
             updated_at?: string | null;
+        };
+        /** NextTurn */
+        NextTurn: {
+            /** Asks */
+            asks?: ("outcome" | "timeframe" | "why" | "weekly_hours" | "week_total") | null;
+            /** Question */
+            question: string;
+            /**
+             * Replies
+             * @default []
+             */
+            replies: string[];
         };
         /** NodeCreate */
         NodeCreate: {
@@ -2560,7 +2686,7 @@ export interface components {
              */
             week_start: string;
             /** Weeks */
-            weeks: number;
+            weeks: number | null;
         };
     };
     responses: never;
@@ -3398,6 +3524,74 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ExportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    next_turn_api_goals_clarify_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                spark_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClarifyIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClarifyJobOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_turn_api_goals_clarify__job_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: {
+                spark_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClarifyJobOut"];
                 };
             };
             /** @description Validation Error */

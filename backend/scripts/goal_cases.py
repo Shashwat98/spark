@@ -191,12 +191,28 @@ def build_cases() -> dict[str, Any]:
 
     bad_goal = copy.deepcopy(fresh)
     del bad_goal["goal"]["metadata"]["weeks"]
+    draft_goal = copy.deepcopy(fresh)
+    draft_goal["goal"]["metadata"] |= {"draft": True, "clarify": {"turns": [], "done": False}}
+    del draft_goal["goal"]["metadata"]["weekly_minutes"]
+    turn = {
+        "question": "How many hours a week can you give this?",
+        "asks": "weekly_hours",
+        "replies": ["3–5 h", "6–8 h", "10 or more"],
+        "answer": "6–8 h",
+    }
+    talking = copy.deepcopy(draft_goal)
+    talking["goal"]["metadata"]["clarify"]["turns"] = [turn, turn | {"answer": None}]
+    too_long = copy.deepcopy(draft_goal)
+    too_long["goal"]["metadata"]["clarify"]["turns"] = [turn] * 7
     other_goal_milestone = copy.deepcopy(fresh)
     other_goal_milestone["milestones"][1]["metadata"]["goal_id"] = uid(99)
 
     validate = [
         ("a whole plan is fine", fresh),
         ("a goal needs its timeframe", bad_goal),
+        ("a goal still being talked through has no plan yet", draft_goal),
+        ("a draft keeps its conversation", talking),
+        ("a conversation has at most 6 questions", too_long),
         (
             "a metric target needs a metric that takes targets",
             with_target(fresh, T2, metric_id=SCALE),
@@ -294,6 +310,8 @@ def build_cases() -> dict[str, Any]:
                     with_target(fresh, T1, rrule="FREQ=MONTHLY"), today=TODAY, now=NOW
                 )
             ),
+            {"name": "a draft goal doesn't start", "plan": draft_goal, "today": TODAY, "now": NOW}
+            | outcome(lambda: goals.start(draft_goal, today=TODAY, now=NOW)),
         ],
         "pause": [
             {"name": "pause a running goal", "plan": started, "now": LATER}

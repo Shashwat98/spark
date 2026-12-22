@@ -67,7 +67,12 @@ export function allows(filters: GraphFilters, node: SyncRow): boolean {
 }
 
 export function isLiveNode(node: SyncRow | undefined): node is SyncRow {
-  return Boolean(node) && !node!.deleted_at && node!.status !== "archived";
+  return Boolean(node) && !node!.deleted_at && node!.status !== "archived" && !isDraftGoal(node!);
+}
+
+/** A goal still being talked through isn't in the graph yet (P3-04, D-102). */
+export function isDraftGoal(node: SyncRow): boolean {
+  return node.type === "goal" && Boolean((node.metadata as Record<string, unknown> | null | undefined)?.draft);
 }
 
 /** Not deleted, not dismissed, and a suggestion only until it fades (D-077). */

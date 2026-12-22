@@ -86,7 +86,12 @@ async def _nodes(session: AsyncSession, ids: Collection[uuid.UUID]) -> dict[uuid
     rows = await session.scalars(
         select(Node).where(Node.id.in_(ids), Node.deleted_at.is_(None), Node.status != "archived")
     )
-    return {node.id: node for node in rows}
+    # A goal still being talked through isn't in the graph yet (P3-04, D-102).
+    return {node.id: node for node in rows if not is_draft_goal(node)}
+
+
+def is_draft_goal(node: Node) -> bool:
+    return node.type == "goal" and bool((node.metadata_ or {}).get("draft"))
 
 
 def _other(edge: Edge, node_id: uuid.UUID) -> uuid.UUID:

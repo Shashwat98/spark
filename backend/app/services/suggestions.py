@@ -66,7 +66,12 @@ def score(similarity: float, strength: str, types: tuple[str, str]) -> float:
 
 
 def suggestable(node: Node) -> bool:
-    return node.deleted_at is None and node.status == "active" and node.type in SUGGESTABLE_TYPES
+    return (
+        node.deleted_at is None
+        and node.status == "active"
+        and node.type in SUGGESTABLE_TYPES
+        and not (node.type == "goal" and (node.metadata_ or {}).get("draft"))  # P3-04, D-102
+    )
 
 
 def clip(text: str, limit: int) -> str:
@@ -155,6 +160,9 @@ async def candidates(
                 Node.deleted_at.is_(None),
                 Node.status == "active",
                 Node.type.in_(SUGGESTABLE_TYPES),
+                Node.metadata_["draft"].astext.is_distinct_from(
+                    "true"
+                ),  # a goal being talked through
             )
             .order_by(distance, Chunk.id)
             .limit(NEIGHBOURS_PER_CHUNK)

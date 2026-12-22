@@ -22,17 +22,45 @@ Minutes = Annotated[int, Field(ge=0, le=7 * 24 * 60)]  # per week
 PlanVersion = Annotated[int, Field(ge=1)]
 # Fields the conversation filled with a sensible default, shown as editable (SCREENS §10.2).
 GoalField = Literal["outcome", "why", "weeks", "weekly_minutes", "area"]
+# What a companion question in the goal conversation asks about (P3-04). `week_total` is
+# "hours a week for all goals", asked once (D-094).
+ClarifyAsks = Literal["outcome", "timeframe", "why", "weekly_hours", "week_total"]
+MAX_QUESTIONS = 6  # SCREENS §10.2 (D-098f)
+Reply = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=40)]
+Answer = Annotated[str, StringConstraints(strip_whitespace=True, max_length=1000)]
 
 
 class _Meta(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
 
+class ClarifyTurn(_Meta):
+    """One companion question and the person's answer (None until answered; "" skipped)."""
+
+    question: Annotated[str, StringConstraints(strip_whitespace=True, min_length=5, max_length=220)]
+    asks: ClarifyAsks
+    replies: list[Reply] = Field(default_factory=list, max_length=4)
+    answer: Answer | None = None
+
+
+class Clarify(_Meta):
+    """The goal conversation so far (P3-04, D-102). The device writes it, like Think with me's
+    turns; the laptop only proposes the next question."""
+
+    turns: list[ClarifyTurn] = Field(default_factory=list, max_length=MAX_QUESTIONS)
+    done: bool = False
+
+
 class GoalMeta(_Meta):
-    outcome: Text  # "What would you like to be true in three months?"
+    """A goal. While `draft`, it's still being talked through (P3-04, D-102): the outcome,
+    timeframe and hours may be missing, and it can't start; the graph doesn't show it."""
+
+    draft: bool = False
+    clarify: Clarify | None = None
+    outcome: Text | None = None  # "What would you like to be true in three months?"
     why: Text | None = None
-    weeks: int = Field(ge=1, le=104)  # the timeframe: "Week 2 of 13"
-    weekly_minutes: Minutes  # the hours the person can give this goal (D-094)
+    weeks: int | None = Field(default=None, ge=1, le=104)  # the timeframe: "Week 2 of 13"
+    weekly_minutes: Minutes | None = None  # the hours the person can give this goal (D-094)
     plan_version: PlanVersion = 1
     starts_on: dt.date | None = None  # set by Start this plan
     paused_at: dt.datetime | None = None  # pausing needs no reason (D-098f)
@@ -43,6 +71,15 @@ class GoalMeta(_Meta):
     def _finished_isnt_paused(self) -> Self:
         if self.finished_at is not None and self.paused_at is not None:
             raise ValueError("a finished goal isn't paused")
+        return self
+
+    @model_validator(mode="after")
+    def _whole_unless_draft(self) -> Self:
+        if self.draft:
+            if self.starts_on is not None:
+                raise ValueError("a draft goal hasn't started")
+        elif self.outcome is None or self.weeks is None or self.weekly_minutes is None:
+            raise ValueError("a goal needs its outcome, weeks and weekly_minutes")
         return self
 
 

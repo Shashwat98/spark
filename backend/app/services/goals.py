@@ -141,6 +141,8 @@ def validate(plan: Plan) -> list[dict[str, str]]:
 
     if not _valid("goal", _meta(goal)):
         return [{"code": "goal.metadata", "id": str(goal["id"])}]
+    if _meta(goal).get("draft"):  # still being talked through (P3-04): no plan yet
+        return [{"code": "goal.draft", "id": str(goal["id"])}]
     version = _version(plan)
     milestones = {str(m["id"]) for m in current_milestones(plan)}
     metrics = {str(m["id"]): m for m in plan.get("metrics", []) if m.get("deleted_at") is None}

@@ -146,14 +146,47 @@ function isTarget(v: unknown): boolean {
   );
 }
 
-function goalValid(m: Meta): boolean {
+const CLARIFY_ASKS = new Set(["outcome", "timeframe", "why", "weekly_hours", "week_total"]);
+export const MAX_QUESTIONS = 6;
+const strip = (v: unknown) => (typeof v === "string" ? v.trim() : v);
+const textBetween = (v: unknown, min: number, max: number) =>
+  typeof v === "string" && strip(v)!.toString().length >= min && strip(v)!.toString().length <= max;
+
+function turnValid(t: unknown): boolean {
+  if (!t || typeof t !== "object" || Array.isArray(t)) return false;
+  const turn = t as Meta;
   return (
-    isText(m.outcome) &&
+    textBetween(turn.question, 5, 220) &&
+    CLARIFY_ASKS.has(turn.asks as string) &&
+    optional(turn.replies, (r) => Array.isArray(r) && r.length <= 4 && r.every((x) => textBetween(x, 1, 40))) &&
+    optional(turn.answer, (a) => textBetween(a, 0, 1000))
+  );
+}
+
+/** The goal conversation on a draft goal (schemas/goals.py `Clarify`). */
+function clarifyValid(c: unknown): boolean {
+  if (!c || typeof c !== "object" || Array.isArray(c)) return false;
+  const clarify = c as Meta;
+  return (
+    optional(clarify.turns, (t) => Array.isArray(t) && t.length <= MAX_QUESTIONS && t.every(turnValid)) &&
+    optional(clarify.done, (d) => typeof d === "boolean")
+  );
+}
+
+/** A goal's metadata (schemas/goals.py `GoalMeta`). A draft may lack its outcome, weeks and
+ * hours while it's being talked through, but can't have started. */
+export function goalValid(m: Meta): boolean {
+  const draft = m.draft === true;
+  return (
+    optional(m.draft, (d) => typeof d === "boolean") &&
+    optional(m.clarify, clarifyValid) &&
+    (draft ? optional(m.outcome, isText) : isText(m.outcome)) &&
     optional(m.why, isText) &&
-    isInt(m.weeks, 1, 104) &&
-    isInt(m.weekly_minutes, 0, MINUTES) &&
+    (draft ? optional(m.weeks, (v) => isInt(v, 1, 104)) : isInt(m.weeks, 1, 104)) &&
+    (draft ? optional(m.weekly_minutes, (v) => isInt(v, 0, MINUTES)) : isInt(m.weekly_minutes, 0, MINUTES)) &&
     optional(m.plan_version, (v) => isInt(v, 1)) &&
     optional(m.starts_on, isDate) &&
+    !(draft && m.starts_on != null) &&
     optional(m.paused_at, isTime) &&
     optional(m.finished_at, isTime) &&
     optional(m.assumed, (a) => Array.isArray(a) && a.every((f) => GOAL_FIELDS.has(f as string))) &&
@@ -203,6 +236,7 @@ function targetValid(m: Meta): boolean {
 export function validate(plan: Plan): PlanProblem[] {
   const goal = plan.goal;
   if (!goalValid(meta(goal))) return [{ code: "goal.metadata", id: goal.id }];
+  if (meta(goal).draft) return [{ code: "goal.draft", id: goal.id }]; // still being talked through (P3-04)
   const errors: PlanProblem[] = [];
   const problem = (code: string, row: Row) => errors.push({ code, id: row.id });
   const v = versionOf(plan);
