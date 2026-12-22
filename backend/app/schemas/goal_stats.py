@@ -1,8 +1,22 @@
 """A goal's numbers (P3-03): `GET /goals/{id}/fit`, for the worker's prompts."""
 
 import datetime as dt
+import uuid
+from typing import Literal
 
 from pydantic import BaseModel
+
+
+class WeekItem(BaseModel):
+    """One target's part of the week (P3-09's "Planned and done")."""
+
+    target_id: uuid.UUID
+    title: str
+    kind: Literal["action", "once", "metric"]
+    planned_minutes: int
+    done_minutes: int
+    things: int
+    things_done: int
 
 
 class WeekStats(BaseModel):
@@ -15,6 +29,7 @@ class WeekStats(BaseModel):
     things: int  # occurrences, one-offs, and metric target days or weeks
     things_done: int
     line: str | None  # "Week 2 of 13 · 3 of 5 this week"
+    items: list[WeekItem] = []  # per target, in the plan's order; sums to the totals
 
 
 class Fit(BaseModel):

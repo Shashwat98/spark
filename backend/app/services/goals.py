@@ -430,7 +430,7 @@ def finish(plan: Plan, *, now: str) -> list[Op]:
 
 # ---------------------------------------------------------------- a new version (adjust)
 
-_EDITABLE = ("est_minutes", "rrule", "due_date", "target", "milestone_id")
+_EDITABLE = ("est_minutes", "rrule", "due_date", "target", "milestone_id", "full")
 
 
 def adjust(plan: Plan, targets: list[Row], *, today: str, now: str) -> list[Op]:

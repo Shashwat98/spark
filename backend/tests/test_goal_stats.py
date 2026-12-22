@@ -98,7 +98,12 @@ async def test_week(session: AsyncSession, case: dict[str, Any]) -> None:
     found = await stats.week(
         session, uuid.UUID(case["goal_id"]), date.fromisoformat(case["week_start"]), tz=UTC
     )
+    items = found.pop("items")
     assert found == case["expect"]
+    # The items (P3-09) are the week broken down per target: their sums are the totals.
+    for key in ("planned_minutes", "done_minutes", "things", "things_done"):
+        assert sum(i[key] for i in items) == found[key], key
+    assert all(i["things"] > 0 for i in items)
 
 
 @pytest.mark.parametrize("case", CASES["fit"], ids=lambda c: c["name"])

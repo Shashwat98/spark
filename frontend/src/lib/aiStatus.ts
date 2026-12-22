@@ -93,6 +93,8 @@ const JOB_LABELS: Record<string, string> = {
   think_question: "Thinking of a question",
   goal_clarify: "Talking through a goal",
   plan_goal: "Drafting a plan",
+  adjust_note: "Looking back at a goal's week",
+  lighten_week: "Finding a lighter week",
 };
 
 export function jobLabel(kind: string, progress?: { page: number; pages: number } | null): string {

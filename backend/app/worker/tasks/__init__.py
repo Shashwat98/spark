@@ -1,6 +1,7 @@
 """Job handlers, one module per task. Importing this package registers them all."""
 
 from app.worker.tasks import (
+    adjust_note,
     chat_notes,
     chunk_node,
     companion_note,
@@ -8,6 +9,7 @@ from app.worker.tasks import (
     embed_node,
     goal_clarify,
     ingest_node,
+    lighten_week,
     link_suggest,
     llm_check,
     map_quick_log,
@@ -22,6 +24,7 @@ from app.worker.tasks import (
 )
 
 __all__ = [
+    "adjust_note",
     "chat_notes",
     "chunk_node",
     "companion_note",
@@ -29,6 +32,7 @@ __all__ = [
     "embed_node",
     "goal_clarify",
     "ingest_node",
+    "lighten_week",
     "link_suggest",
     "llm_check",
     "map_quick_log",

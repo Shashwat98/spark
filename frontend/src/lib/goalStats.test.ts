@@ -34,7 +34,13 @@ describe("the shared goal numbers (goalStats.cases.json)", () => {
   });
 
   it.each(cases.week)("week: $name", async (c) => {
-    expect(await weekStats(c.goal_id, c.week_start)).toEqual(c.expect);
+    const { items, ...found } = await weekStats(c.goal_id, c.week_start);
+    expect(found).toEqual(c.expect);
+    // The items (P3-09) are the week per target: their sums are the totals, as in the Python test.
+    for (const key of ["planned_minutes", "done_minutes", "things", "things_done"] as const) {
+      expect(items.reduce((sum, i) => sum + i[key], 0)).toBe(found[key]);
+    }
+    expect(items.every((i) => i.things > 0)).toBe(true);
   });
 
   it.each(cases.fit)("fit: $name", async (c) => {
