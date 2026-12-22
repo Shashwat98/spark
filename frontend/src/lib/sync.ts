@@ -15,10 +15,10 @@ import { SignedOut, apiJson, jsonBody } from "./http";
 import {
   type OutboxEntry,
   PULL_CURSOR_KEY,
+  PULL_TABLES,
+  type PullTable,
   type SparkDB,
-  SYNC_TABLES,
   type SyncRow,
-  type SyncTable,
   getDB,
   getMeta,
   setMeta,
@@ -123,10 +123,10 @@ export async function pullChanges(db: SparkDB, transport: Transport): Promise<nu
   for (;;) {
     const cursor = (await getMeta<number>(db, CURSOR_KEY)) ?? 0;
     const page = await transport.pull(cursor);
-    await db.transaction("rw", [...SYNC_TABLES.map((t) => db.table_(t)), db.meta], async () => {
+    await db.transaction("rw", [...PULL_TABLES.map((t) => db.table_(t)), db.meta], async () => {
       for (const { table, row } of page.changes) {
-        if (!(SYNC_TABLES as readonly string[]).includes(table)) continue; // a later phase's table
-        const target = db.table_(table as SyncTable);
+        if (!(PULL_TABLES as readonly string[]).includes(table)) continue; // a later phase's table
+        const target = db.table_(table as PullTable);
         if (incomingWins(await target.get(row.id), row)) {
           await target.put(row);
           applied++;

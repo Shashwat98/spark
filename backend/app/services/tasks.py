@@ -85,6 +85,19 @@ def check_schedule(
     return None, starts_on, normalise_rrule(rule)
 
 
+def check_start_time(
+    start_time: time | None, due_date: date | None, rule: str | None
+) -> time | None:
+    """Return the time of day to the minute, or raise Invalid (D-098g)."""
+    if start_time is None:
+        return None
+    if start_time.tzinfo is not None:
+        raise Invalid("A task's time is a time of day, without a time zone.")
+    if due_date is None and rule is None:
+        raise Invalid("A task needs a day before it can have a time.")
+    return start_time.replace(second=0, microsecond=0)
+
+
 async def _check_links(
     session: AsyncSession, area_id: uuid.UUID | None, goal_id: uuid.UUID | None
 ) -> None:
@@ -166,6 +179,7 @@ async def get_task(session: AsyncSession, task_id: uuid.UUID) -> Task:
 async def create_task(session: AsyncSession, body: TaskCreate) -> Task:
     await _check_links(session, body.area_id, body.goal_id)
     due_date, starts_on, rule = check_schedule(body.due_date, body.starts_on, body.rrule)
+    start_time = check_start_time(body.start_time, due_date, rule)
     task = Task(
         **stamps(body),
         title=body.title,
@@ -176,6 +190,7 @@ async def create_task(session: AsyncSession, body: TaskCreate) -> Task:
         starts_on=starts_on,
         rrule=rule,
         est_minutes=body.est_minutes,
+        start_time=start_time,
         status="open",
     )
     await insert(session, task)
@@ -196,6 +211,12 @@ async def update_task(session: AsyncSession, task_id: uuid.UUID, patch: TaskPatc
             merged["due_date"], merged["starts_on"], merged["rrule"]
         )
         changes |= {"due_date": due_date, "starts_on": starts_on, "rrule": rule}
+    if {"due_date", "starts_on", "rrule", "start_time"} & changes.keys():
+        changes["start_time"] = check_start_time(
+            changes.get("start_time", task.start_time),
+            changes.get("due_date", task.due_date),
+            changes.get("rrule", task.rrule),
+        )
     for field, value in changes.items():
         setattr(task, field, value)
     task.updated_at = patch.updated_at or now()

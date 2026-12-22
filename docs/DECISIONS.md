@@ -840,4 +840,21 @@ The owner wants Spark to know how the week's hours really look. Spark uses the G
   - An event added to the Spark calendar in Google stays an event.
   - Events are read from 7 days back to 8 weeks ahead, expanded.
 
+**D-099 — The Phase 3 schema as built (P3-01)** · 2026-12-22 · accepted · D-097, D-098
+- **Migration `0008_phase3_schema`:**
+  - on `tasks`: `start_time` and the server-owned `calendar`, with a check that a time needs a day;
+  - `calendar_events`, syncable, with the `server_seq` trigger;
+  - `calendar_sync`, server-only.
+- **Pulled-only tables.** Sync's table list gained a flag for tables only the laptop writes. A device's push to `calendar_events` is refused before anything else is checked, tombstones included, with "Only the laptop writes calendar_events; devices pull them". Pull serves them like any other table. On the device, `PULL_TABLES` is the synced tables plus `calendar_events`. The repository layer's types only take the writable ones, so app code can't queue a calendar event.
+- **A task's time** is a time of day to the minute, without a time zone. It's refused without a `due_date` or `rrule`, and the database checks the same rule. Recurrence stays day-level: the time is a column, not `BYHOUR`. Clearing a timed task's day means clearing its time in the same edit.
+- **`tasks.calendar`** joins `SERVER_OWNED_FIELDS`: a device that echoes or invents it is ignored, and the laptop's value stays.
+- **Calendar event ids** are uuid5 of (calendar, event, occurrence start) in a fixed namespace, so reading the same occurrence again updates it. An event is either timed (`starts_at`, `ends_at`) or all-day (`start_date`, `end_date` exclusive), never both; the database enforces that and the order of the two ends.
+- **Goal metadata.**
+  - The timeframe is `weeks` (1–104) rather than DATA_MODEL's `timeframe`, because "Week 2 of 13" counts weeks.
+  - A goal can't be both finished and paused.
+  - A target is either an action (`rrule` while proposed, `task_id` once started) or a metric target (`metric_id`, `target`, `previous_target`), never a mix.
+  - The models ignore the general metadata keys (`processed`, `unresolved_links`).
+  - They're defined but not used yet. Sync still ignores device metadata beyond its allow-list, so P3-02 widens that allow-list for plan nodes.
+- **The device store** is at version 4 (a `calendar_events` table). The pull cursor isn't reset, because the laptop has no events before P3-11.
+
 Open design questions (memory confidence, companion note in Phase 1, recurring tasks in "Still open", and others) are tracked in `DESIGN_REVIEW.md` until answered; record the answers here as new entries.

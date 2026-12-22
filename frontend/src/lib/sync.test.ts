@@ -285,6 +285,29 @@ describe("pull and the cursor", () => {
     expect((await db.attachments.get("a1"))?.node_id).toBe("n1");
   });
 
+  it("stores calendar events from the laptop, read only (Phase 3)", async () => {
+    await pullChanges(
+      db,
+      pages({
+        changes: [
+          {
+            table: "calendar_events",
+            row: row("c1", "2026-12-22T08:00:00Z", {
+              title: "Dentist",
+              all_day: false,
+              starts_at: "2026-12-23T18:00:00Z",
+              ends_at: "2026-12-23T19:00:00Z",
+            }),
+          },
+        ],
+        cursor: 9,
+        has_more: false,
+      }),
+    );
+    expect((await db.calendar_events.get("c1"))?.title).toBe("Dentist");
+    expect(await db.outbox.count()).toBe(0);
+  });
+
   it("keeping a suggested link offline queues the edge like any other row", async () => {
     await db.edges.put(row("e1", "2026-10-20T08:00:00Z", { src: "n1", dst: "n2", status: "suggested" }));
     await update("edges", "e1", { status: "kept" }, db);
@@ -318,7 +341,7 @@ describe("upgrading the device store", () => {
 
     const upgraded = new SparkDB(name);
     await upgraded.open();
-    expect(upgraded.verno).toBe(3);
+    expect(upgraded.verno).toBe(4);
     expect(await pullCursor(upgraded)).toBe(0);
     expect((await upgraded.areas.get("a1"))?.name).toBe("Music");
     expect((await upgraded.meta.get("origin_device"))?.value).toBe("phone-abc123");
@@ -351,6 +374,37 @@ describe("upgrading the device store", () => {
     await upgraded.open();
     expect(await pullCursor(upgraded)).toBe(42);
     expect(await upgraded.files.count()).toBe(0);
+    upgraded.close();
+    await upgraded.delete();
+  });
+
+  it("version 4 adds calendar events, keeps a task's data and the pull cursor (Phase 3)", async () => {
+    const name = `upgrade-${++n}`;
+    const v3 = new Dexie(name);
+    v3.version(3).stores({
+      areas: "id, sort_order, updated_at",
+      trackers: "id, area_id, sort_order, updated_at",
+      metrics: "id, tracker_id, supersedes, updated_at",
+      nodes: "id, type, status, created_at, updated_at",
+      edges: "id, src, dst, status, updated_at",
+      attachments: "id, node_id, updated_at",
+      tasks: "id, due_date, starts_on, status, updated_at",
+      events: "id, ts, kind, metric_id, task_id, [metric_id+ts], updated_at",
+      files: "id",
+      outbox: "++seq, [table+row_id]",
+      rejected: "++seq",
+      meta: "key",
+    });
+    await v3.open();
+    await v3.table("tasks").put(row("t1", "2026-12-20T08:00:00Z", { title: "Scales" }));
+    await v3.table("meta").put({ key: PULL_CURSOR_KEY, value: 42 });
+    v3.close();
+
+    const upgraded = new SparkDB(name);
+    await upgraded.open();
+    expect(await pullCursor(upgraded)).toBe(42);
+    expect((await upgraded.tasks.get("t1"))?.title).toBe("Scales");
+    expect(await upgraded.calendar_events.count()).toBe(0);
     upgraded.close();
     await upgraded.delete();
   });

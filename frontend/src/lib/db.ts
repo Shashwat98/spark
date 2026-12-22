@@ -23,6 +23,13 @@ export const SYNC_TABLES = [
 ] as const;
 export type SyncTable = (typeof SYNC_TABLES)[number];
 
+/**
+ * Every table a pull fills: the ones above, plus tables only the laptop writes, which the
+ * device reads but never queues (calendar events from Google, P3-01, D-097).
+ */
+export const PULL_TABLES = [...SYNC_TABLES, "calendar_events"] as const;
+export type PullTable = (typeof PULL_TABLES)[number];
+
 /** A synced row as stored on the device: the server's columns, with times as ISO strings. */
 export interface SyncRow {
   id: string;
@@ -80,6 +87,7 @@ export class SparkDB extends Dexie {
   attachments!: Table<SyncRow, string>;
   tasks!: Table<SyncRow, string>;
   events!: Table<SyncRow, string>;
+  calendar_events!: Table<SyncRow, string>;
   files!: Table<StoredFile, string>;
   outbox!: Table<OutboxEntry, number>;
   rejected!: Table<RejectedChange, number>;
@@ -109,9 +117,12 @@ export class SparkDB extends Dexie {
       .upgrade((tx) => tx.table("meta").delete(PULL_CURSOR_KEY));
     // P2-09: captured files wait here until they upload (lib/files.ts).
     this.version(3).stores({ files: "id" });
+    // P3-01: Google Calendar events, read only (the laptop writes them; D-097). The laptop has
+    // none before P3-11, so the pull cursor doesn't need to start over.
+    this.version(4).stores({ calendar_events: "id, starts_at, start_date, updated_at" });
   }
 
-  table_(name: SyncTable): Table<SyncRow, string> {
+  table_(name: PullTable): Table<SyncRow, string> {
     return this[name];
   }
 }

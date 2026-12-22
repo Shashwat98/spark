@@ -2179,6 +2179,8 @@ export interface components {
             origin_device: string;
             /** Rrule */
             rrule?: string | null;
+            /** Start Time */
+            start_time?: string | null;
             /** Starts On */
             starts_on?: string | null;
             /** Title */
@@ -2190,6 +2192,10 @@ export interface components {
         TaskOut: {
             /** Area Id */
             area_id: string | null;
+            /** Calendar */
+            calendar: {
+                [key: string]: unknown;
+            } | null;
             /**
              * Created At
              * Format: date-time
@@ -2216,6 +2222,8 @@ export interface components {
             rrule: string | null;
             /** Server Seq */
             server_seq: number;
+            /** Start Time */
+            start_time: string | null;
             /** Starts On */
             starts_on: string | null;
             /** Status */
@@ -2242,6 +2250,8 @@ export interface components {
             notes?: string | null;
             /** Rrule */
             rrule?: string | null;
+            /** Start Time */
+            start_time?: string | null;
             /** Starts On */
             starts_on?: string | null;
             /** Status */
@@ -2324,6 +2334,10 @@ export interface components {
         TodayTask: {
             /** Area Id */
             area_id: string | null;
+            /** Calendar */
+            calendar: {
+                [key: string]: unknown;
+            } | null;
             /**
              * Created At
              * Format: date-time
@@ -2354,6 +2368,8 @@ export interface components {
             rrule: string | null;
             /** Server Seq */
             server_seq: number;
+            /** Start Time */
+            start_time: string | null;
             /** Starts On */
             starts_on: string | null;
             /** Status */

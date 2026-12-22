@@ -111,6 +111,7 @@ export function rowFor(d: CaptureDraft, today: DayKey = dayKey()): { table: Sync
           starts_on: rule ? start : null,
           rrule: rule,
           est_minutes: null,
+          start_time: null,
           status: "open",
         },
       };

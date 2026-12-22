@@ -2,9 +2,11 @@
 
 A pushed row is the client's full copy of the row. Server-owned fields it may echo back
 from an earlier pull are ignored, not rejected: `server_seq`, an edge's `reason`, `score`
-and `expires_at` (written with a suggestion), and an attachment's `storage_path` (set
-when the file arrives). A node's `metadata` is the laptop's too, apart from the keys a
-device may set (`save_pdf`, P2-09; an edited `research_form`, P2-12); the rest is ignored.
+and `expires_at` (written with a suggestion), an attachment's `storage_path` (set
+when the file arrives), and a task's `calendar` (its Google event, P3-12). Calendar
+events are pulled only: a device can't push them (P3-01, D-097). A node's `metadata` is
+the laptop's too, apart from the keys a device may set (`save_pdf`, P2-09; an edited
+`research_form`, P2-12); the rest is ignored.
 """
 
 import uuid
@@ -24,7 +26,9 @@ from app.schemas.tracking import AreaCreate, MetricCreate, SyncableCreate, Track
 MAX_PUSH_BATCH = 500
 MAX_PULL_PAGE = 1000
 
-SERVER_OWNED_FIELDS = frozenset({"server_seq", "reason", "score", "expires_at", "storage_path"})
+SERVER_OWNED_FIELDS = frozenset(
+    {"server_seq", "reason", "score", "expires_at", "storage_path", "calendar"}
+)
 
 
 class DeviceMetadata(BaseModel):

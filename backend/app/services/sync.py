@@ -22,6 +22,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models import (
     Area,
     Attachment,
+    CalendarEvent,
     Edge,
     Event,
     Metric,
@@ -32,6 +33,7 @@ from app.models import (
     Tracker,
 )
 from app.schemas.attachments import AttachmentOut
+from app.schemas.calendar import CalendarEventOut
 from app.schemas.edges import EdgeOut
 from app.schemas.events import EventOut
 from app.schemas.nodes import NodeOut
@@ -70,7 +72,7 @@ from app.services.nodes import (
     derive_title,
 )
 from app.services.radar import is_radar_paper
-from app.services.tasks import check_schedule
+from app.services.tasks import check_schedule, check_start_time
 from app.services.tracking_rules import check_cadence, check_metric_config
 
 log = logging.getLogger(__name__)
@@ -88,6 +90,8 @@ class TableSpec:
     row: type[BaseModel]
     out: Callable[[Any], dict[str, Any]]
     validate: Validator
+    # False for tables only the laptop writes: devices pull them and can't push them.
+    device_writes: bool = True
 
 
 def _columns(model: type[SyncableMixin], row: BaseModel) -> Columns:
@@ -116,7 +120,13 @@ async def _metric(_session: AsyncSession, row: MetricRow, existing: Metric | Non
 
 async def _task(_session: AsyncSession, row: TaskRow, _existing: Task | None) -> Columns:
     due_date, starts_on, rule = check_schedule(row.due_date, row.starts_on, row.rrule)
-    return _columns(Task, row) | {"due_date": due_date, "starts_on": starts_on, "rrule": rule}
+    start_time = check_start_time(row.start_time, due_date, rule)
+    return _columns(Task, row) | {
+        "due_date": due_date,
+        "starts_on": starts_on,
+        "rrule": rule,
+        "start_time": start_time,
+    }
 
 
 async def _event(session: AsyncSession, row: EventRow, _existing: Event | None) -> Columns:
@@ -189,6 +199,10 @@ async def _attachment(
     return _columns(Attachment, row)
 
 
+async def _laptop_only(_session: AsyncSession, _row: Any, _existing: Any) -> Columns:
+    raise Invalid("Only the laptop writes these.")  # never reached: _apply refuses first
+
+
 def _node_out(node: Any) -> dict[str, Any]:
     return NodeOut.from_node(node).model_dump(mode="json")
 
@@ -207,6 +221,10 @@ TABLES: dict[str, TableSpec] = {
     "attachments": TableSpec(Attachment, AttachmentRow, _out(AttachmentOut), _attachment),
     "tasks": TableSpec(Task, TaskRow, _out(TaskOut), _task),
     "events": TableSpec(Event, EventRow, _out(EventOut), _event),
+    # Read from Google by the laptop (P3-11); devices only pull them (D-097).
+    "calendar_events": TableSpec(
+        CalendarEvent, CalendarEventOut, _out(CalendarEventOut), _laptop_only, device_writes=False
+    ),
 }
 # TODO(phase-4): companion_facts join sync with their API.
 _RANK = {name: i for i, name in enumerate(TABLES)}
@@ -268,6 +286,8 @@ async def _apply(
     spec = TABLES.get(change.table)
     if spec is None:
         raise Invalid(f"Table {change.table} isn't synced.")
+    if not spec.device_writes:
+        raise Invalid(f"Only the laptop writes {change.table}; devices pull them.")
     data = {k: v for k, v in change.row.items() if k not in SERVER_OWNED_FIELDS}
     try:
         row: Any = spec.row.model_validate(data)

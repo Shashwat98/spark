@@ -79,13 +79,15 @@ Tracks: **L** (LLM, worker), **B** (backend, sync, calendar), **S** (screens). B
 ---
 
 ### P3-01 · Phase 3 schema
-- [ ] Migration `0008`:
+- [x] Migration `0008`:
   - `tasks.start_time time null`, plus the server-owned `tasks.calendar` jsonb (`event_id`, `etag`, `synced_at`). Sync ignores `calendar` from devices, like `edges.reason`.
   - `calendar_events`: syncable, **written only by the laptop**. Columns: `calendar_id`, `event_id`, `title`, `starts_at`, `ends_at`, `all_day`, `busy`. The id is a uuid5 of (calendar, event, occurrence start).
   - Server-only `calendar_sync`: per calendar, the `syncToken`, the colour, whether it's read, last run and last error.
   - The `goal`, `milestone` and `target` metadata models (Pydantic) per D-098a.
-- [ ] `docs/DATA_MODEL.md` updated in the same commit; the dev database migrated in the ticket.
-- [ ] Sync tests: a device can't write `calendar_events` or `tasks.calendar`; `start_time` round-trips.
+- [x] `docs/DATA_MODEL.md` updated in the same commit; the dev database migrated in the ticket.
+- [x] Sync tests: a device can't write `calendar_events` or `tasks.calendar`; `start_time` round-trips.
+
+**Done (D-099):** migration `0008_phase3_schema`; the device store at version 4. The goal metadata models are defined; P3-02 lets devices write them.
 
 **Done when:** the migration runs up and down on a copy, and sync refuses device writes to the laptop's calendar rows.
 
