@@ -6,7 +6,7 @@ The status board for **Phase 3** (goal guide and Google Calendar). **Read this f
 - Ticket detail and acceptance criteria live in `docs/PHASE_3_PLAN.md`; decisions in `docs/DECISIONS.md`.
 - Update this file at the end of every Phase 3 ticket, in the same branch as the ticket.
 
-**Last updated:** 2026-12-22. `PHASE_3_PLAN.md` is drafted on `p3-plan`, with the owner's answers recorded as D-092 to D-097 and the defaults as D-098. Next: the owner reviews the plan (especially D-098), then **P3-01**.
+**Last updated:** 2026-12-22. The plan is merged (#61). **P3-01** (the Phase 3 schema) is done on `p3-01-schema` and waiting for review. Next: **P3-02** goal services.
 
 ---
 
@@ -15,18 +15,17 @@ The status board for **Phase 3** (goal guide and Google Calendar). **Read this f
 | | |
 | --- | --- |
 | Current phase | **3**: goal guide and Google Calendar (the Phase 1 and 2 gates passed, D-092) |
-| Last ticket merged | None yet (Phase 2 ended with P2-25, PR #57; #58 is its docs close-out) |
-| In review | #61 `p3-plan`: the Phase 3 plan, decisions and trackers (docs only; builds on #58) |
+| Last ticket merged | None yet (the plan, #61) |
+| In review | **P3-01** `p3-01-schema` (PR below) |
 | In progress | Nothing |
-| Next | **P3-01** Phase 3 schema (briefing below) |
+| Next | **P3-02** Goal services (briefing below) |
 | Blocked tickets | **P3-10 to P3-12** need a Google Cloud OAuth client (owner, ~10 minutes; P3-10 writes the steps). Nothing else is blocked |
-| Dev database | **`0007_link_suggestions`** (head); P3-01 adds `0008` |
+| Dev database | Migrated to **`0008_phase3_schema`** (head) |
 
 **Waiting on you:**
-1. **Review `docs/PHASE_3_PLAN.md`.** Mainly "Defaults to confirm" (D-098): a plan as nodes started on the device; targets only on existing metrics; how done hours are counted; the free window; calendar conflict rules. Say if any should change.
-2. **Merge #58** (the P2-25 close-out); this branch builds on it.
-3. **Before P3-10:** have a Google account ready for a Google Cloud project. P3-10's `docs/SETUP_CALENDAR.md` walks through the OAuth client; nothing to do yet.
-4. **Still open from Phase 2** (not blocking): the blind sample in `docs/evals/blind-sample.md`, the eval sets, the DESIGN_REVIEW items from D-071 to D-091, and the import of your own journal.
+1. **The defaults in D-098** still stand unless you change them: a plan as nodes started on the device; targets only on existing metrics; how done hours are counted; the free window; calendar conflict rules.
+2. **Before P3-10:** have a Google account ready for a Google Cloud project. P3-10's `docs/SETUP_CALENDAR.md` walks through the OAuth client; nothing to do yet.
+3. **Still open from Phase 2** (not blocking): the blind sample in `docs/evals/blind-sample.md`, the eval sets, the DESIGN_REVIEW items from D-071 to D-091, and the import of your own journal.
 
 ---
 
@@ -46,8 +45,8 @@ Same rhythm as Phases 1 and 2:
 
 | # | Ticket | Status | PR |
 | --- | --- | --- | --- |
-| P3-01 | Phase 3 schema: task times, calendar tables, goal metadata | Next | |
-| P3-02 | Goal services: plan shape, start, pause, finish, versions | | |
+| P3-01 | Phase 3 schema: task times, calendar tables, goal metadata | In review (D-099) | |
+| P3-02 | Goal services: plan shape, start, pause, finish, versions | Next | |
 | P3-03 | Fit and progress numbers | | |
 | P3-04 | The goal conversation (`goal_clarify`) | | |
 | P3-05 | Plan generation, auto-trim and Trim it (`plan_goal`) | | |
@@ -72,30 +71,32 @@ Same rhythm as Phases 1 and 2:
 
 ---
 
-## Next-session briefing: P3-01
+## Next-session briefing: P3-02
 
-**Before:** `just db` (Docker Desktop running). Branch `p3-01-schema` from `main`, once `p3-plan` and #58 are merged.
+**Before:** `just db`. Branch `p3-02-goals` from `main` once P3-01 is merged.
 
-**What to build** (PHASE_3_PLAN P3-01):
-- Migration `0008`:
-  - `tasks.start_time` and the server-owned `tasks.calendar`;
-  - `calendar_events`, syncable but written only by the laptop;
-  - server-only `calendar_sync`.
-- The goal, milestone and target metadata models.
-- Update `docs/DATA_MODEL.md` in the same commit, and migrate the dev database in the ticket.
+**What to build** (PHASE_3_PLAN P3-02):
+- `backend/app/services/goals.py` and `frontend/src/lib/goals.ts`, sharing `goals.cases.json` the way wikilinks share theirs:
+  - build and validate a plan;
+  - Start (create the tasks and metric targets, remembering the old targets; record `plan_committed`);
+  - pause, resume and finish;
+  - a new plan version for an adjust (record `plan_adjusted`).
+- Start runs on the device through the repository layer (D-098a), so the laptop must accept a whole started plan from sync.
 
-**Where to look:**
-- how `edges.reason` is ignored from devices: `backend/app/sync/` and D-068;
-- how a server-written syncable row is refused from devices: `link_suggestions` is server-only, so follow the radar paper rules in DATA_MODEL instead;
-- Dexie's schema in `frontend/src/lib/db.ts`, which needs `calendarEvents` (read only) and the task's `startTime`.
+**Where P3-01 left things (D-099):**
+- `app/schemas/goals.py` has `GoalMeta`, `MilestoneMeta` and `TargetMeta`, but nothing uses them yet.
+- Sync still ignores device node metadata outside `DeviceMetadata` (`app/schemas/sync.py`). P3-02 must let a device write a goal's, milestone's or target's metadata, validated by those models, while the laptop keeps the general keys (`processed`, `unresolved_links`).
+- Plan statuses: proposals are `suggested` (only the laptop writes those, like Distill's, D-086), and Start makes them `active`. `check_status` in `services/nodes.py` decides which status changes a device may make; a hand-written plan is created `active` on the device.
+- The time zone for "this week" is the laptop's (D-089).
 
-**Done when:** the migration runs up and down on a copy, sync refuses device writes to `calendar_events` and `tasks.calendar`, and `start_time` round-trips between devices.
+**Done when:** the shared cases pass on both sides, and a plan started on the phone offline appears whole on the laptop after sync.
 
 ---
 
 ## Working notes for Phase 3
 
-(Added as tickets find them.)
+- **Pulled-only tables (P3-01):** a table only the laptop writes gets `device_writes=False` in `TABLES` (`app/services/sync.py`) and goes in `PULL_TABLES` on the device (`src/lib/db.ts`), never in `SYNC_TABLES`. Add it to the test `TRUNCATE` in `tests/conftest.py` too, or its rows leak into other tests' pulls (P3-01 did that once).
+- **A Dexie store version** needs an upgrade test in `src/lib/sync.test.ts` and the newest-version assertion bumped.
 
 ---
 
@@ -112,3 +113,4 @@ Details in `docs/DECISIONS.md`.
 | D-096 | Later weeks run on recurring work; adjust proposes the next week's one-offs |
 | D-097 | Google Calendar syncs both ways, in Phase 3 |
 | D-098 | Phase 3 defaults (proposed) |
+| D-099 | The Phase 3 schema as built (P3-01) |
