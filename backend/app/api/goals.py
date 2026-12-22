@@ -6,6 +6,9 @@
   interactive `goal_clarify` job the app polls with `GET /goals/clarify/{job_id}`. No model is
   called here. The turns live on the draft goal, on the device; they come here only as the
   context for the next question.
+- `POST /goals/{id}/plan` (P3-05, D-103): propose the goal's plan, or trim it, as an
+  interactive `plan_goal` job the app polls with `GET /goals/plan/{job_id}`. The proposal is
+  written as suggested nodes, which reach the device by sync; the goal must have synced first.
 """
 
 import datetime as dt
@@ -17,9 +20,13 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db import get_session
+from app.models import Node
 from app.schemas.goal_clarify import ClarifyIn, ClarifyJobOut
+from app.schemas.goal_plan import PlanIn, PlanJobOut
 from app.schemas.goal_stats import Fit, GoalFitOut, WeekStats
 from app.services import asking
+from app.services import goal_proposals as proposals
+from app.services.errors import Conflict, NotFound
 from app.stats import goals as stats
 
 router = APIRouter(prefix="/goals", tags=["goals"])
@@ -54,3 +61,28 @@ async def next_turn(body: ClarifyIn, session: Session) -> ClarifyJobOut:
 @router.get("/clarify/{job_id}")
 async def read_turn(job_id: uuid.UUID, session: Session) -> ClarifyJobOut:
     return ClarifyJobOut.from_job(await asking.job_of(session, job_id, "goal_clarify"))
+
+
+_NOT_YET = {
+    "draft": "That goal is still being talked through.",
+    "started": "That plan has already started.",
+}
+
+
+@router.post("/{goal_id}/plan", status_code=202)
+async def propose_plan(goal_id: uuid.UUID, body: PlanIn, session: Session) -> PlanJobOut:
+    """Queue a proposal (or, with `trim`, a lighter one) for a whole goal not yet started."""
+    reason = proposals.skip_reason(await session.get(Node, goal_id))
+    if reason == "gone":
+        raise NotFound(f"Goal {goal_id} isn't on the laptop yet; sync, then ask again.")
+    if reason is not None:
+        raise Conflict(_NOT_YET[reason])
+    job_input = {"goal_id": str(goal_id), "trim": body.trim}
+    job = await asking.start(session, "plan_goal", job_input)
+    await session.commit()
+    return PlanJobOut.from_job(job)
+
+
+@router.get("/plan/{job_id}")
+async def read_plan(job_id: uuid.UUID, session: Session) -> PlanJobOut:
+    return PlanJobOut.from_job(await asking.job_of(session, job_id, "plan_goal"))
