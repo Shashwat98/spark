@@ -356,6 +356,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/goals/plan/{job_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Plan */
+        get: operations["read_plan_api_goals_plan__job_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/goals/{goal_id}/fit": {
         parameters: {
             query?: never;
@@ -371,6 +388,26 @@ export interface paths {
         get: operations["goal_fit_api_goals__goal_id__fit_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/goals/{goal_id}/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Propose Plan
+         * @description Queue a proposal (or, with `trim`, a lighter one) for a whole goal not yet started.
+         */
+        post: operations["propose_plan_api_goals__goal_id__plan_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1998,6 +2035,50 @@ export interface components {
             /** Text */
             text?: string | null;
         };
+        /** PlanIn */
+        PlanIn: {
+            /**
+             * Trim
+             * @default false
+             */
+            trim: boolean;
+        };
+        /**
+         * PlanJobOut
+         * @description The job; when done, the proposal's numbers. The nodes themselves arrive by sync.
+         */
+        PlanJobOut: {
+            /** Error */
+            error?: string | null;
+            /** Goal Id */
+            goal_id?: string | null;
+            /**
+             * Job Id
+             * Format: uuid
+             */
+            job_id: string;
+            /**
+             * Over Budget
+             * @default false
+             */
+            over_budget: boolean;
+            /** Planned Minutes */
+            planned_minutes?: number | null;
+            /** Skipped */
+            skipped?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "queued" | "running" | "done" | "failed" | "parked";
+            /**
+             * Trimmed
+             * @default false
+             */
+            trimmed: boolean;
+            /** Weekly Minutes */
+            weekly_minutes?: number | null;
+        };
         /** PullResult */
         PullResult: {
             /** Changes */
@@ -3605,6 +3686,39 @@ export interface operations {
             };
         };
     };
+    read_plan_api_goals_plan__job_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: {
+                spark_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanJobOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     goal_fit_api_goals__goal_id__fit_get: {
         parameters: {
             query?: {
@@ -3627,6 +3741,43 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GoalFitOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    propose_plan_api_goals__goal_id__plan_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                goal_id: string;
+            };
+            cookie?: {
+                spark_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanJobOut"];
                 };
             };
             /** @description Validation Error */
