@@ -5,7 +5,7 @@ The status board for **Phase 2** (second brain, journal and research radar). **R
 - Ticket detail and acceptance criteria live in `docs/PHASE_2_PLAN.md`; decisions in `docs/DECISIONS.md`.
 - Update this file at the end of every Phase 2 ticket, in the same branch as the ticket.
 
-**Last updated:** 2026-12-01. **All Phase 2 tickets are done**: P2-01 to P2-25 (#57 merged the screenshots and audit; `p2-25-close`, #58, records the phone checklist, which passed on the owner's phone). Next: check the **Phase 1 and Phase 2 gates** with the owner, then write `PHASE_3_PLAN.md`. Start with the briefing below.
+**Last updated:** 2026-12-22. **Phase 2 is closed.** All tickets are done (P2-01 to P2-25), and the owner confirmed the Phase 1 and Phase 2 gates passed (D-092). **Phase 3 has its own tracker: `docs/PROGRESS_PHASE_3.md`.** This file stays for Phase 2's working notes, follow-ups and decisions.
 
 ---
 
@@ -16,9 +16,10 @@ The status board for **Phase 2** (second brain, journal and research radar). **R
 | Current phase | **2**, built while the **Phase 1 gate** runs (D-060) |
 | Last ticket merged | **P2-25** Phone pass, screenshot pass, audit (PR #57; close-out on `p2-25-close`) |
 | In review | #58 `p2-25-close` (docs only: the phone checklist's result) |
-| In progress | Nothing: the gates are next (briefing below) |
-| Next | Check the gates → write `PHASE_3_PLAN.md` (Phase 3: goal guide) |
-| Phase 1 gate | Logging began 2026-10-23; day 14 was 2026-11-05. Not checked yet (next session, from the dev database, read only) |
+| In progress | Nothing: Phase 2 is closed |
+| Next | Phase 3 (`docs/PROGRESS_PHASE_3.md`) |
+| Phase 1 gate | **Passed** (confirmed by the owner, D-092) |
+| Phase 2 gate | **Passed** (confirmed by the owner, D-092) |
 | Blocked tickets | None. The Phase 2 design defaults are confirmed (D-066) |
 | Dev database | Migrated to **`0007_link_suggestions`** (head) |
 

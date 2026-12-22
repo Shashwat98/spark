@@ -31,6 +31,7 @@ flowchart LR
   Browser[Laptop browser] <--> API
   IDB <-- "Tailscale (HTTPS)\nsync when reachable" --> API
   W -- "arXiv / Semantic Scholar\n(research radar)" --> Internet((Internet))
+  W -- "Google Calendar API\n(Phase 3, both ways)" --> Internet
 ```
 
 | Process | Runs as | Notes |
@@ -124,7 +125,8 @@ All endpoints below are served under the `/api` prefix (e.g. `POST /api/sync/pus
 | Jobs | `GET /jobs?status=`, `GET /llm/status` (is Ollama reachable, queue depth) | 2 |
 | Tracker setup | `POST /trackers/propose` (Spark's sketch from a sentence: an interactive `sketch_trackers` job; `GET /trackers/propose/{job_id}` polls it; nothing is written until the device keeps it; P2-22, D-088) | 2 |
 | Companion | `POST /companion/note {day}` (today's note: at once when it still stands, else a `companion_note` job), `GET /companion/note/{job_id}` (P2-23, D-089) | 2 |
-| Goals | `POST /goals/clarify` (chat), `POST /goals/{id}/plan`, `POST /goals/{id}/commit`, `POST /goals/{id}/adjust` | 3 |
+| Goals | `POST /goals/clarify` (a `goal_clarify` turn the app polls), `POST /goals/{id}/plan` and `/trim` (`plan_goal` jobs that write a suggested plan), `GET /goals/{id}/fit`, `POST /goals/{id}/adjust-note` and `/lighten`. Start, pause, finish and adjusts are synced node and task edits made on the device, so they work offline (D-098a) | 3 |
+| Calendar | `GET /calendar/connect` (starts Google's OAuth loopback flow on the laptop), `POST /calendar/disconnect`, `GET/PATCH /calendar/calendars` (which to read), `POST /calendar/sync`; events reach devices as read-only synced `calendar_events` (D-097) | 3 |
 | Review | `GET /review/week`, `POST /review/week`, `GET /review/month`, `/companion-facts` CRUD | 4 |
 
 ---

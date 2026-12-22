@@ -31,10 +31,12 @@ Tick each item once confirmed or changed. Items marked **Phase 1** or **Phase 2*
   → **Confirmed (D-066).**
 - [ ] **Weekly review answers saved as a journal entry.** *Fine.* Stored as a `journal_entry` linked to the week's `review` node (which holds the stats). The answers are therefore private by default.
 - [ ] **Goal guide caps the companion at 6 questions.** *No concern.*
+  → **Phase 3 default (D-098f):** stands unless the owner changes it with the Phase 3 plan.
 - [ ] **Unconfirmed memories influence suggestions only lightly.** **Recommend changing.** See conflict C4.
 - [ ] **Retired memories never return unless restored.** *No concern.*
 - [ ] **A tapped monthly-report question opens a journal entry.** *No concern.*
 - [ ] **Finishing a goal shows a still drawing of the boulder on the summit** (the one exception to the treadmill). *No concern.* It's also the natural counterweight to a loader that never arrives.
+  → **Phase 3 default (D-098f):** stands unless the owner changes it with the Phase 3 plan.
 
 ## B. Conflicts with earlier plans
 
