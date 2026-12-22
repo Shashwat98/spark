@@ -87,6 +87,8 @@ const task = (fields: Partial<Task>): Task =>
     starts_on: null,
     rrule: null,
     est_minutes: null,
+    start_time: null,
+    calendar: null,
     status: "open",
     ...fields,
   }) as Task;

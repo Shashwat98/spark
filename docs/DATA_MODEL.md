@@ -19,8 +19,9 @@ This file is the reference. Alembic migrations are the source of truth for the a
 | `server_seq` | `bigint` | Assigned by the server on every insert/update from a single global sequence. The pull cursor. Implemented as the `server_seq` sequence plus a `BEFORE INSERT OR UPDATE` trigger (`set_server_seq()`) on every syncable table, so no code path can skip it and a client-sent value is always overwritten. The trigger first takes a transaction-scoped advisory lock (migration `0002`), so writes to syncable tables commit in `server_seq` order and a pull cursor never skips a row. |
 | `origin_device` | `text` | `web`, `phone`, or a device id. For debugging sync. |
 
-Syncable tables: `areas`, `trackers`, `metrics`, `tasks`, `events`, `nodes`, `edges`, `companion_facts`, `attachments`. Synced so far: the Phase 1 six plus `edges` and `attachments` (P2-02, D-068); `companion_facts` joins in Phase 4.
-Server-only tables (never synced, phone never writes): `chunks`, `extracts`, `jobs`, `link_suggestions`, `radar_queries`, `sync_conflicts`, `settings`.
+Syncable tables: `areas`, `trackers`, `metrics`, `tasks`, `events`, `nodes`, `edges`, `companion_facts`, `attachments`, `calendar_events`. Synced so far: the Phase 1 six plus `edges` and `attachments` (P2-02, D-068) and `calendar_events` (P3-01); `companion_facts` joins in Phase 4.
+**Pulled only** (syncable columns, but only the laptop writes them; a device's push is refused, tombstones included): `calendar_events` (P3-01, D-097).
+Server-only tables (never synced, phone never writes): `calendar_sync`, `chunks`, `extracts`, `jobs`, `link_suggestions`, `radar_queries`, `sync_conflicts`, `settings`.
 
 **Enums** are Postgres enums or `text` with a check constraint; prefer `text + check` so adding values is a cheap migration.
 
@@ -114,10 +115,16 @@ tasks (
   starts_on date null,                     -- recurring tasks: first occurrence (the rrule's DTSTART; D-029)
   rrule text null,                         -- RFC 5545 recurrence, e.g. 'FREQ=WEEKLY;BYDAY=MO,WE,FR'
   est_minutes int null,
+  start_time time null,                    -- optional time of day (P3-01, D-098g); needs due_date or rrule
+  calendar jsonb null,                     -- the laptop's: {event_id, etag, synced_at} of the task's Google event (P3-12)
   status text not null default 'open' check (status in ('open','done','archived')),
   -- syncable columns
+  check (start_time is null or due_date is not null or rrule is not null)
 )
 ```
+
+- **`start_time`** is kept to the minute and has no time zone (the laptop's, like Today). A timed task, live, open and not paused, goes to the Spark calendar in Google (P3-12); its length is `est_minutes` (30 min when unset).
+- **`calendar`** is server-owned: sync ignores it from devices (`SERVER_OWNED_FIELDS`), and devices read it to know the task is in Google.
 
 Recurring tasks don't spawn rows per occurrence; completion of an occurrence is a `task_done` event with `payload.occurrence_date`.
 
@@ -182,8 +189,9 @@ Node types (D-072): every type can be created. Journal entries are `private` unl
 | --- | --- |
 | source | `kind` (web/pdf/paper/video), `authors`, `published_at`, `arxiv_id`, `doi`, `s2_id`, `abstract`; from the radar (P2-13, D-079) also `year`, `site`, `pdf_url` and `radar` (`source`: arxiv / semantic_scholar, `found_at`, `ideas` and `queries` it was found for, `matched_at`); from ingestion (D-073) `site`, `year`, `fetched_title` and `ingest` (`status`: ok / no_text / metadata_only / waiting_pdf / waiting_file / needs_ocr / unreadable / too_big, `at`, and `pdf`: why a paper kept its abstract instead of its PDF). PDFs (P2-09, D-075): `save_pdf` (the only key a device sets: "Also save the PDF"), `pdf` (`pages`), and `reading` (`page`, `pages`) while a PDF is being summarised. A source with no `source_url` is a file (a PDF) |
 | idea | `domain_tags` (e.g. ["propulsion","plasma"]); `research_form` (P2-12, D-078): `core_question`, `terms`, `subfields`, `queries`, `written_by` (`spark` / `you`), `at`, and for Spark's own `source_sha` (the idea text it was written from), `prompt` and `model`. A device may set it only as an edit (`written_by: "you"`), which makes it the person's; and `research_form_requested` (P2-14, D-080): "Regenerate" from a device, which makes Spark write a new form (even over the person's) and is dropped once it has |
-| goal | `outcome`, `why`, `timeframe`, `weekly_minutes`, `plan_version` |
-| milestone / target | `goal_id`, `period_start`, `period_end`, `est_minutes` |
+| goal | `outcome`, `why`, `weeks` (the timeframe, 1–104), `weekly_minutes` (the hours for this goal, D-094), `plan_version`, `starts_on` (set by Start), `paused_at`, `finished_at` (a finished goal is also `archived`; never both), `assumed` (fields the conversation filled by default). Validated by `schemas/goals.py` (P3-01, D-098a) |
+| milestone | `goal_id`, `plan_version`, `period_start`, `period_end` (in order), `est_minutes` |
+| target | `goal_id`, `milestone_id`, `plan_version`, `kind` (`action` / `metric`), `est_minutes` (a week). An action has `rrule` (proposed) or `task_id` (once started); a metric target has `metric_id`, `target` (as `metrics.target`) and `previous_target` (restored on pause or finish, D-098b) |
 | journal_entry | `mode` (free/guided/chat), `prompt`, `chat_transcript_ref` |
 | review | `period` (week/month), `period_start`, `stats_snapshot` |
 
@@ -286,6 +294,37 @@ create index ix_chunks_text_fts on chunks using gin (to_tsvector('english', text
 - **The `summary` chunk** (seq 0) is the summary of summaries, also kept in `nodes.metadata.summary`. Only documents of more than one chunk get one.
 - `nodes.metadata.chunked` (`sha256`, `count`, `at`) records what was last chunked, so the same text isn't chunked again.
 - Migration `0003` creates the `vector` extension; its downgrade drops it.
+
+## Google Calendar (Phase 3, D-097)
+
+```sql
+calendar_events (                        -- pulled only: the laptop writes, devices read (P3-01)
+  id uuid pk,                             -- uuid5 of (calendar_id, event_id, occurrence start)
+  calendar_id text not null,              -- Google's calendar id
+  event_id text not null,                 -- Google's event id (an instance id for a recurring occurrence)
+  title text not null,
+  all_day boolean not null,
+  starts_at timestamptz null, ends_at timestamptz null,   -- timed events
+  start_date date null, end_date date null,               -- all-day events; end_date exclusive, as Google gives it
+  busy boolean not null default true,     -- Google's transparency: opaque = busy
+  spark_task_id uuid null,                -- set when a Spark task wrote it (not a foreign key; the task may be gone)
+  -- syncable columns
+  check ((all_day and start_date, end_date set, times null) or (not all_day and times set, dates null)),
+  check ((all_day and end_date > start_date) or (not all_day and ends_at >= starts_at))
+)
+
+calendar_sync (                          -- server-only: one row per Google calendar the laptop knows
+  calendar_id text pk, name text not null,
+  read boolean not null default false,    -- chosen in Settings to read
+  is_spark boolean not null default false,-- the calendar named Spark that Spark writes to
+  sync_token text null,                   -- Google's incremental-sync token
+  last_synced_at timestamptz null, last_error text null
+)
+```
+
+- Recurring Google events are read expanded (`singleEvents`), one row per occurrence, from 7 days back to 8 weeks ahead (D-098h). A cancelled occurrence becomes a tombstone.
+- The OAuth refresh token lives in `settings["google_calendar"]` (server-only, never synced, never exported; P3-10).
+- The device's store keeps `calendar_events` in its own Dexie table, filled by pull and never queued (`PULL_TABLES`, store version 4).
 
 ## Companion memory
 

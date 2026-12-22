@@ -146,10 +146,10 @@ Goal: the phone works fully for capture while the laptop is off, and reconnectin
 - Idempotent: re-sending the same batch is harmless (same ids, same timestamps).
 - Response returns accepted ids; the client clears those from the outbox. Changes that can't be applied come back as `rejected` with a reason (the client keeps them aside for the "needs a look" state, D-036).
 - Request: `{"changes": [{"table": "areas", "row": {…full row…}}]}`. Each change is applied in its own savepoint, so one bad change doesn't sink the batch. Changes are applied parents first (areas → trackers → metrics → nodes → edges → attachments → tasks → events), keeping their order within a table.
-- Rows are checked with the same rules as the REST API, except a parent only has to exist, not be live: data made offline under something since deleted is kept. Tombstones get only structural checks, so a delete or Undo always applies. Server-owned fields sent by a client are ignored: `server_seq`, node `metadata` (except `save_pdf`, an edited `research_form` and `research_form_requested`, D-075, D-078, D-080), an edge's `reason`, `score` and `expires_at`, and an attachment's `storage_path` (D-068).
+- Rows are checked with the same rules as the REST API, except a parent only has to exist, not be live: data made offline under something since deleted is kept. Tombstones get only structural checks, so a delete or Undo always applies. Server-owned fields sent by a client are ignored: `server_seq`, node `metadata` (except `save_pdf`, an edited `research_form` and `research_form_requested`, D-075, D-078, D-080), an edge's `reason`, `score` and `expires_at`, an attachment's `storage_path` (D-068), and a task's `calendar` (D-099). Tables only the laptop writes (`calendar_events`) are refused outright, tombstones included (D-099).
 
 **Pull** — `GET /sync/pull?cursor=N`:
-- Returns rows from all syncable tables with `server_seq > N`, ordered by `server_seq`, paged (1000 rows), plus the new cursor and `has_more`. Tombstones are included.
+- Returns rows from all syncable tables (including the pulled-only `calendar_events`) with `server_seq > N`, ordered by `server_seq`, paged (1000 rows), plus the new cursor and `has_more`. Tombstones are included.
 - No row can appear below a cursor already handed out: the `server_seq` trigger serialises writers with an advisory lock (migration `0002`), so numbers become visible in order.
 - Client applies them with the same LWW rule (it may hold a newer unsynced local edit).
 

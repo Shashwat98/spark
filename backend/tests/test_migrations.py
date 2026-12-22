@@ -20,7 +20,8 @@ PHASE_1_TABLES = {
 PHASE_2_TABLES = {
     "jobs", "chunks", "radar_queries", "attachments", "extracts", "link_suggestions",
 }  # fmt: skip
-EXPECTED_TABLES = PHASE_1_TABLES | PHASE_2_TABLES
+PHASE_3_TABLES = {"calendar_events", "calendar_sync"}
+EXPECTED_TABLES = PHASE_1_TABLES | PHASE_2_TABLES | PHASE_3_TABLES
 
 
 async def _scalar(sql: str) -> Any:
@@ -98,3 +99,24 @@ async def test_tracker_cadence_days_must_match_cadence(session: AsyncSession) ->
             await savepoint.rollback()
         else:
             raise AssertionError(f"accepted invalid cadence {fields}")
+
+
+async def test_phase_3_downgrades_to_phase_2_and_back() -> None:
+    await run_alembic("downgrade", "0007_link_suggestions")
+    assert await _public_tables() == PHASE_1_TABLES | PHASE_2_TABLES
+    assert (
+        await _scalar(
+            "SELECT count(*) FROM information_schema.columns"
+            " WHERE table_name = 'tasks' AND column_name IN ('start_time', 'calendar')"
+        )
+        == 0
+    )
+
+    await run_alembic("upgrade", "head")
+    assert await _public_tables() == EXPECTED_TABLES
+    assert (
+        await _scalar(
+            "SELECT count(*) FROM pg_trigger WHERE tgname = 'calendar_events_set_server_seq'"
+        )
+        == 1
+    )

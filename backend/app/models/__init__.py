@@ -1,6 +1,7 @@
 """All models, imported here so Base.metadata is complete for Alembic."""
 
 from app.models.base import SERVER_SEQ_SEQUENCE, Base, SyncableMixin
+from app.models.calendar import CalendarEvent, CalendarSync
 from app.models.events import Event
 from app.models.graph import Edge, LinkSuggestion, Node
 from app.models.ingest import Attachment, Chunk, Extract
@@ -11,7 +12,7 @@ from app.models.tasks import Task
 from app.models.tracking import Area, Metric, Tracker
 
 SYNCABLE_MODELS: tuple[type[SyncableMixin], ...] = (
-    Area, Tracker, Metric, Task, Event, Node, Edge, Attachment,
+    Area, Tracker, Metric, Task, Event, Node, Edge, Attachment, CalendarEvent,
 )  # fmt: skip
 
 __all__ = [
@@ -20,6 +21,8 @@ __all__ = [
     "Area",
     "Attachment",
     "Base",
+    "CalendarEvent",
+    "CalendarSync",
     "Chunk",
     "Edge",
     "Event",

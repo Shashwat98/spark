@@ -2,7 +2,7 @@
 
 import datetime as dt
 import uuid
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, Field, StringConstraints
 
@@ -24,6 +24,7 @@ class TaskCreate(SyncableCreate):
     starts_on: dt.date | None = None  # recurring: first occurrence (D-029)
     rrule: RRule | None = None  # recurring: RFC 5545 rule without DTSTART
     est_minutes: EstMinutes | None = None
+    start_time: dt.time | None = None  # time of day; needs due_date or rrule (D-098g)
 
 
 class TaskPatch(SyncablePatch):
@@ -37,6 +38,7 @@ class TaskPatch(SyncablePatch):
     starts_on: dt.date | None = None
     rrule: RRule | None = None
     est_minutes: EstMinutes | None = None
+    start_time: dt.time | None = None
     status: TaskStatus | None = None
 
 
@@ -49,6 +51,9 @@ class TaskOut(SyncableOut):
     starts_on: dt.date | None
     rrule: str | None
     est_minutes: int | None
+    start_time: dt.time | None
+    # The laptop's link to the task's Google event ({event_id, etag, synced_at}; P3-12).
+    calendar: dict[str, Any] | None
     status: str
 
 
