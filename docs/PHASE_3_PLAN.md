@@ -133,17 +133,19 @@ Tracks: **L** (LLM, worker), **B** (backend, sync, calendar), **S** (screens). B
 **Done when:** a conversation reaches a complete goal in ≤ 6 questions for each of the 5 goals, and never asks for something it was already told.
 
 ### P3-05 · Plan generation and trim
-- [ ] `prompts/plan_goal/v1.md`, with a Pydantic schema:
+- [x] `prompts/plan_goal/v1.md`, with a Pydantic schema:
   - 2–4 monthly milestones;
   - weekly targets with hours, each a recurring action (`rrule`, `est_minutes`) or a target on an **existing** metric (its id, value, per, direction);
   - the first week's one-off actions, each optionally reusing an open task id.
   - Ids and metric ids are checked against the database; anything invented fails validation (one retry with the error).
-- [ ] The worker writes the proposal as suggested nodes (D-098a). Then the fit check:
+- [x] The worker writes the proposal as suggested nodes (D-098a). Then the fit check:
   - over budget → **one** `plan_goal` retry with a budget line ("fit in {n} hours"), before the person sees anything (D-095);
   - still over → stored as it is, marked over budget.
-- [ ] **Trim it** queues a trim of the current proposal, including the person's own edits.
-- [ ] Context sent to the model: the goal, its hours, other goals' plans, open tasks and live metrics (names, types, units). All private nodes are left out.
-- [ ] Real-model check (the same 5 goals): valid on the first or second try, every plan's hours computed and within budget after the retry or flagged. Results in `docs/evals/plan_goal-results.md`.
+- [x] **Trim it** queues a trim of the current proposal, including the person's own edits.
+- [x] Context sent to the model: the goal, its hours, other goals' plans, open tasks and live metrics (names, types, units). All private nodes are left out.
+- [x] Real-model check (the same 5 goals): valid on the first or second try, every plan's hours computed and within budget after the retry or flagged. Results in `docs/evals/plan_goal-results.md`.
+
+**Done (D-103):** the model refers to tasks and metrics by label, so nothing invented can be saved. Code works out the repeat rules and the hours. The automatic retry happens only when a plan is more than 10% over the goal's hours (the owner's choice). Trim it reads the person's edits. 7 of 7 on gemma4:e4b.
 
 **Done when:** each of the 5 goals gets a valid plan, no invented ids survive, and the over-budget path is shown by a seeded tight week.
 

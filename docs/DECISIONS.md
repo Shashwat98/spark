@@ -905,4 +905,31 @@ The owner wants Spark to know how the week's hours really look. Spark uses the G
   - The prompt now gets today's date, an "already asked / not asked yet" list and stronger reading instructions; the code fallbacks above were added at the same time.
   - The second run showed the model inventing a week total, which is now dropped.
 
+**D-103 — Plan proposals as built (P3-05)** · 2026-12-22 · accepted · D-095, D-098a, D-098e; the owner chose the retry threshold
+- **Asked for, not automatic.** `POST /api/goals/{id}/plan {trim}` queues a `plan_goal` job at priority 10, and the app polls `GET /api/goals/plan/{job_id}`. A whole goal that hasn't started yet gets a plan; a draft or a started goal gets 409. The goal must have synced first: one that isn't on the laptop gets 404, so the device syncs, then asks (`lib/goalPlan.ts` `askPlan`).
+- **The model sees labels, never ids.** Open one-off tasks (up to 30) are `T1…` and live number or duration metrics are `M1…`.
+  - A goal is offered its own area's metrics, or all of them when it has no area. In the first real-model run, a career goal got a "Words written" target from Writing.
+  - A label that wasn't offered fails validation and is sent back once with the error. Then the plan engine's own checks (`goals.build`) run. An invented id can't reach the database.
+- **What the model gives, and what code works out:**
+  - 2–4 milestones, spread evenly over the goal's weeks from today;
+  - `actions`: days and `minutes_each`, which code turns into the repeat rule and the minutes a week. The model read "minutes a week" as each session's length;
+  - `metric_targets`: every field is required (label, value, per, direction, minutes a week), so the model can't leave one out. A duration's value comes in minutes and is stored in seconds;
+  - the first week's one-off actions, each of which may reuse an open task, linked under the task's own name;
+  - a label the model copied into a title is dropped.
+- **The fit (D-095):** the plan's hours a week (P3-03's `plan_minutes`) against the goal's own hours.
+  - **More than 10% over** (the owner's choice) gets **one** more try at once with "fit everything in {n} a week or less". The lighter of the two plans is kept.
+  - The week total across goals doesn't trigger a retry; P3-07's panel shows that line (D-094).
+  - `over_budget` means more than the goal's hours, with no slack, so the panel offers Trim it even for a little over.
+- **Trim it** is the same job with `trim`. The model gets the proposal as it stands, including the person's edits (an edited suggested node stays suggested, as sync already allowed), plus the budget line.
+- **Saving** is done by `services/goal_proposals.py`:
+  - the current version's unstarted milestones and targets are archived;
+  - the new ones are written as suggested nodes with `part_of` edges, with ids derived from the job;
+  - the goal gets `metadata.proposal` (`job_id`, `at`, `planned_minutes`, `trim`, `trimmed`, `over_budget`). That key is server-owned, like Distill's note on an entry, and the goal's `updated_at` stays the person's. The device can tell when a proposal has arrived (`arrived(goal, jobId)`).
+- `goals.start` already makes a mix of an active goal and suggested nodes active, so starting a proposal on the device needs nothing new.
+- **Always the local model** (a goal is personal). Private goals are left out of the other goals the model sees.
+- **The real-model check** (`scripts/plan_goal_check.py`, on `spark_e2e`; `docs/evals/plan_goal-results.md`) passes **7 of 7** on gemma4:e4b. It covers P3-04's five goals and the career goal with a tight week (45 min). That tight plan is then edited by hand to 135 min and Trim it brings it to 30. A plan takes 30–70 s, and about 2 min with the automatic retry.
+  - The first run parked 2 of 6, on metric targets missing a field. The schema now splits actions from metric targets.
+  - The second run planned far too little (30 of 240 min for the 5 km run) and attached an off-topic metric. That's where `minutes_each` and the area filter came from.
+  - Plans now use about a third to three quarters of the hours given. That's on the light side, which the prompt allows ("small and doable").
+
 Open design questions (memory confidence, companion note in Phase 1, recurring tasks in "Still open", and others) are tracked in `DESIGN_REVIEW.md` until answered; record the answers here as new entries.
