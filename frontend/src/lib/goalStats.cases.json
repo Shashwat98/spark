@@ -1,0 +1,1294 @@
+{
+  "_about": "Written by backend/scripts/goal_stats_cases.py; don't edit by hand (P3-03).",
+  "tz": "UTC",
+  "rows": {
+    "areas": [
+      {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "created_at": "2026-12-20T09:00:00.000Z",
+        "updated_at": "2026-12-20T09:00:00.000Z",
+        "deleted_at": null,
+        "origin_device": "cases",
+        "name": "Music",
+        "colour": null,
+        "icon": null,
+        "gamified": true,
+        "sort_order": null,
+        "archived_at": null
+      }
+    ],
+    "trackers": [
+      {
+        "id": "00000000-0000-4000-8000-000000000200",
+        "created_at": "2026-12-20T09:00:00.000Z",
+        "updated_at": "2026-12-20T09:00:00.000Z",
+        "deleted_at": null,
+        "origin_device": "cases",
+        "area_id": "00000000-0000-4000-8000-000000000001",
+        "name": "Practice",
+        "description": null,
+        "cadence": "daily",
+        "cadence_days": null,
+        "sort_order": null,
+        "archived_at": null
+      }
+    ],
+    "metrics": [
+      {
+        "id": "00000000-0000-4000-8000-000000000020",
+        "created_at": "2026-12-20T09:00:00.000Z",
+        "updated_at": "2026-12-20T09:00:00.000Z",
+        "deleted_at": null,
+        "origin_device": "cases",
+        "tracker_id": "00000000-0000-4000-8000-000000000200",
+        "name": "Metric duration",
+        "type": "duration",
+        "unit": null,
+        "options": null,
+        "target": {
+          "value": 1800,
+          "per": "day",
+          "direction": "at_least"
+        },
+        "version": 1,
+        "supersedes": null,
+        "sort_order": null,
+        "archived_at": null
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000021",
+        "created_at": "2026-12-20T09:00:00.000Z",
+        "updated_at": "2026-12-20T09:00:00.000Z",
+        "deleted_at": null,
+        "origin_device": "cases",
+        "tracker_id": "00000000-0000-4000-8000-000000000200",
+        "name": "Metric scale",
+        "type": "scale",
+        "unit": null,
+        "options": null,
+        "target": null,
+        "version": 1,
+        "supersedes": null,
+        "sort_order": null,
+        "archived_at": null
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000201",
+        "created_at": "2026-12-20T09:00:00.000Z",
+        "updated_at": "2026-12-20T09:00:00.000Z",
+        "deleted_at": null,
+        "origin_device": "cases",
+        "tracker_id": "00000000-0000-4000-8000-000000000200",
+        "name": "Distance",
+        "type": "number",
+        "unit": null,
+        "options": null,
+        "target": null,
+        "version": 1,
+        "supersedes": null,
+        "sort_order": null,
+        "archived_at": null
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000202",
+        "created_at": "2026-12-20T09:00:00.000Z",
+        "updated_at": "2026-12-20T09:00:00.000Z",
+        "deleted_at": null,
+        "origin_device": "cases",
+        "tracker_id": "00000000-0000-4000-8000-000000000200",
+        "name": "Screen",
+        "type": "duration",
+        "unit": null,
+        "options": null,
+        "target": null,
+        "version": 1,
+        "supersedes": null,
+        "sort_order": null,
+        "archived_at": null
+      }
+    ],
+    "nodes": [
+      {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "created_at": "2026-12-20T09:00:00.000Z",
+        "updated_at": "2026-12-20T09:00:00.000Z",
+        "deleted_at": null,
+        "origin_device": "cases",
+        "type": "goal",
+        "title": "Play three songs start to finish",
+        "body": null,
+        "metadata": {
+          "outcome": "Play three songs start to finish",
+          "why": "To play for friends",
+          "weeks": 13,
+          "weekly_minutes": 300,
+          "plan_version": 1,
+          "processed": false,
+          "starts_on": "2026-12-28"
+        },
+        "area_id": "00000000-0000-4000-8000-000000000001",
+        "private": false,
+        "source_url": null,
+        "status": "active"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000003",
+        "created_at": "2026-12-20T09:00:00.000Z",
+        "updated_at": "2026-12-20T09:00:00.000Z",
+        "deleted_at": null,
+        "origin_device": "cases",
+        "type": "milestone",
+        "title": "Clean chord changes",
+        "body": null,
+        "metadata": {
+          "goal_id": "00000000-0000-4000-8000-000000000002",
+          "plan_version": 1,
+          "period_start": "2027-01-01",
+          "period_end": "2027-01-31"
+        },
+        "area_id": null,
+        "private": false,
+        "source_url": null,
+        "status": "active"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000004",
+        "created_at": "2026-12-20T09:00:00.000Z",
+        "updated_at": "2026-12-20T09:00:00.000Z",
+        "deleted_at": null,
+        "origin_device": "cases",
+        "type": "milestone",
+        "title": "First song end to end",
+        "body": null,
+        "metadata": {
+          "goal_id": "00000000-0000-4000-8000-000000000002",
+          "plan_version": 1,
+          "period_start": "2027-02-01",
+          "period_end": "2027-02-28"
+        },
+        "area_id": null,
+        "private": false,
+        "source_url": null,
+        "status": "active"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000005",
+        "created_at": "2026-12-20T09:00:00.000Z",
+        "updated_at": "2026-12-20T09:00:00.000Z",
+        "deleted_at": null,
+        "origin_device": "cases",
+        "type": "target",
+        "title": "Practice scales",
+        "body": null,
+        "metadata": {
+          "goal_id": "00000000-0000-4000-8000-000000000002",
+          "plan_version": 1,
+          "processed": false,
+          "kind": "action",
+          "rrule": "FREQ=WEEKLY;BYDAY=MO,WE,FR",
+          "est_minutes": 90,
+          "milestone_id": "00000000-0000-4000-8000-000000000003",
+          "task_id": "a8aa85e0-6c4f-5bf2-81bd-b1b197e41525"
+        },
+        "area_id": null,
+        "private": false,
+        "source_url": null,
+        "status": "active"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000006",
+        "created_at": "2026-12-20T09:00:00.000Z",
+        "updated_at": "2026-12-20T09:00:00.000Z",
+        "deleted_at": null,
+        "origin_device": "cases",
+        "type": "target",
+        "title": "Guitar practice",
+        "body": null,
+        "metadata": {
+          "goal_id": "00000000-0000-4000-8000-000000000002",
+          "plan_version": 1,
+          "processed": false,
+          "kind": "metric",
+          "metric_id": "00000000-0000-4000-8000-000000000020",
+          "target": {
+            "value": 1800,
+            "per": "day",
+            "direction": "at_least"
+          },
+          "est_minutes": 120,
+          "previous_target": {
+            "value": 900,
+            "per": "day",
+            "direction": "at_least"
+          }
+        },
+        "area_id": null,
+        "private": false,
+        "source_url": null,
+        "status": "active"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000007",
+        "created_at": "2026-12-20T09:00:00.000Z",
+        "updated_at": "2026-12-20T09:00:00.000Z",
+        "deleted_at": null,
+        "origin_device": "cases",
+        "type": "target",
+        "title": "Pick the three songs",
+        "body": null,
+        "metadata": {
+          "goal_id": "00000000-0000-4000-8000-000000000002",
+          "plan_version": 1,
+          "processed": false,
+          "kind": "once",
+          "est_minutes": 30,
+          "task_id": "e8a3ce27-f0bc-5e4e-8cc1-28ef474b517a"
+        },
+        "area_id": null,
+        "private": false,
+        "source_url": null,
+        "status": "active"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000008",
+        "created_at": "2026-12-20T09:00:00.000Z",
+        "updated_at": "2026-12-20T09:00:00.000Z",
+        "deleted_at": null,
+        "origin_device": "cases",
+        "type": "target",
+        "title": "Restring the guitar",
+        "body": null,
+        "metadata": {
+          "goal_id": "00000000-0000-4000-8000-000000000002",
+          "plan_version": 1,
+          "processed": false,
+          "kind": "once",
+          "task_id": "00000000-0000-4000-8000-000000000030",
+          "est_minutes": 20
+        },
+        "area_id": null,
+        "private": false,
+        "source_url": null,
+        "status": "active"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000100",
+        "created_at": "2026-12-20T09:00:00.000Z",
+        "updated_at": "2026-12-20T09:00:00.000Z",
+        "deleted_at": null,
+        "origin_device": "cases",
+        "type": "goal",
+        "title": "Run 5 km",
+        "body": null,
+        "metadata": {
+          "outcome": "Run 5 km",
+          "weeks": 8,
+          "weekly_minutes": 180,
+          "starts_on": "2026-12-28",
+          "paused_at": "2027-01-06T12:00:00.000Z"
+        },
+        "area_id": "00000000-0000-4000-8000-000000000001",
+        "private": false,
+        "source_url": null,
+        "status": "active"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000101",
+        "created_at": "2026-12-20T09:00:00.000Z",
+        "updated_at": "2026-12-20T09:00:00.000Z",
+        "deleted_at": null,
+        "origin_device": "cases",
+        "type": "target",
+        "title": "Run",
+        "body": null,
+        "metadata": {
+          "goal_id": "00000000-0000-4000-8000-000000000100",
+          "plan_version": 1,
+          "kind": "action",
+          "rrule": "FREQ=WEEKLY;BYDAY=TU,TH,SA",
+          "est_minutes": 120,
+          "task_id": "249e91a2-d43a-510b-b00b-9c664917742a"
+        },
+        "area_id": "00000000-0000-4000-8000-000000000001",
+        "private": false,
+        "source_url": null,
+        "status": "active"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000102",
+        "created_at": "2026-12-20T09:00:00.000Z",
+        "updated_at": "2026-12-20T09:00:00.000Z",
+        "deleted_at": null,
+        "origin_device": "cases",
+        "type": "target",
+        "title": "Distance",
+        "body": null,
+        "metadata": {
+          "goal_id": "00000000-0000-4000-8000-000000000100",
+          "plan_version": 1,
+          "kind": "metric",
+          "metric_id": "00000000-0000-4000-8000-000000000201",
+          "target": {
+            "value": 15,
+            "per": "week",
+            "direction": "at_least"
+          },
+          "est_minutes": 60,
+          "previous_target": null
+        },
+        "area_id": "00000000-0000-4000-8000-000000000001",
+        "private": false,
+        "source_url": null,
+        "status": "active"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000110",
+        "created_at": "2026-12-20T09:00:00.000Z",
+        "updated_at": "2026-12-20T09:00:00.000Z",
+        "deleted_at": null,
+        "origin_device": "cases",
+        "type": "goal",
+        "title": "Read twelve books",
+        "body": null,
+        "metadata": {
+          "outcome": "Read twelve books",
+          "weeks": 26,
+          "weekly_minutes": 180
+        },
+        "area_id": "00000000-0000-4000-8000-000000000001",
+        "private": false,
+        "source_url": null,
+        "status": "suggested"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000111",
+        "created_at": "2026-12-20T09:00:00.000Z",
+        "updated_at": "2026-12-20T09:00:00.000Z",
+        "deleted_at": null,
+        "origin_device": "cases",
+        "type": "target",
+        "title": "Read",
+        "body": null,
+        "metadata": {
+          "goal_id": "00000000-0000-4000-8000-000000000110",
+          "plan_version": 1,
+          "kind": "action",
+          "rrule": "FREQ=DAILY",
+          "est_minutes": 210
+        },
+        "area_id": "00000000-0000-4000-8000-000000000001",
+        "private": false,
+        "source_url": null,
+        "status": "suggested"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000120",
+        "created_at": "2026-12-20T09:00:00.000Z",
+        "updated_at": "2026-12-20T09:00:00.000Z",
+        "deleted_at": null,
+        "origin_device": "cases",
+        "type": "goal",
+        "title": "Stretch every day",
+        "body": null,
+        "metadata": {
+          "outcome": "Stretch every day",
+          "weeks": 4,
+          "weekly_minutes": 60,
+          "starts_on": "2026-12-28",
+          "finished_at": "2026-12-30T12:00:00.000Z",
+          "paused_at": null
+        },
+        "area_id": "00000000-0000-4000-8000-000000000001",
+        "private": false,
+        "source_url": null,
+        "status": "archived"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000121",
+        "created_at": "2026-12-20T09:00:00.000Z",
+        "updated_at": "2026-12-20T09:00:00.000Z",
+        "deleted_at": null,
+        "origin_device": "cases",
+        "type": "target",
+        "title": "Stretch",
+        "body": null,
+        "metadata": {
+          "goal_id": "00000000-0000-4000-8000-000000000120",
+          "plan_version": 1,
+          "kind": "action",
+          "rrule": "FREQ=DAILY",
+          "est_minutes": 70,
+          "task_id": "755df268-d171-5aef-880d-3a0c4cf1f936"
+        },
+        "area_id": "00000000-0000-4000-8000-000000000001",
+        "private": false,
+        "source_url": null,
+        "status": "active"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000122",
+        "created_at": "2026-12-20T09:00:00.000Z",
+        "updated_at": "2026-12-20T09:00:00.000Z",
+        "deleted_at": null,
+        "origin_device": "cases",
+        "type": "target",
+        "title": "Screen time",
+        "body": null,
+        "metadata": {
+          "goal_id": "00000000-0000-4000-8000-000000000120",
+          "plan_version": 1,
+          "kind": "metric",
+          "metric_id": "00000000-0000-4000-8000-000000000202",
+          "target": {
+            "value": 7200,
+            "per": "day",
+            "direction": "at_most"
+          },
+          "est_minutes": 30,
+          "previous_target": null
+        },
+        "area_id": "00000000-0000-4000-8000-000000000001",
+        "private": false,
+        "source_url": null,
+        "status": "active"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000130",
+        "created_at": "2026-12-20T09:00:00.000Z",
+        "updated_at": "2026-12-20T09:00:00.000Z",
+        "deleted_at": null,
+        "origin_device": "cases",
+        "type": "goal",
+        "title": "Cook at home",
+        "body": null,
+        "metadata": {
+          "outcome": "Cook at home",
+          "weeks": 12,
+          "weekly_minutes": 120,
+          "starts_on": "2027-01-04"
+        },
+        "area_id": "00000000-0000-4000-8000-000000000001",
+        "private": false,
+        "source_url": null,
+        "status": "active"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000131",
+        "created_at": "2026-12-20T09:00:00.000Z",
+        "updated_at": "2026-12-20T09:00:00.000Z",
+        "deleted_at": null,
+        "origin_device": "cases",
+        "type": "target",
+        "title": "Cook",
+        "body": null,
+        "metadata": {
+          "goal_id": "00000000-0000-4000-8000-000000000130",
+          "plan_version": 1,
+          "kind": "action",
+          "rrule": "FREQ=WEEKLY;BYDAY=SA,SU",
+          "est_minutes": 120,
+          "task_id": "6af93912-4590-5db9-8bc6-75c01192286a"
+        },
+        "area_id": "00000000-0000-4000-8000-000000000001",
+        "private": false,
+        "source_url": null,
+        "status": "active"
+      }
+    ],
+    "tasks": [
+      {
+        "id": "00000000-0000-4000-8000-000000000030",
+        "created_at": "2026-12-20T09:00:00.000Z",
+        "updated_at": "2026-12-20T09:00:00.000Z",
+        "deleted_at": null,
+        "origin_device": "cases",
+        "title": "Restring the guitar",
+        "notes": null,
+        "area_id": null,
+        "goal_id": "00000000-0000-4000-8000-000000000002",
+        "due_date": "2026-12-30",
+        "starts_on": null,
+        "rrule": null,
+        "est_minutes": null,
+        "start_time": null,
+        "calendar": null,
+        "status": "open"
+      },
+      {
+        "id": "a8aa85e0-6c4f-5bf2-81bd-b1b197e41525",
+        "created_at": "2026-12-20T09:00:00.000Z",
+        "updated_at": "2026-12-20T09:00:00.000Z",
+        "deleted_at": null,
+        "origin_device": "cases",
+        "title": "Practice scales",
+        "notes": null,
+        "area_id": "00000000-0000-4000-8000-000000000001",
+        "goal_id": "00000000-0000-4000-8000-000000000002",
+        "due_date": null,
+        "starts_on": "2026-12-28",
+        "rrule": "FREQ=WEEKLY;BYDAY=MO,WE,FR",
+        "est_minutes": 30,
+        "start_time": null,
+        "calendar": null,
+        "status": "open"
+      },
+      {
+        "id": "e8a3ce27-f0bc-5e4e-8cc1-28ef474b517a",
+        "created_at": "2026-12-20T09:00:00.000Z",
+        "updated_at": "2026-12-20T09:00:00.000Z",
+        "deleted_at": null,
+        "origin_device": "cases",
+        "title": "Pick the three songs",
+        "notes": null,
+        "area_id": "00000000-0000-4000-8000-000000000001",
+        "goal_id": "00000000-0000-4000-8000-000000000002",
+        "due_date": "2026-12-28",
+        "starts_on": null,
+        "rrule": null,
+        "est_minutes": 30,
+        "start_time": null,
+        "calendar": null,
+        "status": "done"
+      },
+      {
+        "id": "249e91a2-d43a-510b-b00b-9c664917742a",
+        "created_at": "2026-12-20T09:00:00.000Z",
+        "updated_at": "2026-12-20T09:00:00.000Z",
+        "deleted_at": null,
+        "origin_device": "cases",
+        "title": "Run",
+        "notes": null,
+        "area_id": "00000000-0000-4000-8000-000000000001",
+        "goal_id": "00000000-0000-4000-8000-000000000100",
+        "due_date": null,
+        "starts_on": "2026-12-28",
+        "rrule": "FREQ=WEEKLY;BYDAY=TU,TH,SA",
+        "est_minutes": 40,
+        "start_time": null,
+        "calendar": null,
+        "status": "archived"
+      },
+      {
+        "id": "755df268-d171-5aef-880d-3a0c4cf1f936",
+        "created_at": "2026-12-20T09:00:00.000Z",
+        "updated_at": "2026-12-20T09:00:00.000Z",
+        "deleted_at": null,
+        "origin_device": "cases",
+        "title": "Stretch",
+        "notes": null,
+        "area_id": "00000000-0000-4000-8000-000000000001",
+        "goal_id": "00000000-0000-4000-8000-000000000120",
+        "due_date": null,
+        "starts_on": "2026-12-28",
+        "rrule": "FREQ=DAILY",
+        "est_minutes": 10,
+        "start_time": null,
+        "calendar": null,
+        "status": "archived"
+      },
+      {
+        "id": "6af93912-4590-5db9-8bc6-75c01192286a",
+        "created_at": "2026-12-20T09:00:00.000Z",
+        "updated_at": "2026-12-20T09:00:00.000Z",
+        "deleted_at": null,
+        "origin_device": "cases",
+        "title": "Cook",
+        "notes": null,
+        "area_id": "00000000-0000-4000-8000-000000000001",
+        "goal_id": "00000000-0000-4000-8000-000000000130",
+        "due_date": null,
+        "starts_on": "2027-01-04",
+        "rrule": "FREQ=WEEKLY;BYDAY=SA,SU",
+        "est_minutes": 60,
+        "start_time": null,
+        "calendar": null,
+        "status": "open"
+      }
+    ],
+    "events": [
+      {
+        "id": "00000000-0000-4000-8000-000000000501",
+        "created_at": "2026-12-20T09:00:00.000Z",
+        "updated_at": "2026-12-20T09:00:00.000Z",
+        "deleted_at": null,
+        "origin_device": "cases",
+        "ts": "2026-12-28T12:00:00.000Z",
+        "kind": "metric_log",
+        "metric_id": "00000000-0000-4000-8000-000000000020",
+        "node_id": null,
+        "task_id": null,
+        "value_num": 1200,
+        "value_text": null,
+        "payload": {}
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000502",
+        "created_at": "2026-12-20T09:00:00.000Z",
+        "updated_at": "2026-12-20T09:00:00.000Z",
+        "deleted_at": null,
+        "origin_device": "cases",
+        "ts": "2026-12-29T10:00:00.000Z",
+        "kind": "metric_log",
+        "metric_id": "00000000-0000-4000-8000-000000000020",
+        "node_id": null,
+        "task_id": null,
+        "value_num": 600,
+        "value_text": null,
+        "payload": {}
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000503",
+        "created_at": "2026-12-20T09:00:00.000Z",
+        "updated_at": "2026-12-20T09:00:00.000Z",
+        "deleted_at": null,
+        "origin_device": "cases",
+        "ts": "2026-12-29T18:00:00.000Z",
+        "kind": "metric_log",
+        "metric_id": "00000000-0000-4000-8000-000000000020",
+        "node_id": null,
+        "task_id": null,
+        "value_num": 2400,
+        "value_text": null,
+        "payload": {}
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000504",
+        "created_at": "2026-12-20T09:00:00.000Z",
+        "updated_at": "2026-12-20T09:00:00.000Z",
+        "deleted_at": null,
+        "origin_device": "cases",
+        "ts": "2026-12-30T12:00:00.000Z",
+        "kind": "metric_log",
+        "metric_id": "00000000-0000-4000-8000-000000000020",
+        "node_id": null,
+        "task_id": null,
+        "value_num": 3600,
+        "value_text": null,
+        "payload": {}
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000505",
+        "created_at": "2026-12-20T09:00:00.000Z",
+        "updated_at": "2026-12-20T09:00:00.000Z",
+        "deleted_at": null,
+        "origin_device": "cases",
+        "ts": "2026-12-31T12:00:00.000Z",
+        "kind": "metric_log",
+        "metric_id": "00000000-0000-4000-8000-000000000020",
+        "node_id": null,
+        "task_id": null,
+        "value_num": 3600,
+        "value_text": null,
+        "payload": {
+          "status": "proposed"
+        }
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000506",
+        "created_at": "2026-12-20T09:00:00.000Z",
+        "updated_at": "2026-12-20T09:00:00.000Z",
+        "deleted_at": "2026-12-20T09:00:00.000Z",
+        "origin_device": "cases",
+        "ts": "2027-01-01T12:00:00.000Z",
+        "kind": "metric_log",
+        "metric_id": "00000000-0000-4000-8000-000000000020",
+        "node_id": null,
+        "task_id": null,
+        "value_num": 900,
+        "value_text": null,
+        "payload": {}
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000507",
+        "created_at": "2026-12-20T09:00:00.000Z",
+        "updated_at": "2026-12-20T09:00:00.000Z",
+        "deleted_at": null,
+        "origin_device": "cases",
+        "ts": "2027-01-04T12:00:00.000Z",
+        "kind": "metric_log",
+        "metric_id": "00000000-0000-4000-8000-000000000020",
+        "node_id": null,
+        "task_id": null,
+        "value_num": 1800,
+        "value_text": null,
+        "payload": {}
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000508",
+        "created_at": "2026-12-20T09:00:00.000Z",
+        "updated_at": "2026-12-20T09:00:00.000Z",
+        "deleted_at": null,
+        "origin_device": "cases",
+        "ts": "2027-01-02T12:00:00.000Z",
+        "kind": "metric_log",
+        "metric_id": "00000000-0000-4000-8000-000000000201",
+        "node_id": null,
+        "task_id": null,
+        "value_num": 15,
+        "value_text": null,
+        "payload": {}
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000509",
+        "created_at": "2026-12-20T09:00:00.000Z",
+        "updated_at": "2026-12-20T09:00:00.000Z",
+        "deleted_at": null,
+        "origin_device": "cases",
+        "ts": "2027-01-04T12:00:00.000Z",
+        "kind": "metric_log",
+        "metric_id": "00000000-0000-4000-8000-000000000201",
+        "node_id": null,
+        "task_id": null,
+        "value_num": 2,
+        "value_text": null,
+        "payload": {}
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000510",
+        "created_at": "2026-12-20T09:00:00.000Z",
+        "updated_at": "2026-12-20T09:00:00.000Z",
+        "deleted_at": null,
+        "origin_device": "cases",
+        "ts": "2027-01-05T08:00:00.000Z",
+        "kind": "metric_log",
+        "metric_id": "00000000-0000-4000-8000-000000000201",
+        "node_id": null,
+        "task_id": null,
+        "value_num": 1,
+        "value_text": null,
+        "payload": {}
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000511",
+        "created_at": "2026-12-20T09:00:00.000Z",
+        "updated_at": "2026-12-20T09:00:00.000Z",
+        "deleted_at": null,
+        "origin_device": "cases",
+        "ts": "2027-01-05T20:00:00.000Z",
+        "kind": "metric_log",
+        "metric_id": "00000000-0000-4000-8000-000000000201",
+        "node_id": null,
+        "task_id": null,
+        "value_num": 3,
+        "value_text": null,
+        "payload": {}
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000512",
+        "created_at": "2026-12-20T09:00:00.000Z",
+        "updated_at": "2026-12-20T09:00:00.000Z",
+        "deleted_at": null,
+        "origin_device": "cases",
+        "ts": "2027-01-08T12:00:00.000Z",
+        "kind": "metric_log",
+        "metric_id": "00000000-0000-4000-8000-000000000201",
+        "node_id": null,
+        "task_id": null,
+        "value_num": 5,
+        "value_text": null,
+        "payload": {}
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000513",
+        "created_at": "2026-12-20T09:00:00.000Z",
+        "updated_at": "2026-12-20T09:00:00.000Z",
+        "deleted_at": null,
+        "origin_device": "cases",
+        "ts": "2026-12-28T12:00:00.000Z",
+        "kind": "metric_log",
+        "metric_id": "00000000-0000-4000-8000-000000000202",
+        "node_id": null,
+        "task_id": null,
+        "value_num": 3600,
+        "value_text": null,
+        "payload": {}
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000601",
+        "created_at": "2026-12-20T09:00:00.000Z",
+        "updated_at": "2026-12-20T09:00:00.000Z",
+        "deleted_at": null,
+        "origin_device": "cases",
+        "ts": "2026-12-28T19:00:00.000Z",
+        "kind": "task_done",
+        "metric_id": null,
+        "node_id": null,
+        "task_id": "a8aa85e0-6c4f-5bf2-81bd-b1b197e41525",
+        "value_num": null,
+        "value_text": null,
+        "payload": {
+          "occurrence_date": "2026-12-28"
+        }
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000602",
+        "created_at": "2026-12-20T09:00:00.000Z",
+        "updated_at": "2026-12-20T09:00:00.000Z",
+        "deleted_at": null,
+        "origin_device": "cases",
+        "ts": "2027-01-01T19:00:00.000Z",
+        "kind": "task_done",
+        "metric_id": null,
+        "node_id": null,
+        "task_id": "a8aa85e0-6c4f-5bf2-81bd-b1b197e41525",
+        "value_num": null,
+        "value_text": null,
+        "payload": {
+          "occurrence_date": "2027-01-01"
+        }
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000603",
+        "created_at": "2026-12-20T09:00:00.000Z",
+        "updated_at": "2026-12-20T09:00:00.000Z",
+        "deleted_at": "2026-12-20T09:00:00.000Z",
+        "origin_device": "cases",
+        "ts": "2026-12-30T19:00:00.000Z",
+        "kind": "task_done",
+        "metric_id": null,
+        "node_id": null,
+        "task_id": "a8aa85e0-6c4f-5bf2-81bd-b1b197e41525",
+        "value_num": null,
+        "value_text": null,
+        "payload": {
+          "occurrence_date": "2026-12-30"
+        }
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000604",
+        "created_at": "2026-12-20T09:00:00.000Z",
+        "updated_at": "2026-12-20T09:00:00.000Z",
+        "deleted_at": null,
+        "origin_device": "cases",
+        "ts": "2027-01-06T19:00:00.000Z",
+        "kind": "task_done",
+        "metric_id": null,
+        "node_id": null,
+        "task_id": "a8aa85e0-6c4f-5bf2-81bd-b1b197e41525",
+        "value_num": null,
+        "value_text": null,
+        "payload": {
+          "occurrence_date": "2027-01-06"
+        }
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000605",
+        "created_at": "2026-12-20T09:00:00.000Z",
+        "updated_at": "2026-12-20T09:00:00.000Z",
+        "deleted_at": null,
+        "origin_device": "cases",
+        "ts": "2026-12-28T19:00:00.000Z",
+        "kind": "task_done",
+        "metric_id": null,
+        "node_id": null,
+        "task_id": "e8a3ce27-f0bc-5e4e-8cc1-28ef474b517a",
+        "value_num": null,
+        "value_text": null,
+        "payload": {}
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000606",
+        "created_at": "2026-12-20T09:00:00.000Z",
+        "updated_at": "2026-12-20T09:00:00.000Z",
+        "deleted_at": null,
+        "origin_device": "cases",
+        "ts": "2026-12-31T19:00:00.000Z",
+        "kind": "task_done",
+        "metric_id": null,
+        "node_id": null,
+        "task_id": "249e91a2-d43a-510b-b00b-9c664917742a",
+        "value_num": null,
+        "value_text": null,
+        "payload": {
+          "occurrence_date": "2026-12-31"
+        }
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000607",
+        "created_at": "2026-12-20T09:00:00.000Z",
+        "updated_at": "2026-12-20T09:00:00.000Z",
+        "deleted_at": null,
+        "origin_device": "cases",
+        "ts": "2027-01-05T19:00:00.000Z",
+        "kind": "task_done",
+        "metric_id": null,
+        "node_id": null,
+        "task_id": "249e91a2-d43a-510b-b00b-9c664917742a",
+        "value_num": null,
+        "value_text": null,
+        "payload": {
+          "occurrence_date": "2027-01-05"
+        }
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000608",
+        "created_at": "2026-12-20T09:00:00.000Z",
+        "updated_at": "2026-12-20T09:00:00.000Z",
+        "deleted_at": null,
+        "origin_device": "cases",
+        "ts": "2026-12-28T19:00:00.000Z",
+        "kind": "task_done",
+        "metric_id": null,
+        "node_id": null,
+        "task_id": "755df268-d171-5aef-880d-3a0c4cf1f936",
+        "value_num": null,
+        "value_text": null,
+        "payload": {
+          "occurrence_date": "2026-12-28"
+        }
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000609",
+        "created_at": "2026-12-20T09:00:00.000Z",
+        "updated_at": "2026-12-20T09:00:00.000Z",
+        "deleted_at": null,
+        "origin_device": "cases",
+        "ts": "2026-12-29T19:00:00.000Z",
+        "kind": "task_done",
+        "metric_id": null,
+        "node_id": null,
+        "task_id": "755df268-d171-5aef-880d-3a0c4cf1f936",
+        "value_num": null,
+        "value_text": null,
+        "payload": {
+          "occurrence_date": "2026-12-29"
+        }
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000610",
+        "created_at": "2026-12-20T09:00:00.000Z",
+        "updated_at": "2026-12-20T09:00:00.000Z",
+        "deleted_at": null,
+        "origin_device": "cases",
+        "ts": "2027-01-10T19:00:00.000Z",
+        "kind": "task_done",
+        "metric_id": null,
+        "node_id": null,
+        "task_id": "6af93912-4590-5db9-8bc6-75c01192286a",
+        "value_num": null,
+        "value_text": null,
+        "payload": {
+          "occurrence_date": "2027-01-10"
+        }
+      }
+    ],
+    "calendar_events": [
+      {
+        "id": "00000000-0000-4000-8000-000000000701",
+        "created_at": "2026-12-20T09:00:00.000Z",
+        "updated_at": "2026-12-20T09:00:00.000Z",
+        "deleted_at": null,
+        "origin_device": "cases",
+        "calendar_id": "primary",
+        "event_id": "event1",
+        "title": "Event 1",
+        "all_day": false,
+        "starts_at": "2027-01-05T09:00:00.000Z",
+        "ends_at": "2027-01-05T17:00:00.000Z",
+        "start_date": null,
+        "end_date": null,
+        "busy": true,
+        "spark_task_id": null
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000702",
+        "created_at": "2026-12-20T09:00:00.000Z",
+        "updated_at": "2026-12-20T09:00:00.000Z",
+        "deleted_at": null,
+        "origin_device": "cases",
+        "calendar_id": "primary",
+        "event_id": "event2",
+        "title": "Event 2",
+        "all_day": false,
+        "starts_at": "2027-01-06T10:00:00.000Z",
+        "ends_at": "2027-01-06T11:00:00.000Z",
+        "start_date": null,
+        "end_date": null,
+        "busy": false,
+        "spark_task_id": null
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000703",
+        "created_at": "2026-12-20T09:00:00.000Z",
+        "updated_at": "2026-12-20T09:00:00.000Z",
+        "deleted_at": null,
+        "origin_device": "cases",
+        "calendar_id": "primary",
+        "event_id": "event3",
+        "title": "Event 3",
+        "all_day": true,
+        "starts_at": null,
+        "ends_at": null,
+        "start_date": "2027-01-07",
+        "end_date": "2027-01-08",
+        "busy": true,
+        "spark_task_id": null
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000704",
+        "created_at": "2026-12-20T09:00:00.000Z",
+        "updated_at": "2026-12-20T09:00:00.000Z",
+        "deleted_at": null,
+        "origin_device": "cases",
+        "calendar_id": "primary",
+        "event_id": "event4",
+        "title": "Event 4",
+        "all_day": false,
+        "starts_at": "2027-01-03T22:00:00.000Z",
+        "ends_at": "2027-01-04T02:00:00.000Z",
+        "start_date": null,
+        "end_date": null,
+        "busy": true,
+        "spark_task_id": null
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000705",
+        "created_at": "2026-12-20T09:00:00.000Z",
+        "updated_at": "2026-12-20T09:00:00.000Z",
+        "deleted_at": null,
+        "origin_device": "cases",
+        "calendar_id": "primary",
+        "event_id": "event5",
+        "title": "Event 5",
+        "all_day": false,
+        "starts_at": "2027-01-10T23:00:00.000Z",
+        "ends_at": "2027-01-11T01:00:00.000Z",
+        "start_date": null,
+        "end_date": null,
+        "busy": true,
+        "spark_task_id": null
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000706",
+        "created_at": "2026-12-20T09:00:00.000Z",
+        "updated_at": "2026-12-20T09:00:00.000Z",
+        "deleted_at": "2026-12-20T09:00:00.000Z",
+        "origin_device": "cases",
+        "calendar_id": "primary",
+        "event_id": "event6",
+        "title": "Event 6",
+        "all_day": false,
+        "starts_at": "2027-01-08T09:00:00.000Z",
+        "ends_at": "2027-01-08T10:00:00.000Z",
+        "start_date": null,
+        "end_date": null,
+        "busy": true,
+        "spark_task_id": null
+      }
+    ]
+  },
+  "week": [
+    {
+      "name": "a running goal's first week",
+      "goal_id": "00000000-0000-4000-8000-000000000002",
+      "week_start": "2026-12-28",
+      "expect": {
+        "week_number": 1,
+        "weeks": 13,
+        "days": 7,
+        "planned_minutes": 260,
+        "done_minutes": 170,
+        "things": 12,
+        "things_done": 5,
+        "line": "Week 1 of 13 · 5 of 12 this week"
+      }
+    },
+    {
+      "name": "its second week: one-offs belong to the week they're due",
+      "goal_id": "00000000-0000-4000-8000-000000000002",
+      "week_start": "2027-01-04",
+      "expect": {
+        "week_number": 2,
+        "weeks": 13,
+        "days": 7,
+        "planned_minutes": 210,
+        "done_minutes": 60,
+        "things": 10,
+        "things_done": 2,
+        "line": "Week 2 of 13 · 2 of 10 this week"
+      }
+    },
+    {
+      "name": "a week target reached",
+      "goal_id": "00000000-0000-4000-8000-000000000100",
+      "week_start": "2026-12-28",
+      "expect": {
+        "week_number": 1,
+        "weeks": 8,
+        "days": 7,
+        "planned_minutes": 180,
+        "done_minutes": 100,
+        "things": 4,
+        "things_done": 2,
+        "line": "Week 1 of 8 · 2 of 4 this week"
+      }
+    },
+    {
+      "name": "a week with the goal paused midway",
+      "goal_id": "00000000-0000-4000-8000-000000000100",
+      "week_start": "2027-01-04",
+      "expect": {
+        "week_number": 2,
+        "weeks": 8,
+        "days": 3,
+        "planned_minutes": 66,
+        "done_minutes": 60,
+        "things": 2,
+        "things_done": 1,
+        "line": "Week 2 of 8 · 1 of 2 this week"
+      }
+    },
+    {
+      "name": "a week the goal is paused throughout",
+      "goal_id": "00000000-0000-4000-8000-000000000100",
+      "week_start": "2027-01-11",
+      "expect": {
+        "week_number": 3,
+        "weeks": 8,
+        "days": 0,
+        "planned_minutes": 0,
+        "done_minutes": 0,
+        "things": 0,
+        "things_done": 0,
+        "line": "Week 3 of 8"
+      }
+    },
+    {
+      "name": "a proposal has no weeks yet",
+      "goal_id": "00000000-0000-4000-8000-000000000110",
+      "week_start": "2027-01-04",
+      "expect": {
+        "week_number": null,
+        "weeks": 26,
+        "days": 0,
+        "planned_minutes": 0,
+        "done_minutes": 0,
+        "things": 0,
+        "things_done": 0,
+        "line": null
+      }
+    },
+    {
+      "name": "a goal finished midweek",
+      "goal_id": "00000000-0000-4000-8000-000000000120",
+      "week_start": "2026-12-28",
+      "expect": {
+        "week_number": 1,
+        "weeks": 4,
+        "days": 3,
+        "planned_minutes": 30,
+        "done_minutes": 20,
+        "things": 3,
+        "things_done": 2,
+        "line": "Week 1 of 4 · 2 of 3 this week"
+      }
+    },
+    {
+      "name": "the week before a plan starts",
+      "goal_id": "00000000-0000-4000-8000-000000000130",
+      "week_start": "2026-12-28",
+      "expect": {
+        "week_number": null,
+        "weeks": 12,
+        "days": 0,
+        "planned_minutes": 0,
+        "done_minutes": 0,
+        "things": 0,
+        "things_done": 0,
+        "line": null
+      }
+    },
+    {
+      "name": "a plan's first week",
+      "goal_id": "00000000-0000-4000-8000-000000000130",
+      "week_start": "2027-01-04",
+      "expect": {
+        "week_number": 1,
+        "weeks": 12,
+        "days": 7,
+        "planned_minutes": 120,
+        "done_minutes": 60,
+        "things": 2,
+        "things_done": 1,
+        "line": "Week 1 of 12 · 1 of 2 this week"
+      }
+    }
+  ],
+  "fit": [
+    {
+      "name": "a running goal that fits",
+      "goal_id": "00000000-0000-4000-8000-000000000002",
+      "week_start": "2026-12-28",
+      "week_minutes": 360,
+      "expect": {
+        "planned_minutes": 210,
+        "goal_minutes": 300,
+        "over_minutes": 0,
+        "all_goals_minutes": 330,
+        "week_minutes": 360,
+        "all_goals_over_minutes": 0,
+        "busy_minutes": 120
+      }
+    },
+    {
+      "name": "all goals pass the week total",
+      "goal_id": "00000000-0000-4000-8000-000000000002",
+      "week_start": "2027-01-04",
+      "week_minutes": 300,
+      "expect": {
+        "planned_minutes": 210,
+        "goal_minutes": 300,
+        "over_minutes": 0,
+        "all_goals_minutes": 330,
+        "week_minutes": 300,
+        "all_goals_over_minutes": 30,
+        "busy_minutes": 660
+      }
+    },
+    {
+      "name": "a proposal over its own hours, with the goals running",
+      "goal_id": "00000000-0000-4000-8000-000000000110",
+      "week_start": "2027-01-04",
+      "week_minutes": 480,
+      "expect": {
+        "planned_minutes": 210,
+        "goal_minutes": 180,
+        "over_minutes": 30,
+        "all_goals_minutes": 540,
+        "week_minutes": 480,
+        "all_goals_over_minutes": 60,
+        "busy_minutes": 660
+      }
+    },
+    {
+      "name": "no week total asked yet",
+      "goal_id": "00000000-0000-4000-8000-000000000100",
+      "week_start": "2027-01-04",
+      "week_minutes": null,
+      "expect": {
+        "planned_minutes": 180,
+        "goal_minutes": 180,
+        "over_minutes": 0,
+        "all_goals_minutes": 510,
+        "week_minutes": null,
+        "all_goals_over_minutes": null,
+        "busy_minutes": 660
+      }
+    },
+    {
+      "name": "a limit isn't hours",
+      "goal_id": "00000000-0000-4000-8000-000000000120",
+      "week_start": "2026-12-28",
+      "week_minutes": 360,
+      "expect": {
+        "planned_minutes": 70,
+        "goal_minutes": 60,
+        "over_minutes": 10,
+        "all_goals_minutes": 400,
+        "week_minutes": 360,
+        "all_goals_over_minutes": 40,
+        "busy_minutes": 120
+      }
+    }
+  ]
+}

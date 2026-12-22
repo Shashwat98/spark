@@ -322,6 +322,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/goals/{goal_id}/fit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Goal Fit
+         * @description The plan's fit and a week's planned and done (this week, in the laptop's time zone,
+         *     unless `week` names a day in another).
+         */
+        get: operations["goal_fit_api_goals__goal_id__fit_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/graph/local/{node_id}": {
         parameters: {
             query?: never;
@@ -1347,6 +1368,28 @@ export interface components {
             folder: string | null;
             last: components["schemas"]["ExportOut"] | null;
         };
+        /** Fit */
+        Fit: {
+            /** All Goals Minutes */
+            all_goals_minutes: number;
+            /** All Goals Over Minutes */
+            all_goals_over_minutes: number | null;
+            /** Busy Minutes */
+            busy_minutes: number;
+            /** Goal Minutes */
+            goal_minutes: number;
+            /** Over Minutes */
+            over_minutes: number;
+            /** Planned Minutes */
+            planned_minutes: number;
+            /** Week Minutes */
+            week_minutes: number | null;
+        };
+        /** GoalFitOut */
+        GoalFitOut: {
+            fit: components["schemas"]["Fit"];
+            week: components["schemas"]["WeekStats"];
+        };
         /**
          * GraphNode
          * @description What the graph draws for a node; the page itself loads the body.
@@ -1984,11 +2027,15 @@ export interface components {
         SettingsOut: {
             /** Display Name */
             display_name: string;
+            /** Goal Week Minutes */
+            goal_week_minutes: number | null;
         };
         /** SettingsPatch */
         SettingsPatch: {
             /** Display Name */
             display_name?: string | null;
+            /** Goal Week Minutes */
+            goal_week_minutes?: number | null;
         };
         /** Sketch */
         Sketch: {
@@ -2490,6 +2537,30 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
+        };
+        /** WeekStats */
+        WeekStats: {
+            /** Days */
+            days: number;
+            /** Done Minutes */
+            done_minutes: number;
+            /** Line */
+            line: string | null;
+            /** Planned Minutes */
+            planned_minutes: number;
+            /** Things */
+            things: number;
+            /** Things Done */
+            things_done: number;
+            /** Week Number */
+            week_number: number | null;
+            /**
+             * Week Start
+             * Format: date
+             */
+            week_start: string;
+            /** Weeks */
+            weeks: number;
         };
     };
     responses: never;
@@ -3327,6 +3398,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ExportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    goal_fit_api_goals__goal_id__fit_get: {
+        parameters: {
+            query?: {
+                week?: string | null;
+            };
+            header?: never;
+            path: {
+                goal_id: string;
+            };
+            cookie?: {
+                spark_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoalFitOut"];
                 };
             };
             /** @description Validation Error */

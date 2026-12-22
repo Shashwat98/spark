@@ -86,7 +86,10 @@ async def _empty_tables_after_each_test(test_database: None) -> AsyncIterator[No
             )
         )
         await conn.execute(
-            text("DELETE FROM settings WHERE key IN ('worker', 'radar', 'companion_note')")
+            text(
+                "DELETE FROM settings"
+                " WHERE key IN ('worker', 'radar', 'companion_note', 'goal_week_minutes')"
+            )
         )
 
 

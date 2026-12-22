@@ -1,4 +1,5 @@
-"""Settings (P1-13): the display name in the greeting (D-030)."""
+"""Settings (P1-13): the display name in the greeting (D-030) and the hours a week for all
+goals (D-094, D-101)."""
 
 from typing import Annotated
 
