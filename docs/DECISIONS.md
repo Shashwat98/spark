@@ -857,4 +857,20 @@ The owner wants Spark to know how the week's hours really look. Spark uses the G
   - They're defined but not used yet. Sync still ignores device metadata beyond its allow-list, so P3-02 widens that allow-list for plan nodes.
 - **The device store** is at version 4 (a `calendar_events` table). The pull cursor isn't reset, because the laptop has no events before P3-11.
 
+**D-100 — Goal plans as built (P3-02)** · 2026-12-22 · accepted · D-098a, D-098b
+- **A pure plan engine, written twice.** `services/goals.py` and `lib/goals.ts` take plain rows and return the writes (`Op`s: table, id, create or not, the columns). Nothing reads the database inside them. `scripts/goal_cases.py` writes `goals.cases.json` from the Python side; both languages must match it, and a test fails when the file is out of date. States after a step (started, paused) are made by applying that step's ops, so the inputs can't be hand-written wrong.
+- **Derived ids:** a target's task, the plan events and the `part_of` edges are uuid5s in their own namespace. Starting twice is a no-op, and the device and the laptop make the same rows.
+- **A third target kind, `once`:** a one-off action with an optional `due_date` (else the start day), or an existing open task the plan reuses, which is linked (`goal_id`), not copied. P3-01's model had only `action` and `metric`; SCREENS §10.3's "This week's actions" needed it.
+- **Started is `starts_on`, not the status.** A hand-written plan is `active` from the start, because a device can't create `suggested` nodes. `suggested` stays the laptop's proposal.
+- **Recurring task length:** the target's minutes a week over its days a week, rounded half up (90 min on Mon/Wed/Fri is 30 min each). Plan actions repeat daily or weekly only, with an optional `INTERVAL` and `BYDAY`.
+- **Pause** archives the recurring tasks and puts each metric's earlier target back. **Resume** reopens them, sets the targets again (remembering whatever target the metric had meanwhile), and starts anything an adjust added while paused. **Finish** archives the goal; a paused goal has already let go.
+- **Adjust** (for P3-09) is the next `plan_version`:
+  - targets left out are archived; on a running goal they stop, and a plan-made one-off task that's still open is archived too;
+  - targets listed by id keep their kind and take edits (`est_minutes`, `rrule`, `due_date`, `target`, `milestone_id`, title), which reach their task or metric at once;
+  - new ids are new targets.
+- **Applied on the device in one transaction** (`repo.applyOps`), so a plan starts whole or not at all, offline. The laptop accepts it through sync:
+  - plan node metadata is validated whole by the goal models (other types still ignore unknown keys);
+  - `plan_committed` and `plan_adjusted` events must point at a goal and carry only `{plan_version}`.
+- **Not built yet:** the server-side writer for the laptop's proposals (P3-05 uses `goals.build(..., status="suggested")`); screens (P3-06 to P3-09).
+
 Open design questions (memory confidence, companion note in Phase 1, recurring tasks in "Still open", and others) are tracked in `DESIGN_REVIEW.md` until answered; record the answers here as new entries.

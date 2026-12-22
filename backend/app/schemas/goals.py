@@ -61,20 +61,26 @@ class MilestoneMeta(_Meta):
 
 
 class TargetMeta(_Meta):
-    """A weekly target: a recurring action (becomes a task) or a target on an existing metric.
+    """A piece of the plan: a recurring action, a one-off action, or a metric target.
 
-    Before Start, an action carries its proposed `rrule`; Start creates the task and sets
-    `task_id`. A metric target remembers the metric's earlier target (`previous_target`,
-    None when it had none) so pausing or finishing the goal can put it back (D-098b).
+    - `action`: recurring work (an `rrule`, daily or weekly). Start creates its task and
+      sets `task_id`; `est_minutes` is its hours a week.
+    - `once`: a one-off action for a week (`due_date`, else the day the plan starts), or an
+      existing open task the plan reuses (`task_id`, linked, not copied; SCREENS §10.3).
+      `est_minutes` is its whole length.
+    - `metric`: a target on an existing metric. It remembers the metric's earlier target
+      (`previous_target`, None when it had none) so pausing or finishing the goal can put
+      it back (D-098b).
     """
 
     goal_id: uuid.UUID
     milestone_id: uuid.UUID | None = None
     plan_version: PlanVersion
-    kind: Literal["action", "metric"]
-    est_minutes: Minutes  # hours a week it stands for; the plan's total adds these up
-    # kind == "action"
-    rrule: str | None = None
+    kind: Literal["action", "once", "metric"]
+    est_minutes: Minutes  # minutes a week (action, metric) or in all (once)
+    # kind == "action" or "once"
+    rrule: str | None = None  # action only
+    due_date: dt.date | None = None  # once only
     task_id: uuid.UUID | None = None
     # kind == "metric"
     metric_id: uuid.UUID | None = None
@@ -83,12 +89,15 @@ class TargetMeta(_Meta):
 
     @model_validator(mode="after")
     def _fits_its_kind(self) -> Self:
-        if self.kind == "action":
-            if self.metric_id is not None or self.target is not None:
-                raise ValueError("an action target has no metric")
-            if self.rrule is None and self.task_id is None:
-                raise ValueError("an action target needs a repeat rule or its task")
-        else:
+        if self.kind != "metric" and (self.metric_id is not None or self.target is not None):
+            raise ValueError("an action has no metric")
+        if self.kind != "once" and self.due_date is not None:
+            raise ValueError("only a one-off action has a due_date")
+        if self.kind == "action" and self.rrule is None and self.task_id is None:
+            raise ValueError("a recurring action needs a repeat rule or its task")
+        if self.kind == "once" and self.rrule is not None:
+            raise ValueError("a one-off action doesn't repeat")
+        if self.kind == "metric":
             if self.metric_id is None or self.target is None:
                 raise ValueError("a metric target needs metric_id and target")
             if self.rrule is not None or self.task_id is not None:

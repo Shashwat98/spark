@@ -33,9 +33,11 @@ SERVER_OWNED_FIELDS = frozenset(
 
 class DeviceMetadata(BaseModel):
     """What a device may set in a node's metadata (nodes.DEVICE_METADATA); the rest is the
-    laptop's and is ignored."""
+    laptop's and is ignored. Goal plan nodes are the exception: a device writes their
+    metadata whole (P3-02, D-098a), so the other keys are kept here for `_node` to check
+    against `schemas/goals.py`; for every other type they're dropped."""
 
-    model_config = ConfigDict(extra="ignore")
+    model_config = ConfigDict(extra="allow")
 
     save_pdf: bool | None = None  # "Also save the PDF" on a link (P2-09)
     # An idea's research form; only an edit (written_by "you") counts (P2-12, D-078).
