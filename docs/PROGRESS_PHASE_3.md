@@ -16,7 +16,7 @@ The status board for **Phase 3** (goal guide and Google Calendar). **Read this f
 | --- | --- |
 | Current phase | **3**: goal guide and Google Calendar (the Phase 1 and 2 gates passed, D-092) |
 | Last ticket merged | **P3-05** Plan proposals and Trim it (#66) |
-| In review | **P3-06** `p3-06-guide`, PR #PRNUM |
+| In review | **P3-06** `p3-06-guide`, PR #67 |
 | In progress | Nothing |
 | Next | **P3-07** The plan screen and Start this plan (briefing below) |
 | Blocked tickets | **P3-10 to P3-12** need a Google Cloud OAuth client (owner, ~10 minutes; P3-10 writes the steps). Nothing else is blocked |
@@ -54,7 +54,7 @@ Same rhythm as Phases 1 and 2:
 | P3-03 | Fit and progress numbers | Done (D-101) | #64 |
 | P3-04 | The goal conversation (`goal_clarify`) | Done (D-102) | #65 |
 | P3-05 | Plan generation, auto-trim and Trim it (`plan_goal`) | Done (D-103) | #66 |
-| P3-06 | Goal guide: the conversation screen | In review (D-104) | #PRNUM |
+| P3-06 | Goal guide: the conversation screen | In review (D-104) | #67 |
 | P3-07 | The plan screen and Start this plan | | |
 | P3-08 | Goals list and goal page | | |
 | P3-09 | Weekly adjust | | |
