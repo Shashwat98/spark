@@ -92,14 +92,16 @@ Tracks: **L** (LLM, worker), **B** (backend, sync, calendar), **S** (screens). B
 **Done when:** the migration runs up and down on a copy, and sync refuses device writes to the laptop's calendar rows.
 
 ### P3-02 · Goal services
-- [ ] `services/goals.py` and its TypeScript twin in `src/lib/goals.ts`. They share a JSON case file, like wikilinks (`goals.cases.json`).
+- [x] `services/goals.py` and its TypeScript twin in `src/lib/goals.ts`. They share a JSON case file, like wikilinks (`goals.cases.json`).
   - Build a plan from a proposal.
   - Validate it: every target belongs to a milestone and every task to the goal; hours are whole minutes ≥ 0.
   - **Start:** suggested → active; create the tasks (one-off for this week, recurring for targets); set metric targets, remembering the old ones; record a `plan_committed` event.
   - **Pause / resume / finish:** restore the metric targets; stop and restart the recurring tasks.
   - **New plan version** for an adjust: archive the replaced targets; record a `plan_adjusted` event.
-- [ ] Start works offline on the device and the laptop accepts its result. Starting twice is a no-op. An existing open task chosen by the plan is linked (`goal_id`), not copied.
-- [ ] Tests for each, including a plan started offline and synced, and pause putting back a metric's earlier target.
+- [x] Start works offline on the device and the laptop accepts its result. Starting twice is a no-op. An existing open task chosen by the plan is linked (`goal_id`), not copied.
+- [x] Tests for each, including a plan started offline and synced, and pause putting back a metric's earlier target.
+
+**Done (D-100):** a pure engine in both languages, `goals.cases.json` from `scripts/goal_cases.py`, and `repo.applyOps`. One-off actions are a third target kind, `once`.
 
 **Done when:** the shared cases pass on both sides, and a plan started on the phone offline appears whole on the laptop after sync.
 

@@ -6,7 +6,7 @@ The status board for **Phase 3** (goal guide and Google Calendar). **Read this f
 - Ticket detail and acceptance criteria live in `docs/PHASE_3_PLAN.md`; decisions in `docs/DECISIONS.md`.
 - Update this file at the end of every Phase 3 ticket, in the same branch as the ticket.
 
-**Last updated:** 2026-12-22. The plan is merged (#61). **P3-01** (the Phase 3 schema) is done on `p3-01-schema` and waiting for review. Next: **P3-02** goal services.
+**Last updated:** 2026-12-22. P3-01 is merged (#62). **P3-02** (goal services) is done on `p3-02-goals` and waiting for review. Next: **P3-03** fit and progress numbers.
 
 ---
 
@@ -15,10 +15,10 @@ The status board for **Phase 3** (goal guide and Google Calendar). **Read this f
 | | |
 | --- | --- |
 | Current phase | **3**: goal guide and Google Calendar (the Phase 1 and 2 gates passed, D-092) |
-| Last ticket merged | None yet (the plan, #61) |
-| In review | **P3-01** `p3-01-schema`, PR #62 |
+| Last ticket merged | **P3-01** Phase 3 schema (#62) |
+| In review | **P3-02** `p3-02-goals` (PR below) |
 | In progress | Nothing |
-| Next | **P3-02** Goal services (briefing below) |
+| Next | **P3-03** Fit and progress numbers (briefing below) |
 | Blocked tickets | **P3-10 to P3-12** need a Google Cloud OAuth client (owner, ~10 minutes; P3-10 writes the steps). Nothing else is blocked |
 | Dev database | Migrated to **`0008_phase3_schema`** (head) |
 
@@ -45,9 +45,9 @@ Same rhythm as Phases 1 and 2:
 
 | # | Ticket | Status | PR |
 | --- | --- | --- | --- |
-| P3-01 | Phase 3 schema: task times, calendar tables, goal metadata | In review (D-099) | #62 |
-| P3-02 | Goal services: plan shape, start, pause, finish, versions | Next | |
-| P3-03 | Fit and progress numbers | | |
+| P3-01 | Phase 3 schema: task times, calendar tables, goal metadata | Done (D-099) | #62 |
+| P3-02 | Goal services: plan shape, start, pause, finish, versions | In review (D-100) | |
+| P3-03 | Fit and progress numbers | Next | |
 | P3-04 | The goal conversation (`goal_clarify`) | | |
 | P3-05 | Plan generation, auto-trim and Trim it (`plan_goal`) | | |
 | P3-06 | Goal guide: the conversation screen | | |
@@ -71,25 +71,26 @@ Same rhythm as Phases 1 and 2:
 
 ---
 
-## Next-session briefing: P3-02
+## Next-session briefing: P3-03
 
-**Before:** `just db`. Branch `p3-02-goals` from `main` once P3-01 is merged.
+**Before:** `just db`. Branch `p3-03-fit` from `main` once P3-02 is merged.
 
-**What to build** (PHASE_3_PLAN P3-02):
-- `backend/app/services/goals.py` and `frontend/src/lib/goals.ts`, sharing `goals.cases.json` the way wikilinks share theirs:
-  - build and validate a plan;
-  - Start (create the tasks and metric targets, remembering the old targets; record `plan_committed`);
-  - pause, resume and finish;
-  - a new plan version for an adjust (record `plan_adjusted`).
-- Start runs on the device through the repository layer (D-098a), so the laptop must accept a whole started plan from sync.
+**What to build** (PHASE_3_PLAN P3-03):
+- `backend/app/stats/goals.py` (SQL) and a device copy `frontend/src/lib/goalStats.ts` (from Dexie, so the plan screen works offline), checked against shared cases the way `goals.cases.json` is:
+  - a plan's planned hours a week;
+  - its goal's own hours (`weekly_minutes`);
+  - all active goals' total against the week total (D-094);
+  - done hours for a week (D-098 #3);
+  - "Week 2 of 13 · 3 of 5 this week";
+  - `GET /api/goals/{id}/fit`.
+- Free hours: the typed week total (a new server setting with its Settings field, or a device setting? Decide and record; D-094 says editable in Settings). The calendar part reads `calendar_events`, which stays empty until P3-11.
 
-**Where P3-01 left things (D-099):**
-- `app/schemas/goals.py` has `GoalMeta`, `MilestoneMeta` and `TargetMeta`, but nothing uses them yet.
-- Sync still ignores device node metadata outside `DeviceMetadata` (`app/schemas/sync.py`). P3-02 must let a device write a goal's, milestone's or target's metadata, validated by those models, while the laptop keeps the general keys (`processed`, `unresolved_links`).
-- Plan statuses: proposals are `suggested` (only the laptop writes those, like Distill's, D-086), and Start makes them `active`. `check_status` in `services/nodes.py` decides which status changes a device may make; a hand-written plan is created `active` on the device.
-- The time zone for "this week" is the laptop's (D-089).
-
-**Done when:** the shared cases pass on both sides, and a plan started on the phone offline appears whole on the laptop after sync.
+**Where P3-02 left things (D-100):**
+- Plans are read with `loadPlan(goalId)` on the device (`lib/goals.ts`); only the current `plan_version`'s live targets count (`currentTargets`).
+- A target's `est_minutes` is a week for `action` and `metric`, and in all for `once` (count a one-off in the week of its task's `due_date`).
+- A recurring task's occurrences come from `lib/recurrence.ts` (the device) and `services/tasks.occurs_on` (the laptop); a done occurrence is a `task_done` event with `payload.occurrence_date`.
+- Logged durations are `metric_log` events (`value_num` in seconds); proposed quick-log mappings (`payload.status = "proposed"`) don't count.
+- A paused week counts only the days before `paused_at` (the plan's acceptance case: "a week with a goal paused midway").
 
 ---
 
@@ -97,6 +98,8 @@ Same rhythm as Phases 1 and 2:
 
 - **Pulled-only tables (P3-01):** a table only the laptop writes gets `device_writes=False` in `TABLES` (`app/services/sync.py`) and goes in `PULL_TABLES` on the device (`src/lib/db.ts`), never in `SYNC_TABLES`. Add it to the test `TRUNCATE` in `tests/conftest.py` too, or its rows leak into other tests' pulls (P3-01 did that once).
 - **A Dexie store version** needs an upgrade test in `src/lib/sync.test.ts` and the newest-version assertion bumped.
+- **Goal plan logic changes in two places** (`services/goals.py`, `lib/goals.ts`). Change the Python first, run `uv run python scripts/goal_cases.py` from `backend/`, read the diff of `goals.cases.json`, then make the TypeScript match. `test_the_cases_file_is_up_to_date` fails until the file is regenerated.
+- **Testing sync with a fake device clock:** keep its times in the past (sync clamps anything more than 24 h ahead), and stamp edits later than the row's `updated_at`, as `nextTimestamp` does; otherwise last-write-wins quietly keeps the older row (`tests/test_goals.py`, `Device`).
 
 ---
 
@@ -114,3 +117,4 @@ Details in `docs/DECISIONS.md`.
 | D-097 | Google Calendar syncs both ways, in Phase 3 |
 | D-098 | Phase 3 defaults (proposed) |
 | D-099 | The Phase 3 schema as built (P3-01) |
+| D-100 | Goal plans as built (P3-02) |
