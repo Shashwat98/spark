@@ -35,7 +35,8 @@ Built in phases, each ending in a usage gate ([`docs/ROADMAP.md`](docs/ROADMAP.m
 
 - **Phase 1** (core, tracker, sync, design system): done.
 - **Phase 2** (second brain, journal, research radar, LLM features): done.
-- **Phase 3** (goal guide) and **Phase 4** (weekly reviews and companion memory): planned.
+- **Phase 3** (goal guide and two-way Google Calendar sync): in progress ([`docs/PHASE_3_PLAN.md`](docs/PHASE_3_PLAN.md)).
+- **Phase 4** (weekly reviews and companion memory): planned.
 
 Design choices and their reasons are logged in [`docs/DECISIONS.md`](docs/DECISIONS.md).
 
@@ -47,9 +48,10 @@ Design choices and their reasons are logged in [`docs/DECISIONS.md`](docs/DECISI
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Topology, repo layout, API, offline sync, job queue, LLM layer, ingestion, research radar |
 | [`docs/DATA_MODEL.md`](docs/DATA_MODEL.md) | Tables, columns and rules |
 | [`docs/ROADMAP.md`](docs/ROADMAP.md) | Phases and usage gates |
-| [`docs/PROGRESS_PHASE_2.md`](docs/PROGRESS_PHASE_2.md) | Phase 2 status board: what's done, what's next, open follow-ups. Start here |
+| [`docs/PROGRESS_PHASE_3.md`](docs/PROGRESS_PHASE_3.md) | Phase 3 status board: what's done, what's next, open follow-ups. Start here |
+| [`docs/PROGRESS_PHASE_2.md`](docs/PROGRESS_PHASE_2.md) | Phase 2: working notes, follow-ups and decisions |
 | [`docs/PROGRESS.md`](docs/PROGRESS.md) | Phases 0–1, how we work, and working notes for every phase |
-| [`docs/PHASE_1_PLAN.md`](docs/PHASE_1_PLAN.md), [`docs/PHASE_2_PLAN.md`](docs/PHASE_2_PLAN.md) | Ordered tickets for Phases 1 and 2 |
+| [`docs/PHASE_1_PLAN.md`](docs/PHASE_1_PLAN.md), [`docs/PHASE_2_PLAN.md`](docs/PHASE_2_PLAN.md), [`docs/PHASE_3_PLAN.md`](docs/PHASE_3_PLAN.md) | Ordered tickets for each phase |
 | [`docs/DECISIONS.md`](docs/DECISIONS.md) | Decision log |
 | [`docs/BACKUP.md`](docs/BACKUP.md) | What the nightly export writes, and how to restore the database |
 | [`docs/SETUP_PHONE.md`](docs/SETUP_PHONE.md) | Tailscale, serving the app to the phone, installing it, and the offline checklist |

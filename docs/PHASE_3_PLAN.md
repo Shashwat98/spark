@@ -1,0 +1,242 @@
+# Phase 3 Plan — Goal guide and calendar
+
+Goal: a goal turns into a realistic plan through a short conversation, runs on Today as tasks and metric targets, and gets adjusted kindly each week. Google Calendar syncs both ways, so Spark knows how full the week really is and timed tasks show where the rest of the week lives (ROADMAP Phase 3; D-097).
+
+Work through tickets **in dependency order**, one per Claude Code session where possible. Each ticket lists what "done" means. Tick the box when its acceptance criteria pass, tests are green and (for UI tickets) screenshots have been checked.
+
+**UI sources of truth:** `SCREENS.md` (§10 Goal guide) and `design-system.md` > `DESIGN.md` > guessing (never; ask). Screens the specs don't cover (the goals list, the goal page, calendar events on Today, a task's time, the calendar in Settings) are composed from existing components and flagged in `docs/DESIGN_REVIEW.md`.
+
+**Status (2026-12-22): draft for the owner's review.** The decisions below were settled with the owner as D-092 to D-097; the defaults in "Defaults to confirm" (D-098) stand unless the owner changes them.
+
+---
+
+## Before starting
+
+### The gates
+The owner confirmed the **Phase 1 and Phase 2 gates** passed (D-092), so Phase 3 starts now. The Phase 3 gate (below) is the first one checked without a later phase being built alongside it.
+
+### Already there
+- `nodes.type` already allows `goal`, `milestone` and `target`; `edges.type` has `supports_goal` and `part_of`; `tasks.goal_id`, `tasks.est_minutes` and `tasks.rrule` exist; `metrics.target` exists (`{"value", "per", "direction"}`); `events.kind` has `plan_committed` and `plan_adjusted`; the job queue reserves the kind `plan_goal`.
+- The graph draws a goal as a diamond (design-system), and Think with me (P2-19) already streams a turn-by-turn conversation through the job row. The goal conversation reuses both.
+- The summit still drawing for a finished goal uses the planet layer's summit point (`frontend/src/assets/sisyphus/README.md`).
+
+### Decisions settled with the owner (2026-12-22)
+1. **Gates (D-092):** Phase 1 and Phase 2 passed; Phase 3 starts.
+2. **Weekly adjust lives on the goal page (D-093):** built in Phase 3, opened from the goal's page and offered by Today's companion note on Sundays. It asks "hours free next week" itself. Phase 4's weekly review adds the link from its last step (SCREENS §11.4).
+3. **Hours (D-094):** each goal asks the hours you can give it (the 3–5 h / 6–8 h / 10 or more replies). Asked once, also **hours a week for all goals**, editable in Settings. "Fits your week" checks this goal against its own hours, and adds a line when all active goals together pass the week total. With the calendar connected, the week total is computed (D-097).
+4. **Fit check (D-095):** the worker asks once for a lighter plan before you see one that doesn't fit. If it still doesn't fit, or your own edits push it over, the panel says "About {n} hours more than you have. Want me to trim it?" with [Trim it]. This reconciles PRODUCT ("back to the LLM before I see it") with SCREENS §10.3 (the over-budget state).
+5. **Later weeks (D-096):** weekly targets become **recurring tasks** (an `rrule`) or **metric targets** that keep running on their own. One-off actions exist for the first week, and each Weekly adjust proposes the next week's (keep / change / skip). Skipping an adjust never stalls a goal.
+6. **Google Calendar, both ways (D-097):** through the Google Calendar API with OAuth. The owner creates a free Google Cloud OAuth client once; the refresh token stays on the laptop.
+   - **Reading:** events from the calendars you pick show on Today (read only) and count as busy time.
+   - **Writing:** Spark tasks with a date **and a start time** go to a calendar named **Spark**, and changes come back.
+   - **Only a task's title, date, time and length leave the laptop**: never its notes, and never node, journal or other private content. A test guards it, like the LLM router's.
+   - The laptop syncs in the background. The phone never talks to Google, so capture still works offline.
+
+### Defaults to confirm (D-098)
+These follow from the specs and the decisions above. They stand unless the owner says otherwise.
+1. **A plan is nodes (D-098a).** A plan is a `goal` node, plus `milestone` and `target` nodes linked to it with `part_of` edges, each with `metadata.plan_version`.
+   - A proposal from the LLM is written like Distill's: nodes with `status = 'suggested'`.
+   - **Start this plan** makes them `active` and creates the tasks and metric targets.
+   - Start runs **on the device**, through the repository layer. This is so "Write a plan yourself" (SCREENS §10.2) works offline, start to finish. The server checks the result like any sync.
+   - An adjust that changes the plan writes `plan_version + 1`. The old version's targets are archived, never deleted.
+2. **Metric targets touch existing metrics only.** A plan never creates trackers or metrics; an action with no fitting metric becomes a task. Starting a plan remembers each metric's earlier `target` on the target node, and pausing or finishing the goal puts it back.
+3. **"Done" hours are computed in SQL.** Done hours = `est_minutes` of the goal's task occurrences done that week, plus logged durations on its target metrics (each capped at its target). Planned hours = `est_minutes` of its tasks due that week, plus the targets' hours. The LLM only narrates these numbers.
+4. **Free hours with the calendar:** asked once, a **free window** (e.g. weekdays 18–22, weekends 10–18; editable in Settings). This week's free hours = the window minus calendar events inside it, minus other goals' plans. Without the calendar, it is the typed week total.
+5. **An existing task with the same intent is linked, not duplicated** (SCREENS §10.3). The plan job sees open tasks (titles and ids only) and may reuse one; the id is checked against real open tasks.
+6. **At most 6 companion questions** in the conversation, then sensible defaults marked editable (DESIGN_REVIEW §A, confirmed here).
+7. **Finishing a goal** shows the still boulder-on-summit drawing and "That's done." (DESIGN_REVIEW §A, confirmed here). A finished goal is `archived` with `metadata.finished_at`; pausing sets `metadata.paused_at`, needs no reason, and a paused goal's recurring tasks stop appearing until it resumes.
+8. **A task gets an optional start time** (`tasks.start_time`, a `time`). Its length is `est_minutes` (default 30 min when sent to the calendar). Setting a time is a small field in the task sheet (composed, flagged).
+9. **Calendar conflicts are last-write-wins**, comparing Google's `updated` time with the task's `updated_at`.
+   - Deleting a Spark event in Google **unschedules** the task (clears its date's time); it never deletes the task.
+   - An event you add to the Spark calendar in Google stays an event; it doesn't become a task.
+   - Recurring Spark tasks go to Google as recurring events (the same `RRULE`); a done occurrence isn't written back.
+   - Google events are read from 7 days back to 8 weeks ahead, expanded (`singleEvents`).
+10. **No new dependency.** OAuth (installed-app loopback flow) and the Calendar API are plain HTTP over `httpx`; recurrence uses `python-dateutil` and `rrule`. Both are already approved.
+
+---
+
+## Build order
+
+Tracks: **L** (LLM, worker), **B** (backend, sync, calendar), **S** (screens). B and L can run in parallel; screens need their APIs.
+
+| # | Ticket | Track | Needs |
+| --- | --- | --- | --- |
+| P3-01 | Phase 3 schema: task times, calendar tables, goal metadata | B | — |
+| P3-02 | Goal services: plan shape, start, pause, finish, versions | B | 01 |
+| P3-03 | Fit and progress numbers (SQL + a shared device copy) | B | 02 |
+| P3-04 | The goal conversation (`goal_clarify`) | L | 02 |
+| P3-05 | Plan generation, auto-trim and Trim it (`plan_goal`) | L | 03, 04 |
+| P3-06 | Goal guide: the conversation screen | S | 04 |
+| P3-07 | The plan screen and Start this plan | S | 05, 06 |
+| P3-08 | Goals list and goal page | S | 07 |
+| P3-09 | Weekly adjust | S | 08 |
+| P3-10 | Google Calendar: connect (OAuth) and pick calendars | B | 01 |
+| P3-11 | Calendar read: events on Today, busy hours | B | 10, 03 |
+| P3-12 | Calendar write: timed tasks to the Spark calendar and back | B | 11 |
+| P3-13 | Model evals for the goal tasks | L | 05, 09 |
+| P3-14 | Phone pass, screenshot pass, audit | — | all |
+
+---
+
+### P3-01 · Phase 3 schema
+- [ ] Migration `0008`:
+  - `tasks.start_time time null`, plus the server-owned `tasks.calendar` jsonb (`event_id`, `etag`, `synced_at`). Sync ignores `calendar` from devices, like `edges.reason`.
+  - `calendar_events`: syncable, **written only by the laptop**. Columns: `calendar_id`, `event_id`, `title`, `starts_at`, `ends_at`, `all_day`, `busy`. The id is a uuid5 of (calendar, event, occurrence start).
+  - Server-only `calendar_sync`: per calendar, the `syncToken`, the colour, whether it's read, last run and last error.
+  - The `goal`, `milestone` and `target` metadata models (Pydantic) per D-098a.
+- [ ] `docs/DATA_MODEL.md` updated in the same commit; the dev database migrated in the ticket.
+- [ ] Sync tests: a device can't write `calendar_events` or `tasks.calendar`; `start_time` round-trips.
+
+**Done when:** the migration runs up and down on a copy, and sync refuses device writes to the laptop's calendar rows.
+
+### P3-02 · Goal services
+- [ ] `services/goals.py` and its TypeScript twin in `src/lib/goals.ts`. They share a JSON case file, like wikilinks (`goals.cases.json`).
+  - Build a plan from a proposal.
+  - Validate it: every target belongs to a milestone and every task to the goal; hours are whole minutes ≥ 0.
+  - **Start:** suggested → active; create the tasks (one-off for this week, recurring for targets); set metric targets, remembering the old ones; record a `plan_committed` event.
+  - **Pause / resume / finish:** restore the metric targets; stop and restart the recurring tasks.
+  - **New plan version** for an adjust: archive the replaced targets; record a `plan_adjusted` event.
+- [ ] Start works offline on the device and the laptop accepts its result. Starting twice is a no-op. An existing open task chosen by the plan is linked (`goal_id`), not copied.
+- [ ] Tests for each, including a plan started offline and synced, and pause putting back a metric's earlier target.
+
+**Done when:** the shared cases pass on both sides, and a plan started on the phone offline appears whole on the laptop after sync.
+
+### P3-03 · Fit and progress numbers
+- [ ] `stats/goals.py` (SQL) and a device copy in `src/lib/goalStats.ts` (from Dexie, so the plan screen works offline), checked against the same cases:
+  - planned hours a week for a plan;
+  - the goal's own hours (`weekly_minutes`);
+  - all active goals' planned total against the week total (D-094);
+  - done hours for a week (D-098 #3);
+  - "Week 2 of 13 · 3 of 5 this week".
+- [ ] Free hours: the typed week total, or the free window minus calendar busy time once P3-11 lands. Until then, the calendar part reads an empty table.
+- [ ] `GET /api/goals/{id}/fit` for the worker's prompts. The app computes its own.
+
+**Done when:** the cases agree on laptop and device, including a week with a goal paused midway.
+
+### P3-04 · The goal conversation
+- [ ] `prompts/goal_clarify/v1.md`: one companion question per turn, toward outcome, timeframe, reason and weekly hours.
+  - Quick replies come with each question (the weekly-hours question always offers 3–5 h / 6–8 h / 10 or more).
+  - It stops at 6 questions and fills defaults marked `assumed`.
+  - The output is validated: a question or done, replies, the fields known so far.
+  - The prompt sees the person's areas, active goals and their hours, and (from P3-11) this week's calendar load as numbers.
+- [ ] A `goal_clarify` job per turn, streaming into the job row like Think with me (D-085), at priority 10. The conversation is kept on the draft goal node (`metadata.clarify`), so leaving and coming back resumes it.
+- [ ] Real-model check on `spark_e2e` (5 goals of different kinds); results in `docs/evals/goal_clarify-results.md`.
+
+**Done when:** a conversation reaches a complete goal in ≤ 6 questions for each of the 5 goals, and never asks for something it was already told.
+
+### P3-05 · Plan generation and trim
+- [ ] `prompts/plan_goal/v1.md`, with a Pydantic schema:
+  - 2–4 monthly milestones;
+  - weekly targets with hours, each a recurring action (`rrule`, `est_minutes`) or a target on an **existing** metric (its id, value, per, direction);
+  - the first week's one-off actions, each optionally reusing an open task id.
+  - Ids and metric ids are checked against the database; anything invented fails validation (one retry with the error).
+- [ ] The worker writes the proposal as suggested nodes (D-098a). Then the fit check:
+  - over budget → **one** `plan_goal` retry with a budget line ("fit in {n} hours"), before the person sees anything (D-095);
+  - still over → stored as it is, marked over budget.
+- [ ] **Trim it** queues a trim of the current proposal, including the person's own edits.
+- [ ] Context sent to the model: the goal, its hours, other goals' plans, open tasks and live metrics (names, types, units). All private nodes are left out.
+- [ ] Real-model check (the same 5 goals): valid on the first or second try, every plan's hours computed and within budget after the retry or flagged. Results in `docs/evals/plan_goal-results.md`.
+
+**Done when:** each of the 5 goals gets a valid plan, no invented ids survive, and the over-budget path is shown by a seeded tight week.
+
+### P3-06 · Goal guide: the conversation screen
+- [ ] SCREENS §10.2:
+  - full screen; "Step n of 4 · {name}" and the 4-segment bar;
+  - turns styled like Think with me; 44 px quick replies; "Or type your answer…";
+  - the footer caption;
+  - steps 2 and 3 show the proposal inline with "Looks right" / "Change", and tapping a line edits it.
+- [ ] Waiting: the inline thinking state (not the loader). Laptop offline: "Needs the laptop" plus **Write a plan yourself**. AI off: "AI is off on the laptop".
+- [ ] The four connection states and the dev states; screenshots in `artifacts/screens/p3-06/`.
+
+**Done when:** a goal goes from the first question to step 4 on the phone, and offline offers only Write a plan yourself.
+
+### P3-07 · The plan screen and Start this plan
+- [ ] SCREENS §10.3:
+  - caption and title;
+  - the **Fits your week** panel (10 px bar, slack caption, the over-budget state with [Trim it], and the all-goals line from D-094);
+  - milestones, Every week, This week's actions;
+  - dashed accent panels before starting; tap a row for the edit sheet;
+  - **Change something** goes back to the conversation with its context;
+  - **Start this plan** shows the toast "Plan started".
+- [ ] Write a plan yourself: the same screen, empty and editable, startable offline.
+- [ ] After Start, this week's actions appear on Today, and the goal's diamond appears in the graph with its milestones (`part_of`).
+- [ ] Screenshots in light and dark at both sizes, for: a proposal, over budget, started, and written by hand.
+
+**Done when:** a started plan's tasks show on Today on the phone, offline included, and the numbers match P3-03.
+
+### P3-08 · Goals list and goal page
+- [ ] More → **Goals** (SCREENS §10.1): each goal with its weekly status line; **+ New goal**. The ⋯ menu has Pause / Resume (no reason, no guilt copy) and Finish (the summit drawing, "That's done.").
+- [ ] **Goal page** (not designed; composed, flagged):
+  - the outcome and why;
+  - this week's planned and done;
+  - milestones with their months;
+  - the plan's tasks and targets;
+  - **Adjust this week** (P3-09); a link to the goal in Brain.
+- [ ] The "Coming in a later phase" placeholder for Goals goes away.
+
+**Done when:** pause, resume and finish work offline and sync, and the list's status line matches P3-03.
+
+### P3-09 · Weekly adjust
+- [ ] SCREENS §10.4, opened from the goal page:
+  - a companion note (`prompts/adjust_note/v1.md`) narrating SQL numbers, leading with what got done;
+  - planned and done, with done / partly done ("3 of 5") / not started + **Carry over**;
+  - "{planned} h planned · about {done} h done".
+- [ ] **Hours free next week:** asked here, defaulting to the free hours from P3-03 (calendar-aware once P3-11 lands). Less than planned shows a lighter-week card (`prompts/lighten_week/v1.md`) with [Use the lighter week] [Keep the full plan]; it never reduces the plan by itself.
+- [ ] **Next week's one-off actions** proposed (D-096), with keep / change / skip. Accepting writes a new plan version when targets change.
+- [ ] Sundays (laptop time zone): Today's companion note links to the adjust of each active goal ("Your goals' week is ready to look at"). It's a link, not a badge.
+- [ ] No crosses, no strikethrough, no "missed"; copy from SCREENS §15. Offline, the note and lighter-week card wait; carry over and next week's actions still work.
+
+**Done when:** a seeded 2-week goal can be adjusted on the phone, the lighter week is offered only when the hours drop, and nothing changes without a tap.
+
+### P3-10 · Google Calendar: connect
+- [ ] The owner creates a Google Cloud project and an OAuth client of type "Desktop app"; `docs/SETUP_CALENDAR.md` walks through it. `.env` gets `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` (never committed).
+- [ ] The installed-app loopback flow:
+  - Settings → Calendar → **Connect** opens Google's consent page in the laptop's browser, asking for the `calendar` scope only;
+  - the token is stored server-only (`settings["google_calendar"]`), never synced, never exported;
+  - **Disconnect** revokes the token and deletes it.
+- [ ] Pick the calendars to read; Spark creates (or finds) its own calendar named **Spark**.
+- [ ] Settings shows the state: connected as {calendar account}, last synced, or "Can't reach Google · will retry". Composed, flagged.
+- [ ] Tests with a mocked Google (`httpx.MockTransport`): connect, refresh, revoke, and an expired token parks the sync with a calm message.
+
+**Done when:** the owner connects from Settings on the laptop and sees their calendars listed. The phone shows the state but connects only from the laptop's browser.
+
+### P3-11 · Calendar read
+- [ ] Worker schedule every 10 minutes while connected, plus on demand from Settings.
+  - Incremental sync per calendar (`syncToken`; a full resync on 410), reading 7 days back to 8 weeks ahead, expanded.
+  - Writes `calendar_events` (upsert; cancelled → tombstone).
+- [ ] Today's path shows the day's events in time order among the tasks, quiet and read only, with no actions (composed, flagged). All-day events go in one line at the top.
+- [ ] Busy time feeds P3-03's free hours and the goal prompts, as numbers.
+- [ ] Tests: incremental sync, cancelled events, the time zone (the laptop's), and recurring events expanded.
+
+**Done when:** an event added in Google shows on the phone's Today within one sync cycle, and offline the phone still shows what it last had.
+
+### P3-12 · Calendar write
+- [ ] A task with a date and a `start_time`, live, open and not paused, becomes an event in the Spark calendar. It carries the title, the time, `est_minutes` (default 30) and the recurrence. `extendedProperties.private.spark_task_id` ties the two so they never loop or duplicate.
+- [ ] Changes go both ways (D-098 #9):
+  - Spark → Google on the task's sync;
+  - Google → Spark from P3-11's read of the Spark calendar (time, date and title; LWW);
+  - an event deleted in Google unschedules the task;
+  - a task done, archived or deleted in Spark removes its future event.
+- [ ] **The privacy guard:** a single function builds every outgoing event, and a test proves it sends only title, date, time, length and recurrence. Nothing from `notes`, nodes or the journal.
+- [ ] Settings: "Send timed tasks to Google Calendar" (on). Turning it off removes Spark's future events.
+- [ ] Tests: create, edit both ways, delete both ways, recurring, a conflict decided by LWW, and no duplicate after a crash between write and save (idempotent through `spark_task_id`).
+
+**Done when:** a task timed on the phone offline appears in Google after the next sync, moving it in Google moves it on the phone, and 2 weeks of real use show no duplicates.
+
+### P3-13 · Model evals for the goal tasks
+- [ ] Eval sets under `backend/tests/evals/sets/` for `goal_clarify`, `plan_goal`, `adjust_note` and `lighten_week` (drafted by Claude, approved by the owner). Properties include valid output, ≤ 6 questions, plans within budget or flagged, no invented ids, notes leading with what got done, and no guilt words (the companion guard's list).
+- [ ] `gemma4:e4b` against `qwen3.5:4b` (as in P2-24); routes changed only on a full-set win. Results in `docs/evals/models.md`.
+
+**Done when:** each goal task has a full-set result and a chosen model.
+
+### P3-14 · Phone pass, screenshot pass, audit
+- [ ] On the owner's phone: a goal from conversation to Start; Write a plan yourself offline; pause / resume; Weekly adjust; a timed task in both directions with Google; "Can't reach Google" while the laptop is offline.
+- [ ] Screenshots of every Phase 3 screen in each dev state; the `web-design-guidelines` audit; the composed screens listed in `docs/DESIGN_REVIEW.md`.
+
+**Done when:** the checklist passes on the phone and the audit's findings are fixed or listed.
+
+---
+
+## Phase 3 gate
+
+One real goal has run for **4 weeks** on a generated plan, and the owner adjusted it at least once instead of abandoning it (ROADMAP). The calendar has synced both ways for those 4 weeks with no duplicate or lost event. Then write `PHASE_4_PLAN.md`.

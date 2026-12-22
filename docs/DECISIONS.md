@@ -784,5 +784,60 @@ Measured on this laptop (`docs/evals/baseline.md`, `backend/scripts/llm_bench.py
   - **a note's title showed twice:** a capture's title is its first line, so the note page repeated it at the top of the body. Reading now leaves out a first line that only repeats the title (`bodyWithoutTitle` in `lib/notes.ts`); Edit and the stored text keep it (the owner's choice).
 - **Already passing:** labels on every Phase 2 field, names on icon buttons, live regions on the AI answers (Think with me, Ask your notes, the sketch, Distill) and Undo toasts, `overscroll-behavior: contain` in the Brain's sheet and the shared Sheet, a tap alternative to dragging the Brain's sheet, Journal's forced dark carrying `color-scheme` and `theme-color`, no `transition: all`, no clickable divs, `Intl` dates. Deliberate: the writing surfaces show focus with the accent caret instead of a ring (P2-17, P2-19); `autoFocus` only after a tap that asks to type.
 - **Left for review** (DESIGN_REVIEW): a "{n} waiting" meta on journal rows with proposals, announcing quick-log cards that arrive after a sync, tabular figures on Suggestion quality, and the Describe field's placeholder colour.
+- **The phone checklist** (`SETUP_PHONE.md` §5 F–J, 2026-12-01): the owner ran it on the phone and reports it all working. The laptop-side database checks were skipped at the owner's request. Found along the way: a new capture (the offline PDF) is hard to find, because Brain opens on the newest idea and P2-15 removed "Recent", so an unlinked source shows only through Brain's search or Everything. Left as a follow-up and a DESIGN_REVIEW question. Also, `tailscale serve` had lost its config and needed `tailscale serve --bg 8000` again.
+
+## Phase 3 decisions (answers to PHASE_3_PLAN's questions, 2026-12-22)
+
+**D-092 — The Phase 1 and Phase 2 gates passed** · 2026-12-22 · accepted · D-060
+The owner confirmed both gates passed: 14 of 14 days logged for Phase 1, and for Phase 2, 50+ notes, a research match found useful, and more suggested links kept than dismissed. Phase 3 starts. Unlike Phase 2 (D-060), nothing is built ahead of the Phase 3 gate.
+
+**D-093 — Weekly adjust lives on the goal page in Phase 3** · 2026-12-22 · accepted · SCREENS §10.4, §11.4
+SCREENS offers Weekly adjust at the end of the weekly review, but that review is Phase 4, and the Phase 3 gate needs an adjust.
+- In Phase 3, Weekly adjust opens from the goal's page (SCREENS allows this), and Today's companion note links to it on Sundays.
+- It asks "hours free next week" itself.
+- Phase 4's review adds the link from its last step.
+
+**D-094 — Hours: per goal, plus a week total across goals** · 2026-12-22 · accepted · PRODUCT §4 (fit check)
+- Each goal asks the hours you can give it.
+- Once, Spark also asks "hours a week for all goals", editable in Settings.
+- "Fits your week" checks a plan against its goal's hours, and adds a line when all active goals together pass the week total.
+- With the calendar connected, the week total is the free window minus busy time (D-097, D-098).
+
+**D-095 — Fit check: trim once automatically, then offer [Trim it]** · 2026-12-22 · accepted · reconciles PRODUCT §4.3 with SCREENS §10.3
+PRODUCT says a plan that doesn't fit goes back to the LLM before the person sees it; SCREENS shows an over-budget plan with [Trim it]. Both hold:
+- the worker asks once for a lighter plan before showing anything;
+- if the plan still doesn't fit, or the person's own edits push it over, the over-budget state and [Trim it] appear.
+
+**D-096 — Later weeks run on recurring work; adjust proposes the next week's one-offs** · 2026-12-22 · accepted
+- Weekly targets become recurring tasks (an `rrule`) or targets on existing metrics, and keep running on their own.
+- One-off actions are made for the first week.
+- Each Weekly adjust proposes the next week's one-offs (keep / change / skip).
+- A goal never stalls because an adjust was skipped.
+
+**D-097 — Google Calendar syncs both ways, in Phase 3** · 2026-12-22 · accepted · the owner's idea; extends PRODUCT ("everything local") and the privacy non-negotiable
+The owner wants Spark to know how the week's hours really look. Spark uses the Google Calendar API, through OAuth with the owner's own Google Cloud client (type "Desktop app").
+- **Reading:** events from the calendars the owner picks show on Today (read only) and count as busy time for the fit check and the goal prompts (as numbers).
+- **Writing:** a Spark task with a date and a start time becomes an event in a calendar named **Spark**, and changes in Google come back.
+- **What leaves the laptop:** only a task's title, date, time, length and recurrence. Never its notes, never node, journal or other private content. One function builds every outgoing event, and a test guards it.
+- **Where it runs:** the refresh token stays on the laptop (server-only settings, never synced or exported), and the laptop's worker does all syncing. The phone never talks to Google, so capture still works offline.
+- **Dependencies:** none new. OAuth and the API are plain `httpx`; recurrence uses `python-dateutil` and `rrule`.
+
+**D-098 — Phase 3 defaults** · 2026-12-22 · proposed (stand unless the owner changes them) · PHASE_3_PLAN "Defaults to confirm"
+- **(a) A plan is nodes.**
+  - A plan is a `goal` node, plus `milestone` and `target` nodes linked to it with `part_of` edges, each carrying `plan_version`.
+  - The LLM's proposal is suggested nodes, as Distill's are.
+  - Start runs on the device through the repository layer, so a hand-written plan can start offline; the laptop checks the result as it does any sync.
+  - An adjust that changes the plan bumps `plan_version` and archives the replaced targets.
+- **(b) Metrics.** A plan sets targets only on existing metrics and never creates trackers. A metric's earlier target is restored when the goal pauses or finishes.
+- **(c) Hours.** Done and planned hours come from SQL (task `est_minutes`, plus logged durations capped at the target); the LLM narrates them.
+- **(d) Free hours.** A free window (asked once) minus calendar events inside it.
+- **(e) Reuse.** An existing open task with the same intent is linked, not duplicated; the plan job sees open tasks' titles and ids only.
+- **(f) Design defaults.** At most 6 companion questions; finishing shows the summit drawing and "That's done."; pausing needs no reason (DESIGN_REVIEW §A).
+- **(g) Task times.** `tasks.start_time` (optional); a timed task's length is `est_minutes`, with a default of 30 min in the calendar.
+- **(h) Calendar sync rules.**
+  - Conflicts are last-write-wins on Google's `updated` time against the task's `updated_at`.
+  - Deleting a Spark event in Google unschedules the task; it never deletes it.
+  - An event added to the Spark calendar in Google stays an event.
+  - Events are read from 7 days back to 8 weeks ahead, expanded.
 
 Open design questions (memory confidence, companion note in Phase 1, recurring tasks in "Still open", and others) are tracked in `DESIGN_REVIEW.md` until answered; record the answers here as new entries.
