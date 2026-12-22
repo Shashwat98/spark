@@ -932,4 +932,20 @@ The owner wants Spark to know how the week's hours really look. Spark uses the G
   - The second run planned far too little (30 of 240 min for the 5 km run) and attached an off-topic metric. That's where `minutes_each` and the area filter came from.
   - Plans now use about a third to three quarters of the hours given. That's on the light side, which the prompt allows ("small and doable").
 
+**D-104 — The goal guide as built (P3-06)** · 2026-12-22 · accepted · SCREENS §10.2, D-102, D-103; the owner chose what Change does
+- **Where it lives:** `/goals/$goalId/guide`, full screen with no tab bar. + New goal on Goals starts a draft (`startDraftGoal`) and opens it. The header shows "Goals" (back), "Step n of 4 · {the goal's title}" and the 4-segment bar (3 px, ink for done, `--line` for to come). The footer has the answer bar ("Or type your answer…", Send or Skip) and the caption "You can change everything before the plan starts."
+- **Step 1** is the conversation (P3-04), with turns styled like Think with me and quick replies as 44 px chips under the open question. Typing always works, and sending empty skips. A finished conversation turns the draft into a whole goal (`finishDraft`) and saves the week total to Settings when it was asked.
+  - Before each ask, the screen reads the stored conversation, because the live view can trail a write by a render. The first walk-through asked with the last question still open and got a 422.
+- **Steps 2 and 3** are the proposal (P3-05).
+  - A whole goal without a proposal asks for one: `askPlan` syncs first. When the job finishes, the app pulls every 2 s until the suggested nodes arrive.
+  - Step 2 shows "Here's how the months could go." with the milestones. Step 3 shows "And each week: about {planned} of the {hours} you have for it." with Every week and This week's actions. Both use dashed accent panels, and each has "Looks right" / "Change".
+  - Tapping a line opens an edit sheet (`PlanLineSheet`): a milestone's words, an action's minutes each and days, a metric target's amount, or a one-off's length. The line stays suggested.
+  - Which steps have been passed is kept in `sessionStorage`. Coming back to an unstarted plan starts at step 2 again.
+- **Change** (the owner's choice): the companion asks "What would you change?". Whatever is typed, at step 2 or 3, goes to Spark as a note with the plan as it stands. The new `plan_goal` **v2** prompt has a "What they'd like changed" line, plus a rule to change exactly that and keep the rest; `POST /goals/{id}/plan` takes `note`. The new proposal replaces the old one, and the note stays under its own step.
+- **Step 4** is the plan screen (`/goals/$goalId`). P3-06 shows it read-only; P3-07 builds the real one.
+- **Waiting** is the companion's "…" line, and the question streams in as it's written. **Laptop away:** "Needs the laptop" plus **Write a plan yourself**, which opens the plan screen. **AI off:** "AI is off on the laptop". With a proposal already there, Change is off and its reason is shown.
+- **A unit mix-up caught in code (P3-05's checks):** a duration metric target that counts toward the week can't ask for more than three times its own `minutes_a_week`. The walk-through got 7200 (seconds) for "2 h a week", and the model is now sent back once with "a duration's value is in minutes".
+- **The real-model check** adds Change ("No practice on Fridays or weekends…" on the guitar plan). It still passes 8 of 8, and the Fridays and weekends were gone. The end-to-end walk on `spark_e2e`: four questions, a plan, Change, both steps, and the plan page. The screenshots are in `artifacts/screens/p3-06/`.
+- **Goals** is no longer "Coming in a later phase". It's a composed list (+ New goal; each goal with "Still talking it through", "Plan not started" or "Under way"), so conversations can be picked up again until P3-08 builds the real list.
+
 Open design questions (memory confidence, companion note in Phase 1, recurring tasks in "Still open", and others) are tracked in `DESIGN_REVIEW.md` until answered; record the answers here as new entries.
