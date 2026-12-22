@@ -106,14 +106,16 @@ Tracks: **L** (LLM, worker), **B** (backend, sync, calendar), **S** (screens). B
 **Done when:** the shared cases pass on both sides, and a plan started on the phone offline appears whole on the laptop after sync.
 
 ### P3-03 · Fit and progress numbers
-- [ ] `stats/goals.py` (SQL) and a device copy in `src/lib/goalStats.ts` (from Dexie, so the plan screen works offline), checked against the same cases:
+- [x] `stats/goals.py` (SQL) and a device copy in `src/lib/goalStats.ts` (from Dexie, so the plan screen works offline), checked against the same cases:
   - planned hours a week for a plan;
   - the goal's own hours (`weekly_minutes`);
   - all active goals' planned total against the week total (D-094);
   - done hours for a week (D-098 #3);
   - "Week 2 of 13 · 3 of 5 this week".
-- [ ] Free hours: the typed week total, or the free window minus calendar busy time once P3-11 lands. Until then, the calendar part reads an empty table.
-- [ ] `GET /api/goals/{id}/fit` for the worker's prompts. The app computes its own.
+- [x] Free hours: the typed week total, or the free window minus calendar busy time once P3-11 lands. Until then, the calendar part reads an empty table.
+- [x] `GET /api/goals/{id}/fit` for the worker's prompts. The app computes its own.
+
+**Done (D-101):** the week total is a server setting cached on the device (Settings → Goals); `goalStats.cases.json` from `scripts/goal_stats_cases.py`, with hand-written numbers both sides match. The free window waits for P3-11.
 
 **Done when:** the cases agree on laptop and device, including a week with a goal paused midway.
 

@@ -114,7 +114,7 @@ All endpoints below are served under the `/api` prefix (e.g. `POST /api/sync/pus
 | Tasks | `GET/POST /tasks`, `GET/PATCH/DELETE /tasks/{id}`, `POST /tasks/{id}/complete`, `GET /tasks/today?date=` | 1 |
 | Sync | `POST /sync/push`, `GET /sync/pull?cursor=` | 1 |
 | Stats | `GET /stats/metric/{id}`, `GET /stats/area/{id}`, `GET /stats/today` | 1 |
-| Settings | `GET/PATCH /settings` (display name; D-051) | 1 |
+| Settings | `GET/PATCH /settings` (display name; D-051. Hours a week for all goals from Phase 3; D-101) | 1 |
 | Export | `POST /export` (also nightly) | 1 |
 | Nodes (captures) | `GET/POST /nodes`, `GET/PATCH/DELETE /nodes/{id}` for notes, ideas and links, stored unprocessed (D-043) | 1 |
 | Nodes / edges | All node types; `GET/POST /edges` (`?node_id&src&dst&type&status`; `dst=` lists backlinks), `GET/PATCH/DELETE /edges/{id}`, `POST /edges/{id}/keep`, `/dismiss`; `GET /graph/local/{node_id}?hops=1\|2&types=&area_id=&since=` (D-072) | 2 |
