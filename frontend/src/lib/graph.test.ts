@@ -11,6 +11,7 @@ interface CaseNode {
   created?: number;
   area?: string;
   deleted?: boolean;
+  draft?: boolean;
 }
 interface CaseEdge {
   src: string;
@@ -39,6 +40,7 @@ function rows(c: { nodes: CaseNode[]; edges: CaseEdge[] }) {
         created_at: at(-(n.created ?? 1000)),
         updated_at: at(-(n.created ?? 1000)),
         deleted_at: n.deleted ? at(-1) : null,
+        metadata: n.draft ? { draft: true } : {},
         origin_device: "test",
       }) as SyncRow,
     ]),

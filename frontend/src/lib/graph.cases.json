@@ -1,5 +1,5 @@
 {
-  "about": "Shared cases for the local graph: backend/app/services/graph.py and frontend/src/lib/graph.ts (P2-15, D-072). Ids are short names (each side maps them to uuid5). Times are minutes: a node's `created` and an edge's `ago` before `now`, an edge's `expires` after it (negative: already faded). Defaults: node type note, status active, created 1000; edge type relates_to, status manual, ago 10. Expected edges are 'src>dst', sorted.",
+  "about": "Shared cases for the local graph: backend/app/services/graph.py and frontend/src/lib/graph.ts (P2-15, D-072). Ids are short names (each side maps them to uuid5). Times are minutes: a node's `created` and an edge's `ago` before `now`, an edge's `expires` after it (negative: already faded). Defaults: node type note, status active, created 1000; edge type relates_to, status manual, ago 10. A node's `draft` makes it a goal still being talked through (P3-04, D-102). Expected edges are 'src>dst', sorted.",
   "now": "2026-10-27T12:00:00Z",
   "cases": [
     {
@@ -198,6 +198,13 @@
       ],
       "center": "c",
       "expect": { "first": ["s", "b", "a"], "suggested": ["s"], "more": 0, "second": [], "via": {}, "edges": ["c>a", "c>b", "c>s"] }
+    },
+    {
+      "name": "a goal still being talked through isn't drawn",
+      "nodes": [{ "id": "c" }, { "id": "g", "type": "goal", "draft": true }, { "id": "h", "type": "goal" }],
+      "edges": [{ "src": "c", "dst": "g", "ago": 5 }, { "src": "c", "dst": "h", "ago": 10 }],
+      "center": "c",
+      "expect": { "first": ["h"], "suggested": [], "more": 0, "second": [], "via": {}, "edges": ["c>h"] }
     }
   ]
 }

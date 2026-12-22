@@ -8,7 +8,7 @@ from pydantic import BaseModel
 class WeekStats(BaseModel):
     week_start: dt.date  # the Monday
     week_number: int | None  # None before the plan starts
-    weeks: int
+    weeks: int | None  # None in a draft goal
     days: int  # the week's days the goal was running
     planned_minutes: int
     done_minutes: int

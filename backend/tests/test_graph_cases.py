@@ -54,6 +54,7 @@ async def test_local_graph_matches_the_shared_cases(
                     created_at=created,
                     updated_at=created,
                     deleted_at=at(-1) if n.get("deleted") else None,
+                    metadata_={"draft": True} if n.get("draft") else {},
                 )
             )
         )

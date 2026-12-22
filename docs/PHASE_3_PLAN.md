@@ -120,13 +120,15 @@ Tracks: **L** (LLM, worker), **B** (backend, sync, calendar), **S** (screens). B
 **Done when:** the cases agree on laptop and device, including a week with a goal paused midway.
 
 ### P3-04 · The goal conversation
-- [ ] `prompts/goal_clarify/v1.md`: one companion question per turn, toward outcome, timeframe, reason and weekly hours.
+- [x] `prompts/goal_clarify/v1.md`: one companion question per turn, toward outcome, timeframe, reason and weekly hours.
   - Quick replies come with each question (the weekly-hours question always offers 3–5 h / 6–8 h / 10 or more).
   - It stops at 6 questions and fills defaults marked `assumed`.
   - The output is validated: a question or done, replies, the fields known so far.
   - The prompt sees the person's areas, active goals and their hours, and (from P3-11) this week's calendar load as numbers.
-- [ ] A `goal_clarify` job per turn, streaming into the job row like Think with me (D-085), at priority 10. The conversation is kept on the draft goal node (`metadata.clarify`), so leaving and coming back resumes it.
-- [ ] Real-model check on `spark_e2e` (5 goals of different kinds); results in `docs/evals/goal_clarify-results.md`.
+- [x] A `goal_clarify` job per turn, streaming into the job row like Think with me (D-085), at priority 10. The conversation is kept on the draft goal node (`metadata.clarify`), so leaving and coming back resumes it.
+- [x] Real-model check on `spark_e2e` (5 goals of different kinds); results in `docs/evals/goal_clarify-results.md`.
+
+**Done (D-102):** a goal being talked through is a draft goal node (the owner's choice). The device writes the turns; the laptop's checks and fallback questions mean the model can't repeat or stall a conversation. 5 of 5 on gemma4:e4b.
 
 **Done when:** a conversation reaches a complete goal in ≤ 6 questions for each of the 5 goals, and never asks for something it was already told.
 
