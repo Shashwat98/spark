@@ -14,6 +14,8 @@
  * Footer: **Change something** goes back to the guide with "What would you change?" asked;
  * **Start this plan** starts it on the device (offline) and says "Plan started". A draft
  * goal (the conversation never finished) first asks for its outcome, weeks and hours.
+ *
+ * Once the plan has started, this address shows the goal page instead (P3-08, D-106).
  */
 
 import { useNavigate, useParams } from "@tanstack/react-router";
@@ -32,12 +34,13 @@ import { dayKey, startOfWeek } from "../../lib/dates";
 import { getDB } from "../../lib/db";
 import { askPlan, usePlanRequest } from "../../lib/goalPlan";
 import { type GoalFields, type Row, loadPlan, removePlanLine, restoreLine, saveGoalFields, startGoal } from "../../lib/goals";
-import { goalFit } from "../../lib/goalStats";
+import { goalFit, weekStats } from "../../lib/goalStats";
 import { NEW_GOAL_TITLE } from "../../lib/goalClarify";
 import { Refused, Unreachable } from "../../lib/http";
 import { showToast } from "../../lib/toast";
 import { isDraft, metaOf, proposalOf, writePassed } from "./guide";
 import { type LineKind, fitWords, monthsOf } from "./plan";
+import { GoalPage } from "./GoalPage";
 import { PlanLineSheet } from "./PlanLineSheet";
 import { PlanSections } from "./PlanSections";
 
@@ -61,9 +64,14 @@ export function GoalPlanPage() {
     const goal = await db.nodes.get(goalId);
     if (!goal || goal.deleted_at || goal.type !== "goal") return null;
     const area = goal.area_id ? await db.areas.get(goal.area_id as string) : undefined;
-    if (isDraft(goal)) return { goal, area: null, plan: undefined, fit: undefined };
-    const [plan, fit] = await Promise.all([loadPlan(goalId), goalFit(goalId, startOfWeek(today))]);
-    return { goal, area: area && !area.deleted_at ? String(area.name) : null, plan, fit };
+    if (isDraft(goal)) return { goal, area: null, plan: undefined, fit: undefined, stats: undefined };
+    const week = startOfWeek(today);
+    const [plan, fit, stats] = await Promise.all([
+      loadPlan(goalId),
+      goalFit(goalId, week),
+      metaOf(goal).starts_on != null ? weekStats(goalId, week) : undefined,
+    ]);
+    return { goal, area: area && !area.deleted_at ? String(area.name) : null, plan, fit, stats };
   }, [goalId, today]);
 
   const [editing, setEditing] = useState<Row | null>(null);
@@ -85,7 +93,7 @@ export function GoalPlanPage() {
     );
   }
 
-  const { goal, area, plan, fit } = data;
+  const { goal, area, plan, fit, stats } = data;
   const meta = metaOf(goal);
   const started = meta.starts_on != null;
   const weeks = Number(meta.weeks ?? 0);
@@ -103,9 +111,15 @@ export function GoalPlanPage() {
     );
   }
 
+  // Once started, the same address is the goal page (P3-08, D-106).
+  if (started) {
+    if (!stats) return null;
+    return <GoalPage goal={goal} plan={plan} stats={stats} caption={caption(area, weeks, from)} empty={dev === "empty"} />;
+  }
+
   const parts = dev === "empty" ? { milestones: [], weekly: [], once: [] } : proposalOf(plan);
   const lines = [...parts.milestones, ...parts.weekly, ...parts.once];
-  const proposal = !started && lines.some((l) => l.status === "suggested");
+  const proposal = lines.some((l) => l.status === "suggested");
   const words = fitWords(fit);
   const trimShown = trimProblem ?? (trim.failed || dev === "error" ? "Spark couldn’t trim it just now." : null);
   const canStart = parts.weekly.length + parts.once.length > 0 && !starting;
@@ -149,13 +163,11 @@ export function GoalPlanPage() {
     <>
       <ScreenHeader title={String(goal.title)} meta={caption(area, weeks, from)} back={back} />
 
-      {!started && (
-        <div className="-mt-3 mb-5">
-          <Button variant="ghost" className="-ml-3" onClick={() => setGoalSheet(true)}>
-            Change the goal or its hours
-          </Button>
-        </div>
-      )}
+      <div className="-mt-3 mb-5">
+        <Button variant="ghost" className="-ml-3" onClick={() => setGoalSheet(true)}>
+          Change the goal or its hours
+        </Button>
+      </div>
 
       <section aria-label="Fits your week" className="mb-7 rounded-l bg-surface px-4 py-4">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3">
@@ -172,7 +184,7 @@ export function GoalPlanPage() {
         >
           <div className="h-full rounded-full bg-ink" style={{ width: `${words.fill * 100}%` }} />
         </div>
-        {words.over && !started ? (
+        {words.over ? (
           <div className="mt-3 flex flex-col items-start gap-3">
             <p className="type-body-s text-accent">{words.caption}</p>
             {trim.waiting ? (
@@ -201,29 +213,22 @@ export function GoalPlanPage() {
         once={parts.once}
         metrics={plan.metrics}
         proposal={proposal}
-        onEdit={started ? undefined : setEditing}
-        onAdd={started ? undefined : setAdding}
-        started={started}
+        onEdit={setEditing}
+        onAdd={setAdding}
       />
 
-      {started ? (
-        <p className="type-caption mt-6">
-          Started. This week’s actions are on Today.
-        </p>
-      ) : (
-        <div className="mt-8 flex flex-col gap-3 pb-6">
-          {problem && <p className="type-body-s">{problem}</p>}
-          <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-end [&>*]:w-full sm:[&>*]:w-auto">
-            <Button onClick={changeSomething}>Change something</Button>
-            <Button variant="primary" disabled={!canStart} onClick={() => void start()}>
-              Start this plan
-            </Button>
-          </div>
-          {!canStart && !starting && (
-            <p className="type-caption sm:text-right">Add something weekly or for this week to start.</p>
-          )}
+      <div className="mt-8 flex flex-col gap-3 pb-6">
+        {problem && <p className="type-body-s">{problem}</p>}
+        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-end [&>*]:w-full sm:[&>*]:w-auto">
+          <Button onClick={changeSomething}>Change something</Button>
+          <Button variant="primary" disabled={!canStart} onClick={() => void start()}>
+            Start this plan
+          </Button>
         </div>
-      )}
+        {!canStart && !starting && (
+          <p className="type-caption sm:text-right">Add something weekly or for this week to start.</p>
+        )}
+      </div>
 
       {editing && (
         <PlanLineSheet

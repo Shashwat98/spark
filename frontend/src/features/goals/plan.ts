@@ -10,7 +10,7 @@
  */
 
 import { type DayKey, addDays } from "../../lib/dates";
-import type { Fit } from "../../lib/goalStats";
+import type { Fit, WeekStats } from "../../lib/goalStats";
 import { roundHalfUp } from "../../lib/goalStats";
 import type { Row } from "../../lib/goals";
 import { newId } from "../../lib/ids";
@@ -71,6 +71,31 @@ export function fitWords(fit: Fit): FitWords {
 }
 
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+// ---------------------------------------------------------------- this week (the goal page, P3-08)
+
+export interface WeekWords {
+  /** SCREENS §10.4's "{planned} h planned · about {done} h done". */
+  figures: string;
+  /** 0–1: how much of the planned hours is done. */
+  fill: number;
+  /** "3 of 5 this week", or why nothing's counted. */
+  caption: string;
+}
+
+export function weekWords(stats: WeekStats, paused: boolean): WeekWords {
+  const planned = stats.planned_minutes;
+  const done = stats.done_minutes;
+  let caption: string;
+  if (stats.days === 0) caption = paused ? "Paused, so nothing’s counted this week." : "Nothing to count this week yet.";
+  else if (stats.things === 0) caption = "Nothing planned for this week.";
+  else caption = `${stats.things_done} of ${stats.things} this week${paused ? ", until it was paused" : ""}`;
+  return {
+    figures: `${hours(planned)} h planned · about ${hours(done)} h done`,
+    fill: planned > 0 ? Math.min(1, done / planned) : 0,
+    caption,
+  };
+}
 
 // ---------------------------------------------------------------- the goal's months
 

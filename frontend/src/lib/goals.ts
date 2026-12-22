@@ -681,16 +681,68 @@ export async function startGoal(goalId: string, now: Date = new Date(), db: Spar
   return ops;
 }
 
-export async function pauseGoal(goalId: string, now: Date = new Date(), db: SparkDB = getDB()): Promise<void> {
-  await applyOps(pause(await loadPlan(goalId, db), now.toISOString()), db);
+/** Pause a goal; returns the writes that undo it. */
+export async function pauseGoal(goalId: string, now: Date = new Date(), db: SparkDB = getDB()): Promise<Op[]> {
+  return applyWithUndo(pause(await loadPlan(goalId, db), now.toISOString()), db);
 }
 
-export async function resumeGoal(goalId: string, now: Date = new Date(), db: SparkDB = getDB()): Promise<void> {
-  await applyOps(await resume(await loadPlan(goalId, db), dayKey(now)), db);
+/** Resume a paused goal; returns the writes that undo it. */
+export async function resumeGoal(goalId: string, now: Date = new Date(), db: SparkDB = getDB()): Promise<Op[]> {
+  return applyWithUndo(await resume(await loadPlan(goalId, db), dayKey(now)), db);
 }
 
-export async function finishGoal(goalId: string, now: Date = new Date(), db: SparkDB = getDB()): Promise<void> {
-  await applyOps(finish(await loadPlan(goalId, db), now.toISOString()), db);
+/** Finish a goal; returns the writes that undo it (the toast's Undo, SCREENS §0). */
+export async function finishGoal(goalId: string, now: Date = new Date(), db: SparkDB = getDB()): Promise<Op[]> {
+  return applyWithUndo(finish(await loadPlan(goalId, db), now.toISOString()), db);
+}
+
+// ---------------------------------------------------------------- undo (P3-08)
+
+/**
+ * The writes that put back what these ops change: for each row an op updates, the values its
+ * fields had before, in reverse order; a row an op creates gets a tombstone. Read before the
+ * ops are applied. Device only (no Python twin): Undo is a later edit like any other, so the
+ * laptop sees it as ordinary changes and last-write-wins keeps it.
+ */
+export async function undoOf(ops: readonly Op[], db: SparkDB = getDB()): Promise<Op[]> {
+  const before = new Map<string, Record<string, unknown>>();
+  const undo: Op[] = [];
+  for (const op of ops) {
+    const key = `${op.table}|${op.id}`;
+    if (!before.has(key)) before.set(key, ((await db.table_(op.table).get(op.id)) as Record<string, unknown>) ?? {});
+    const row = before.get(key)!;
+    if (op.create && !("id" in row)) {
+      undo.push(set(op.table, op.id, { deleted_at: new Date().toISOString() }));
+    } else {
+      undo.push(set(op.table, op.id, Object.fromEntries(Object.keys(op.set).map((k) => [k, row[k] ?? null]))));
+    }
+  }
+  return undo.reverse();
+}
+
+/** Apply these ops and return their undo. */
+export async function applyWithUndo(ops: readonly Op[], db: SparkDB = getDB()): Promise<Op[]> {
+  if (!ops.length) return [];
+  const undo = await undoOf(ops, db);
+  await applyOps(ops, db);
+  return undo;
+}
+
+/**
+ * Delete a goal still being talked through (a draft left alone, PROGRESS_PHASE_3 follow-up 5):
+ * a tombstone for it and its links. Returns the undo. A goal past its conversation isn't
+ * deleted this way.
+ */
+export async function deleteDraftGoal(goalId: string, db: SparkDB = getDB()): Promise<Op[]> {
+  const goal = await db.nodes.get(goalId);
+  if (!goal || goal.deleted_at || goal.type !== "goal") throw new Error(`Goal ${goalId} isn't on this device`);
+  if (meta(goal).draft !== true) throw new PlanError([{ code: "goal.not_draft", id: goalId }]);
+  const now = new Date().toISOString();
+  const edges = await db.edges.filter((e) => e.deleted_at == null && (e.src === goalId || e.dst === goalId)).toArray();
+  return applyWithUndo(
+    [set("nodes", goalId, { deleted_at: now }), ...edges.map((e) => set("edges", e.id, { deleted_at: now }))],
+    db,
+  );
 }
 
 export async function adjustGoal(
