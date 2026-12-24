@@ -279,6 +279,21 @@ def build_cases() -> dict[str, Any]:
         },
     ]
 
+    # Use the lighter week (P3-09): fewer days, and the full shape remembered.
+    lighter_targets: list[dict[str, Any]] = [
+        {
+            "id": T1,
+            "metadata": {
+                "rrule": "FREQ=WEEKLY;BYDAY=MO,FR",
+                "est_minutes": 60,
+                "full": {"rrule": "FREQ=WEEKLY;BYDAY=MO,WE,FR", "est_minutes": 90},
+            },
+        },
+        {"id": T2},
+        {"id": T4},
+    ]
+    once_full = [{"id": T3, "metadata": {"full": {"est_minutes": 30}}}, {"id": T1}, {"id": T2}]
+
     cases = {
         "_about": "Written by backend/scripts/goal_cases.py; don't edit by hand (P3-02).",
         "per_week": [
@@ -383,6 +398,22 @@ def build_cases() -> dict[str, Any]:
                     now=LATER,
                 )
             ),
+            {
+                "name": "a lighter week remembers the full shape",
+                "plan": started,
+                "targets": lighter_targets,
+                "today": LATER_DAY,
+                "now": LATER,
+            }
+            | outcome(lambda: goals.adjust(started, lighter_targets, today=LATER_DAY, now=LATER)),
+            {
+                "name": "a one-off has no full shape",
+                "plan": started,
+                "targets": once_full,
+                "today": LATER_DAY,
+                "now": LATER,
+            }
+            | outcome(lambda: goals.adjust(started, once_full, today=LATER_DAY, now=LATER)),
         ],
     }
     return cases

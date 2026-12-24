@@ -19,6 +19,17 @@ interface Target {
   direction?: "at_least" | "at_most";
 }
 
+/** One target's part of the week (P3-09's "Planned and done"); the totals are their sums. */
+export interface WeekItem {
+  target_id: string;
+  title: string;
+  kind: "action" | "once" | "metric";
+  planned_minutes: number;
+  done_minutes: number;
+  things: number;
+  things_done: number;
+}
+
 export interface WeekStats {
   week_number: number | null;
   weeks: number;
@@ -28,6 +39,7 @@ export interface WeekStats {
   things: number;
   things_done: number;
   line: string | null;
+  items: WeekItem[];
 }
 
 export interface Fit {
@@ -147,7 +159,8 @@ async function targetsOf(goals: SyncRow[], db: SparkDB): Promise<Map<string, Met
   for (const row of rows) {
     const m = metaOf(row);
     const goalId = m.goal_id as string;
-    if (Number(m.plan_version ?? 0) === versions.get(goalId)) out.get(goalId)!.push(m);
+    // The node's id and title ride along for the week's items (P3-09).
+    if (Number(m.plan_version ?? 0) === versions.get(goalId)) out.get(goalId)!.push({ ...m, id: row.id, title: row.title });
   }
   return out;
 }
@@ -189,6 +202,7 @@ export async function weekStats(goalId: string, weekStart: DayKey, db: SparkDB =
     things: 0,
     things_done: 0,
     line: null,
+    items: [],
   };
   if (days.length) await countWeek(stats, goalMeta, targets, days, db);
   stats.line = statusLine(stats);
@@ -215,11 +229,20 @@ async function countWeek(stats: WeekStats, goalMeta: Meta, targets: Meta[], days
   const metrics = new Map((await db.metrics.bulkGet(metricIds)).filter(live).map((m) => [m.id, m]));
   const values = await dayValues([...metrics.keys()], days, db);
 
-  const add = (planned: number, doneMinutes: number, things: number, thingsDone: number) => {
+  const add = (m: Meta, planned: number, doneMinutes: number, things: number, thingsDone: number) => {
     stats.planned_minutes += planned;
     stats.done_minutes += doneMinutes;
     stats.things += things;
     stats.things_done += thingsDone;
+    stats.items.push({
+      target_id: m.id as string,
+      title: String(m.title),
+      kind: m.kind as WeekItem["kind"],
+      planned_minutes: planned,
+      done_minutes: doneMinutes,
+      things,
+      things_done: thingsDone,
+    });
   };
 
   for (const m of targets) {
@@ -230,18 +253,18 @@ async function countWeek(stats: WeekStats, goalMeta: Meta, targets: Meta[], days
       const repeating = { rrule: task.rrule as string | null, starts_on: task.starts_on as string | null };
       const occurrences = days.filter((d) => occursOn(repeating, d));
       const finished = occurrences.filter((d) => done.has(`${task.id}|${d}`));
-      add(each * occurrences.length, each * finished.length, occurrences.length, finished.length);
+      if (occurrences.length) add(m, each * occurrences.length, each * finished.length, occurrences.length, finished.length);
     } else if (m.kind === "once" && (task || !taskId)) {
       if (task?.status === "archived") continue;
       const due = ((task?.due_date as string | null | undefined) || (m.due_date as string | null | undefined) || goalMeta.starts_on) as string;
       if (dayList.has(due)) {
         const isDone = task?.status === "done";
         const minutes = m.est_minutes as number;
-        add(minutes, isDone ? minutes : 0, 1, isDone ? 1 : 0);
+        add(m, minutes, isDone ? minutes : 0, 1, isDone ? 1 : 0);
       }
     } else if (m.kind === "metric") {
       const metric = metrics.get(m.metric_id as string);
-      if (metric) add(...metricWeek(m, metric.type as string, days, values.get(metric.id)!));
+      if (metric) add(m, ...metricWeek(m, metric.type as string, days, values.get(metric.id)!));
     }
   }
 }

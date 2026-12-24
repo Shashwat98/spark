@@ -205,6 +205,18 @@ function milestoneValid(m: Meta): boolean {
   );
 }
 
+/** A weekly target's shape before a lighter week (P3-09): `FullShape` in schemas/goals.py. */
+function isFull(v: unknown): boolean {
+  if (typeof v !== "object" || v === null || Array.isArray(v)) return false;
+  const f = v as Meta;
+  return (
+    Object.keys(f).every((k) => ["est_minutes", "rrule", "target"].includes(k)) &&
+    isInt(f.est_minutes, 0, MINUTES) &&
+    optional(f.rrule, (r) => typeof r === "string") &&
+    optional(f.target, isTarget)
+  );
+}
+
 function targetValid(m: Meta): boolean {
   const kind = m.kind;
   const shape =
@@ -218,8 +230,10 @@ function targetValid(m: Meta): boolean {
     optional(m.task_id, isUuid) &&
     optional(m.metric_id, isUuid) &&
     optional(m.target, isTarget) &&
-    optional(m.previous_target, isTarget);
+    optional(m.previous_target, isTarget) &&
+    optional(m.full, isFull);
   if (!shape) return false;
+  if (kind === "once" && m.full != null) return false;
   if (kind !== "metric" && (m.metric_id != null || m.target != null)) return false;
   if (kind !== "once" && m.due_date != null) return false;
   if (kind === "action" && m.rrule == null && m.task_id == null) return false;
@@ -478,7 +492,7 @@ export function finish(plan: Plan, now: string): Op[] {
 
 // ---------------------------------------------------------------- a new version (adjust)
 
-const EDITABLE = ["est_minutes", "rrule", "due_date", "target", "milestone_id"];
+const EDITABLE = ["est_minutes", "rrule", "due_date", "target", "milestone_id", "full"];
 const editsOf = (row: Row) => Object.fromEntries(Object.entries(meta(row)).filter(([k]) => EDITABLE.includes(k)));
 
 /** Write the plan's next version with these targets (Weekly adjust, P3-09). */
@@ -745,11 +759,12 @@ export async function deleteDraftGoal(goalId: string, db: SparkDB = getDB()): Pr
   );
 }
 
+/** Write the plan's next version (Weekly adjust, P3-09); returns the writes that undo it. */
 export async function adjustGoal(
   goalId: string,
   targets: Row[],
   now: Date = new Date(),
   db: SparkDB = getDB(),
-): Promise<void> {
-  await applyOps(await adjust(await loadPlan(goalId, db), targets, dayKey(now), now.toISOString()), db);
+): Promise<Op[]> {
+  return applyWithUndo(await adjust(await loadPlan(goalId, db), targets, dayKey(now), now.toISOString()), db);
 }

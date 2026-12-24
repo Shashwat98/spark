@@ -27,6 +27,7 @@ import { DayDial } from "./DayDial";
 import { ProposedLogs } from "./ProposedLogs";
 import { QuickLog } from "./QuickLog";
 import { TaskPath } from "./TaskPath";
+import { useGoalsWeek } from "./goalsWeek";
 import { TrackerPanel } from "./TrackerPanel";
 
 const longDate = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long" });
@@ -54,13 +55,38 @@ const EMPTY = (day: string): TodayView => ({
   upcoming: null,
 });
 
-function CompanionNote({ text }: { text: string | undefined }) {
+function CompanionNote({ text, goals = [] }: { text: string | undefined; goals?: { id: string; title: string }[] }) {
+  const link = "type-companion underline decoration-accent/40 underline-offset-4";
   return (
     <Panel className="flex items-start gap-3">
       <span className="mt-0.5 shrink-0">
         <CompanionMark />
       </span>
-      <p className="type-companion min-h-[1.32em]">{text}</p>
+      <div className="min-w-0 flex-1">
+        <p className="type-companion min-h-[1.32em]">{text}</p>
+        {/* Sundays (P3-09, D-093): a link to each running goal's Weekly adjust, never a badge. */}
+        {goals.length === 1 && (
+          <p className="mt-2">
+            <Link to="/goals/$goalId/adjust" params={{ goalId: goals[0]!.id }} className={link}>
+              Your goals’ week is ready to look at
+            </Link>
+          </p>
+        )}
+        {goals.length > 1 && (
+          <>
+            <p className="type-companion mt-2">Your goals’ week is ready to look at:</p>
+            <ul className="mt-1 flex flex-col">
+              {goals.map((g) => (
+                <li key={g.id}>
+                  <Link to="/goals/$goalId/adjust" params={{ goalId: g.id }} className={`${link} inline-flex min-h-tap items-center`}>
+                    {g.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </div>
     </Panel>
   );
 }
@@ -146,6 +172,7 @@ export function TodayPage() {
   const view = forceEmpty ? EMPTY(day) : live;
   const name = useDisplayName();
   const note = useCompanionNote(today);
+  const goalsWeek = useGoalsWeek(today);
   const dock = useDockSlot();
   useDockHeight(DOCK_ROW_PX);
 
@@ -176,7 +203,7 @@ export function TodayPage() {
           </header>
 
           <div className="mt-6">
-            <CompanionNote text={note} />
+            <CompanionNote text={note} goals={forceEmpty ? [] : goalsWeek} />
           </div>
 
           {!forceEmpty && <ProposedLogs />}

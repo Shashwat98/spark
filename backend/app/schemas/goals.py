@@ -97,6 +97,17 @@ class MilestoneMeta(_Meta):
         return self
 
 
+class FullShape(BaseModel):
+    """A weekly target's shape before a lighter week (P3-09, D-107), so a later adjust can
+    offer it back ("Back to the full plan")."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    est_minutes: Minutes
+    rrule: str | None = None  # an action's
+    target: Target | None = None  # a metric target's
+
+
 class TargetMeta(_Meta):
     """A piece of the plan: a recurring action, a one-off action, or a metric target.
 
@@ -123,9 +134,13 @@ class TargetMeta(_Meta):
     metric_id: uuid.UUID | None = None
     target: Target | None = None
     previous_target: Target | None = None
+    # Set by Use the lighter week (P3-09): the weekly shape it had before.
+    full: FullShape | None = None
 
     @model_validator(mode="after")
     def _fits_its_kind(self) -> Self:
+        if self.kind == "once" and self.full is not None:
+            raise ValueError("only a weekly target has a full shape")
         if self.kind != "metric" and (self.metric_id is not None or self.target is not None):
             raise ValueError("an action has no metric")
         if self.kind != "once" and self.due_date is not None:

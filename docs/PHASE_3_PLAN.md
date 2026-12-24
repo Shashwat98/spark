@@ -193,14 +193,16 @@ Tracks: **L** (LLM, worker), **B** (backend, sync, calendar), **S** (screens). B
 **Done when:** pause, resume and finish work offline and sync, and the list's status line matches P3-03.
 
 ### P3-09 · Weekly adjust
-- [ ] SCREENS §10.4, opened from the goal page:
+- [x] SCREENS §10.4, opened from the goal page:
   - a companion note (`prompts/adjust_note/v1.md`) narrating SQL numbers, leading with what got done;
   - planned and done, with done / partly done ("3 of 5") / not started + **Carry over**;
   - "{planned} h planned · about {done} h done".
-- [ ] **Hours free next week:** asked here, defaulting to the free hours from P3-03 (calendar-aware once P3-11 lands). Less than planned shows a lighter-week card (`prompts/lighten_week/v1.md`) with [Use the lighter week] [Keep the full plan]; it never reduces the plan by itself.
-- [ ] **Next week's one-off actions** proposed (D-096), with keep / change / skip. Accepting writes a new plan version when targets change.
-- [ ] Sundays (laptop time zone): Today's companion note links to the adjust of each active goal ("Your goals' week is ready to look at"). It's a link, not a badge.
-- [ ] No crosses, no strikethrough, no "missed"; copy from SCREENS §15. Offline, the note and lighter-week card wait; carry over and next week's actions still work.
+- [x] **Hours free next week:** asked here, defaulting to the free hours from P3-03 (calendar-aware once P3-11 lands). Less than planned shows a lighter-week card (`prompts/lighten_week/v1.md`) with [Use the lighter week] [Keep the full plan]; it never reduces the plan by itself.
+- [x] **Next week's one-off actions** proposed (D-096), with keep / change / skip. Accepting writes a new plan version when targets change.
+- [x] Sundays (laptop time zone): Today's companion note links to the adjust of each active goal ("Your goals' week is ready to look at"). It's a link, not a badge.
+- [x] No crosses, no strikethrough, no "missed"; copy from SCREENS §15. Offline, the note and lighter-week card wait; carry over and next week's actions still work.
+
+**Done (D-107):** Weekly adjust at `/goals/$goalId/adjust`, reviewing this week (Monday to Sunday); `adjust_note` narrates SQL numbers and proposes up to three one-offs, checked in code (no guilt, no counting what didn't happen, numbers only from the week); Carry over for one-offs; hours free default to P3-03's numbers; `lighten_week` gives the shape and code fits the sums; a lighter week is a kept plan version remembering its `full` shape, with Back to the full plan; Set up next week offline with Undo; Today links it on Sundays (the device's day). Real-model check 6 of 6.
 
 **Done when:** a seeded 2-week goal can be adjusted on the phone, the lighter week is offered only when the hours drop, and nothing changes without a tap.
 

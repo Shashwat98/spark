@@ -234,6 +234,7 @@ describe("this week on the goal page (P3-08)", () => {
     things: 5,
     things_done: 3,
     line: "Week 2 of 13 · 3 of 5 this week",
+    items: [],
     ...fields,
   });
 

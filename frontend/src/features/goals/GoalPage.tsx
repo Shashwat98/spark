@@ -10,7 +10,7 @@
  * 3. **This week** (`--surface`): "Week 2 of 13", SCREENS §10.4's "{planned} h planned · about
  *    {done} h done", a bar (outline: planned; ink: done) and "3 of 5 this week" (P3-03's
  *    `weekStats`, offline); with no day counted (paused all week) only the caption shows.
- *    **Adjust this week** waits for P3-09, disabled with a caption.
+ *    **Adjust this week** opens Weekly adjust (P3-09, `AdjustPage`) until the goal is finished.
  * 4. Milestones with their months, every week, and the first week's actions (`PlanSections`,
  *    solid; a done one-off says "done").
  * 5. "See it in Brain" (`/brain?node=`), while the goal isn't finished (Brain hides finished ones).
@@ -110,11 +110,13 @@ export function GoalPage({ goal, plan, stats, caption, empty = false }: GoalPage
             </>
           )}
           <p className="type-caption mt-2">{words.caption}</p>
-          {/* TODO(phase-3): P3-09 builds Weekly adjust (SCREENS §10.4) and opens it from here. */}
-          <div className="mt-4 flex flex-col items-start gap-1">
-            <Button disabled>Adjust this week</Button>
-            <p className="type-caption">Weekly adjust arrives with the next update.</p>
-          </div>
+          {!finished && (
+            <div className="mt-4">
+              <Button onClick={() => void navigate({ to: "/goals/$goalId/adjust", params: { goalId: goal.id } })}>
+                Adjust this week
+              </Button>
+            </div>
+          )}
         </section>
       )}
 

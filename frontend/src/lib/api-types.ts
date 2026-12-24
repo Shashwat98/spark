@@ -322,6 +322,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/goals/adjust-note/{job_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Adjust Note */
+        get: operations["read_adjust_note_api_goals_adjust_note__job_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/goals/clarify": {
         parameters: {
             query?: never;
@@ -356,6 +373,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/goals/lighten/{job_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Lighten */
+        get: operations["read_lighten_api_goals_lighten__job_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/goals/plan/{job_id}": {
         parameters: {
             query?: never;
@@ -367,6 +401,26 @@ export interface paths {
         get: operations["read_plan_api_goals_plan__job_id__get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/goals/{goal_id}/adjust-note": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask Adjust Note
+         * @description Queue Weekly adjust's note and next week's one-offs for a running or paused goal.
+         */
+        post: operations["ask_adjust_note_api_goals__goal_id__adjust_note_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -388,6 +442,26 @@ export interface paths {
         get: operations["goal_fit_api_goals__goal_id__fit_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/goals/{goal_id}/lighten": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask Lighten
+         * @description Queue a lighter week for a goal whose hours free next week are fewer than its plan's.
+         */
+        post: operations["ask_lighten_api_goals__goal_id__lighten_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1021,6 +1095,46 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AdjustNoteIn */
+        AdjustNoteIn: {
+            /**
+             * Week Start
+             * Format: date
+             */
+            week_start: string;
+        };
+        /** AdjustNoteJobOut */
+        AdjustNoteJobOut: {
+            /** Done Minutes */
+            done_minutes?: number | null;
+            /** Error */
+            error?: string | null;
+            /** Goal Id */
+            goal_id?: string | null;
+            /**
+             * Job Id
+             * Format: uuid
+             */
+            job_id: string;
+            /**
+             * Next Week
+             * @default []
+             */
+            next_week: components["schemas"]["NextOnce"][];
+            /** Note */
+            note?: string | null;
+            /** Planned Minutes */
+            planned_minutes?: number | null;
+            /** Skipped */
+            skipped?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "queued" | "running" | "done" | "failed" | "parked";
+            /** Week Start */
+            week_start?: string | null;
+        };
         /** AreaCreate */
         AreaCreate: {
             /** Colour */
@@ -1521,6 +1635,14 @@ export interface components {
             /** Week Minutes */
             week_minutes: number | null;
         };
+        /** FullShapeOut */
+        FullShapeOut: {
+            /** Est Minutes */
+            est_minutes: number;
+            /** Rrule */
+            rrule?: string | null;
+            target?: components["schemas"]["Target"] | null;
+        };
         /** GoalFitOut */
         GoalFitOut: {
             fit: components["schemas"]["Fit"];
@@ -1655,6 +1777,66 @@ export interface components {
             weeks?: number | null;
             /** Why */
             why?: string | null;
+        };
+        /** LightenIn */
+        LightenIn: {
+            /** Free Minutes */
+            free_minutes: number;
+        };
+        /** LightenJobOut */
+        LightenJobOut: {
+            /** Error */
+            error?: string | null;
+            /** Free Minutes */
+            free_minutes?: number | null;
+            /** Goal Id */
+            goal_id?: string | null;
+            /**
+             * Job Id
+             * Format: uuid
+             */
+            job_id: string;
+            /** Lighter Minutes */
+            lighter_minutes?: number | null;
+            /** Planned Minutes */
+            planned_minutes?: number | null;
+            /** Skipped */
+            skipped?: ("gone" | "not_started" | "finished" | "nothing_weekly") | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "queued" | "running" | "done" | "failed" | "parked";
+            /** Summary */
+            summary?: string | null;
+            /**
+             * Targets
+             * @default []
+             */
+            targets: components["schemas"]["LighterTarget"][];
+        };
+        /**
+         * LighterMeta
+         * @description The edits `adjust` takes for a target: its lighter shape and the full one it had.
+         */
+        LighterMeta: {
+            /** Est Minutes */
+            est_minutes: number;
+            full: components["schemas"]["FullShapeOut"];
+            /** Rrule */
+            rrule?: string | null;
+            target?: components["schemas"]["Target"] | null;
+        };
+        /** LighterTarget */
+        LighterTarget: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            metadata: components["schemas"]["LighterMeta"];
+            /** Title */
+            title: string;
         };
         /** LinkPreviewOut */
         LinkPreviewOut: {
@@ -1905,6 +2087,18 @@ export interface components {
             unit?: string | null;
             /** Updated At */
             updated_at?: string | null;
+        };
+        /**
+         * NextOnce
+         * @description A one-off proposed for next week; `task_id` when it reuses an open task.
+         */
+        NextOnce: {
+            /** Minutes */
+            minutes: number;
+            /** Task Id */
+            task_id?: string | null;
+            /** Title */
+            title: string;
         };
         /** NextTurn */
         NextTurn: {
@@ -2386,6 +2580,25 @@ export interface components {
             waiting: number;
         };
         /**
+         * Target
+         * @description Never shown as pass/fail; history draws it as a dashed reference line.
+         */
+        Target: {
+            /**
+             * Direction
+             * @default at_least
+             * @enum {string}
+             */
+            direction: "at_least" | "at_most";
+            /**
+             * Per
+             * @enum {string}
+             */
+            per: "day" | "week";
+            /** Value */
+            value: number;
+        };
+        /**
          * TaskComplete
          * @description Body of POST /api/tasks/{id}/complete. `id` is the client id of the task_done event.
          */
@@ -2747,12 +2960,43 @@ export interface components {
             /** Error Type */
             type: string;
         };
+        /**
+         * WeekItem
+         * @description One target's part of the week (P3-09's "Planned and done").
+         */
+        WeekItem: {
+            /** Done Minutes */
+            done_minutes: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "action" | "once" | "metric";
+            /** Planned Minutes */
+            planned_minutes: number;
+            /**
+             * Target Id
+             * Format: uuid
+             */
+            target_id: string;
+            /** Things */
+            things: number;
+            /** Things Done */
+            things_done: number;
+            /** Title */
+            title: string;
+        };
         /** WeekStats */
         WeekStats: {
             /** Days */
             days: number;
             /** Done Minutes */
             done_minutes: number;
+            /**
+             * Items
+             * @default []
+             */
+            items: components["schemas"]["WeekItem"][];
             /** Line */
             line: string | null;
             /** Planned Minutes */
@@ -3620,6 +3864,39 @@ export interface operations {
             };
         };
     };
+    read_adjust_note_api_goals_adjust_note__job_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: {
+                spark_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdjustNoteJobOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     next_turn_api_goals_clarify_post: {
         parameters: {
             query?: never;
@@ -3688,6 +3965,39 @@ export interface operations {
             };
         };
     };
+    read_lighten_api_goals_lighten__job_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: {
+                spark_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LightenJobOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     read_plan_api_goals_plan__job_id__get: {
         parameters: {
             query?: never;
@@ -3708,6 +4018,43 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PlanJobOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ask_adjust_note_api_goals__goal_id__adjust_note_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                goal_id: string;
+            };
+            cookie?: {
+                spark_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdjustNoteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdjustNoteJobOut"];
                 };
             };
             /** @description Validation Error */
@@ -3743,6 +4090,43 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GoalFitOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ask_lighten_api_goals__goal_id__lighten_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                goal_id: string;
+            };
+            cookie?: {
+                spark_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LightenIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LightenJobOut"];
                 };
             };
             /** @description Validation Error */

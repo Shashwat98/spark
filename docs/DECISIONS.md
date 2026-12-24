@@ -992,4 +992,21 @@ The owner wants Spark to know how the week's hours really look. Spark uses the G
   - **See it in Brain** (`/brain?node=`), left out once finished, because Brain hides archived nodes.
 - The plan screen lost its "Started…" read-only footer, since a started plan now shows the goal page.
 
+**D-107 — Weekly adjust as built (P3-09)** · 2026-12-23 · accepted · SCREENS §10.4, §15, D-093, D-096, D-105, D-106
+- **The week is this one, Monday to Sunday (the owner's choice):** on Sunday the whole week, earlier the week so far. "Next week" starts the coming Monday. It opens at `/goals/$goalId/adjust` from the goal page's **Adjust this week** (until the goal is finished) and, on Sundays, from Today's companion note.
+- **Sundays use the device's own day**, as Today does (follow-up 4), not the laptop's time zone that PHASE_3_PLAN names. For one person they're the same clock. One goal gives one link, "Your goals' week is ready to look at"; several give the line and a link per goal. Running goals only; never a badge or a count.
+- **Planned and done** comes from SQL: `stats.week` now lists each target's planned and done (`items`), with a twin in `goalStats.ts`, so the device draws it offline. An item is done (an ink circle with a check), partly done ("2 of 3" on the right) or not started (an outline circle). No crosses, no strikethrough.
+- **Carry over is for one-offs only (the owner's choice).** A recurring action repeats anyway. A carried one-off moves to next Monday in the new version.
+- **`adjust_note`** narrates the week and proposes 0–3 one-offs for next week (the owner's choice: one job, not two). Code checks every answer:
+  - no guilt words (the companion's list), and no counting of what didn't happen ("0 of", "none of", "zero"). With nothing done, the totals aren't sent at all;
+  - every number in the note is one of the week's facts or the goal's own words (the model once turned a quiet week's planned hours into hours done);
+  - a one-off already in the plan, even reworded, or over two hours, is left out, not sent back. The real model kept proposing them when told, and a second refusal would lose the note too;
+  - an open task named without its label is linked, so it isn't made twice. Only the person's own open tasks are offered, never the goal's.
+- **`lighten_week`**, when the hours free are fewer than the plan's. The model gives the lighter week's *shape* (fewer days, shorter sessions, a smaller amount), and code does the sums. A shape still over the free minutes is scaled down evenly in 5-minute steps, never under 5 minutes; only a week that can't fit even then is sent back. Nothing weekly is dropped. A metric target given only a value or only minutes gets the other in proportion.
+- **Hours free next week** default to the goal's own hours, capped by what the hours a week for all goals leave after the other running goals (P3-03's numbers; the calendar joins in P3-11). A stepper in half hours. The lighter-week card shows only below the weekly plan's hours, asks after 700 ms of no stepping, and remembers its job per hours free for the session.
+- **Use the lighter week writes a new plan version that is kept (the owner's choice).** Each changed target remembers its `full` shape (`metadata.full`: minutes, and `rrule` or `target`; kept from the first lighter week). When there's room again, **Back to the full plan** restores it with no AI, and "Keep it lighter" is the other choice.
+- **Nothing changes without a tap:** the choices stay on screen until **Set up next week**, which writes the next version on the device (offline included), with the toast "Next week is set" and Undo. With nothing chosen the button is off and the caption says the plan keeps going as it is.
+- **Offline**, the note and the lighter-week card wait with a line saying so. Planned and done, Carry over, adding one-offs and Set up next week all work.
+- Real-model check: `scripts/adjust_check.py`, 6 of 6 on `gemma4:e4b` (`docs/evals/adjust-results.md`). Both prompts are released.
+
 Open design questions (memory confidence, companion note in Phase 1, recurring tasks in "Still open", and others) are tracked in `DESIGN_REVIEW.md` until answered; record the answers here as new entries.

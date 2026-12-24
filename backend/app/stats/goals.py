@@ -22,6 +22,9 @@ current version's targets:
   (D-098c), or for a number metric the share of the target reached; never more than planned.
 "Things" (the "3 of 5 this week") are occurrences, one-offs, and a metric target's days
 (`per: day`) or its week (`per: week`).
+
+**Items** (P3-09, Weekly adjust's "Planned and done"): the same numbers per target that
+counts in the week, in the targets' order; the totals are their sums.
 """
 
 import math
@@ -166,7 +169,9 @@ async def _targets(session: AsyncSession, goals: list[Node]) -> dict[uuid.UUID, 
         meta = row.metadata_ or {}
         goal_id = str(meta["goal_id"])
         if int(meta.get("plan_version", 0)) == versions[goal_id]:
-            out[uuid.UUID(goal_id)].append(meta)
+            # The node's id and title ride along for the week's items (P3-09); no plan
+            # metadata uses those keys.
+            out[uuid.UUID(goal_id)].append(meta | {"id": str(row.id), "title": row.title})
     return out
 
 
@@ -212,6 +217,7 @@ async def week(
         "done_minutes": 0,
         "things": 0,
         "things_done": 0,
+        "items": [],
     }
     if days:
         await _count_week(session, stats, goal_meta, targets, days, tz)
@@ -258,11 +264,22 @@ async def _count_week(
     }
     values = await _day_values(session, list(metrics), days, tz)
 
-    def add(planned: int, done_minutes: int, things: int, things_done: int) -> None:
+    def add(meta: Meta, planned: int, done_minutes: int, things: int, things_done: int) -> None:
         stats["planned_minutes"] += planned
         stats["done_minutes"] += done_minutes
         stats["things"] += things
         stats["things_done"] += things_done
+        stats["items"].append(
+            {
+                "target_id": meta["id"],
+                "title": meta["title"],
+                "kind": meta["kind"],
+                "planned_minutes": planned,
+                "done_minutes": done_minutes,
+                "things": things,
+                "things_done": things_done,
+            }
+        )
 
     for meta in targets:
         kind = meta["kind"]
@@ -271,7 +288,14 @@ async def _count_week(
             each = task.est_minutes or 0
             occurrences = [d for d in days if occurs_on(task, d)]
             finished = [d for d in occurrences if (task.id, d.isoformat()) in done]
-            add(each * len(occurrences), each * len(finished), len(occurrences), len(finished))
+            if occurrences:
+                add(
+                    meta,
+                    each * len(occurrences),
+                    each * len(finished),
+                    len(occurrences),
+                    len(finished),
+                )
         elif kind == "once" and (task is not None or not meta.get("task_id")):
             if task is not None and task.status == "archived":
                 continue
@@ -283,11 +307,11 @@ async def _count_week(
             if date.fromisoformat(due) in days:
                 is_done = task is not None and task.status == "done"
                 minutes = meta["est_minutes"]
-                add(minutes, minutes if is_done else 0, 1, 1 if is_done else 0)
+                add(meta, minutes, minutes if is_done else 0, 1, 1 if is_done else 0)
         elif kind == "metric":
             metric = metrics.get(uuid.UUID(meta["metric_id"]))
             if metric is not None:
-                add(*_metric_week(meta, metric.type, days, values[metric.id]))
+                add(meta, *_metric_week(meta, metric.type, days, values[metric.id]))
 
 
 async def busy_minutes(session: AsyncSession, week_start: date, *, tz: tzinfo | None = None) -> int:
