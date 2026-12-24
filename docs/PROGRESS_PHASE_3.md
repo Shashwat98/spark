@@ -6,7 +6,7 @@ The status board for **Phase 3** (goal guide and Google Calendar). **Read this f
 - Ticket detail and acceptance criteria live in `docs/PHASE_3_PLAN.md`; decisions in `docs/DECISIONS.md`.
 - Update this file at the end of every Phase 3 ticket, in the same branch as the ticket.
 
-**Last updated:** 2026-12-25. P3-09 is merged (#70). **P3-10** (Google Calendar: connect) is done and in review on `p3-10-calendar-connect` (#PR); its "done when" needs you to Connect once on the laptop.
+**Last updated:** 2026-12-25. P3-09 is merged (#70). **P3-10** (Google Calendar: connect) is done and in review on `p3-10-calendar-connect` (#71); its "done when" needs you to Connect once on the laptop.
 
 ---
 
@@ -16,7 +16,7 @@ The status board for **Phase 3** (goal guide and Google Calendar). **Read this f
 | --- | --- |
 | Current phase | **3**: goal guide and Google Calendar (the Phase 1 and 2 gates passed, D-092) |
 | Last ticket merged | **P3-09** Weekly adjust (#70) |
-| In review | **P3-10** Google Calendar: connect (#PR) |
+| In review | **P3-10** Google Calendar: connect (#71) |
 | In progress | Nothing |
 | Next | **P3-11** Calendar read: events on Today, busy hours (briefing below) |
 | Blocked tickets | Nothing: the OAuth client is in `.env` (Testing mode, 2026-12-25) |
@@ -61,7 +61,7 @@ Same rhythm as Phases 1 and 2:
 | P3-07 | The plan screen and Start this plan | Done (D-105) | #68 |
 | P3-08 | Goals list and goal page | Done (D-106) | #69 |
 | P3-09 | Weekly adjust | Done (D-107) | #70 |
-| P3-10 | Google Calendar: connect (OAuth) and pick calendars | Done (D-108) | #PR |
+| P3-10 | Google Calendar: connect (OAuth) and pick calendars | Done (D-108) | #71 |
 | P3-11 | Calendar read: events on Today, busy hours | | |
 | P3-12 | Calendar write: timed tasks to the Spark calendar and back | | |
 | P3-13 | Model evals for the goal tasks | | |
