@@ -117,6 +117,7 @@ Same rhythm as Phases 1 and 2:
 - **Settings shows the state:** connected as {account}, last synced, or "Can't reach Google · will retry". Composed, flagged in DESIGN_REVIEW.
 - **Tests with `httpx.MockTransport`:** connect, refresh, revoke, and an expired token parking the sync with a calm message.
 - No new dependency: OAuth and the API are plain `httpx` (D-097). Real-Google checks use a test calendar, never the owner's main one.
+- **The owner's choice (2026-12-25): the OAuth app stays in Testing**, with no Production publishing (that would ask for domains and policies). Google then ends the sign-in after 7 days for the calendar scope, so an expired or revoked refresh token must park the sync calmly: Settings says "Google needs you to reconnect", Connect works again in one click on the laptop, and nothing is shown as an error. Write this in `docs/SETUP_CALENDAR.md` and the P3-10 D-entry. Considered and set aside: a plain API key (public calendars only) and a service account (no expiry, but it needs `cryptography` and changes D-097).
 
 **Where P3-09 left things (D-107):**
 - `calendar_events` and `calendar_sync` exist (P3-01, `app/models/calendar.py`); `calendar_events` is pull-only on the device. `stats.goals.busy_minutes` already counts timed busy events, and `fit` returns `busy_minutes`.
