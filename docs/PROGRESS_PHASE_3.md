@@ -6,7 +6,7 @@ The status board for **Phase 3** (goal guide and Google Calendar). **Read this f
 - Ticket detail and acceptance criteria live in `docs/PHASE_3_PLAN.md`; decisions in `docs/DECISIONS.md`.
 - Update this file at the end of every Phase 3 ticket, in the same branch as the ticket.
 
-**Last updated:** 2026-12-23. P3-08 is merged (#69). **P3-09** (Weekly adjust) is done and in review on `p3-09-adjust` (#70).
+**Last updated:** 2026-12-25. P3-09 is merged (#70). **P3-10** (Google Calendar: connect) is in progress on `p3-10-calendar-connect`.
 
 ---
 
@@ -15,11 +15,11 @@ The status board for **Phase 3** (goal guide and Google Calendar). **Read this f
 | | |
 | --- | --- |
 | Current phase | **3**: goal guide and Google Calendar (the Phase 1 and 2 gates passed, D-092) |
-| Last ticket merged | **P3-08** Goals list and goal page (#69) |
-| In review | **P3-09** Weekly adjust (#70) |
-| In progress | Nothing |
-| Next | **P3-10** Google Calendar: connect (needs the OAuth client; briefing below) |
-| Blocked tickets | **P3-10 to P3-12** need a Google Cloud OAuth client (owner, ~10 minutes; P3-10 writes the steps). Nothing else is blocked |
+| Last ticket merged | **P3-09** Weekly adjust (#70) |
+| In review | Nothing |
+| In progress | **P3-10** Google Calendar: connect, on `p3-10-calendar-connect` (briefing below) |
+| Next | **P3-11** Calendar read: events on Today, busy hours |
+| Blocked tickets | Nothing: the OAuth client is in `.env` (Testing mode, 2026-12-25) |
 | Dev database | Migrated to **`0008_phase3_schema`** (head) |
 
 **Waiting on you:**
@@ -31,8 +31,7 @@ The status board for **Phase 3** (goal guide and Google Calendar). **Read this f
 6. **P3-07 (D-105):** look at `artifacts/screens/p3-07/` (`*-proposal`, `*-over`, `*-hand-*`, `*-started`, `*-today`, `*-brain`) and the copy listed in DESIGN_REVIEW. Two choices to check: Start gives a linked first-week task with no date the plan's day (so it's on Today), and a plan's targets stay out of the graph (only the goal and its milestones show).
 7. **P3-08 (D-106):** look at `artifacts/screens/p3-08/` (the list `*-list`, the goal page `*-goal`, `*-goal-end`, `*-paused`, `*-finished`, and the walk `m-offline-light-menu*`, `*-paused-toast`, `*-finished`, `*-finished-toast`, `*-finish-undone`) and the questions in DESIGN_REVIEW: the drawing's size, a finished goal's week panel, and deleting an unstarted plan.
 8. **P3-09 (D-107):** look at `artifacts/screens/p3-09/` (the adjust screen `*-adjust`, `*-adjust-end`, `*-back-to-full`; the walk `m-synced-light-chosen`, `*-tighter*`, `*-lighter-chosen`, `m-offline-light-set-up-toast`, `*-goal-after`; Today on a Sunday `*-today-sunday`) and the copy and questions in DESIGN_REVIEW. Read `docs/evals/adjust-results.md` (three weeks on the real model: the notes, next week's one-offs and the lighter weeks). One change from the plan: Sundays are the device's day, as Today's are.
-9. **Before P3-10:** have a Google account ready for a Google Cloud project. P3-10's `docs/SETUP_CALENDAR.md` walks through the OAuth client; nothing to do yet.
-10. **Still open from Phase 2** (not blocking): the blind sample in `docs/evals/blind-sample.md`, the eval sets, the DESIGN_REVIEW items from D-071 to D-091, and the import of your own journal.
+9. **Still open from Phase 2** (not blocking): the blind sample in `docs/evals/blind-sample.md`, the eval sets, the DESIGN_REVIEW items from D-071 to D-091, and the import of your own journal.
 
 ---
 
@@ -61,7 +60,7 @@ Same rhythm as Phases 1 and 2:
 | P3-07 | The plan screen and Start this plan | Done (D-105) | #68 |
 | P3-08 | Goals list and goal page | Done (D-106) | #69 |
 | P3-09 | Weekly adjust | Done (D-107) | #70 |
-| P3-10 | Google Calendar: connect (OAuth) and pick calendars | | |
+| P3-10 | Google Calendar: connect (OAuth) and pick calendars | In progress | |
 | P3-11 | Calendar read: events on Today, busy hours | | |
 | P3-12 | Calendar write: timed tasks to the Spark calendar and back | | |
 | P3-13 | Model evals for the goal tasks | | |
