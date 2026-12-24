@@ -61,6 +61,10 @@ class Settings(BaseSettings):
     radar_contact_email: str | None = None
     # Optional: a Semantic Scholar API key raises its rate limit (the radar, P2-13).
     semantic_scholar_api_key: SecretStr | None = None
+    # Google Calendar (P3-10, D-097, D-108): the owner's own OAuth client, type "Desktop
+    # app" (docs/SETUP_CALENDAR.md). Unset means Settings explains how to add it.
+    google_client_id: str | None = None
+    google_client_secret: SecretStr | None = None
 
     @field_validator(
         "spark_api_token",
@@ -72,6 +76,8 @@ class Settings(BaseSettings):
         "llm_external_api_key",
         "radar_contact_email",
         "semantic_scholar_api_key",
+        "google_client_id",
+        "google_client_secret",
         mode="before",
     )
     @classmethod

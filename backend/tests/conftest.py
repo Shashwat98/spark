@@ -82,7 +82,7 @@ async def _empty_tables_after_each_test(test_database: None) -> AsyncIterator[No
             text(
                 "TRUNCATE areas, trackers, metrics, events, tasks, nodes, edges, attachments, "
                 "chunks, extracts, jobs, radar_queries, sync_conflicts, link_suggestions, "
-                "calendar_events, calendar_sync"
+                "calendar_events, calendar_sync, google_auth"
             )
         )
         await conn.execute(

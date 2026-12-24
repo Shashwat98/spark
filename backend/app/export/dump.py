@@ -45,6 +45,8 @@ def pg_dump(dest: Path, target: DumpTarget) -> int:
         docker, "exec", container,
         "pg_dump", "--username", url.username or "postgres", "--dbname", url.database or "",
         "--format", "custom",
+        # The Google sign-in never goes into a backup (D-108); a restore asks for Connect.
+        "--exclude-table-data", "google_auth",
     ]  # fmt: skip
     partial = dest.with_name(dest.name + ".partial")
     try:

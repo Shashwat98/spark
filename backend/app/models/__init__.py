@@ -1,7 +1,7 @@
 """All models, imported here so Base.metadata is complete for Alembic."""
 
 from app.models.base import SERVER_SEQ_SEQUENCE, Base, SyncableMixin
-from app.models.calendar import CalendarEvent, CalendarSync
+from app.models.calendar import CalendarEvent, CalendarSync, GoogleAuth
 from app.models.events import Event
 from app.models.graph import Edge, LinkSuggestion, Node
 from app.models.ingest import Attachment, Chunk, Extract
@@ -27,6 +27,7 @@ __all__ = [
     "Edge",
     "Event",
     "Extract",
+    "GoogleAuth",
     "Job",
     "LinkSuggestion",
     "Metric",

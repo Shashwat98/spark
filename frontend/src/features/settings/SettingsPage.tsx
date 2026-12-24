@@ -5,7 +5,8 @@
  * research radar's section runs it now and says when it last looked (P2-13, D-079).
  * "Always dark in Journal" (P2-17, D-083) sits in Appearance; the Journal section imports
  * journal files (P2-18, D-084). Goals holds the hours a week for all goals (P3-03, D-101), a
- * server setting like the name (composed, not designed; flagged in DESIGN_REVIEW).
+ * server setting like the name (composed, not designed; flagged in DESIGN_REVIEW). Calendar
+ * connects Google Calendar from the laptop and picks the calendars to read (P3-10, D-108).
  */
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -22,6 +23,17 @@ import { ScreenHeader } from "../../components/ScreenHeader";
 import { StatusDot } from "../../components/StatusPill";
 import { Switch } from "../../components/Switch";
 import { aiQueueLine } from "../../lib/aiStatus";
+import {
+  type CalendarStatus,
+  calendarBlocker,
+  calendarSyncLine,
+  chooseCalendars,
+  connectHref,
+  disconnectCalendar,
+  fetchCalendars,
+  onLaptop,
+  returnedMessage,
+} from "../../lib/calendar";
 import { laptopUnavailableReason } from "../../lib/connection";
 import { getDB } from "../../lib/db";
 import {
@@ -279,6 +291,115 @@ function GoalsSection() {
   );
 }
 
+/**
+ * Google Calendar (P3-10, D-108; composed, flagged in DESIGN_REVIEW). Connect only in the
+ * laptop's browser (Google comes back to 127.0.0.1); every device sees the state, chooses the
+ * calendars to read and can disconnect.
+ */
+function CalendarSection() {
+  const connection = useConnection();
+  const blocker = calendarBlocker(connection);
+  const queryClient = useQueryClient();
+  const status = useQuery({
+    queryKey: ["calendar"],
+    queryFn: fetchCalendars,
+    enabled: !blocker,
+    retry: false,
+  });
+  const set = (data: CalendarStatus) => queryClient.setQueryData<CalendarStatus>(["calendar"], data);
+  const choose = useMutation({ mutationFn: chooseCalendars, onSuccess: set });
+  const disconnect = useMutation({
+    mutationFn: disconnectCalendar,
+    onSuccess: (data) => {
+      set(data);
+      showToast("Disconnected from Google Calendar");
+    },
+  });
+  // Back from Google's page: say how it went once, then tidy the address.
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const message = returnedMessage(url.searchParams.get("calendar"));
+    if (!message) return;
+    showToast(message);
+    url.searchParams.delete("calendar");
+    window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+  }, []);
+
+  const laptop = onLaptop(window.location.hostname);
+  const connect = (label: string) =>
+    laptop ? (
+      <Button
+        variant={label === "Reconnect" ? "primary" : "secondary"}
+        onClick={() => window.location.assign(connectHref(`${window.location.origin}/settings`))}
+      >
+        {label}
+      </Button>
+    ) : (
+      <span className="type-caption">Connect from Spark in the laptop’s browser.</span>
+    );
+  const data = status.data;
+
+  return (
+    <Section
+      title="Calendar"
+      caption="Spark reads the calendars you choose, and puts timed tasks in its own calendar named Spark. Only a task’s title, time, length and repeat go to Google."
+    >
+      {blocker ? (
+        <p className="type-caption">{blocker}</p>
+      ) : !data ? (
+        <p className="type-caption">{status.isError ? "The laptop didn’t answer. Try again in a moment." : "Checking…"}</p>
+      ) : !data.configured ? (
+        <p className="type-body-s">
+          Add your Google client to the laptop’s <code>.env</code> first. <code>docs/SETUP_CALENDAR.md</code> shows how.
+        </p>
+      ) : data.state === "not_connected" ? (
+        <div className="flex flex-wrap items-center gap-3">
+          <p className="type-body-s min-w-0 flex-1 basis-56">Not connected to Google Calendar.</p>
+          {connect("Connect Google Calendar")}
+        </div>
+      ) : (
+        <>
+          {data.state === "needs_reconnect" && (
+            <div className="mb-4 flex flex-wrap items-center gap-3">
+              <p className="type-body-s min-w-0 flex-1 basis-56">
+                Google needs you to reconnect. Calendar sync waits until then.
+              </p>
+              {connect("Reconnect")}
+            </div>
+          )}
+          <dl>
+            <Row term="Account">{data.account ?? "Google"}</Row>
+            <Row term="Calendar">{data.state === "needs_reconnect" ? "Waiting to reconnect" : calendarSyncLine(data)}</Row>
+          </dl>
+          <h3 className="type-meta mt-5">Calendars to read</h3>
+          <div className="divide-y divide-line">
+            {data.calendars
+              .filter((c) => !c.is_spark)
+              .map((c) => (
+                <Switch
+                  key={c.id}
+                  label={c.name}
+                  checked={c.read}
+                  disabled={choose.isPending}
+                  onChange={(read) => choose.mutate({ [c.id]: read })}
+                />
+              ))}
+          </div>
+          {data.calendars.some((c) => c.is_spark) && (
+            <p className="type-caption mt-2">“Spark” is Spark’s own calendar, for your timed tasks.</p>
+          )}
+          <div className="mt-4">
+            <Button variant="ghost" className="-ml-3" disabled={disconnect.isPending} onClick={() => disconnect.mutate()}>
+              Disconnect
+            </Button>
+          </div>
+          {(choose.isError || disconnect.isError) && <p className="type-body-s mt-2">That didn’t save. Try again.</p>}
+        </>
+      )}
+    </Section>
+  );
+}
+
 function AppearanceSection() {
   const [choice, setChoice] = useState<ThemeChoice>(getThemeChoice);
   const [sisyphus, setSisyphus] = useState(loaderOnOpen);
@@ -440,6 +561,7 @@ export function SettingsPage() {
       <StatusPanel />
       <NameSection />
       <GoalsSection />
+      <CalendarSection />
       <AppearanceSection />
       <LevelsSection />
       <RadarSection />
