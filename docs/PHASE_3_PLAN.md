@@ -207,14 +207,16 @@ Tracks: **L** (LLM, worker), **B** (backend, sync, calendar), **S** (screens). B
 **Done when:** a seeded 2-week goal can be adjusted on the phone, the lighter week is offered only when the hours drop, and nothing changes without a tap.
 
 ### P3-10 · Google Calendar: connect
-- [ ] The owner creates a Google Cloud project and an OAuth client of type "Desktop app"; `docs/SETUP_CALENDAR.md` walks through it. `.env` gets `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` (never committed).
-- [ ] The installed-app loopback flow:
+- [x] The owner creates a Google Cloud project and an OAuth client of type "Desktop app"; `docs/SETUP_CALENDAR.md` walks through it. `.env` gets `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` (never committed).
+- [x] The installed-app loopback flow:
   - Settings → Calendar → **Connect** opens Google's consent page in the laptop's browser, asking for the `calendar` scope only;
   - the token is stored server-only (`settings["google_calendar"]`), never synced, never exported;
   - **Disconnect** revokes the token and deletes it.
-- [ ] Pick the calendars to read; Spark creates (or finds) its own calendar named **Spark**.
-- [ ] Settings shows the state: connected as {calendar account}, last synced, or "Can't reach Google · will retry". Composed, flagged.
-- [ ] Tests with a mocked Google (`httpx.MockTransport`): connect, refresh, revoke, and an expired token parks the sync with a calm message.
+- [x] Pick the calendars to read; Spark creates (or finds) its own calendar named **Spark**.
+- [x] Settings shows the state: connected as {calendar account}, last synced, or "Can't reach Google · will retry". Composed, flagged.
+- [x] Tests with a mocked Google (`httpx.MockTransport`): connect, refresh, revoke, and an expired token parks the sync with a calm message.
+
+**Done (D-108):** the OAuth app stays in Testing (the owner's choice), so an expired sign-in parks as "Google needs you to reconnect"; the token lives in its own table, `google_auth`, which the nightly backup leaves out (the owner's choice); PKCE and a single-use state, Google coming back to the API's own 127.0.0.1 callback; Connect refused off the laptop; calendars listed with read switches; Spark's calendar found (owned) or made; Disconnect revokes. Tests against a fake Google.
 
 **Done when:** the owner connects from Settings on the laptop and sees their calendars listed. The phone shows the state but connects only from the laptop's browser.
 

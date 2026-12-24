@@ -321,6 +321,8 @@ function CalendarSection() {
     const message = returnedMessage(url.searchParams.get("calendar"));
     if (!message) return;
     showToast(message);
+    // after the router's own scroll restoration on arrival
+    setTimeout(() => document.getElementById("settings-Calendar")?.scrollIntoView({ block: "start" }), 300);
     url.searchParams.delete("calendar");
     window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
   }, []);
