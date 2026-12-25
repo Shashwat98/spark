@@ -6,7 +6,7 @@ The status board for **Phase 3** (goal guide and Google Calendar). **Read this f
 - Ticket detail and acceptance criteria live in `docs/PHASE_3_PLAN.md`; decisions in `docs/DECISIONS.md`.
 - Update this file at the end of every Phase 3 ticket, in the same branch as the ticket.
 
-**Last updated:** 2026-12-26. P3-12 is merged (#73). **P3-13** (Time slots) is in review (#PRNUM). The calendar grid (P3-14; D-109, D-110) is next.
+**Last updated:** 2026-12-26. P3-12 is merged (#73). **P3-13** (Time slots) is in review (#74). The calendar grid (P3-14; D-109, D-110) is next.
 
 ---
 
@@ -16,7 +16,7 @@ The status board for **Phase 3** (goal guide and Google Calendar). **Read this f
 | --- | --- |
 | Current phase | **3**: goal guide and Google Calendar (the Phase 1 and 2 gates passed, D-092) |
 | Last ticket merged | **P3-12** Calendar write (#73) |
-| In review | **P3-13** Time slots for a plan (#PRNUM) |
+| In review | **P3-13** Time slots for a plan (#74) |
 | In progress | Nothing |
 | Next | **P3-14** The calendar grid |
 | Blocked tickets | Nothing: the OAuth client is in `.env` (Testing mode, 2026-12-25) |
@@ -68,7 +68,7 @@ Same rhythm as Phases 1 and 2:
 | P3-10 | Google Calendar: connect (OAuth) and pick calendars | Done (D-108) | #71 |
 | P3-11 | Calendar read: events on Today, busy hours | Done (D-111) | #72 |
 | P3-12 | Calendar write: timed tasks to the Spark calendar and back | Done (D-112) | #73 |
-| P3-13 | Time slots: a plan's actions placed in the free window (D-109) | Done (D-113) | #PRNUM |
+| P3-13 | Time slots: a plan's actions placed in the free window (D-109) | Done (D-113) | #74 |
 | P3-14 | The calendar grid: a fifth tab, day and week (D-109, D-110) | | |
 | P3-15 | Model evals for the goal tasks | | |
 | P3-16 | Phone pass, screenshot pass, audit | | |
