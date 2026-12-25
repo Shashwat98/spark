@@ -48,13 +48,24 @@ Connect only works in the laptop's own browser, because Google sends you back to
 - The day's events show on **Today**, among your tasks, read only. All-day events are one line at the top. The phone keeps what it last had, so they show offline too.
 - In **Settings → Goals → Free time for goals**, set when goals can have time (weekdays and weekends). Spark then counts this week's free time for goals as that window minus your busy events, instead of the hours you typed. Events marked "free" in Google don't count.
 
+## 5. What Spark writes
+
+- A task with a day **and a time** becomes an event in the **Spark** calendar at the next sync (every 10 minutes, or **Sync calendar now**). Set the time in Capture → Task, or tap a task on Today. Without a length, the event is 30 minutes.
+- **Only its title, day, time, length and repeat go to Google**, never its notes or its goal.
+- Change it in Google and the task follows: its title, day, time, length, and for a repeating task the whole series ("All events"). If both sides changed, the later change stands.
+- **Delete it in Google** and the task loses its time, but it stays in Spark.
+- **"This event" only:** one occurrence of a repeating task moved or deleted in Google stays that way in Google, and the task in Spark keeps its usual time that day (until the calendar screen, P3-14).
+- Finish, pause or delete the task, or take its time away, and the event still to come goes from Google. What's past stays.
+- An event you add to the Spark calendar yourself is just an event: it shows on Today like the others.
+- **Settings → Calendar → Send timed tasks to Google Calendar:** switching it off takes the events still to come out of Google; the tasks keep their times.
+
 ## Every week: Reconnect
 
 In Testing, Google ends the sign-in after 7 days. Spark then stops syncing the calendar (nothing else) and Settings says **"Google needs you to reconnect"**. On the laptop, press **Reconnect** and allow again. Nothing is lost.
 
 ## Disconnect
 
-Settings → Calendar → **Disconnect** tells Google to forget Spark's sign-in and deletes it on the laptop. If the laptop is offline at the time, Spark forgets it anyway; you can also remove **Spark** at myaccount.google.com → Security → Third-party apps.
+Settings → Calendar → **Disconnect** tells Google to forget Spark's sign-in and deletes it on the laptop. The events already in the Spark calendar stay there (switch off **Send timed tasks** first to take them out). If the laptop is offline at the time, Spark forgets it anyway; you can also remove **Spark** at myaccount.google.com → Security → Third-party apps.
 
 ## Where the sign-in is kept
 

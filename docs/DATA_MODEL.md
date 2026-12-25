@@ -117,7 +117,7 @@ tasks (
   rrule text null,                         -- RFC 5545 recurrence, e.g. 'FREQ=WEEKLY;BYDAY=MO,WE,FR'
   est_minutes int null,
   start_time time null,                    -- optional time of day (P3-01, D-098g); needs due_date or rrule
-  calendar jsonb null,                     -- the laptop's: {event_id, etag, synced_at} of the task's Google event (P3-12)
+  calendar jsonb null,                     -- the laptop's link to the task's Google event (P3-12, below)
   status text not null default 'open' check (status in ('open','done','archived')),
   -- syncable columns
   check (start_time is null or due_date is not null or rrule is not null)
@@ -125,7 +125,10 @@ tasks (
 ```
 
 - **`start_time`** is kept to the minute and has no time zone (the laptop's, like Today). A timed task, live, open and not paused, goes to the Spark calendar in Google (P3-12); its length is `est_minutes` (30 min when unset).
-- **`calendar`** is server-owned: sync ignores it from devices (`SERVER_OWNED_FIELDS`), and devices read it to know the task is in Google.
+- **`calendar`** is server-owned: sync ignores it from devices (`SERVER_OWNED_FIELDS`), and devices read it to know the task is in Google. Writing it never touches `updated_at` (it isn't an edit). Its keys (P3-12, D-112):
+  - `calendar_id`, `event_id`, `etag`, `synced_at`: the event in the Spark calendar as last seen. A link to a Spark calendar that has since been replaced is ignored.
+  - `sent`: what both sides last agreed on, `{title, day, at, minutes, rule, zone}`. Comparing each side with it tells who changed what.
+  - `ended: true`: a series that was ended because its task was paused, done or untimed. Its past stays in Google.
 
 Recurring tasks don't spawn rows per occurrence; completion of an occurrence is a `task_done` event with `payload.occurrence_date`.
 
@@ -348,6 +351,7 @@ google_auth (                            -- server-only, one row (id = 1): the l
 - `calendar_sync` gets a row for every calendar the account sees when Settings looks (P3-10); `read` is the owner's choice, kept across looks. The calendar the account owns named "Spark" is `is_spark` (found, or made on Connect) and isn't a read choice. Disconnect deletes the rows.
 - The device's store keeps `calendar_events` in its own Dexie table, filled by pull and never queued (`PULL_TABLES`, store version 4).
 - **The read (P3-11, D-111):** the worker reads the calendars chosen to read every 10 minutes (and Settings' Sync calendar now): a full read of 7 days back to 8 weeks ahead in the laptop's zone, expanded, the first time, after a 410 and once a day; otherwise incremental by `sync_token`. An occurrence is found again by `(calendar_id, event_id)`; a new row's id is the uuid5 of (calendar, event, original start). Cancelled events or series, events moved out of the window, unseen ones after a full read, calendars switched off or gone, and Disconnect all tombstone (`deleted_at`). An unchanged event isn't written, so devices don't pull it again. A title Google doesn't give is "Busy"; `busy` is false for Google's "transparent" (free) events.
+- **The Spark calendar (P3-12, D-112)** is read the same way, always. Events its tasks wrote aren't kept as rows (they show as the task, and don't count as busy time); anything else in it, a copy of a task's event included, is a row like any other event, with `spark_task_id` null.
 
 ## Companion memory
 
@@ -413,4 +417,4 @@ sync_conflicts (
 settings (key text pk, value jsonb not null)   -- display_name ("Shash"), embedding model, feature flags (EXPORT_DIR lives in .env; D-056)
 ```
 
-`settings` is server-only: the phone reads `display_name` but edits it only while the laptop is reachable. Per-device preferences (theme, "Always dark in Journal" from P2-17) are stored on the device, not here (D-030). `goal_week_minutes` (P3-03, D-101) is the hours a week for all goals, in minutes (an integer; absent until asked), cached on the device and edited in Settings while the laptop is reachable. `goal_free_window` (P3-11, D-098d, D-111) is when goals can have time: `{weekdays: {start, end} | null, weekends: {start, end} | null}` with "HH:MM" times in the laptop's zone (absent until set; clearing it deletes the key). With it set, the week's hours for all goals are the window minus calendar busy time inside it, and the typed `goal_week_minutes` stops counting; cached on the device like it. `companion_note` (P2-23, D-089) holds the day's companion note: `{day, text, facts (a fingerprint of the facts it was written from), at, prompt, model}`; one at a time, rewritten when the facts change and it's 2+ hours old.
+`settings` is server-only: the phone reads `display_name` but edits it only while the laptop is reachable. Per-device preferences (theme, "Always dark in Journal" from P2-17) are stored on the device, not here (D-030). `goal_week_minutes` (P3-03, D-101) is the hours a week for all goals, in minutes (an integer; absent until asked), cached on the device and edited in Settings while the laptop is reachable. `goal_free_window` (P3-11, D-098d, D-111) is when goals can have time: `{weekdays: {start, end} | null, weekends: {start, end} | null}` with "HH:MM" times in the laptop's zone (absent until set; clearing it deletes the key). With it set, the week's hours for all goals are the window minus calendar busy time inside it, and the typed `goal_week_minutes` stops counting; cached on the device like it. `calendar_send_tasks` (P3-12, D-112) is whether timed tasks go to Google (a boolean; absent means yes), changed in Settings → Calendar. `companion_note` (P2-23, D-089) holds the day's companion note: `{day, text, facts (a fingerprint of the facts it was written from), at, prompt, model}`; one at a time, rewritten when the facts change and it's 2+ hours old.
