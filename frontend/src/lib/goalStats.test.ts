@@ -3,7 +3,7 @@ import "fake-indexeddb/auto";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { type SyncRow, getDB, setMeta } from "./db";
-import { GOAL_WEEK_MINUTES_KEY, goalFit, planMinutes, statusLine, weekStats } from "./goalStats";
+import { GOAL_FREE_WINDOW_KEY, GOAL_WEEK_MINUTES_KEY, freeMinutes, goalFit, planMinutes, statusLine, weekStats } from "./goalStats";
 import cases from "./goalStats.cases.json";
 
 // The cases are written in UTC days, as the laptop's test reads them.
@@ -45,7 +45,38 @@ describe("the shared goal numbers (goalStats.cases.json)", () => {
 
   it.each(cases.fit)("fit: $name", async (c) => {
     await setMeta(getDB(), GOAL_WEEK_MINUTES_KEY, c.week_minutes);
+    await setMeta(getDB(), GOAL_FREE_WINDOW_KEY, c.free_window);
     expect(await goalFit(c.goal_id, c.week_start)).toEqual(c.expect);
+  });
+
+  it("counts overlapping busy time once in the free window (the twin of the Python test)", async () => {
+    const db = getDB();
+    await db.calendar_events.clear();
+    const event = (n: number, starts_at: string, ends_at: string) => ({
+      id: `00000000-0000-0000-0000-00000000000${n}`,
+      created_at: "2027-01-01T00:00:00Z",
+      updated_at: "2027-01-01T00:00:00Z",
+      deleted_at: null,
+      origin_device: "laptop",
+      server_seq: n,
+      calendar_id: "primary",
+      event_id: `e${n}`,
+      title: "Busy",
+      all_day: false,
+      starts_at,
+      ends_at,
+      start_date: null,
+      end_date: null,
+      busy: true,
+      spark_task_id: null,
+    });
+    await db.calendar_events.bulkPut([
+      event(1, "2027-01-04T18:30:00Z", "2027-01-04T19:30:00Z"),
+      event(2, "2027-01-04T19:00:00Z", "2027-01-04T20:00:00Z"),
+      event(3, "2027-01-04T21:30:00Z", "2027-01-04T23:00:00Z"),
+    ]);
+    // 5 x 240 = 1200; Monday loses 18:30-20:00 (90) and 21:30-22:00 (30)
+    expect(await freeMinutes("2027-01-04", { weekdays: { start: "18:00", end: "22:00" }, weekends: null })).toBe(1080);
   });
 });
 

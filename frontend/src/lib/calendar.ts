@@ -22,6 +22,18 @@ export function chooseCalendars(read: Record<string, boolean>): Promise<Calendar
   return apiJson<CalendarStatus>("/api/calendar/calendars", jsonBody({ read }, "PATCH"));
 }
 
+/** Read the chosen calendars now (P3-11); the worker also reads every 10 minutes. The
+ * events then reach this device with its next sync. */
+export function syncCalendar(): Promise<CalendarStatus> {
+  return apiJson<CalendarStatus>("/api/calendar/sync", { method: "POST" });
+}
+
+/** Choose a calendar to read or not, then read at once so its events come without waiting. */
+export async function chooseAndSync(read: Record<string, boolean>): Promise<CalendarStatus> {
+  await chooseCalendars(read);
+  return syncCalendar();
+}
+
 export function disconnectCalendar(): Promise<CalendarStatus> {
   return apiJson<CalendarStatus>("/api/calendar/disconnect", { method: "POST" });
 }

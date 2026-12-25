@@ -34,7 +34,6 @@ from app.llm.structured import describe
 from app.models import Area
 from app.schemas.goals import MAX_QUESTIONS, ClarifyAsks
 from app.services import jobs as queue
-from app.services import settings
 from app.stats import goals as stats
 from app.worker.handlers import InvalidOutput, JobContext, Park, handler
 
@@ -272,7 +271,7 @@ async def _context(week_start: date) -> tuple[dict[str, str], dict[str, str], bo
             )
         )
         running = await stats.running_goals(session)
-        week_total = await settings.goal_week_minutes(session)
+        week_total = await stats.week_total(session, week_start)
         busy = await stats.busy_minutes(session, week_start)
     areas = {str(a.name).casefold(): str(a.id) for a in area_rows}
     goal_lines = [

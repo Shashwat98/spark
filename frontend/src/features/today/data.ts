@@ -9,6 +9,7 @@
 
 import { useLiveQuery } from "dexie-react-hooks";
 
+import { type CalendarDay, type CalendarEventRow, calendarRows, eventsOn } from "../../lib/calendarDay";
 import { type DayKey, dayKey, middayOf } from "../../lib/dates";
 import { getDB, type SyncRow } from "../../lib/db";
 import { nextOccurrence, occursOn } from "../../lib/recurrence";
@@ -27,6 +28,8 @@ export interface Rows {
   metrics: Metric[];
   tasks: Task[];
   events: Event[];
+  /** Google Calendar events the laptop read (P3-11); none until it's connected. */
+  calendar?: CalendarEventRow[];
 }
 
 export interface TodayTracker extends Tracker {
@@ -59,6 +62,8 @@ export interface TodayView {
   path: PathItem[];
   stillOpen: PathItem[];
   upcoming: { task: Task; day: DayKey } | null;
+  /** The day's calendar events, read only (P3-11). */
+  calendar: CalendarDay;
 }
 
 const live = <T extends { deleted_at: string | null }>(row: T) => !row.deleted_at;
@@ -175,19 +180,21 @@ export function buildToday(rows: Rows, day: DayKey, options: BuildOptions = {}):
     }
   }
 
-  return { day, hasTrackers: ordered.length > 0, panels, more, path, stillOpen, upcoming };
+  const calendar = eventsOn(rows.calendar ?? [], day);
+  return { day, hasTrackers: ordered.length > 0, panels, more, path, stillOpen, upcoming, calendar };
 }
 
 async function loadRows(): Promise<Rows> {
   const db = getDB();
-  const [areas, trackers, metrics, tasks, events] = await Promise.all([
+  const [areas, trackers, metrics, tasks, events, calendar] = await Promise.all([
     db.areas.toArray(),
     db.trackers.toArray(),
     db.metrics.toArray(),
     db.tasks.toArray(),
     db.events.where("kind").anyOf("metric_log", "task_done").toArray(),
+    calendarRows(db),
   ]);
-  return { areas, trackers, metrics, tasks, events } as unknown as Rows;
+  return { areas, trackers, metrics, tasks, events, calendar } as unknown as Rows;
 }
 
 /** Today's view, live: re-renders whenever anything it shows changes on the device. */

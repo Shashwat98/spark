@@ -17,7 +17,7 @@ import {
   saveLog,
   timestampFor,
 } from "./data";
-import { dialPoint, stepFor, upcomingLabel } from "./helpers";
+import { dialPoint, hasPath, pathEntries, stepFor, taskCaption, upcomingLabel } from "./helpers";
 
 // 2026-10-19 is a Monday.
 const MON = "2026-10-19";
@@ -275,6 +275,73 @@ describe("today's path (D-029, D-042)", () => {
     const view = buildToday(rows({ tasks: [bank, scales] }), WED, { today: THU });
     expect(view.path.map((i) => i.task.id)).toEqual([scales.id]);
     expect([view.stillOpen, view.upcoming]).toEqual([[], null]);
+  });
+});
+
+describe("calendar events on the path (P3-11)", () => {
+  const calEvent = (title: string, from: string, to: string, fields: Record<string, unknown> = {}) => ({
+    ...base(),
+    calendar_id: "cal",
+    event_id: `e${seq}`,
+    title,
+    all_day: false,
+    starts_at: from,
+    ends_at: to,
+    start_date: null,
+    end_date: null,
+    busy: true,
+    spark_task_id: null,
+    ...fields,
+  });
+  const entries = (view: ReturnType<typeof buildToday>) =>
+    pathEntries(view).map((e) => (e.kind === "task" ? `${e.open ? "open " : ""}task ${e.item.task.title}` : `event ${e.event.title}`));
+
+  it("untimed tasks first, then timed tasks and events in time order, then Still open", () => {
+    const bank = task({ title: "Call the bank", due_date: MON });
+    const read = task({ title: "Read", due_date: WED });
+    const practice = task({ title: "Practice", due_date: WED, start_time: "18:00:00" });
+    const early = task({ title: "Stretch", due_date: WED, start_time: "07:30:00" });
+    const calendar = [
+      calEvent("Dentist", local(WED, 11), local(WED, 12)),
+      calEvent("Dinner", local(WED, 18), local(WED, 20)),
+      calEvent("Thursday thing", local(THU, 11), local(THU, 12)),
+    ];
+    const view = buildToday(rows({ tasks: [bank, read, practice, early], calendar }), WED);
+    expect(entries(view)).toEqual([
+      "task Read",
+      "task Stretch",
+      "event Dentist",
+      "task Practice", // a task first when they start together
+      "event Dinner",
+      "open task Call the bank",
+    ]);
+    expect(hasPath(view)).toBe(true);
+  });
+
+  it("a day with only events still has a path, and all-day events sit on one line", () => {
+    const calendar = [
+      calEvent("Standup", local(WED, 9), local(WED, 10)),
+      { ...calEvent("Holiday", "", ""), all_day: true, starts_at: null, ends_at: null, start_date: WED, end_date: THU },
+    ];
+    const view = buildToday(rows({ calendar }), WED);
+    expect(hasPath(view)).toBe(true);
+    expect(view.calendar.allDay).toEqual(["Holiday"]);
+    expect(entries(view)).toEqual(["event Standup"]);
+    expect(hasPath(buildToday(rows({}), WED))).toBe(false);
+  });
+
+  it("a timed task says its time, before its area", () => {
+    const health = area({ name: "Health" });
+    const run = task({ title: "Run", due_date: WED, start_time: "07:30:00", area_id: health.id });
+    const bank = task({ title: "Bank", due_date: WED });
+    const view = buildToday(rows({ areas: [health], tasks: [run, bank] }), WED);
+    expect(view.path.map(taskCaption)).toEqual(["07:30 · Health", ""]);
+  });
+
+  it("yesterday's path shows yesterday's events", () => {
+    const calendar = [calEvent("Monday call", local(MON, 15), local(MON, 16)), calEvent("Today", local(TUE, 9), local(TUE, 10))];
+    const view = buildToday(rows({ calendar }), MON, { today: TUE });
+    expect(entries(view)).toEqual(["event Monday call"]);
   });
 });
 

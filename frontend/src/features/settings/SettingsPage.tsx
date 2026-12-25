@@ -27,9 +27,10 @@ import {
   type CalendarStatus,
   calendarBlocker,
   calendarSyncLine,
-  chooseCalendars,
+  chooseAndSync,
   connectHref,
   disconnectCalendar,
+  syncCalendar,
   fetchCalendars,
   onLaptop,
   returnedMessage,
@@ -47,13 +48,22 @@ import {
 import { Refused } from "../../lib/http";
 import { update } from "../../lib/repo";
 import { type RadarStatus, fetchRadarStatus, radarBlocker, radarLine, radarNote, runRadar } from "../../lib/radar";
+import { dayKey, startOfWeek } from "../../lib/dates";
+import { weekTotal } from "../../lib/goalStats";
 import {
+  type ServerSettings,
+  type StretchDraft,
+  type WindowDraft,
+  draftOf,
   fetchSettings,
   saveDisplayName,
+  saveFreeWindow,
   saveGoalWeekMinutes,
   useDisplayName,
+  useFreeWindow,
   useGoalWeekMinutes,
   weekMinutesFrom,
+  windowOf,
 } from "../../lib/settings";
 import { journalDark, setJournalDark } from "../../lib/journal";
 import { loaderOnOpen, setLoaderOnOpen } from "../../lib/splash";
@@ -287,7 +297,112 @@ function GoalsSection() {
         <p className="type-caption mt-2">Up to 168 hours, the whole week.</p>
       )}
       {save.isError && <p className="type-body-s mt-2">That didn’t save. Try again.</p>}
+      <FreeWindowForm server={server.data} locked={locked} />
     </Section>
+  );
+}
+
+/** One side of the free window: a switch, then From and To. */
+function StretchFields({
+  label,
+  id,
+  value,
+  disabled,
+  onChange,
+}: {
+  label: string;
+  id: string;
+  value: StretchDraft;
+  disabled: boolean;
+  onChange: (next: StretchDraft) => void;
+}) {
+  return (
+    <div>
+      <Switch label={label} checked={value.on} disabled={disabled} onChange={(on) => onChange({ ...value, on })} />
+      {value.on && (
+        <div className="flex gap-3 pb-3">
+          <TextField
+            id={`${id}-from`}
+            label="From"
+            type="time"
+            value={value.start}
+            disabled={disabled}
+            onChange={(event) => onChange({ ...value, start: event.target.value })}
+            className="min-w-0 flex-1"
+          />
+          <TextField
+            id={`${id}-to`}
+            label="To"
+            type="time"
+            value={value.end}
+            disabled={disabled}
+            onChange={(event) => onChange({ ...value, end: event.target.value })}
+            className="min-w-0 flex-1"
+          />
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * The free window (P3-11, D-098d; composed, flagged in DESIGN_REVIEW): when goals can have
+ * time. Set, it replaces the typed hours: the week's total is the window minus calendar busy
+ * time, counted on this device from what it last pulled.
+ */
+function FreeWindowForm({ server, locked }: { server: ServerSettings | undefined; locked: boolean }) {
+  const cached = useFreeWindow();
+  const saved = server ? server.goal_free_window : cached;
+  const [draft, setDraft] = useState<WindowDraft | null>(null);
+  const shown = draft ?? draftOf(saved);
+  const next = windowOf(shown);
+  const save = useMutation({
+    mutationFn: saveFreeWindow,
+    onSuccess: (data) => {
+      setDraft(null);
+      showToast(data.goal_free_window ? "Saved" : "Cleared");
+    },
+  });
+  const monday = startOfWeek(dayKey());
+  const thisWeek = useLiveQuery(() => (saved ? weekTotal(monday) : Promise.resolve(null)), [saved, monday]);
+  const hours = (minutes: number) => `${Math.round(minutes / 6) / 10} h`;
+
+  return (
+    <div className="mt-6">
+      <h3 className="type-meta">Free time for goals</h3>
+      <p className="type-caption mt-1">
+        When goals can have time. Once it’s set, it replaces the hours above: Spark counts this week’s free time, less
+        your calendar’s events.
+      </p>
+      <div className="mt-2 divide-y divide-line">
+        <StretchFields
+          label="Weekdays"
+          id="free-weekdays"
+          value={shown.weekdays}
+          disabled={locked || save.isPending}
+          onChange={(weekdays) => setDraft({ ...shown, weekdays })}
+        />
+        <StretchFields
+          label="Weekends"
+          id="free-weekends"
+          value={shown.weekends}
+          disabled={locked || save.isPending}
+          onChange={(weekends) => setDraft({ ...shown, weekends })}
+        />
+      </div>
+      {next === "invalid" && <p className="type-caption mt-2">The end comes after the start.</p>}
+      {saved && thisWeek != null && draft === null && (
+        <p className="type-body-s mt-2">This week: about {hours(thisWeek)} free for goals.</p>
+      )}
+      {draft !== null && next !== "invalid" && (
+        <div className="mt-3">
+          <Button disabled={locked || save.isPending} onClick={() => save.mutate(next)}>
+            {next ? "Save" : "Clear it"}
+          </Button>
+        </div>
+      )}
+      {save.isError && <p className="type-body-s mt-2">That didn’t save. Try again.</p>}
+    </div>
   );
 }
 
@@ -307,7 +422,13 @@ function CalendarSection() {
     retry: false,
   });
   const set = (data: CalendarStatus) => queryClient.setQueryData<CalendarStatus>(["calendar"], data);
-  const choose = useMutation({ mutationFn: chooseCalendars, onSuccess: set });
+  // After the laptop reads Google, this device pulls the events at once.
+  const read = (data: CalendarStatus) => {
+    set(data);
+    void getSyncEngine().syncNow();
+  };
+  const choose = useMutation({ mutationFn: chooseAndSync, onSuccess: read });
+  const syncNow = useMutation({ mutationFn: syncCalendar, onSuccess: read });
   const disconnect = useMutation({
     mutationFn: disconnectCalendar,
     onSuccess: (data) => {
@@ -390,12 +511,22 @@ function CalendarSection() {
           {data.calendars.some((c) => c.is_spark) && (
             <p className="type-caption mt-2">“Spark” is Spark’s own calendar, for your timed tasks.</p>
           )}
-          <div className="mt-4">
-            <Button variant="ghost" className="-ml-3" disabled={disconnect.isPending} onClick={() => disconnect.mutate()}>
+          <div className="mt-4 flex flex-wrap gap-x-2">
+            {data.state === "connected" && (
+              <Button variant="ghost" className="-ml-3" disabled={syncNow.isPending} onClick={() => syncNow.mutate()}>
+                {syncNow.isPending ? "Syncing…" : "Sync calendar now"}
+              </Button>
+            )}
+            <Button
+              variant="ghost"
+              className={data.state === "connected" ? "" : "-ml-3"}
+              disabled={disconnect.isPending}
+              onClick={() => disconnect.mutate()}
+            >
               Disconnect
             </Button>
           </div>
-          {(choose.isError || disconnect.isError) && <p className="type-body-s mt-2">That didn’t save. Try again.</p>}
+          {(choose.isError || disconnect.isError || syncNow.isError) && <p className="type-body-s mt-2">That didn’t save. Try again.</p>}
         </>
       )}
     </Section>

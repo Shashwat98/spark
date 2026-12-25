@@ -2,7 +2,7 @@
 only: `GET /calendar/connect` sends the browser to Google's consent page, and Google sends
 it back to `GET /calendar/callback` (public: the single-use `state` proves it), which goes
 on to Settings. The rest is for Settings on any device: the state, the calendars to read,
-and Disconnect. Reading events is P3-11, the worker's."""
+Sync now, and Disconnect. The worker also reads events every 10 minutes (P3-11)."""
 
 from typing import Annotated
 
@@ -12,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db import get_session
 from app.schemas.calendar import CalendarReadPatch, CalendarStatusOut
+from app.services import calendar_read
 from app.services import google_calendar as google
 
 Session = Annotated[AsyncSession, Depends(get_session)]
@@ -77,6 +78,19 @@ async def calendars(session: Session) -> CalendarStatusOut:
 @router.patch("/calendars")
 async def choose_calendars(patch: CalendarReadPatch, session: Session) -> CalendarStatusOut:
     await google.set_read(session, patch.read)
+    await session.commit()
+    return await _status(session)
+
+
+@router.post("/sync")
+async def sync_now(session: Session) -> CalendarStatusOut:
+    """Read the chosen calendars now (Settings' Sync now, and after choosing calendars).
+    If the worker is reading at that moment, this one leaves it to the worker."""
+    try:
+        async with google.client() as http:
+            await calendar_read.sync(session, http)
+    except (google.NotConnected, google.NeedsReconnect, google.Unreachable):
+        pass  # the state says which
     await session.commit()
     return await _status(session)
 

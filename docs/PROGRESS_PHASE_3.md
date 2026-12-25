@@ -6,7 +6,7 @@ The status board for **Phase 3** (goal guide and Google Calendar). **Read this f
 - Ticket detail and acceptance criteria live in `docs/PHASE_3_PLAN.md`; decisions in `docs/DECISIONS.md`.
 - Update this file at the end of every Phase 3 ticket, in the same branch as the ticket.
 
-**Last updated:** 2026-12-25. P3-09 is merged (#70). **P3-10** (Google Calendar: connect) is done and in review on `p3-10-calendar-connect` (#71); its "done when" needs you to Connect once on the laptop.
+**Last updated:** 2026-12-25. P3-10 is merged (#71). **P3-11** (Calendar read) is done and in review on `p3-11-calendar-read` (#72). The calendar grid is planned (P3-13, P3-14; D-109, D-110).
 
 ---
 
@@ -15,10 +15,10 @@ The status board for **Phase 3** (goal guide and Google Calendar). **Read this f
 | | |
 | --- | --- |
 | Current phase | **3**: goal guide and Google Calendar (the Phase 1 and 2 gates passed, D-092) |
-| Last ticket merged | **P3-09** Weekly adjust (#70) |
-| In review | **P3-10** Google Calendar: connect (#71) |
+| Last ticket merged | **P3-10** Google Calendar: connect (#71) |
+| In review | **P3-11** Calendar read (#72) |
 | In progress | Nothing |
-| Next | **P3-11** Calendar read: events on Today, busy hours (briefing below) |
+| Next | **P3-12** Calendar write (briefing below) |
 | Blocked tickets | Nothing: the OAuth client is in `.env` (Testing mode, 2026-12-25) |
 | Dev database | Migrated to **`0009_google_auth`** (head) |
 
@@ -31,9 +31,10 @@ The status board for **Phase 3** (goal guide and Google Calendar). **Read this f
 6. **P3-07 (D-105):** look at `artifacts/screens/p3-07/` (`*-proposal`, `*-over`, `*-hand-*`, `*-started`, `*-today`, `*-brain`) and the copy listed in DESIGN_REVIEW. Two choices to check: Start gives a linked first-week task with no date the plan's day (so it's on Today), and a plan's targets stay out of the graph (only the goal and its milestones show).
 7. **P3-08 (D-106):** look at `artifacts/screens/p3-08/` (the list `*-list`, the goal page `*-goal`, `*-goal-end`, `*-paused`, `*-finished`, and the walk `m-offline-light-menu*`, `*-paused-toast`, `*-finished`, `*-finished-toast`, `*-finish-undone`) and the questions in DESIGN_REVIEW: the drawing's size, a finished goal's week panel, and deleting an unstarted plan.
 8. **P3-09 (D-107):** look at `artifacts/screens/p3-09/` (the adjust screen `*-adjust`, `*-adjust-end`, `*-back-to-full`; the walk `m-synced-light-chosen`, `*-tighter*`, `*-lighter-chosen`, `m-offline-light-set-up-toast`, `*-goal-after`; Today on a Sunday `*-today-sunday`) and the copy and questions in DESIGN_REVIEW. Read `docs/evals/adjust-results.md` (three weeks on the real model: the notes, next week's one-offs and the lighter weeks). One change from the plan: Sundays are the device's day, as Today's are.
-9. **P3-10 (D-108): Connect once, on the laptop.** That's the ticket's "done when". Restart Spark (`just dev` or `just serve`) so it reads the new `.env` lines, then on the laptop open Settings → Calendar → **Connect Google Calendar**, continue past "Google hasn't verified this app", and leave the calendar box ticked. You should land back on Settings with your calendars listed and a new **Spark** calendar in Google. Switch on only **Spark test** for now: until P3-14, real checks stay off your main calendar. Then look at `artifacts/screens/p3-10/` and the questions in DESIGN_REVIEW.
-10. **The calendar grid (D-109, P3-14) needs a design.** Answer the questions in DESIGN_REVIEW C ("The calendar grid has no design"), or draw it in Claude Design. It isn't needed until P3-11 to P3-13 are done.
-11. **Still open from Phase 2** (not blocking): the blind sample in `docs/evals/blind-sample.md`, the eval sets, the DESIGN_REVIEW items from D-071 to D-091, and the import of your own journal.
+9. **P3-10 (D-108):** connected on 2026-12-25. Your main calendar is the one switched on (there's no "Spark test"), which is fine while Spark only reads. Before P3-12 writes anything, real checks write only to the **Spark** calendar. Look at `artifacts/screens/p3-10/` and the questions in DESIGN_REVIEW.
+10. **The calendar grid (D-110):** answered: a fifth tab, today first on the phone with the week a tap away, colours by hand, This one / Every week. P3-14 will show you a colour palette to approve.
+11. **P3-11 (D-111):** restart Spark (`just serve`) so the worker starts reading your calendar; Today then shows the day's events. In **Settings → Goals → Free time for goals**, set when goals can have time: the plans then count this week's free time (the window minus your events) instead of the typed hours. Look at `artifacts/screens/p3-11/` and the questions in DESIGN_REVIEW (events counting towards the path's five rows, the order of untimed tasks).
+12. **Still open from Phase 2** (not blocking): the blind sample in `docs/evals/blind-sample.md`, the eval sets, the DESIGN_REVIEW items from D-071 to D-091, and the import of your own journal.
 
 ---
 
@@ -45,7 +46,7 @@ Same rhythm as Phases 1 and 2:
 - Push, open the PR, **add its number to this file before CI runs**, and wait for both CI jobs.
 - The owner merges and replies "Merged. Go ahead".
 - Ask before installing anything, pulling a model, or adding a dependency outside CLAUDE.md's list.
-- Real-model, real-network and **real-Google** checks run against a throwaway database (`spark_e2e`), never the owner's dev data. Google checks use a test calendar, never the owner's main one, until P3-16.
+- Real-model, real-network and **real-Google** checks run against a throwaway database (`spark_e2e`), never the owner's dev data. Google checks run on a copy of the database and **write only to Spark's own calendar** (the owner has no test calendar; reading changes nothing in Google).
 
 ---
 
@@ -63,10 +64,10 @@ Same rhythm as Phases 1 and 2:
 | P3-08 | Goals list and goal page | Done (D-106) | #69 |
 | P3-09 | Weekly adjust | Done (D-107) | #70 |
 | P3-10 | Google Calendar: connect (OAuth) and pick calendars | Done (D-108) | #71 |
-| P3-11 | Calendar read: events on Today, busy hours | | |
+| P3-11 | Calendar read: events on Today, busy hours | Done (D-111) | #72 |
 | P3-12 | Calendar write: timed tasks to the Spark calendar and back | | |
 | P3-13 | Time slots: a plan's actions placed in the free window (D-109) | | |
-| P3-14 | The calendar grid: week and day (D-109; needs a design) | | |
+| P3-14 | The calendar grid: a fifth tab, day and week (D-109, D-110) | | |
 | P3-15 | Model evals for the goal tasks | | |
 | P3-16 | Phone pass, screenshot pass, audit | | |
 
@@ -80,7 +81,7 @@ Same rhythm as Phases 1 and 2:
 4. **Time zones:** goal weeks, Sundays and calendar days use the laptop's time zone, as Today's note does (D-089). On the phone, `goalStats.ts` uses the device's own days, as Today does.
 5. **Draft goals (P3-04, D-102):** P3-06 must call `finishDraft` when a turn comes back done, and save the returned week total with `saveGoalWeekMinutes` (it needs the laptop, which the conversation has anyway). Done in P3-08: drafts read "Still talking it through", resume the guide, and can be deleted from ⋯ (a tombstone, with Undo). An unstarted plan left alone still can't be deleted.
 6. **Goal numbers use the current plan version only (D-101):** after an adjust, an earlier week is counted with the new targets, and a resumed goal counts its paused days again. That's fine for "this week", and Weekly adjust reads this week before it writes the next version (P3-09). If history views ever need old weeks exactly, they'll need the version per week.
-7. **Free hours with the calendar (P3-11):** the free window setting and "window − busy − other goals" are still to build. `fit` already returns `busy_minutes` (timed busy events in the week), and there's a `TODO(phase-3)` in both `stats/goals.py` and `goalStats.ts`.
+7. **Free hours with the calendar:** done in P3-11 (D-111): Free time for goals, and the week's total as the window minus busy time.
 8. **Turn speed:** about 12 s a turn on gemma4:e4b; the first turn after the model loads took up to 70 s. P3-06 shows the question streaming in, so the wait reads as typing.
 10. **The guide (P3-06, D-104):**
    - Passed steps are kept in `sessionStorage`, so after closing the app an unstarted plan opens at step 2 again.
@@ -109,6 +110,12 @@ Same rhythm as Phases 1 and 2:
    - A connect's `state` lives in the API process's memory for 10 minutes, so restarting the API mid-consent (uvicorn `--reload` in `just dev` saving a file) means pressing Connect again.
    - Connect is offered only where the page's own address is 127.0.0.1 or localhost. The laptop's browser on its Tailscale address gets the phone's message; open `http://127.0.0.1:8000` instead.
    - The callback's port is `API_PORT` (8000). If the API ever runs elsewhere, the callback follows it; nothing is registered in Google.
+15. **Calendar read (P3-11, D-111):**
+   - Events count towards the path's five rows, so a busy day puts tasks (and Still open) under "+n more". Asked in DESIGN_REVIEW.
+   - The device reads all of `calendar_events` and filters by day (a few hundred rows at most for 9 weeks). If that ever grows, read by the `starts_at` index instead; the stored times mix `Z` and `+00:00`, so compare parsed times, not strings.
+   - `busy_minutes` (the prompt's "{n} h of calendar events") still sums overlapping events twice; the free window's count takes their union.
+   - The free window is weekdays and weekends, one range each. A connected calendar isn't required: without events it's just the window's hours.
+   - The worker reads only while it runs (`just serve` and `just dev` start it). With only the API running, Sync calendar now still reads.
 9. **Plan proposals (P3-05, D-103):**
    - Plans come out light (about a third to three quarters of the hours given).
    - A first-week one-off sometimes repeats a weekly action.
@@ -116,30 +123,28 @@ Same rhythm as Phases 1 and 2:
 
 ---
 
-## Next-session briefing: P3-11
+## Next-session briefing: P3-12
 
-**Before:** `just db`. Branch `p3-11-calendar-read` from `main` once P3-10 is merged. The owner should have connected once (Waiting on you 9). Real-Google checks read only **Spark test**, never the main calendar, until P3-16.
+**Before:** `just db`. Branch `p3-12-calendar-write` from `main` once P3-11 is merged. The owner is connected (Waiting on you 9). Real-Google checks run on a throwaway copy of the database (copy `google_auth` and `calendar_sync` with `pg_dump --data-only -t … | psql`, as P3-11 did) and **write only to the Spark calendar**, never another one; delete what the check wrote.
 
-**What to build** (PHASE_3_PLAN P3-11, D-097, D-098h):
-- **The worker syncs every 10 minutes while connected**, plus on demand from Settings (`POST /calendar/sync`). Follow the nightly radar's pattern in `app/worker/runner.py` (a check on each loop), not a new scheduler.
-  - Incremental per calendar with `syncToken` (a full resync on 410 Gone), reading 7 days back to 8 weeks ahead, expanded (`singleEvents=true`).
-  - Upserts `calendar_events` by `calendar_event_id(calendar_id, event_id, occurrence start)`; cancelled → tombstone. Writes `calendar_sync.sync_token`, `last_synced_at`, `last_error`.
-  - Only calendars with `read` on. The Spark calendar is P3-12's.
-- **Today's path** shows the day's events in time order among the tasks, quiet and read only, with no actions (composed, flagged). All-day events go in one line at the top. The device reads them from Dexie (`calendar_events` is pull-only, store version 4), so offline shows what it last had.
-- **Busy time** feeds P3-03's free hours and the goal prompts, as numbers. `stats.goals.busy_minutes` and `fit.busy_minutes` exist already; there's a `TODO(phase-3)` in `stats/goals.py` and `goalStats.ts`. Weekly adjust's `freeDefault` (`features/goals/adjust.ts`) should use it too.
-- **Tests:** incremental sync, cancelled events, the laptop's time zone, recurring events expanded, a 410, and `NeedsReconnect` parking the sync calmly (follow-up 14).
-- Disconnect should then tombstone the events it read (the `TODO(phase-3)` in `google_calendar.disconnect`).
-- **Looking ahead (D-109):** P3-13 places a plan's actions around these events on the device and P3-14 draws them in a grid, so keep the Dexie read of `calendar_events` a small function by date range (not only "today"), with start, end, all-day and calendar id. If free hours here need the free window (D-098d), build its setting in Settings → Goals now; P3-13 reuses it.
+**What to build** (PHASE_3_PLAN P3-12, D-097, D-098h, D-098i):
+- **The task's time on the phone first:** there's no way to set `start_time` in the app yet (D-098h: "a small field in the task sheet", composed and flagged). Without it nothing can be timed offline, which the "done when" needs.
+- **The privacy guard:** one function builds every outgoing event (title, date, time, `est_minutes` default 30, the `rrule`, and `extendedProperties.private.spark_task_id`), and a test proves nothing else leaves, like the LLM router's guard. Nothing from `notes`, nodes or the journal.
+- **Spark → Google** from the worker's calendar loop (`calendar_if_due` in `app/worker/runner.py`, next to the read): tasks with a date and a `start_time`, live, open, not paused. Keep `{event_id, etag, synced_at}` in `tasks.calendar` (server-owned, DATA_MODEL). Before inserting, look the task up by `privateExtendedProperty=spark_task_id=…` so a crash between write and save never duplicates.
+- **Google → Spark:** read the Spark calendar too (P3-11's `calendar_read` skips `is_spark` now). Its events carry `spark_task_id`; a change to time, date or title updates the task (LWW: Google's `updated` against the task's `updated_at`), and a deleted event unschedules it (clears `start_time`; never deletes the task). Today already hides events with a `spark_task_id` and shows the task.
+- **Removing:** a task done, archived, deleted or untimed removes its future event; a done occurrence of a recurring task isn't written back.
+- **Settings:** "Send timed tasks to Google Calendar" (on); off removes Spark's future events.
+- **Tests** against the fake calendar in `tests/test_calendar_read.py` (extend `FakeCalendar` with insert, patch, delete and the `privateExtendedProperty` lookup): create, edit both ways, delete both ways, recurring, LWW, no duplicate after a crash.
 
-**Where P3-10 left things (D-108):**
-- `app/services/google_calendar.py`: `client()`, `call(session, http, method, path, **kwargs)` (a working token, one refresh on 401; raises `NotConnected`, `NeedsReconnect`, `Unreachable` and records the problem), `refresh_calendars`, `status`. The worker uses `call`; callers commit, also after a raise.
-- `calendar_sync` rows exist for every calendar, with `read` chosen in Settings and `is_spark` for Spark's own.
-- Settings → Calendar shows "Not synced yet" until `last_synced_at` is set on a read calendar (`calendarSyncLine` in `lib/calendar.ts`); add a **Sync now** there.
+**Where P3-11 left things (D-111):**
+- `app/services/calendar_read.py`: `sync(session, http, now=, tz=)` under an advisory lock; `window(now, tz)`; `_parse` reads `spark_task_id`. The worker calls it every 10 minutes; `POST /calendar/sync` calls it from Settings' **Sync calendar now**.
+- `google.call` raises `Gone` on 410.
+- On the device: `lib/calendarDay.ts` (`eventsOn(rows, day)`, `clock`), Today's `pathEntries` orders timed tasks and events together, and `taskCaption` shows a task's time.
+- The free window (`settings.goal_free_window`, `stats.week_total`, `goalStats.weekTotal`) is P3-13's input too.
 
-**Done when:** an event added in Google shows on the phone's Today within one sync cycle, and offline the phone still shows what it last had.
+**Done when:** a task timed on the phone offline appears in Google after the next sync, moving it in Google moves it on the phone, and 2 weeks of real use show no duplicates.
 
 ---
-
 ## Working notes for Phase 3
 
 - **Pulled-only tables (P3-01):** a table only the laptop writes gets `device_writes=False` in `TABLES` (`app/services/sync.py`) and goes in `PULL_TABLES` on the device (`src/lib/db.ts`), never in `SYNC_TABLES`. Add it to the test `TRUNCATE` in `tests/conftest.py` too, or its rows leak into other tests' pulls (P3-01 did that once).
@@ -191,4 +196,6 @@ Details in `docs/DECISIONS.md`.
 | D-106 | The goals list and goal page as built (P3-08): one address per goal, Finish with Undo |
 | D-107 | Weekly adjust as built (P3-09): this week, the model's shape with code's sums, a kept lighter version |
 | D-108 | Google Calendar connect as built (P3-10): Testing mode with Reconnect, the token in its own table out of backups |
+| D-110 | The calendar grid: the owner's answers (a fifth tab, today first on the phone, colours by hand, This one / Every week) |
+| D-111 | Calendar read as built (P3-11): the worker's 10-minute read, events on Today's path, the free window for goals |
 | D-109 | A calendar grid and plans placed at real times: new tickets P3-13 (time slots) and P3-14 (the grid, design first); evals and the phone pass become P3-15 and P3-16 |

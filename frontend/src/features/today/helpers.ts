@@ -5,7 +5,8 @@
 
 import { type DayKey, daysBetween, startOfDay } from "../../lib/dates";
 import type { Metric } from "../../lib/types";
-import type { TodayView } from "./data";
+import type { DayEvent } from "../../lib/calendarDay";
+import type { PathItem, TodayView } from "./data";
 
 // ---------------------------------------------------------------- the day dial
 
@@ -22,6 +23,49 @@ export function dialPoint(hours: number, radius = DIAL_RADIUS): { x: number; y: 
 
 /** §2.3: at most five rows, then "+3 more". */
 export const MAX_VISIBLE = 5;
+
+export type PathEntry = { kind: "task"; item: PathItem; open: boolean } | { kind: "event"; event: DayEvent };
+
+/** Anything to show on the path: tasks, a repeating task coming up, or calendar events. */
+export function hasPath(view: TodayView): boolean {
+  const { path, stillOpen, upcoming, calendar } = view;
+  return path.length > 0 || stillOpen.length > 0 || !!upcoming || calendar.timed.length > 0 || calendar.allDay.length > 0;
+}
+
+/** A timed task's start on the day, in milliseconds; null for an untimed one. */
+function taskStart(item: PathItem, day: DayKey): number | null {
+  const time = item.task.start_time;
+  if (!time) return null;
+  const [h, m] = time.split(":").map(Number);
+  const at = startOfDay(day);
+  at.setHours(h ?? 0, m ?? 0);
+  return at.getTime();
+}
+
+/** The line under a task: its time when it has one (P3-11), then its area. "18:00 · Music". */
+export function taskCaption(item: PathItem): string {
+  const time = item.task.start_time ? item.task.start_time.slice(0, 5) : null;
+  return [time, item.task.area_id ? item.areaName : null].filter(Boolean).join(" · ");
+}
+
+/** The path's rows (P3-11): the day's untimed tasks as before, then timed tasks and calendar
+ * events together in time order (a task first when they start together), then "Still open". */
+export function pathEntries(view: TodayView): PathEntry[] {
+  const untimed: PathEntry[] = [];
+  const timed: { at: number; order: number; entry: PathEntry }[] = [];
+  for (const item of view.path) {
+    const at = taskStart(item, view.day);
+    if (at === null) untimed.push({ kind: "task", item, open: false });
+    else timed.push({ at, order: 0, entry: { kind: "task", item, open: false } });
+  }
+  for (const event of view.calendar.timed) timed.push({ at: event.from, order: 1, entry: { kind: "event", event } });
+  timed.sort((a, b) => a.at - b.at || a.order - b.order);
+  return [
+    ...untimed,
+    ...timed.map((t) => t.entry),
+    ...view.stillOpen.map((item): PathEntry => ({ kind: "task", item, open: true })),
+  ];
+}
 
 const weekday = new Intl.DateTimeFormat("en-GB", { weekday: "long" });
 

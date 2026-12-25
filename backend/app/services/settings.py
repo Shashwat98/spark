@@ -1,6 +1,6 @@
 """Server-side settings (DATA_MODEL `settings`; D-019, D-030). The display name used in
-Today's greeting, and the hours a week for all goals (D-094, D-101). Per-device preferences
-(theme) live on the device.
+Today's greeting, the hours a week for all goals (D-094, D-101), and the free window
+for goals (D-098d, P3-11). Per-device preferences (theme) live on the device.
 """
 
 from typing import Any
@@ -8,10 +8,11 @@ from typing import Any
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import Setting
-from app.schemas.settings import SettingsOut, SettingsPatch
+from app.schemas.settings import FreeWindow, SettingsOut, SettingsPatch
 
 DEFAULT_DISPLAY_NAME = "Shash"
 GOAL_WEEK_MINUTES = "goal_week_minutes"
+GOAL_FREE_WINDOW = "goal_free_window"
 
 
 async def goal_week_minutes(session: AsyncSession) -> int | None:
@@ -21,10 +22,23 @@ async def goal_week_minutes(session: AsyncSession) -> int | None:
     return value if isinstance(value, int) and not isinstance(value, bool) else None
 
 
+async def goal_free_window(session: AsyncSession) -> FreeWindow | None:
+    """When goals can have time (D-098d); None until it's set."""
+    row = await session.get(Setting, GOAL_FREE_WINDOW)
+    if row is None or not isinstance(row.value, dict):
+        return None
+    window = FreeWindow.model_validate(row.value)
+    return window if window.weekdays or window.weekends else None
+
+
 async def read(session: AsyncSession) -> SettingsOut:
     row = await session.get(Setting, "display_name")
     name = row.value if row is not None and isinstance(row.value, str) else DEFAULT_DISPLAY_NAME
-    return SettingsOut(display_name=name, goal_week_minutes=await goal_week_minutes(session))
+    return SettingsOut(
+        display_name=name,
+        goal_week_minutes=await goal_week_minutes(session),
+        goal_free_window=await goal_free_window(session),
+    )
 
 
 async def _put(session: AsyncSession, key: str, value: Any) -> None:
@@ -40,5 +54,11 @@ async def update(session: AsyncSession, patch: SettingsPatch) -> SettingsOut:
         await _put(session, "display_name", patch.display_name)
     if patch.goal_week_minutes is not None:
         await _put(session, GOAL_WEEK_MINUTES, patch.goal_week_minutes)
+    if "goal_free_window" in patch.model_fields_set:
+        window = patch.goal_free_window
+        if window and (window.weekdays or window.weekends):
+            await _put(session, GOAL_FREE_WINDOW, window.model_dump())
+        elif (row := await session.get(Setting, GOAL_FREE_WINDOW)) is not None:
+            await session.delete(row)  # cleared: back to the typed hours
     await session.flush()
     return await read(session)

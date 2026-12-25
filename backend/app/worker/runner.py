@@ -24,7 +24,8 @@ from sqlalchemy.ext.asyncio import AsyncConnection, AsyncSession, async_sessionm
 from app.export.schedule import is_due
 from app.models import Job
 from app.models.jobs import PRIORITY_BACKGROUND
-from app.services import ai_status, radar, research_forms
+from app.services import ai_status, calendar_read, radar, research_forms
+from app.services import google_calendar as google
 from app.services import jobs as queue
 from app.services.suggestions import SUGGESTABLE_TYPES
 from app.worker.handlers import (
@@ -67,6 +68,7 @@ class Worker:
         lease: timedelta = LEASE,
         poll_seconds: float = POLL_SECONDS,
         clock: Callable[[], float] = time.monotonic,
+        calendar: bool = True,
     ) -> None:
         self.sessionmaker = sessionmaker
         self.ollama_check = ollama_check
@@ -74,6 +76,7 @@ class Worker:
         self.lease = lease
         self.poll_seconds = poll_seconds
         self.clock = clock
+        self.calendar = calendar  # read Google Calendar every 10 minutes (P3-11)
         self._ollama_ok = False
         self._ollama_failures = 0
         self._next_ollama_check = 0.0
@@ -292,9 +295,31 @@ class Worker:
         log.info("Queued the nightly research radar")
         return True
 
+    async def calendar_if_due(self) -> bool:
+        """Read Google Calendar (P3-11) while it's connected. Returns whether it read.
+        A sync that can't reach Google, or waits for Reconnect, is only remembered for
+        Settings; it never stops the worker."""
+        try:
+            async with self.sessionmaker() as session:
+                if not await calendar_read.connected(session):
+                    return False
+            async with google.client() as http, self.sessionmaker() as session:
+                try:
+                    counts = await calendar_read.sync(session, http)
+                except (google.NotConnected, google.NeedsReconnect, google.Unreachable) as exc:
+                    log.info("Calendar sync waits: %s", type(exc).__name__)
+                    counts = None
+                await session.commit()  # the counts, or the problem for Settings
+            if counts and (counts["changed"] or counts["removed"]):
+                log.info("Calendar: %d changed, %d removed", counts["changed"], counts["removed"])
+            return counts is not None
+        except Exception:
+            log.exception("Calendar sync failed")
+            return False
+
     async def run_forever(self, stop: asyncio.Event) -> None:
         """Run jobs until `stop` is set; idle, poll every few seconds."""
-        next_recover = next_sweep = next_radar = 0.0
+        next_recover = next_sweep = next_radar = next_calendar = 0.0
         heartbeat = asyncio.create_task(self._announce_forever())
         try:
             while not stop.is_set():
@@ -307,6 +332,9 @@ class Worker:
                 if self.clock() >= next_radar:
                     await self.radar_if_due()
                     next_radar = self.clock() + RADAR_CHECK_EVERY_SECONDS
+                if self.calendar and self.clock() >= next_calendar:
+                    await self.calendar_if_due()
+                    next_calendar = self.clock() + calendar_read.EVERY.total_seconds()
                 # Fading suggestions needs no schedule: they're hidden past expires_at (D-077).
                 if not await self.run_once():
                     try:

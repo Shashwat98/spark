@@ -74,11 +74,11 @@ Tracks: **L** (LLM, worker), **B** (backend, sync, calendar), **S** (screens). B
 | P3-11 | Calendar read: events on Today, busy hours | B | 10, 03 |
 | P3-12 | Calendar write: timed tasks to the Spark calendar and back | B | 11 |
 | P3-13 | Time slots: a plan's actions placed in the free window | B, S | 07, 11, 12 |
-| P3-14 | The calendar grid: week and day, events and timed tasks | S | 13, a design (DESIGN_REVIEW C) |
+| P3-14 | The calendar grid: week and day, events and timed tasks | S | 13 |
 | P3-15 | Model evals for the goal tasks | L | 05, 09 |
 | P3-16 | Phone pass, screenshot pass, audit | — | all |
 
-P3-13 and P3-14 were added on 2026-12-25 at the owner's request (D-109): a plan's time should be visible in a full calendar grid. P3-14 is the only Phase 3 screen with no design at all, so it waits for a Claude Design mockup (or the owner's answers in DESIGN_REVIEW C) before it's built.
+P3-13 and P3-14 were added on 2026-12-25 at the owner's request (D-109): a plan's time should be visible in a full calendar grid. The owner answered the grid's open questions the same day (D-110): a fifth tab, today first on the phone with the week a tap away, colours chosen by hand.
 
 ---
 
@@ -225,12 +225,14 @@ P3-13 and P3-14 were added on 2026-12-25 at the owner's request (D-109): a plan'
 **Done when:** the owner connects from Settings on the laptop and sees their calendars listed. The phone shows the state but connects only from the laptop's browser.
 
 ### P3-11 · Calendar read
-- [ ] Worker schedule every 10 minutes while connected, plus on demand from Settings.
+- [x] Worker schedule every 10 minutes while connected, plus on demand from Settings.
   - Incremental sync per calendar (`syncToken`; a full resync on 410), reading 7 days back to 8 weeks ahead, expanded.
   - Writes `calendar_events` (upsert; cancelled → tombstone).
-- [ ] Today's path shows the day's events in time order among the tasks, quiet and read only, with no actions (composed, flagged). All-day events go in one line at the top.
-- [ ] Busy time feeds P3-03's free hours and the goal prompts, as numbers.
-- [ ] Tests: incremental sync, cancelled events, the time zone (the laptop's), and recurring events expanded.
+- [x] Today's path shows the day's events in time order among the tasks, quiet and read only, with no actions (composed, flagged). All-day events go in one line at the top.
+- [x] Busy time feeds P3-03's free hours and the goal prompts, as numbers.
+- [x] Tests: incremental sync, cancelled events, the time zone (the laptop's), and recurring events expanded.
+
+**Done (D-111):** the worker's loop reads every 10 minutes (no job rows), Sync calendar now reads in the request, an advisory lock between them; full reads the first time, after a 410 and once a day, incremental in between; rows found again by event id, cancelled and gone ones tombstoned, unchanged ones not rewritten; events on Today's path in time order with timed tasks (untimed tasks first), all-day events in one line, a timed task's time shown; **Free time for goals** (D-098d) built here: the window minus busy time replaces the typed hours, laptop and phone alike. Real read on a copy of the database: 5 events, then an empty incremental.
 
 **Done when:** an event added in Google shows on the phone's Today within one sync cycle, and offline the phone still shows what it last had.
 
@@ -249,7 +251,7 @@ P3-13 and P3-14 were added on 2026-12-25 at the owner's request (D-109): a plan'
 
 ### P3-13 · Time slots for a plan (D-109)
 A plan's time gets real places in the week, so it can be seen on the calendar grid (P3-14) and in Google (P3-12).
-- [ ] **The free window** (D-098d) is set in Settings → Goals: per weekday, one or more ranges (default weekdays 18–22, weekends 10–18). Server setting, with a copy on the device for offline Start. If P3-11 already built it for free hours, reuse it.
+- [ ] **The free window** (D-098d) is set in Settings → Goals. Built in P3-11 (D-111): weekdays and weekends, one range each, a server setting cached on the device. Reuse it; widen it to per-day ranges only if placement needs it.
 - [ ] **Placement is code, never the LLM** (numbers from SQL, D-098c). One function, `placeSlots`, in TypeScript (Start runs on the device, D-098a), with a Python twin for the worker's checks and tests:
   - inputs: the plan's weekly actions and first-week one-offs (each `est_minutes` and times a week), the free window, calendar events from the read calendars (Dexie, P3-11), and every other timed task;
   - output: for each action a weekday set and a `start_time` (a weekly action becomes an `rrule` with `BYDAY` and a time; a one-off gets a date and a time), spread across the week, never overlapping busy time or another goal's slot, at most one block per action a day;
@@ -262,14 +264,15 @@ A plan's time gets real places in the week, so it can be seen on the calendar gr
 **Done when:** a plan started on the phone shows its actions at real times that avoid the owner's events, and they appear in Google's Spark calendar after the next sync.
 
 ### P3-14 · The calendar grid (D-109)
-A full calendar: the week (laptop) or the day (phone) as a time grid, showing Google's events and Spark's timed tasks together. **Needs a design first**: no spec covers it, so before building, the owner answers DESIGN_REVIEW C ("The calendar grid") or Claude Design draws it. Don't compose it from guesses.
-- [ ] **Where it lives** (to confirm): a **Calendar** screen, reached from More and from Today (a "Week" link), at `/calendar`. On desktop, also in the rail.
-- [ ] **The grid:** desktop shows the week (Monday to Sunday, D-107's weeks) with hours down the side; the phone shows one day, with a 7-day strip to change days and a swipe. An all-day row at the top. The free window shaded lightly; the "now" line in blue (the companion colour's one allowed use besides suggestions, CLAUDE.md).
+A full calendar: the week (laptop) or the day (phone) as a time grid, showing Google's events and Spark's timed tasks together. Composed from the owner's answers (D-110) and existing components, flagged for review; the colour palette is approved by the owner before use.
+- [ ] **Where it lives (D-110):** a fifth tab, **Calendar**, at `/calendar`, in the phone's tab bar and the desktop rail. SCREENS.md gets the new tab.
+- [ ] **The grid:** desktop shows the week (Monday to Sunday, D-107's weeks) with hours down the side; the phone opens on today, with a 7-day strip to change days, a swipe, and a choice to see the whole week (D-110).
+- [ ] **Colours by hand (D-110):** each goal and each read calendar can be given a colour, from a palette of new tokens in `design-system.md` (light and dark, no red, no blue). Propose the palette to the owner before using it. An all-day row at the top. The free window shaded lightly; the "now" line in blue (the companion colour's one allowed use besides suggestions, CLAUDE.md).
 - [ ] **What's on it:**
   - Google events from the read calendars: quiet blocks with title and time, read only, no actions (as on Today, P3-11);
-  - Spark's timed tasks, goal slots marked with their goal's name. Colour only from `design-system.md` tokens; per-goal colours would need new tokens, so ask.
+  - Spark's timed tasks, goal slots marked with their goal's name and its chosen colour.
   - A done task shows done, never as missed. Nothing is ever red.
-- [ ] **Moving things** (Spark tasks only): drag to move and drag the bottom edge to change the length on desktop; on the phone, tap a block for a sheet with day, time and length. Writes `date`, `start_time` and `est_minutes` through the Dexie repository, works offline, Undo in a toast. A recurring task asks once: **This one** or **Every week** (to confirm; D-098i says a done occurrence isn't written back, and moving one occurrence needs an exception in the task's recurrence).
+- [ ] **Moving things** (Spark tasks only): drag to move and drag the bottom edge to change the length on desktop; on the phone, tap a block for a sheet with day, time and length. Writes `date`, `start_time` and `est_minutes` through the Dexie repository, works offline, Undo in a toast. A recurring task asks once: **This one** or **Every week** (D-110). This one needs a per-occurrence exception in the task's recurrence: a migration and DATA_MODEL change in this ticket, and P3-12 sends it to Google as a moved instance.
 - [ ] **Tap an empty slot** to add a task at that time (the capture sheet with the time filled; offline, no LLM).
 - [ ] **The plan screen** gets "See it in your week" before Start: the grid with the proposed slots dashed in the companion style, as suggestions are.
 - [ ] Every connection state (SCREENS §0): offline shows what the device last had, with the usual pill; "Can't reach Google · will retry" doesn't hide Spark's own tasks.
