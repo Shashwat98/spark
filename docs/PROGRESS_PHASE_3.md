@@ -6,7 +6,7 @@ The status board for **Phase 3** (goal guide and Google Calendar). **Read this f
 - Ticket detail and acceptance criteria live in `docs/PHASE_3_PLAN.md`; decisions in `docs/DECISIONS.md`.
 - Update this file at the end of every Phase 3 ticket, in the same branch as the ticket.
 
-**Last updated:** 2026-12-26. P3-12 is merged (#73). **P3-13** (Time slots) is in progress on `p3-13-time-slots`. The calendar grid is planned (P3-13, P3-14; D-109, D-110).
+**Last updated:** 2026-12-26. P3-12 is merged (#73). **P3-13** (Time slots) is in review (#PRNUM). The calendar grid (P3-14; D-109, D-110) is next.
 
 ---
 
@@ -16,8 +16,8 @@ The status board for **Phase 3** (goal guide and Google Calendar). **Read this f
 | --- | --- |
 | Current phase | **3**: goal guide and Google Calendar (the Phase 1 and 2 gates passed, D-092) |
 | Last ticket merged | **P3-12** Calendar write (#73) |
-| In review | Nothing |
-| In progress | **P3-13** Time slots for a plan |
+| In review | **P3-13** Time slots for a plan (#PRNUM) |
+| In progress | Nothing |
 | Next | **P3-14** The calendar grid |
 | Blocked tickets | Nothing: the OAuth client is in `.env` (Testing mode, 2026-12-25) |
 | Dev database | Migrated to **`0009_google_auth`** (head) |
@@ -35,7 +35,8 @@ The status board for **Phase 3** (goal guide and Google Calendar). **Read this f
 10. **The calendar grid (D-110):** answered: a fifth tab, today first on the phone with the week a tap away, colours by hand, This one / Every week. P3-14 will show you a colour palette to approve.
 11. **P3-11 (D-111):** restart Spark (`just serve`) so the worker starts reading your calendar; Today then shows the day's events. In **Settings → Goals → Free time for goals**, set when goals can have time: the plans then count this week's free time (the window minus your events) instead of the typed hours. Look at `artifacts/screens/p3-11/` and the questions in DESIGN_REVIEW (events counting towards the path's five rows, the order of untimed tasks).
 12. **P3-12 (D-112):** restart Spark (`just serve`) after the merge. Then give a task a time (Capture → Task, or tap it on Today) and it's in Google's **Spark** calendar within 10 minutes, or at once with **Sync calendar now**. The 2 weeks of real use start here: tell me about any event that shows up twice, disappears or moves by itself. Look at `artifacts/screens/p3-12/` and the questions in DESIGN_REVIEW. One choice to check: an event made all-day in Google keeps its new day in Spark but loses its time, so it leaves the Spark calendar.
-13. **Still open from Phase 2** (not blocking): the blind sample in `docs/evals/blind-sample.md`, the eval sets, the DESIGN_REVIEW items from D-071 to D-091, and the import of your own journal.
+13. **P3-13 (D-113):** after the merge, restart Spark and set **Settings → Goals → Free time for goals**; the next plan you open then shows a time for each action. Look at `artifacts/screens/p3-13/` and the questions in DESIGN_REVIEW. One limit to know: an action has one time for all its days, so with separate weekday and weekend hours an every-day action stays untimed.
+14. **Still open from Phase 2** (not blocking): the blind sample in `docs/evals/blind-sample.md`, the eval sets, the DESIGN_REVIEW items from D-071 to D-091, and the import of your own journal.
 
 ---
 
@@ -67,7 +68,7 @@ Same rhythm as Phases 1 and 2:
 | P3-10 | Google Calendar: connect (OAuth) and pick calendars | Done (D-108) | #71 |
 | P3-11 | Calendar read: events on Today, busy hours | Done (D-111) | #72 |
 | P3-12 | Calendar write: timed tasks to the Spark calendar and back | Done (D-112) | #73 |
-| P3-13 | Time slots: a plan's actions placed in the free window (D-109) | In progress | |
+| P3-13 | Time slots: a plan's actions placed in the free window (D-109) | Done (D-113) | #PRNUM |
 | P3-14 | The calendar grid: a fifth tab, day and week (D-109, D-110) | | |
 | P3-15 | Model evals for the goal tasks | | |
 | P3-16 | Phone pass, screenshot pass, audit | | |
@@ -76,7 +77,7 @@ Same rhythm as Phases 1 and 2:
 
 ## Follow-ups and known risks (Phase 3)
 
-1. **Composed screens to review** (no design): the goals list's ⋯ menu and the goal page (P3-08, flagged), Weekly adjust (P3-09, flagged), Settings → Calendar (P3-10, flagged), calendar events in Today's path, a task's time field and sheet (P3-12, flagged). Each ticket adds its screenshots to `docs/DESIGN_REVIEW.md`.
+1. **Composed screens to review** (no design): the goals list's ⋯ menu and the goal page (P3-08, flagged), Weekly adjust (P3-09, flagged), Settings → Calendar (P3-10, flagged), calendar events in Today's path, a task's time field and sheet (P3-12, flagged), a plan's times (P3-13, flagged). Each ticket adds its screenshots to `docs/DESIGN_REVIEW.md`.
 2. **Plan size on a CPU (measured in P3-05, D-103):** a plan takes 30–70 s on gemma4:e4b, and about 2 min when it's trimmed automatically. That's fine for one job. P3-06 shows the inline thinking state while it waits.
 3. **Calendar is the first outward write:** a bug could duplicate or delete events in a real calendar. P3-12 writes to the Spark calendar only, every event carries `spark_task_id` so a rerun finds it, and it was checked against the real Google on a throwaway database (follow-up 16). The 2 weeks of real use are still to come.
 4. **Time zones:** goal weeks, Sundays and calendar days use the laptop's time zone, as Today's note does (D-089). On the phone, `goalStats.ts` uses the device's own days, as Today does.
@@ -131,30 +132,32 @@ Same rhythm as Phases 1 and 2:
 
 ---
 
-## Next-session briefing: P3-13
+## Next-session briefing: P3-14
 
-**Before:** `just db`. Branch `p3-13-time-slots` from `main` once P3-12 is merged. No Google needed: a slot is a task's date, time and length, and P3-12 sends timed tasks by itself.
+**Before:** `just db`. Branch `p3-14-calendar-grid` from `main` once P3-13 is merged. This is the largest ticket left; read its section in PHASE_3_PLAN with D-109 and D-110.
 
-**What to build** (PHASE_3_PLAN P3-13, D-109, D-098a, D-098c, D-098d):
-- **`placeSlots`**, one function in TypeScript (Start runs on the device) with a Python twin and a shared cases file, like `goalStats.cases.json`. In: the plan's weekly actions and first-week one-offs, the free window, calendar events and every other timed task. Out: weekdays and a time for each action, a date and a time for each one-off, or nothing when it doesn't fit. Never overlapping, at most one block per action a day, spread over the week.
-- **The plan screen:** each action's slot ("Mon, Wed, Fri · 19:00 · 45 min"), changed or cleared before Start; the switch **Give these times in my week**; "{n} actions have no time yet."
-- **Weekly adjust** keeps the slots; a lighter week shortens a slot; a new one-off is placed the same way.
-- **Tests** are listed in the plan.
+**Show the owner first, before using it:** the colour palette (D-110): new tokens in `design-system.md`, light and dark, no red and no blue, for goals and read calendars.
 
-**What P3-12 left ready (D-112):**
-- A task with `start_time` goes to Google at the next sync, and pausing or finishing a goal ends its series there (its tasks are archived). Nothing to add for that.
-- **Read timed tasks from `tasks`, not from `calendar_events`:** Spark's own events aren't rows there, so `freeMinutes` and `busyMinutes` don't count them. `placeSlots` has to add them itself; expand repeating ones with `lib/recurrence.ts`, with 30 min when `est_minutes` is empty.
-- `components/TimeField.tsx`, `features/today/taskEdit.ts` (`startTime`) and `repeatLabel` in `lib/recurrence.ts` can be reused for changing a slot.
-- `start_time: null` is set where Start makes the tasks: `applyTarget` in `lib/goals.ts` and its twin in `services/goals.py`. A slot has to be stored on the proposed target until Start (its metadata, `schemas/goals.py`), and `goals.cases.json` regenerated.
-- The free window: `settings.goal_free_window`, `useFreeWindow`, and `freeMinutes` in `goalStats.ts` with `_window_ranges` in `stats/goals.py`.
+**What to build:**
+- **The tab:** `/calendar`, fifth in the phone's bar and the rail (`components/tabs.ts`, `TabBar.tsx`); SCREENS.md's tab set changes with it.
+- **The grid:** the week on the laptop, today on the phone with a 7-day strip; an all-day row, the free window shaded, the "now" line in blue.
+- **Moving Spark's tasks:** drag on the laptop, a sheet on the phone, through the Dexie repository with Undo, offline; arrow keys move 15 minutes.
+- **This one / Every week** for a repeating task: a per-occurrence exception (migration, DATA_MODEL, sync, and P3-12 sending a moved instance).
+- **Tap an empty slot** to add a task there; **See it in your week** on the plan screen, with proposed slots dashed.
+
+**What P3-13 left ready (D-113):**
+- `planSlots(plan)` in `lib/goalSlots.ts` gives an unstarted plan's proposed slots (`start_time` with `rrule` or `due_date`), for "See it in your week". `taskSlots` in `features/goals/plan.ts` gives a started plan's.
+- A slot is just the task's date, time and length. Moving the task moves it; the target's `start_time` isn't read after Start, except by Weekly adjust for a one-off it carries.
+- `occursOn` (`lib/recurrence.ts`) and its Python twin decide the days everywhere, `placeSlots` included. Exceptions have to go through both, or placement and Today will disagree with the grid.
+- `features/today/TaskSheet.tsx` (day, time, length) can be the phone's move sheet. `calendarDay.ts` lays out one day's events for Today.
+- Spark's own events aren't in `calendar_events`; read timed tasks from `tasks`, 30 minutes when there's no length.
 
 **Ask the owner before building** (the specs don't say):
-- With no free window set, does a plan stay untimed, or is the window asked for on the plan screen?
-- A linked existing task that already has a time: keep it (proposed), or place it again?
-- May placement change the days the plan chose (Mon/Wed/Fri) when they don't fit, or only the times?
-- A gap between blocks, or back to back?
+- Where a goal's and a calendar's colour is chosen, and what an uncoloured one looks like.
+- Whether "This one" can also change the length or remove one occurrence, or only move it.
+- What an exception does to the goal's "3 of 5" when it moves into another week.
 
-**Done when:** a plan started on the phone shows its actions at real times that avoid the owner's events, and they appear in Google's Spark calendar after the next sync.
+**Done when:** the owner sees a goal's week laid out among their real events on the laptop and the phone, moves a slot on the phone offline, and it moves in Google after the next sync.
 
 ---
 ## Working notes for Phase 3
@@ -183,6 +186,8 @@ Same rhythm as Phases 1 and 2:
 - **Real-Google check (P3-12):** `scripts/calendar_write_check.py` plays both sides on `spark_e2e` with `google_auth` and `calendar_sync` copied in (reading switched off, no tasks copied, so nothing of the owner's is sent). It stops at any write outside the Spark calendar and deletes what it wrote. Google answers times in the calendar's own zone, which is UTC for the Spark calendar, so compare moments, not strings. Drop `spark_e2e` straight after: it holds the token.
 - **A fake Google that takes writes (P3-12):** `GoogleCalendar` in `tests/test_calendar_write.py` keeps whole events, lists them one occurrence at a time, and has `move`, `touch` and `delete` as the person's side. Its fixture checks every write for private words; build on it for P3-14's exceptions.
 - **Screenshots with a throwaway token (P3-12):** run the e2e API with its own `SPARK_API_TOKEN`, so the sign-in script holds nothing real. Rows seeded through `repo.create` need exactly the table's fields (areas take no `color` or `icon`), or the pill says "changes need a look".
+- **Placement changes in two places (P3-13):** `services/goal_slots.py`, then `uv run python scripts/goal_slots_cases.py` from `backend/`, then `lib/goalSlots.ts`. The cases name their time zone (Python takes it as an argument, the vitest file sets `process.env.TZ`). `test_goal_slots.py` also checks every case against its events directly, so a wrong slot fails even when both sides agree on it.
+- **Screenshots of a plan's times (P3-13):** `artifacts/shoot-p3-13.js` puts events straight into Dexie's `calendar_events` and saves the free window through `lib/settings.ts`, so no Google and no worker are needed.
 - **`npx vitest` broke in this session** ("Cannot read properties of undefined (reading 'config')" for every file), while `pnpm exec vitest` (what `just test` uses) works. Use `pnpm exec`.
 - **Testing sync with a fake device clock:** keep its times in the past (sync clamps anything more than 24 h ahead), and stamp edits later than the row's `updated_at`, as `nextTimestamp` does; otherwise last-write-wins quietly keeps the older row (`tests/test_goals.py`, `Device`).
 
@@ -214,4 +219,5 @@ Details in `docs/DECISIONS.md`.
 | D-110 | The calendar grid: the owner's answers (a fifth tab, today first on the phone, colours by hand, This one / Every week) |
 | D-111 | Calendar read as built (P3-11): the worker's 10-minute read, events on Today's path, the free window for goals |
 | D-112 | Calendar write as built (P3-12): one builder for every event, `sent` to tell who changed what, the length and repeat come back, one occurrence stays in Google |
+| D-113 | Time slots as built (P3-13): one time for all of an action's days, a full day's session moves, the next two weeks' events block, a 15-minute gap that can be changed |
 | D-109 | A calendar grid and plans placed at real times: new tickets P3-13 (time slots) and P3-14 (the grid, design first); evals and the phone pass become P3-15 and P3-16 |

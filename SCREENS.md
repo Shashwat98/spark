@@ -521,6 +521,7 @@ A full-screen flow (no tab bar). The top bar holds the back link "Goals" and the
 3. **Monthly milestones:** month (Fraunces 16) + milestone, one row each.
 4. **Every week:** target + hours; the hours add up to the planned figure.
 5. **This week's actions:** these become tasks on Today when the plan starts. An existing task with the same intent is linked, not duplicated (e.g. "Draft cover letter for ML role").
+6. **Times in the week** (P3-13, D-113): the switch **Give these times in my week** (on). Each action then shows its slot ("Mon, Wed, Fri · 19:00 · 45 min"), changed or cleared in its edit sheet; "{n} actions have no time yet." for what doesn't fit. With no free time for goals set, a line leads to Settings.
 
 - **Before starting,** sections 3–5 are dashed accent panels (a proposal). Tap any row → edit sheet.
 - **Footer:** **Change something** (back to the conversation, context kept) and **Start this plan** (primary). Starting turns everything solid. Toast "Plan started".

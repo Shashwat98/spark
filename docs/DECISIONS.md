@@ -1059,4 +1059,17 @@ The owner wants Spark to know how the week's hours really look. Spark uses the G
 - **The switch** is `settings.calendar_send_tasks` (on until switched off), `PATCH /calendar`, then a sync at once; if Google can't be reached, the worker keeps trying. Disconnect leaves the events in Google.
 - **Checked against the real Google** on a throwaway database with made-up tasks (`scripts/calendar_write_check.py`, 15 behaviours, with nothing left to sync after each change), and the "done when" walked in the browser: timed offline, in Google after one sync, moved there, moved on the device. Everything written was deleted.
 
+**D-113 — Time slots as built (P3-13)** · 2026-12-26 · accepted · D-097, D-098a, D-098c, D-098d, D-107, D-109, D-112, PHASE_3_PLAN P3-13
+- **The owner's answers:**
+  - *No free window set:* the plan stays untimed, and the plan screen says "Set when goals can have time, and Spark can give these a time." with a link to Settings. Start works either way.
+  - *Moving days:* yes, when a day is full. The plan's days are tried first; only a session that doesn't fit moves to a free day, at most one a day, and the screen shows the resulting days before Start.
+  - *What blocks a weekly slot:* every event in the next two weeks; later one-time events don't.
+  - *The gap:* 15 minutes by default, changed in Settings → Goals (0–120, a server setting cached on the device).
+- **Placement** is `place_slots` (`services/goal_slots.py`) and its twin `placeSlots` (`lib/goalSlots.ts`), checked by `goalSlots.cases.json`. Slots start on a quarter of an hour, inside the window, with the gap around events, timed tasks and other slots (not at the window's edges). Weekly actions go first (most sessions, then longest), then one-offs, each on the least loaded of seven days.
+- **One time for all of an action's days,** because a task has one `start_time`. It's the earliest that keeps the most of the plan's days. So with separate evening and weekend windows, an action on every day has no time that suits all seven and stays untimed, and a Saturday session can move into the week. Splitting an action into two tasks was set aside: its hours, pause and "3 of 5" all count one task.
+- **Slots are worked out live until Start.** Only what the person set (`start_time`) or cleared (`no_time`) is stored on the target; Start places the rest again from what the device last had, then writes every slot. A time set by hand is kept even over an event, and the rest goes around it. **Let Spark choose** gives it back. A cleared one isn't counted in "{n} actions have no time yet."
+- **An existing task the plan links** keeps a time it has; one with only a date gets a time on that date.
+- **Weekly adjust:** what the plan keeps isn't moved. New and carried one-offs go anywhere in next week that's free. A carried one with nowhere to go is on Monday, untimed. A lighter week for an action with a time only uses days it already has (`fewer_days`), because the model's other days may be taken.
+- **After Start the task is what counts:** the goal page shows the task's own time, so a move on Today or in Google shows there. A resumed goal keeps its old times, even if something has since been put on them.
+
 Open design questions (memory confidence, companion note in Phase 1, recurring tasks in "Still open", and others) are tracked in `DESIGN_REVIEW.md` until answered; record the answers here as new entries.
