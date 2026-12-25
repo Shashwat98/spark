@@ -433,7 +433,7 @@ function GapForm({ server, locked }: { server: ServerSettings | undefined; locke
 
   return (
     <div className="mt-6">
-      <h3 className="type-meta">Room around each one</h3>
+      <h3 className="type-meta">Room around goal times</h3>
       <p className="type-caption mt-1">
         When Spark gives a plan times in your week, it leaves this much between them and what’s around them.
       </p>
@@ -441,7 +441,7 @@ function GapForm({ server, locked }: { server: ServerSettings | undefined; locke
         <p className="type-body mt-2">{saved} min</p>
       ) : (
         <div className="mt-3">
-          <Stepper label="Room around each one" value={draft ?? saved} onChange={setDraft} step={5} min={0} max={120} unit="min" />
+          <Stepper label="Room around goal times" value={draft ?? saved} onChange={setDraft} step={5} min={0} max={120} unit="min" />
         </div>
       )}
       {draft !== null && draft !== saved && !locked && (
