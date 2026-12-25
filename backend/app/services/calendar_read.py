@@ -1,8 +1,11 @@
-"""Calendar read (P3-11, D-097, D-098i): Google's events into `calendar_events`.
+"""Calendar sync (P3-11, P3-12, D-097, D-098i): Google's events into `calendar_events`,
+and the Spark calendar both ways.
 
 The laptop's worker calls `sync` every 10 minutes while Google is connected, and Settings'
-**Sync now** calls it too (`POST /calendar/sync`). Only calendars chosen to read are read;
-Spark's own calendar is P3-12's.
+**Sync now** calls it too (`POST /calendar/sync`). Only calendars chosen to read are read,
+and Spark's own: its tasks' events go to `calendar_write.settle` (they show as tasks, so
+they're never rows here), anything else added there is an event like any other. When every
+calendar is read, `calendar_write.send` brings Google up to date with the tasks.
 
 - **Full read:** the events from 7 days back to 8 weeks ahead, in the laptop's time zone,
   recurring events expanded (`singleEvents`). Rows the read didn't see are tombstoned.
@@ -14,11 +17,10 @@ Spark's own calendar is P3-12's.
   (calendar, event, original start), so a crash between reading and saving can't add a
   second row for the same occurrence.
 
-Nothing is sent to Google but the calendar id and these read parameters.
+Nothing is sent to Google from here but the calendar id and these read parameters.
 """
 
 import logging
-import uuid
 from datetime import UTC, date, datetime, time, timedelta, tzinfo
 from typing import Any
 from urllib.parse import quote
@@ -30,6 +32,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import CalendarEvent, CalendarSync, GoogleAuth
 from app.models.calendar import calendar_event_id
+from app.services import calendar_write, settings
 from app.services import google_calendar as google
 
 log = logging.getLogger(__name__)
@@ -64,9 +67,10 @@ async def sync(
     now: datetime | None = None,
     tz: tzinfo | None = None,
 ) -> dict[str, int] | None:
-    """Read every calendar chosen to read. Returns counts, or None when another sync is
-    running. Raises NotConnected, NeedsReconnect or Unreachable like `google.call`; the
-    caller commits either way (the problem is kept for Settings)."""
+    """Read every calendar chosen to read and Spark's own, then send the tasks. Returns
+    counts, or None when another sync is running. Raises NotConnected, NeedsReconnect or
+    Unreachable like `google.call`; the caller commits either way (the problem is
+    kept for Settings)."""
     now = now or datetime.now(UTC)
     tz = tz or tzlocal()
     if not await session.scalar(text(f"SELECT pg_try_advisory_xact_lock({LOCK_SQL})")):
@@ -76,20 +80,41 @@ async def sync(
         await google.access_token(session, http)  # raises the right one
     rows = list(await session.scalars(select(CalendarSync)))
     today = now.astimezone(tz).date()
-    if any(r.read and _full_due(r, today, tz) for r in rows):
+    if not any(r.is_spark for r in rows) or any(
+        (r.read or r.is_spark) and _full_due(r, today, tz) for r in rows
+    ):
         await google.refresh_calendars(session, http)  # once a day: calendars gone or renamed
         rows = list(await session.scalars(select(CalendarSync)))
-    reading = [r for r in rows if r.read and not r.is_spark]
-    counts = {"calendars": len(reading), "changed": 0, "removed": 0}
+    reading = [r for r in rows if r.read or r.is_spark]
+    counts = {"calendars": len(reading), "changed": 0, "removed": 0, "tasks": 0, "sent": 0}
     counts["removed"] += await _forget_unread(session, {r.calendar_id for r in reading})
     for row in [r for r in rows if not r.read and not r.is_spark and r.sync_token]:
         row.sync_token = None
     for row in reading:
-        changed, removed = await _sync_one(session, http, row, now, tz)
-        counts["changed"] += changed
-        counts["removed"] += removed
+        try:
+            await _sync_one(session, http, row, now, tz, counts)
+        except google.NotFound:
+            if not row.is_spark:
+                raise
+            # The Spark calendar was deleted in Google: make it again, and send the tasks there.
+            # Their links name the old calendar, so nothing is taken for unscheduled.
+            await google.refresh_calendars(session, http)
+            row = await _spark(session)
+            await _sync_one(session, http, row, now, tz, counts)
     await session.flush()
+    counts["sent"] = await calendar_write.send(
+        session,
+        http,
+        (await _spark(session)).calendar_id,
+        on=await settings.calendar_send_tasks(session),
+        now=now,
+        tz=tz,
+    )
     return counts
+
+
+async def _spark(session: AsyncSession) -> CalendarSync:
+    return (await session.scalars(select(CalendarSync).where(CalendarSync.is_spark))).one()
 
 
 def _full_due(row: CalendarSync, today: date, tz: tzinfo) -> bool:
@@ -104,7 +129,8 @@ async def _sync_one(
     row: CalendarSync,
     now: datetime,
     tz: tzinfo,
-) -> tuple[int, int]:
+    counts: dict[str, int],
+) -> None:
     start, end = window(now, tz)
     full = _full_due(row, now.astimezone(tz).date(), tz)
     try:
@@ -112,6 +138,11 @@ async def _sync_one(
     except google.Gone:
         full = True
         items, token = await _read(session, http, row, start, end, full=True)
+    if row.is_spark:
+        items, tasks = await calendar_write.settle(
+            session, http, row.calendar_id, items, full=full, now=now, tz=tz
+        )
+        counts["tasks"] += tasks
     known = {
         e.event_id: e
         for e in await session.scalars(
@@ -140,7 +171,8 @@ async def _sync_one(
     row.sync_token = token
     row.last_synced_at = now
     row.last_error = None
-    return changed, removed
+    counts["changed"] += changed
+    counts["removed"] += removed
 
 
 async def _read(
@@ -176,7 +208,7 @@ def _parse(item: Item) -> dict[str, Any] | None:
     fields: dict[str, Any] = {
         "title": (item.get("summary") or "").strip() or UNTITLED,
         "busy": item.get("transparency") != "transparent",
-        "spark_task_id": _task_id(item),
+        "spark_task_id": calendar_write.task_id_of(item),
     }
     try:
         if "dateTime" in start and "dateTime" in end:
@@ -206,14 +238,6 @@ def _parse(item: Item) -> dict[str, Any] | None:
     except ValueError:
         return None
     return None
-
-
-def _task_id(item: Item) -> uuid.UUID | None:
-    value = ((item.get("extendedProperties") or {}).get("private") or {}).get("spark_task_id")
-    try:
-        return uuid.UUID(value) if value else None
-    except ValueError:
-        return None
 
 
 def _within(event: dict[str, Any], start: datetime, end: datetime) -> bool:

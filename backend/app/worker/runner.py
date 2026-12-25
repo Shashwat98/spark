@@ -76,7 +76,7 @@ class Worker:
         self.lease = lease
         self.poll_seconds = poll_seconds
         self.clock = clock
-        self.calendar = calendar  # read Google Calendar every 10 minutes (P3-11)
+        self.calendar = calendar  # sync Google Calendar every 10 minutes (P3-11)
         self._ollama_ok = False
         self._ollama_failures = 0
         self._next_ollama_check = 0.0
@@ -296,7 +296,8 @@ class Worker:
         return True
 
     async def calendar_if_due(self) -> bool:
-        """Read Google Calendar (P3-11) while it's connected. Returns whether it read.
+        """Sync Google Calendar both ways (P3-11, P3-12) while it's connected. Returns whether
+        it did.
         A sync that can't reach Google, or waits for Reconnect, is only remembered for
         Settings; it never stops the worker."""
         try:
@@ -310,8 +311,11 @@ class Worker:
                     log.info("Calendar sync waits: %s", type(exc).__name__)
                     counts = None
                 await session.commit()  # the counts, or the problem for Settings
-            if counts and (counts["changed"] or counts["removed"]):
-                log.info("Calendar: %d changed, %d removed", counts["changed"], counts["removed"])
+            if counts and any(counts[k] for k in ("changed", "removed", "tasks", "sent")):
+                log.info(
+                    "Calendar: %d changed, %d removed, %d task(s) changed, %d sent",
+                    *(counts[k] for k in ("changed", "removed", "tasks", "sent")),
+                )
             return counts is not None
         except Exception:
             log.exception("Calendar sync failed")

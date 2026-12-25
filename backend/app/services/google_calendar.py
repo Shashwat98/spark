@@ -17,11 +17,12 @@ calendars, disconnect.
   writes timed tasks there.
 
 Only the laptop talks to Google (D-097). Nothing here sends anything but OAuth parameters
-and the Spark calendar's name.
+and the Spark calendar's name; events are built and sent in `calendar_write` alone.
 """
 
 import base64
 import hashlib
+import logging
 import secrets
 import time
 from dataclasses import dataclass
@@ -35,6 +36,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import get_settings
 from app.models import CalendarEvent, CalendarSync, GoogleAuth
+from app.services import settings as preferences
+
+log = logging.getLogger(__name__)
 
 AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
 TOKEN_URL = "https://oauth2.googleapis.com/token"
@@ -80,6 +84,14 @@ class NeedsReconnect(Exception):
 
 class Unreachable(Exception):
     """Google couldn't be reached, or didn't answer properly; the next try may work."""
+
+
+class NotFound(Unreachable):
+    """404: no such calendar or event (any more)."""
+
+
+class Refused(Unreachable):
+    """400: Google won't take this request as it is; trying again won't help."""
 
 
 class Gone(Exception):
@@ -274,9 +286,16 @@ def _oauth_error(response: httpx.Response) -> str | None:
 
 
 async def call(
-    session: AsyncSession, http: httpx.AsyncClient, method: str, path: str, **kwargs: Any
+    session: AsyncSession,
+    http: httpx.AsyncClient,
+    method: str,
+    path: str,
+    *,
+    missing_ok: bool = False,
+    **kwargs: Any,
 ) -> dict[str, Any]:
-    """One Calendar API request with a working token; a 401 refreshes the token once."""
+    """One Calendar API request with a working token; a 401 refreshes the token once.
+    With `missing_ok`, something no longer there (404 or 410) is {}, not a problem."""
     for attempt in (0, 1):
         token = await access_token(session, http, fresh=attempt == 1)
         try:
@@ -288,14 +307,31 @@ async def call(
             raise Unreachable from exc
         if response.status_code == 401 and attempt == 0:
             continue
+        if missing_ok and response.status_code in (404, 410):
+            await _remember(session, None)
+            return {}
         if response.status_code == 410:
             raise Gone  # an incremental sync's token is too old: read it all again
         if response.status_code >= 400:
             await _remember(session, "Google didn’t answer properly")
+            if response.status_code == 404:
+                raise NotFound
+            if response.status_code == 400:
+                log.warning("Google refused a %s: %s", method, _reason(response))
+                raise Refused
             raise Unreachable
         await _remember(session, None)
         return response.json() if response.content else {}
     raise Unreachable  # pragma: no cover (the loop always returns or raises)
+
+
+def _reason(response: httpx.Response) -> str:
+    """Google's own short reason for a 400 (never the request, which holds a task's title)."""
+    try:
+        error = response.json()["error"]
+        return str(error["errors"][0]["reason"])
+    except (ValueError, KeyError, IndexError, TypeError):
+        return "no reason given"
 
 
 async def _remember(session: AsyncSession, problem: str | None) -> None:
@@ -401,7 +437,8 @@ async def status(session: AsyncSession) -> dict[str, Any]:
         )
     ).all()
     last_synced = max(
-        (c.last_synced_at for c in calendars if c.read and c.last_synced_at), default=None
+        (c.last_synced_at for c in calendars if (c.read or c.is_spark) and c.last_synced_at),
+        default=None,
     )
     return {
         "configured": configured(),
@@ -409,6 +446,7 @@ async def status(session: AsyncSession) -> dict[str, Any]:
         "account": row.account if row else None,
         "problem": row.last_error if row else None,
         "last_synced_at": last_synced,
+        "send_tasks": await preferences.calendar_send_tasks(session),
         "calendars": [
             {"id": c.calendar_id, "name": c.name, "read": c.read, "is_spark": c.is_spark}
             for c in calendars

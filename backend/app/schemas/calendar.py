@@ -38,7 +38,14 @@ class CalendarStatusOut(BaseModel):
     account: str | None
     problem: str | None  # "Can't reach Google", while it lasts
     last_synced_at: dt.datetime | None  # the calendars read (P3-11 syncs them)
+    send_tasks: bool  # "Send timed tasks to Google Calendar" (P3-12)
     calendars: list[CalendarOut]
+
+
+class CalendarPatch(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    send_tasks: bool
 
 
 class CalendarReadPatch(BaseModel):

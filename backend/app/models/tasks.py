@@ -5,6 +5,7 @@ from datetime import date, time
 from typing import Any
 
 from sqlalchemy import CheckConstraint, ForeignKey, Time
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base, SyncableMixin, one_of
@@ -33,7 +34,7 @@ class Task(SyncableMixin, Base):
     # Optional time of day (P3-01, D-098g): only with a due_date or an rrule. A timed task
     # goes to the Spark calendar in Google (P3-12); its length is est_minutes.
     start_time: Mapped[time | None] = mapped_column(Time)
-    # The laptop's: the Google event this task wrote ({event_id, etag, synced_at}).
-    # Sync ignores it from devices (SERVER_OWNED_FIELDS).
-    calendar: Mapped[dict[str, Any] | None]
+    # The laptop's: the Google event this task wrote ({calendar_id, event_id, etag, synced_at,
+    # sent, ended?}; P3-12). Sync ignores it from devices (SERVER_OWNED_FIELDS).
+    calendar: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True))
     status: Mapped[str] = mapped_column(server_default="open")
