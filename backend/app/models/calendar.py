@@ -70,3 +70,28 @@ class CalendarSync(Base):
     sync_token: Mapped[str | None]  # Google's incremental-sync token
     last_synced_at: Mapped[datetime | None]
     last_error: Mapped[str | None]
+
+
+class GoogleAuth(Base):
+    """Server-only: the laptop's Google sign-in for the calendar (P3-10, D-108). One row.
+
+    Kept in its own table, not `settings`, so the nightly backup can leave its data out
+    (`pg_dump --exclude-table-data`): a backup in EXPORT_DIR never holds a token that can
+    read and edit the owner's calendars. A database restored from a backup asks for Connect
+    again. Never synced, never exported.
+    """
+
+    __tablename__ = "google_auth"
+    __table_args__ = (CheckConstraint("id = 1", name="one_row"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True, server_default=text("1"))
+    account: Mapped[str | None]  # the Google account's email (its primary calendar id)
+    refresh_token: Mapped[str]
+    access_token: Mapped[str | None]
+    access_expires_at: Mapped[datetime | None]
+    scope: Mapped[str]
+    # connected, or needs_reconnect (Google refused the refresh token: expired, as it is
+    # after 7 days while the OAuth app is in Testing, or revoked)
+    state: Mapped[str] = mapped_column(server_default=text("'connected'"))
+    last_error: Mapped[str | None]  # the last time Google couldn't be reached, in words
+    connected_at: Mapped[datetime]

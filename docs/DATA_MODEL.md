@@ -21,7 +21,7 @@ This file is the reference. Alembic migrations are the source of truth for the a
 
 Syncable tables: `areas`, `trackers`, `metrics`, `tasks`, `events`, `nodes`, `edges`, `companion_facts`, `attachments`, `calendar_events`. Synced so far: the Phase 1 six plus `edges` and `attachments` (P2-02, D-068) and `calendar_events` (P3-01); `companion_facts` joins in Phase 4.
 **Pulled only** (syncable columns, but only the laptop writes them; a device's push is refused, tombstones included): `calendar_events` (P3-01, D-097).
-Server-only tables (never synced, phone never writes): `calendar_sync`, `chunks`, `extracts`, `jobs`, `link_suggestions`, `radar_queries`, `sync_conflicts`, `settings`.
+Server-only tables (never synced, phone never writes): `calendar_sync`, `google_auth`, `chunks`, `extracts`, `jobs`, `link_suggestions`, `radar_queries`, `sync_conflicts`, `settings`.
 
 **Enums** are Postgres enums or `text` with a check constraint; prefer `text + check` so adding values is a cheap migration.
 
@@ -330,10 +330,22 @@ calendar_sync (                          -- server-only: one row per Google cale
   sync_token text null,                   -- Google's incremental-sync token
   last_synced_at timestamptz null, last_error text null
 )
+
+google_auth (                            -- server-only, one row (id = 1): the laptop's Google sign-in (P3-10, D-108)
+  id int pk default 1 check (id = 1),
+  account text null,                      -- the Google account's email (its primary calendar id)
+  refresh_token text not null,
+  access_token text null, access_expires_at timestamptz null,
+  scope text not null,                    -- what Google granted (the calendar scope)
+  state text not null default 'connected',-- connected | needs_reconnect (Google refused the refresh: expired or revoked)
+  last_error text null,                   -- "Can't reach Google", while it lasts
+  connected_at timestamptz not null
+)
 ```
 
 - Recurring Google events are read expanded (`singleEvents`), one row per occurrence, from 7 days back to 8 weeks ahead (D-098h). A cancelled occurrence becomes a tombstone.
-- The OAuth refresh token lives in `settings["google_calendar"]` (server-only, never synced, never exported; P3-10).
+- The OAuth tokens live in `google_auth`, not `settings` (D-108): the nightly `pg_dump` skips that table's data (`--exclude-table-data`), so no backup holds them, and a restored database asks for Connect again. Never synced, never exported.
+- `calendar_sync` gets a row for every calendar the account sees when Settings looks (P3-10); `read` is the owner's choice, kept across looks. The calendar the account owns named "Spark" is `is_spark` (found, or made on Connect) and isn't a read choice. Disconnect deletes the rows.
 - The device's store keeps `calendar_events` in its own Dexie table, filled by pull and never queued (`PULL_TABLES`, store version 4).
 
 ## Companion memory

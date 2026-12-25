@@ -409,6 +409,25 @@ def test_missing_docker_is_explained(tmp_path: Path) -> None:
     assert list(tmp_path.iterdir()) == []
 
 
+def test_the_backup_leaves_the_google_sign_in_out(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """D-108: no backup in EXPORT_DIR holds the token that can edit the owner's calendars."""
+    seen: list[list[str]] = []
+
+    def run(command: list[str], **kwargs: object) -> subprocess.CompletedProcess[bytes]:
+        seen.append(command)
+        return subprocess.CompletedProcess(command, 0, b"", b"")
+
+    monkeypatch.setattr(subprocess, "run", run)
+    target = DumpTarget(database_url=get_settings().database_url, container="c", docker="docker")
+    pg_dump(tmp_path / "x.dump", target)
+
+    (command,) = seen
+    at = command.index("--exclude-table-data")
+    assert command[at + 1] == "google_auth"
+
+
 # --- The real backup restores (P1-18 "done when") ---------------------------------------
 
 CONTAINER = "spark-db"

@@ -20,7 +20,7 @@ PHASE_1_TABLES = {
 PHASE_2_TABLES = {
     "jobs", "chunks", "radar_queries", "attachments", "extracts", "link_suggestions",
 }  # fmt: skip
-PHASE_3_TABLES = {"calendar_events", "calendar_sync"}
+PHASE_3_TABLES = {"calendar_events", "calendar_sync", "google_auth"}
 EXPECTED_TABLES = PHASE_1_TABLES | PHASE_2_TABLES | PHASE_3_TABLES
 
 

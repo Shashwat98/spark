@@ -10,6 +10,7 @@ from fastapi.responses import JSONResponse
 from app.api import (
     attachments,
     auth,
+    calendar,
     companion,
     edges,
     events,
@@ -72,6 +73,7 @@ def create_app(pwa_dist: Path | None = None) -> FastAPI:
 
     # Every REST endpoint lives under /api (D-038) and requires auth, except login.
     app.include_router(auth.public_router, prefix="/api")
+    app.include_router(calendar.public, prefix="/api")  # Google's way back (P3-10)
     api = APIRouter(prefix="/api", dependencies=[Depends(require_auth)])
     api.include_router(auth.router)
     api.include_router(tracking.areas)
@@ -94,6 +96,7 @@ def create_app(pwa_dist: Path | None = None) -> FastAPI:
     api.include_router(search.router)
     api.include_router(radar.router)
     api.include_router(goals.router)
+    api.include_router(calendar.router)
     app.include_router(api)
     if pwa_dist is not None:
         mount_pwa(app, pwa_dist)  # last, so the API's routes win

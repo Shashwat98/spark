@@ -75,6 +75,16 @@ Tick each item once confirmed or changed. Items marked **Phase 1** or **Phase 2*
 
 ## C. Gaps and next steps from the handoff
 
+- [ ] **Phase 3 (blocks P3-14, D-109): the calendar grid has no design.** The owner asked for a full calendar grid on 2026-12-25. Design it in Claude Design, or answer these so it can be composed:
+  - **Where:** a Calendar screen from More and a "Week" link on Today (proposed), or a fifth tab?
+  - **Phone:** one day with a 7-day strip (proposed), or three days, or the week squeezed into 360 px?
+  - **Colour:** Google events quiet (`--surface` with `line-strong` border, proposed) and Spark tasks in ink? Goal slots marked by the goal's name only (proposed), or a colour per goal (needs new tokens)? Each calendar's Google colour (outside the tokens)?
+  - **Hours shown:** the whole day scrolled to now (proposed), or the free window only with the rest folded?
+  - **Recurring tasks:** moving one asks **This one** / **Every week** (proposed). "This one" needs a per-occurrence exception, new in the data model.
+  - **Empty slots:** tap to add a task at that time (proposed)?
+  - **Plan preview:** "See it in your week" on the plan screen, proposed slots dashed in the companion style (proposed)?
+- [ ] **Phase 3 (P3-13, D-109): a plan's time slots, composed.** On the plan screen each action shows "Mon, Wed, Fri · 19:00 · 45 min" with a way to change or clear it, the switch **Give these times in my week**, and "{n} actions have no time yet." when the free window is full. Review once built.
+
 - [x] **`design-system.md` path fix:** loader files are referenced as `sisyphus/`; they actually live at `frontend/src/assets/sisyphus/`. Fixed in all docs (D-037).
 - [x] **`tools/make_frames.py` is missing.** → The key frames are final (D-037). `frontend/src/assets/sisyphus/README.md` refers to it. Either get it from Claude Design or treat the four key frames as final. Claude Code must not invent it.
 - [x] **Not designed, needed in Phase 1:** → Compose now, design properly later (D-037). login screen (one field), Track tab overview (list of areas and trackers), laptop/phone setup and first-run onboarding. **Proposal:** Claude Code composes these from `DESIGN.md` components, then you review screenshots. Or design them in Claude Design first.
@@ -113,6 +123,13 @@ Tick each item once confirmed or changed. Items marked **Phase 1** or **Phase 2*
 - [ ] **Composed in P1-13, review the screenshots (D-051):** the login screen and its copy, the Switch, the "Your name" section and the "This device" row.
 - [ ] **Composed in P1-10, review the screenshots (D-048):** the More screen, and the "Coming in a later phase" copy for Brain, Journal, Goals and Review. (The app icon was replaced by the designed one, D-058.)
 - [ ] **Composed in P2-05, review the screenshots (D-071):** the AI queue row's paused and off lines ("Paused · Ollama isn't running on the laptop · 4 waiting", "Paused · the worker isn't running on the laptop · 1 waiting", "Off · Ollama isn't running on the laptop"), "Sign in to see it" and "Checking…" in that row, and the plain-verb job names ("Reading a capture", "Reading a quick log", "Distilling an entry", "Checking the AI", "Preparing a note", "Summarising", "Indexing your notes", "Finding connections", "Writing a research form", "Checking new papers", "Matching papers to ideas", "Sketching trackers", and "Working" for anything else). "Synced · AI paused" and "AI is off on the laptop" were the owner's choice.
+- [ ] **Composed in P3-10, review `artifacts/screens/p3-10/` (D-108): Settings → Calendar.** No design covers it; composed from Settings' own parts:
+  - the section caption "Spark reads the calendars you choose, and puts timed tasks in its own calendar named Spark. Only a task's title, time, length and repeat go to Google.";
+  - not connected: "Not connected to Google Calendar." with **Connect Google Calendar** (secondary); on the phone "Connect from Spark in the laptop's browser."; without a client, "Add your Google client to the laptop's .env first. docs/SETUP_CALENDAR.md shows how.";
+  - connected: rows **Account** and **Calendar** ("Not synced yet", "Synced 2 min ago", "Can't reach Google · will retry"), then "Calendars to read" as switches, the line "“Spark” is Spark's own calendar, for your timed tasks.", and **Disconnect** as a ghost button (no Undo: a revoked sign-in can't come back);
+  - the weekly expiry: "Google needs you to reconnect. Calendar sync waits until then." with **Reconnect** (primary), and the Calendar row "Waiting to reconnect";
+  - the toasts on coming back from Google: "Google Calendar is connected", "Nothing was connected", "Spark needs the calendar box ticked on Google's page", "Couldn't reach Google. Try again in a moment", "Google didn't finish connecting. Try again"; Settings scrolls to Calendar;
+  - Questions: should Calendar sit higher in Settings (it's above Appearance now)? Should "Disconnect" say more, given it can't be undone? Should the switches show each calendar's Google colour (that would be a new colour outside the tokens)?
 - [ ] **Composed in P3-09, review `artifacts/screens/p3-09/` (D-107): Weekly adjust's layout and words.** SCREENS §10.4 gives the parts and some copy ("{planned} h planned · about {done} h done", "Next week looks tighter: about {n} hours free.", [Use the lighter week] [Keep the full plan]); these were composed:
   - the title "Your week" under the caption "{goal} · Week n of N", the companion's note in a panel with the mark (… while it waits; "Spark couldn't look back at the week just now." with Try again);
   - **Planned and done** as a `--surface` list: an ink circle with a check (done, muted title), "2 of 3" on the right (partly), an outline circle (not started); **Carry over** as a chip on an unstarted one-off, "Carried over" with "On next week's list" once chosen;

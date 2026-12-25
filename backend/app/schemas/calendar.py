@@ -1,7 +1,11 @@
-"""API schemas for Google Calendar (Phase 3, D-097)."""
+"""API schemas for Google Calendar (Phase 3, D-097): pulled events (P3-01) and the
+connection in Settings (P3-10, D-108)."""
 
 import datetime as dt
 import uuid
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict
 
 from app.schemas.tracking import SyncableOut
 
@@ -19,3 +23,25 @@ class CalendarEventOut(SyncableOut):
     end_date: dt.date | None  # exclusive, as Google gives it
     busy: bool
     spark_task_id: uuid.UUID | None
+
+
+class CalendarOut(BaseModel):
+    id: str
+    name: str
+    read: bool
+    is_spark: bool  # Spark's own calendar: it writes timed tasks there (P3-12), not a choice
+
+
+class CalendarStatusOut(BaseModel):
+    configured: bool  # GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET are in .env
+    state: Literal["not_connected", "connected", "needs_reconnect"]
+    account: str | None
+    problem: str | None  # "Can't reach Google", while it lasts
+    last_synced_at: dt.datetime | None  # the calendars read (P3-11 syncs them)
+    calendars: list[CalendarOut]
+
+
+class CalendarReadPatch(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    read: dict[str, bool]  # calendar id → read it or not
