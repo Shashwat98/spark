@@ -159,6 +159,9 @@ describe("saving (SCREENS §3.3, §3.6)", () => {
     });
     expect(startDay(draft({ starts: "pick", pickDate: "2026-11-02" }), THU)).toBe("2026-11-02");
     expect(startDay(draft({ starts: "today" }), THU)).toBe(THU);
+    const fields = (time: string) => rowFor(draft({ type: "task", main: "Run", time }), THU).fields;
+    expect(fields("").start_time).toBeNull(); // the time is optional (P3-12)
+    expect(fields("18:30").start_time).toBe("18:30:00");
   });
 
   it("a task with repeat days repeats from its start day, with a rule the laptop accepts (D-029)", () => {

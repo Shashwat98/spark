@@ -22,7 +22,7 @@ export function chooseCalendars(read: Record<string, boolean>): Promise<Calendar
   return apiJson<CalendarStatus>("/api/calendar/calendars", jsonBody({ read }, "PATCH"));
 }
 
-/** Read the chosen calendars now (P3-11); the worker also reads every 10 minutes. The
+/** Sync now, both ways (P3-11, P3-12); the worker also does every 10 minutes. The
  * events then reach this device with its next sync. */
 export function syncCalendar(): Promise<CalendarStatus> {
   return apiJson<CalendarStatus>("/api/calendar/sync", { method: "POST" });
@@ -31,6 +31,13 @@ export function syncCalendar(): Promise<CalendarStatus> {
 /** Choose a calendar to read or not, then read at once so its events come without waiting. */
 export async function chooseAndSync(read: Record<string, boolean>): Promise<CalendarStatus> {
   await chooseCalendars(read);
+  return syncCalendar();
+}
+
+/** "Send timed tasks to Google Calendar" (P3-12), then sync at once: on sends them, off takes
+ * the ones still to come out of the Spark calendar. */
+export async function sendTasksAndSync(on: boolean): Promise<CalendarStatus> {
+  await apiJson<CalendarStatus>("/api/calendar", jsonBody({ send_tasks: on }, "PATCH"));
   return syncCalendar();
 }
 

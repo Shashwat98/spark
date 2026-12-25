@@ -116,7 +116,12 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Change Calendar
+         * @description Send timed tasks to Google or not (P3-12). The next sync acts on it: Settings asks for
+         *     one straight after, and the worker keeps trying if Google can't be reached.
+         */
+        patch: operations["change_calendar_api_calendar_patch"];
         trace?: never;
     };
     "/api/calendar/calendars": {
@@ -205,8 +210,8 @@ export interface paths {
         put?: never;
         /**
          * Sync Now
-         * @description Read the chosen calendars now (Settings' Sync now, and after choosing calendars).
-         *     If the worker is reading at that moment, this one leaves it to the worker.
+         * @description Sync now, both ways (Settings' Sync calendar now, and after a change there).
+         *     If the worker is syncing at that moment, this one leaves it to the worker.
          */
         post: operations["sync_now_api_calendar_sync_post"];
         delete?: never;
@@ -1381,6 +1386,11 @@ export interface components {
             /** Read */
             read: boolean;
         };
+        /** CalendarPatch */
+        CalendarPatch: {
+            /** Send Tasks */
+            send_tasks: boolean;
+        };
         /** CalendarReadPatch */
         CalendarReadPatch: {
             /** Read */
@@ -1400,6 +1410,8 @@ export interface components {
             last_synced_at: string | null;
             /** Problem */
             problem: string | null;
+            /** Send Tasks */
+            send_tasks: boolean;
             /**
              * State
              * @enum {string}
@@ -3501,6 +3513,41 @@ export interface operations {
             };
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarStatusOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_calendar_api_calendar_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                spark_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CalendarPatch"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {

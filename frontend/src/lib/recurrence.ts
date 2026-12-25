@@ -60,6 +60,23 @@ export function occursOn(task: Repeating, day: DayKey): boolean {
   }
 }
 
+const DAY_NAMES: Record<string, string> = { MO: "Mon", TU: "Tue", WE: "Wed", TH: "Thu", FR: "Fri", SA: "Sat", SU: "Sun" };
+const UNITS: Record<string, string> = { DAILY: "day", WEEKLY: "week", MONTHLY: "month", YEARLY: "year" };
+
+/** A rule in words: "Repeats every day", "Repeats on Mon, Wed", "Repeats every 2 weeks on Mon".
+ * Rules can come from Google too (P3-12), so monthly and yearly ones are said plainly. */
+export function repeatLabel(text: string): string {
+  const parts = new Map(text.toUpperCase().replace(/^RRULE:/, "").split(";").map((p) => p.split("=", 2) as [string, string]));
+  const freq = parts.get("FREQ") ?? "";
+  const every = Number(parts.get("INTERVAL") ?? 1);
+  const unit = UNITS[freq] ?? "week";
+  const codes = parts.get("BYDAY")?.split(",") ?? [];
+  const days = freq === "WEEKLY" ? Object.keys(DAY_NAMES).filter((d) => codes.includes(d)).map((d) => DAY_NAMES[d]) : [];
+  const on = days.length ? ` on ${days.join(", ")}` : "";
+  if (every > 1) return `Repeats every ${every} ${unit}s${on}`;
+  return on ? `Repeats${on}` : `Repeats every ${unit}`;
+}
+
 /** The first occurrence after `day`, looking at most `within` days ahead. */
 export function nextOccurrence(task: Repeating, day: DayKey, within = 7): DayKey | null {
   for (let n = 1; n <= within; n++) {

@@ -26,6 +26,8 @@ export interface CaptureDraft {
   trackerId: string | null;
   starts: "today" | "tomorrow" | "pick";
   pickDate: string;
+  /** A task's time, "HH:MM", or "" for none (P3-12). */
+  time: string;
   repeatDays: number[];
   /** "Shared from YouTube". */
   source: string | null;
@@ -49,6 +51,7 @@ export function blankDraft(type: CaptureType = "thought"): CaptureDraft {
     trackerId: null,
     starts: "today",
     pickDate: dayKey(),
+    time: "",
     repeatDays: [],
     source: null,
     fileName: null,

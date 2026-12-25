@@ -19,6 +19,7 @@ import { TextArea, TextField } from "../../components/Input";
 import { Panel } from "../../components/Panel";
 import { Sheet } from "../../components/Sheet";
 import { Switch } from "../../components/Switch";
+import { TimeField } from "../../components/TimeField";
 import { describeConnection } from "../../lib/connection";
 import { getDB } from "../../lib/db";
 import { MAX_FILE_BYTES, fileFacts, waitingFiles } from "../../lib/files";
@@ -171,6 +172,7 @@ function Fields({ draft, set }: { draft: CaptureDraft; set: (patch: Partial<Capt
               />
             )}
           </div>
+          <TimeField id="capture-time" label="Time (optional)" value={draft.time} onChange={(time) => set({ time })} />
           <div>
             <p className={label}>Repeats on</p>
             <DayPicker label="Repeats on" value={draft.repeatDays} onChange={(repeatDays) => set({ repeatDays })} />
