@@ -16,6 +16,7 @@ const status = (fields: Partial<CalendarStatus>): CalendarStatus => ({
   account: "owner@example.com",
   problem: null,
   last_synced_at: null,
+  send_tasks: true,
   calendars: [],
   ...fields,
 });

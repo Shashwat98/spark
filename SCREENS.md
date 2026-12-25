@@ -70,7 +70,7 @@ Section gaps 24. The content scrolls under nothing; the dock is its own region.
 - **Shows:** tasks due today, then tasks from earlier days that are still open, then at most one upcoming recurring task as a muted line ("Tomorrow · Practice scales 20 min").
 - Earlier open tasks appear on Today under a muted caption "Still open". They are never labelled overdue, late or missed, and never sorted to the top.
 - **Complete:** tap the circle (44 px target). The circle fills ink with a check, the text goes `--ink-muted`, and the row stays in place until the next visit (no reflow under the thumb). Toast: "Done · Undo".
-- **Open a task:** tap the text → task detail (out of scope here).
+- **Open a task:** tap the text → a small sheet with its day, time and length (P3-12, D-112; a repeating task keeps its days). The full task detail is out of scope here.
 - **Recurring:** completing today's occurrence creates nothing visible today; the next one appears on its day.
 
 ### 2.4 Log (trackers)
@@ -134,7 +134,7 @@ Order, top to bottom: handle · header ("Capture" + close; source caption above 
 | **Link** | URL | Note, area, links, "Also save the PDF" (shown only when a PDF exists) | Preview card shows title, source, year. Metadata is fetched by the laptop; offline, show the raw URL and fill in later |
 | **PDF** | File (picker or share) | Note, area, links | Show filename and page count. Stored locally until synced. **Decision:** 50 MB limit with a calm inline message above it |
 | **Quick log** | Text | Tracker (pick one to attach) | Free text. When online, the companion may later propose structured values ("Guitar · 30 min?") as a suggestion card on Today; never auto-applied |
-| **Task** | Title | Starts (Today / Tomorrow / Pick a date; default Today), Repeats on (M T W T F S S), Area | "Suggest a time" is an AI action: disabled offline with "Needs the laptop" |
+| **Task** | Title | Starts (Today / Tomorrow / Pick a date; default Today), Time (optional; P3-12, D-112), Repeats on (M T W T F S S), Area | "Suggest a time" is an AI action: disabled offline with "Needs the laptop" |
 
 Switching type keeps whatever text was typed (moves it to the new type's main field).
 

@@ -13,6 +13,7 @@ import { type SyncRow, type SyncTable, getDB } from "../../lib/db";
 import { MAX_FILE_BYTES, PDF, keepFile, sha256Hex } from "../../lib/files";
 import { linkNodes } from "../../lib/links";
 import { create, remove } from "../../lib/repo";
+import { startTime } from "../today/taskEdit";
 import { deriveTitle, fileTitle, linkHasPdf, linkMetadata, normaliseUrl } from "./rules";
 import { type CaptureDraft, loadDraftFile } from "./store";
 
@@ -111,7 +112,7 @@ export function rowFor(d: CaptureDraft, today: DayKey = dayKey()): { table: Sync
           starts_on: rule ? start : null,
           rrule: rule,
           est_minutes: null,
-          start_time: null,
+          start_time: startTime(d.time),
           status: "open",
         },
       };

@@ -143,7 +143,12 @@ class FakeCalendar:
         return httpx.Response(404)
 
     def reads(self) -> list[dict[str, str]]:
-        return [dict(r.url.params) for r in self.requests if r.url.path.endswith("/events")]
+        """The reads of the calendars chosen (Spark's own is read too: test_calendar_write)."""
+        return [
+            dict(r.url.params)
+            for r in self.requests
+            if r.url.path.endswith("/events") and SPARK.split("@")[0] not in r.url.path
+        ]
 
 
 @pytest.fixture
@@ -184,7 +189,8 @@ async def connected(fake: FakeCalendar) -> None:
 async def run(now: datetime = NOW, tz: Any = KOLKATA) -> dict[str, int] | None:
     async with google.client() as http, get_sessionmaker()() as s:
         try:
-            return await calendar_read.sync(s, http, now=now, tz=tz)
+            counts = await calendar_read.sync(s, http, now=now, tz=tz)
+            return counts and {k: counts[k] for k in ("changed", "removed")}
         finally:
             await s.commit()
 
@@ -230,7 +236,7 @@ async def test_a_first_read_keeps_the_window_of_events(fake: FakeCalendar) -> No
     fake.put(TEST, timed("far", "2027-03-01T10:00:00+05:30", "2027-03-01T11:00:00+05:30"))
     fake.put(ACCOUNT, timed("private", "2026-12-23T18:00:00+05:30", "2026-12-23T19:00:00+05:30"))
 
-    assert await run() == {"calendars": 1, "changed": 4, "removed": 0}
+    assert await run() == {"changed": 4, "removed": 0}
 
     got = await events()
     assert set(got) == {"standup", "holiday", "lunch", "run"}  # in the window, read calendars
@@ -267,7 +273,7 @@ async def test_later_reads_take_only_the_changes(fake: FakeCalendar) -> None:
     fake.cancel(TEST, "b")
     fake.put(TEST, timed("c", "2027-04-01T12:00:00+05:30", "2027-04-01T13:00:00+05:30"))  # far
 
-    assert await run(NOW + timedelta(minutes=10)) == {"calendars": 1, "changed": 2, "removed": 2}
+    assert await run(NOW + timedelta(minutes=10)) == {"changed": 2, "removed": 2}
 
     assert fake.reads()[-1]["syncToken"].startswith("tok-")
     assert "timeMin" not in fake.reads()[-1]
@@ -288,7 +294,7 @@ async def test_an_unchanged_event_isnt_sent_to_the_devices_again(fake: FakeCalen
     before = (await events())["a"].server_seq
     fake.put(TEST, timed("a", "2026-12-23T10:00:00+05:30", "2026-12-23T11:00:00+05:30"))
 
-    assert await run(NOW + timedelta(minutes=10)) == {"calendars": 1, "changed": 0, "removed": 0}
+    assert await run(NOW + timedelta(minutes=10)) == {"changed": 0, "removed": 0}
     assert (await events())["a"].server_seq == before
 
 
@@ -385,13 +391,13 @@ async def test_a_calendar_switched_off_lets_its_events_go(fake: FakeCalendar) ->
     fake.put(TEST, timed("a", "2026-12-23T10:00:00+05:30", "2026-12-23T11:00:00+05:30"))
     fake.put(SPARK, timed("task", "2026-12-23T12:00:00+05:30", "2026-12-23T13:00:00+05:30"))
     await run()
-    assert set(await events()) == {"a"}  # Spark's own calendar is P3-12's
+    assert set(await events()) == {"a", "task"}  # added to Spark's calendar by hand: an event
 
     async with get_sessionmaker()() as s, s.begin():
         await google.set_read(s, {TEST: False})
     await run(NOW + timedelta(minutes=10))
 
-    assert await events() == {}
+    assert set(await events()) == {"task"}  # Spark's own calendar is always read
     assert (await sync_row()).sync_token is None  # switched on again, it reads afresh
 
 

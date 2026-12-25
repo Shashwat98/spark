@@ -2,7 +2,8 @@
 only: `GET /calendar/connect` sends the browser to Google's consent page, and Google sends
 it back to `GET /calendar/callback` (public: the single-use `state` proves it), which goes
 on to Settings. The rest is for Settings on any device: the state, the calendars to read,
-Sync now, and Disconnect. The worker also reads events every 10 minutes (P3-11)."""
+Sync now, whether timed tasks are sent, and Disconnect. The worker also syncs every 10
+minutes, both ways (P3-11, P3-12)."""
 
 from typing import Annotated
 
@@ -11,9 +12,10 @@ from fastapi.responses import PlainTextResponse, RedirectResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db import get_session
-from app.schemas.calendar import CalendarReadPatch, CalendarStatusOut
+from app.schemas.calendar import CalendarPatch, CalendarReadPatch, CalendarStatusOut
 from app.services import calendar_read
 from app.services import google_calendar as google
+from app.services import settings as preferences
 
 Session = Annotated[AsyncSession, Depends(get_session)]
 
@@ -27,6 +29,15 @@ async def _status(session: Session) -> CalendarStatusOut:
 
 @router.get("")
 async def calendar_status(session: Session) -> CalendarStatusOut:
+    return await _status(session)
+
+
+@router.patch("")
+async def change_calendar(patch: CalendarPatch, session: Session) -> CalendarStatusOut:
+    """Send timed tasks to Google or not (P3-12). The next sync acts on it: Settings asks for
+    one straight after, and the worker keeps trying if Google can't be reached."""
+    await preferences.set_calendar_send_tasks(session, patch.send_tasks)
+    await session.commit()
     return await _status(session)
 
 
@@ -84,8 +95,8 @@ async def choose_calendars(patch: CalendarReadPatch, session: Session) -> Calend
 
 @router.post("/sync")
 async def sync_now(session: Session) -> CalendarStatusOut:
-    """Read the chosen calendars now (Settings' Sync now, and after choosing calendars).
-    If the worker is reading at that moment, this one leaves it to the worker."""
+    """Sync now, both ways (Settings' Sync calendar now, and after a change there).
+    If the worker is syncing at that moment, this one leaves it to the worker."""
     try:
         async with google.client() as http:
             await calendar_read.sync(session, http)

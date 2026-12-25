@@ -34,6 +34,7 @@ import {
   fetchCalendars,
   onLaptop,
   returnedMessage,
+  sendTasksAndSync,
 } from "../../lib/calendar";
 import { laptopUnavailableReason } from "../../lib/connection";
 import { getDB } from "../../lib/db";
@@ -428,6 +429,7 @@ function CalendarSection() {
     void getSyncEngine().syncNow();
   };
   const choose = useMutation({ mutationFn: chooseAndSync, onSuccess: read });
+  const sending = useMutation({ mutationFn: sendTasksAndSync, onSuccess: read });
   const syncNow = useMutation({ mutationFn: syncCalendar, onSuccess: read });
   const disconnect = useMutation({
     mutationFn: disconnectCalendar,
@@ -509,7 +511,16 @@ function CalendarSection() {
               ))}
           </div>
           {data.calendars.some((c) => c.is_spark) && (
-            <p className="type-caption mt-2">“Spark” is Spark’s own calendar, for your timed tasks.</p>
+            <div className="mt-5">
+              <h3 className="type-meta">Your tasks in Google</h3>
+              <Switch
+                label="Send timed tasks to Google Calendar"
+                description="They go in Spark’s own calendar, “Spark”. Switching this off takes out the ones still to come."
+                checked={data.send_tasks}
+                disabled={sending.isPending}
+                onChange={(on) => sending.mutate(on)}
+              />
+            </div>
           )}
           <div className="mt-4 flex flex-wrap gap-x-2">
             {data.state === "connected" && (
@@ -526,7 +537,7 @@ function CalendarSection() {
               Disconnect
             </Button>
           </div>
-          {(choose.isError || disconnect.isError || syncNow.isError) && <p className="type-body-s mt-2">That didn’t save. Try again.</p>}
+          {(choose.isError || sending.isError || disconnect.isError || syncNow.isError) && <p className="type-body-s mt-2">That didn’t save. Try again.</p>}
         </>
       )}
     </Section>

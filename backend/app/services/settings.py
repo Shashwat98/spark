@@ -13,6 +13,7 @@ from app.schemas.settings import FreeWindow, SettingsOut, SettingsPatch
 DEFAULT_DISPLAY_NAME = "Shash"
 GOAL_WEEK_MINUTES = "goal_week_minutes"
 GOAL_FREE_WINDOW = "goal_free_window"
+CALENDAR_SEND_TASKS = "calendar_send_tasks"
 
 
 async def goal_week_minutes(session: AsyncSession) -> int | None:
@@ -29,6 +30,17 @@ async def goal_free_window(session: AsyncSession) -> FreeWindow | None:
         return None
     window = FreeWindow.model_validate(row.value)
     return window if window.weekdays or window.weekends else None
+
+
+async def calendar_send_tasks(session: AsyncSession) -> bool:
+    """Whether timed tasks go to the Spark calendar in Google (P3-12); on until switched off."""
+    row = await session.get(Setting, CALENDAR_SEND_TASKS)
+    return row is None or row.value is not False
+
+
+async def set_calendar_send_tasks(session: AsyncSession, on: bool) -> None:
+    await _put(session, CALENDAR_SEND_TASKS, on)
+    await session.flush()
 
 
 async def read(session: AsyncSession) -> SettingsOut:

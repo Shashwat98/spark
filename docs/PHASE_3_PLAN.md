@@ -237,15 +237,17 @@ P3-13 and P3-14 were added on 2026-12-25 at the owner's request (D-109): a plan'
 **Done when:** an event added in Google shows on the phone's Today within one sync cycle, and offline the phone still shows what it last had.
 
 ### P3-12 · Calendar write
-- [ ] A task with a date and a `start_time`, live, open and not paused, becomes an event in the Spark calendar. It carries the title, the time, `est_minutes` (default 30) and the recurrence. `extendedProperties.private.spark_task_id` ties the two so they never loop or duplicate.
-- [ ] Changes go both ways (D-098 #9):
+- [x] A task with a date and a `start_time`, live, open and not paused, becomes an event in the Spark calendar. It carries the title, the time, `est_minutes` (default 30) and the recurrence. `extendedProperties.private.spark_task_id` ties the two so they never loop or duplicate.
+- [x] Changes go both ways (D-098 #9):
   - Spark → Google on the task's sync;
   - Google → Spark from P3-11's read of the Spark calendar (time, date and title; LWW);
   - an event deleted in Google unschedules the task;
   - a task done, archived or deleted in Spark removes its future event.
-- [ ] **The privacy guard:** a single function builds every outgoing event, and a test proves it sends only title, date, time, length and recurrence. Nothing from `notes`, nodes or the journal.
-- [ ] Settings: "Send timed tasks to Google Calendar" (on). Turning it off removes Spark's future events.
-- [ ] Tests: create, edit both ways, delete both ways, recurring, a conflict decided by LWW, and no duplicate after a crash between write and save (idempotent through `spark_task_id`).
+- [x] **The privacy guard:** a single function builds every outgoing event, and a test proves it sends only title, date, time, length and recurrence. Nothing from `notes`, nodes or the journal.
+- [x] Settings: "Send timed tasks to Google Calendar" (on). Turning it off removes Spark's future events.
+- [x] Tests: create, edit both ways, delete both ways, recurring, a conflict decided by LWW, and no duplicate after a crash between write and save (idempotent through `spark_task_id`).
+
+**Done (D-112):** built in `calendar_write`; a task's time is set in Capture → Task or by tapping it on Today. The owner's answers: the length and a series' repeat come back too; one occurrence changed in Google stays there until P3-14. Checked against the real Google (`scripts/calendar_write_check.py`). The 2 weeks of real use start at the merge.
 
 **Done when:** a task timed on the phone offline appears in Google after the next sync, moving it in Google moves it on the phone, and 2 weeks of real use show no duplicates.
 

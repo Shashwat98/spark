@@ -52,7 +52,7 @@ class TaskOut(SyncableOut):
     rrule: str | None
     est_minutes: int | None
     start_time: dt.time | None
-    # The laptop's link to the task's Google event ({event_id, etag, synced_at}; P3-12).
+    # The laptop's link to the task's Google event ({event_id, etag, synced_at, …}; P3-12).
     calendar: dict[str, Any] | None
     status: str
 
