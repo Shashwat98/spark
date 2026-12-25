@@ -24,7 +24,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import Metric, Node
 from app.services import goal_proposals as proposals
-from app.services import goals
+from app.services import goal_slots, goals
 from app.services.companion import GUILT
 from app.stats import goals as stats
 
@@ -298,6 +298,8 @@ def lighter(
             if not change.get("days") or not change.get("minutes_each"):
                 raise Refused(f"targets[{n}]: {label} is an action; give days and minutes_each")
             days = [d for d in WEEK_DAYS if d in set(change["days"])]
+            if meta.get("start_time"):  # it has a time: shortened, not moved (P3-13, D-113)
+                days = goal_slots.fewer_days(days_of(meta["rrule"]), days)
             shape = _Shape(change["minutes_each"] * len(days), days, change["minutes_each"])
         else:
             duration = found.metric is not None and found.metric.type == proposals.DURATION

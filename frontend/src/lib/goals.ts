@@ -15,6 +15,7 @@
 
 import { dayKey } from "./dates";
 import { type SparkDB, type SyncRow, type SyncTable, getDB } from "./db";
+import { planSlots, slotNextWeek, withSlots } from "./goalSlots";
 import { applyOps } from "./repo";
 import { uuidv5 } from "./wikilinks";
 
@@ -127,6 +128,7 @@ const isUuid = (v: unknown) => typeof v === "string" && UUID.test(v);
 const isDate = (v: unknown) =>
   typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(`${v}T00:00:00Z`));
 const isTime = (v: unknown) => typeof v === "string" && !Number.isNaN(Date.parse(v));
+const isClock = (v: unknown) => typeof v === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(v);
 const isInt = (v: unknown, min: number, max = Number.MAX_SAFE_INTEGER) =>
   typeof v === "number" && Number.isInteger(v) && v >= min && v <= max;
 const isText = (v: unknown) => typeof v === "string" && v.trim().length >= 1 && v.trim().length <= 500;
@@ -189,6 +191,7 @@ export function goalValid(m: Meta): boolean {
     !(draft && m.starts_on != null) &&
     optional(m.paused_at, isTime) &&
     optional(m.finished_at, isTime) &&
+    (m.give_times === undefined || typeof m.give_times === "boolean") &&
     optional(m.assumed, (a) => Array.isArray(a) && a.every((f) => GOAL_FIELDS.has(f as string))) &&
     !(m.finished_at != null && m.paused_at != null)
   );
@@ -231,8 +234,11 @@ function targetValid(m: Meta): boolean {
     optional(m.metric_id, isUuid) &&
     optional(m.target, isTarget) &&
     optional(m.previous_target, isTarget) &&
-    optional(m.full, isFull);
+    optional(m.full, isFull) &&
+    optional(m.start_time, isClock) &&
+    optional(m.no_time, (v) => typeof v === "boolean");
   if (!shape) return false;
+  if (m.start_time != null && (kind === "metric" || m.no_time)) return false;
   if (kind === "once" && m.full != null) return false;
   if (kind !== "metric" && (m.metric_id != null || m.target != null)) return false;
   if (kind !== "once" && m.due_date != null) return false;
@@ -343,6 +349,11 @@ const set = (table: SyncTable, id: string, values: Record<string, unknown>): Op 
   set: values,
 });
 
+/** The time Start gives this action's task (P3-13), as `tasks.start_time` is written. */
+function slotTime(plan: Plan, m: Meta): string | null {
+  return meta(plan.goal).give_times === false || !m.start_time ? null : `${m.start_time as string}:00`;
+}
+
 async function applyTarget(plan: Plan, target: Row, today: string): Promise<[Op[], Meta]> {
   const goal = plan.goal;
   const m = meta(target);
@@ -356,6 +367,9 @@ async function applyTarget(plan: Plan, target: Row, today: string): Promise<[Op[
       // the person gave it stays.
       linked.due_date = (m.due_date as string | null | undefined) || today;
     }
+    const time = slotTime(plan, m);
+    // A time the person gave it stays.
+    if (time && task?.status === "open" && task.start_time == null) linked.start_time = time;
     ops.push(set("tasks", m.task_id as string, linked));
   } else if (m.kind === "action" || m.kind === "once") {
     const taskId = await taskIdFor(target.id);
@@ -375,7 +389,7 @@ async function applyTarget(plan: Plan, target: Row, today: string): Promise<[Op[
         est_minutes: recurring
           ? minutesEach(m.est_minutes as number, m.rrule as string)
           : (m.est_minutes as number) || null,
-        start_time: null,
+        start_time: slotTime(plan, m),
         status: "open",
       },
     });
@@ -492,7 +506,7 @@ export function finish(plan: Plan, now: string): Op[] {
 
 // ---------------------------------------------------------------- a new version (adjust)
 
-const EDITABLE = ["est_minutes", "rrule", "due_date", "target", "milestone_id", "full"];
+const EDITABLE = ["est_minutes", "rrule", "due_date", "target", "milestone_id", "full", "start_time"];
 const editsOf = (row: Row) => Object.fromEntries(Object.entries(meta(row)).filter(([k]) => EDITABLE.includes(k)));
 
 /** Write the plan's next version with these targets (Weekly adjust, P3-09). */
@@ -522,7 +536,7 @@ export async function adjust(plan: Plan, targets: Row[], today: string, now: str
       const values: Record<string, unknown> = { metadata: m };
       if (title !== old.title) values.title = title;
       ops.push(set("nodes", draft.id, values));
-      if (isRunning) ops.push(...changedEffect(old, title, m));
+      if (isRunning) ops.push(...changedEffect(plan, old, title, m));
     } else {
       newRows.push({ id: draft.id, title: draft.title, metadata: { ...meta(draft), goal_id: goal.id, plan_version: version } });
     }
@@ -556,7 +570,7 @@ export async function adjust(plan: Plan, targets: Row[], today: string, now: str
   return ops;
 }
 
-function changedEffect(old: Row, title: string, m: Meta): Op[] {
+function changedEffect(plan: Plan, old: Row, title: string, m: Meta): Op[] {
   const before = meta(old);
   if (m.kind === "metric") {
     return sameJson(m.target, before.target) ? [] : [set("metrics", m.metric_id as string, { target: m.target })];
@@ -572,6 +586,10 @@ function changedEffect(old: Row, title: string, m: Meta): Op[] {
   if (m.kind === "once") {
     if (m.due_date !== before.due_date && m.due_date) values.due_date = m.due_date;
     if (m.est_minutes !== before.est_minutes) values.est_minutes = (m.est_minutes as number) || null;
+  }
+  // A carried one-off gets its new day's time, or none when nothing's free (P3-13).
+  if ((m.start_time ?? null) !== (before.start_time ?? null) || ("due_date" in values && m.start_time)) {
+    values.start_time = slotTime(plan, m);
   }
   return Object.keys(values).length ? [set("tasks", taskId, values)] : [];
 }
@@ -639,6 +657,13 @@ export async function addLine(plan: Plan, type: "milestone" | "target", row: Row
   return [nodeCreate(line, type, "active", plan.goal.area_id), await edgeCreate(line.id, plan.goal.id)];
 }
 
+/** Give these times in my week (P3-13): the plan's own switch, before it starts. */
+export async function saveGiveTimes(goalId: string, on: boolean, db: SparkDB = getDB()): Promise<void> {
+  const { goal } = await loadPlan(goalId, db);
+  if (meta(goal).starts_on != null) throw new PlanError([{ code: "goal.started", id: goalId }]);
+  await applyOps([set("nodes", goalId, { metadata: { ...meta(goal), give_times: on } })], db);
+}
+
 /** Take a line out of a plan that hasn't started: tombstones for it and its links. */
 export async function removeLine(plan: Plan, lineId: string, db: SparkDB = getDB()): Promise<Op[]> {
   if (started(plan)) throw new PlanError([{ code: "goal.started", id: plan.goal.id }]);
@@ -690,7 +715,10 @@ export async function removePlanLine(goalId: string, lineId: string, db: SparkDB
 }
 
 export async function startGoal(goalId: string, now: Date = new Date(), db: SparkDB = getDB()): Promise<Op[]> {
-  const ops = await start(await loadPlan(goalId, db), dayKey(now), now.toISOString());
+  const plan = await loadPlan(goalId, db);
+  // Its actions get real times in the week first (P3-13), from what this device last had.
+  const placed = started(plan) ? plan : withSlots(plan, (await planSlots(plan, now, db)).slots, dayKey(now));
+  const ops = await start(placed, dayKey(now), now.toISOString());
   await applyOps(ops, db);
   return ops;
 }
@@ -766,5 +794,7 @@ export async function adjustGoal(
   now: Date = new Date(),
   db: SparkDB = getDB(),
 ): Promise<Op[]> {
-  return applyWithUndo(await adjust(await loadPlan(goalId, db), targets, dayKey(now), now.toISOString()), db);
+  const plan = await loadPlan(goalId, db);
+  const placed = await slotNextWeek(plan, targets, now, db); // next week's one-offs get times (P3-13)
+  return applyWithUndo(await adjust(plan, placed, dayKey(now), now.toISOString()), db);
 }

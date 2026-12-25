@@ -12,7 +12,7 @@
  *    `weekStats`, offline); with no day counted (paused all week) only the caption shows.
  *    **Adjust this week** opens Weekly adjust (P3-09, `AdjustPage`) until the goal is finished.
  * 4. Milestones with their months, every week, and the first week's actions (`PlanSections`,
- *    solid; a done one-off says "done").
+ *    solid; a done one-off says "done"; an action with a time leads with it, P3-13).
  * 5. "See it in Brain" (`/brain?node=`), while the goal isn't finished (Brain hides finished ones).
  */
 
@@ -26,7 +26,7 @@ import type { WeekStats } from "../../lib/goalStats";
 import { useGoalMenu } from "./GoalMenu";
 import { metaOf, proposalOf } from "./guide";
 import { actionsFor, finishedLine, goalState } from "./list";
-import { weekWords } from "./plan";
+import { taskSlots, weekWords } from "./plan";
 import { PlanSections } from "./PlanSections";
 
 interface GoalPageProps {
@@ -129,6 +129,7 @@ export function GoalPage({ goal, plan, stats, caption, empty = false }: GoalPage
         started
         onceLabel="First week’s actions"
         doneTaskIds={doneTasks}
+        slots={taskSlots(plan)}
       />
 
       {!finished && (

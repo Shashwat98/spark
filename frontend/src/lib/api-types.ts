@@ -2611,6 +2611,8 @@ export interface components {
             /** Display Name */
             display_name: string;
             goal_free_window: components["schemas"]["FreeWindow"] | null;
+            /** Goal Gap Minutes */
+            goal_gap_minutes: number;
             /** Goal Week Minutes */
             goal_week_minutes: number | null;
         };
@@ -2619,6 +2621,8 @@ export interface components {
             /** Display Name */
             display_name?: string | null;
             goal_free_window?: components["schemas"]["FreeWindow"] | null;
+            /** Goal Gap Minutes */
+            goal_gap_minutes?: number | null;
             /** Goal Week Minutes */
             goal_week_minutes?: number | null;
         };

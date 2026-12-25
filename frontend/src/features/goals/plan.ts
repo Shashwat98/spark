@@ -7,14 +7,16 @@
  *   offers [Trim it].
  * - **Lines by hand** ("Write a plan yourself"): a milestone takes one month of the goal's
  *   span; a weekly action its minutes and days; a first-week action its length.
+ * - **Times in the week** (P3-13): how a slot reads, and what an edited line keeps of it.
  */
 
-import { type DayKey, addDays } from "../../lib/dates";
+import { type DayKey, addDays, startOfDay } from "../../lib/dates";
+import type { PlanSlots, Slot } from "../../lib/goalSlots";
 import type { Fit, WeekStats } from "../../lib/goalStats";
 import { roundHalfUp } from "../../lib/goalStats";
-import type { Row } from "../../lib/goals";
+import { type Plan, type Row, currentTargets, minutesEach } from "../../lib/goals";
 import { newId } from "../../lib/ids";
-import { monthOf, ruleFor } from "./guide";
+import { daysOf, duration, editedAction, isoDays, metaOf, monthOf, ruleFor } from "./guide";
 
 // ---------------------------------------------------------------- Fits your week
 
@@ -36,6 +38,8 @@ function amount(minutes: number): string {
   if (minutes === 60) return "an hour";
   return `${hours(minutes)} hours`;
 }
+
+type Meta = Record<string, unknown>;
 
 export interface FitWords {
   figures: string;
@@ -131,6 +135,83 @@ export function monthsOf(from: DayKey, weeks: number): Month[] {
     });
   }
   return months;
+}
+
+// ---------------------------------------------------------------- times in the week (P3-13)
+
+const shortDay = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short" });
+
+/** "Today", "Tue 29 Dec". */
+export function dayWords(day: DayKey, today: DayKey): string {
+  return day === today ? "Today" : shortDay.format(startOfDay(day)).replace(",", "");
+}
+
+export type ShownSlot = Slot & { minutes?: number };
+
+/** "Mon, Wed, Fri · 19:00 · 45 min", or a one-off's "Tue 29 Dec · 18:00 · 30 min". */
+export function slotCaption(target: Row, slot: ShownSlot, today: DayKey): string {
+  const m = metaOf(target);
+  const weekly = Number(m.est_minutes ?? 0);
+  const rule = typeof m.rrule === "string" ? m.rrule : slot.rrule;
+  const minutes = slot.minutes ?? (m.kind === "action" && rule ? minutesEach(weekly, rule) : weekly);
+  const days = m.kind === "action" ? daysOf(slot.rrule ?? m.rrule) : slot.due_date ? dayWords(slot.due_date, today) : "";
+  return [days, slot.start_time, minutes ? duration(minutes) : null].filter(Boolean).join(" · ");
+}
+
+/** The times the plan's tasks already have: a started plan's, and a linked task's own. */
+export function taskSlots(plan: Plan): Record<string, ShownSlot> {
+  const out: Record<string, ShownSlot> = {};
+  for (const target of currentTargets(plan)) {
+    const task = plan.tasks?.find((t) => t.id === metaOf(target).task_id);
+    if (typeof task?.start_time !== "string") continue;
+    out[target.id] = {
+      start_time: task.start_time.slice(0, 5),
+      ...(task.rrule ? { rrule: task.rrule as string } : {}),
+      ...(task.due_date ? { due_date: task.due_date as DayKey } : {}),
+      ...(task.est_minutes ? { minutes: task.est_minutes as number } : {}),
+    };
+  }
+  return out;
+}
+
+/** What the plan says under its switch; "settings" also links to the free window. */
+export function slotsNote(slots: Pick<PlanSlots, "on" | "hasWindow" | "untimed">): { text: string; settings: boolean } | null {
+  if (!slots.on) return null;
+  if (!slots.hasWindow) return { text: "Set when goals can have time, and Spark can give these a time.", settings: true };
+  const n = slots.untimed.length;
+  if (n === 0) return null;
+  return { text: n === 1 ? "1 action has no time yet." : `${n} actions have no time yet.`, settings: false };
+}
+
+/** A line's slot as the sheet edits it. */
+export interface SlotDraft {
+  /** "HH:MM", or "" for none. */
+  time: string;
+  days: readonly number[];
+  day: DayKey | null;
+  /** Let Spark choose: forget what was set. */
+  auto: boolean;
+}
+
+/**
+ * An action's or one-off's metadata after its sheet. A time or day the person changed is theirs
+ * and stays put; what they left alone is still Spark's to place. Days Spark moved are only
+ * written down when the person sets a time on them.
+ */
+export function editedSlot(meta: Meta, shown: SlotDraft, next: SlotDraft, minutes: number): Meta {
+  const timed = next.time !== shown.time;
+  const daysChanged = [...next.days].sort().join() !== [...shown.days].sort().join();
+  let out: Meta;
+  if (meta.kind === "action") {
+    out = editedAction(meta, minutes, daysChanged || (timed && next.time) ? next.days : isoDays(meta.rrule));
+  } else {
+    out = { ...meta, est_minutes: minutes };
+    if (next.auto) out.due_date = null;
+    else if (next.day && (next.day !== shown.day || (timed && next.time))) out.due_date = next.day;
+  }
+  if (next.auto) return { ...out, start_time: null, no_time: null };
+  if (timed) return next.time ? { ...out, start_time: next.time, no_time: null } : { ...out, start_time: null, no_time: true };
+  return out;
 }
 
 // ---------------------------------------------------------------- lines by hand

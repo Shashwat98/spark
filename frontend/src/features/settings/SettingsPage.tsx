@@ -21,6 +21,7 @@ import { TextField } from "../../components/Input";
 import { Panel } from "../../components/Panel";
 import { ScreenHeader } from "../../components/ScreenHeader";
 import { StatusDot } from "../../components/StatusPill";
+import { Stepper } from "../../components/Stepper";
 import { Switch } from "../../components/Switch";
 import { aiQueueLine } from "../../lib/aiStatus";
 import {
@@ -59,9 +60,11 @@ import {
   fetchSettings,
   saveDisplayName,
   saveFreeWindow,
+  saveGoalGap,
   saveGoalWeekMinutes,
   useDisplayName,
   useFreeWindow,
+  useGoalGap,
   useGoalWeekMinutes,
   weekMinutesFrom,
   windowOf,
@@ -299,6 +302,7 @@ function GoalsSection() {
       )}
       {save.isError && <p className="type-body-s mt-2">That didn’t save. Try again.</p>}
       <FreeWindowForm server={server.data} locked={locked} />
+      <GapForm server={server.data} locked={locked} />
     </Section>
   );
 }
@@ -352,6 +356,7 @@ function StretchFields({
  * time, counted on this device from what it last pulled.
  */
 function FreeWindowForm({ server, locked }: { server: ServerSettings | undefined; locked: boolean }) {
+  const queryClient = useQueryClient();
   const cached = useFreeWindow();
   const saved = server ? server.goal_free_window : cached;
   const [draft, setDraft] = useState<WindowDraft | null>(null);
@@ -360,6 +365,7 @@ function FreeWindowForm({ server, locked }: { server: ServerSettings | undefined
   const save = useMutation({
     mutationFn: saveFreeWindow,
     onSuccess: (data) => {
+      queryClient.setQueryData(["settings"], data); // or the old window shows until the next read
       setDraft(null);
       showToast(data.goal_free_window ? "Saved" : "Cleared");
     },
@@ -399,6 +405,49 @@ function FreeWindowForm({ server, locked }: { server: ServerSettings | undefined
         <div className="mt-3">
           <Button disabled={locked || save.isPending} onClick={() => save.mutate(next)}>
             {next ? "Save" : "Clear it"}
+          </Button>
+        </div>
+      )}
+      {save.isError && <p className="type-body-s mt-2">That didn’t save. Try again.</p>}
+    </div>
+  );
+}
+
+/**
+ * The time left free around a goal's slot (P3-13, D-113; composed, flagged in DESIGN_REVIEW):
+ * 15 minutes unless the person changes it.
+ */
+function GapForm({ server, locked }: { server: ServerSettings | undefined; locked: boolean }) {
+  const queryClient = useQueryClient();
+  const cached = useGoalGap();
+  const saved = server?.goal_gap_minutes ?? cached;
+  const [draft, setDraft] = useState<number | null>(null);
+  const save = useMutation({
+    mutationFn: saveGoalGap,
+    onSuccess: (data) => {
+      queryClient.setQueryData(["settings"], data);
+      setDraft(null);
+      showToast("Saved");
+    },
+  });
+
+  return (
+    <div className="mt-6">
+      <h3 className="type-meta">Room around each one</h3>
+      <p className="type-caption mt-1">
+        When Spark gives a plan times in your week, it leaves this much between them and what’s around them.
+      </p>
+      {locked ? (
+        <p className="type-body mt-2">{saved} min</p>
+      ) : (
+        <div className="mt-3">
+          <Stepper label="Room around each one" value={draft ?? saved} onChange={setDraft} step={5} min={0} max={120} unit="min" />
+        </div>
+      )}
+      {draft !== null && draft !== saved && !locked && (
+        <div className="mt-3">
+          <Button disabled={save.isPending} onClick={() => save.mutate(draft)}>
+            Save
           </Button>
         </div>
       )}

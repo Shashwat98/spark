@@ -7,6 +7,8 @@
  *    available; ink: hours planned) and the slack caption. Over budget, the fill reaches the
  *    end and Spark offers [Trim it], which needs the laptop. Never red. A line about all goals
  *    together shows only when they pass the week total (D-094).
+ *    **Give these times in my week** (P3-13, D-113): on, each action shows the time Spark found
+ *    in the free window; what has none says so. Without a free window, a line leads to Settings.
  * 3–5. Milestones, every week and this week's actions (`PlanSections`). Before Start they're
  *    editable: tap a line for its sheet, or add one. A proposal's panels are dashed accent;
  *    lines written by hand are the person's own, so their panels are plain.
@@ -18,7 +20,7 @@
  * Once the plan has started, this address shows the goal page instead (P3-08, D-106).
  */
 
-import { useNavigate, useParams } from "@tanstack/react-router";
+import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { useLiveQuery } from "dexie-react-hooks";
 import { useState } from "react";
 
@@ -29,17 +31,19 @@ import { TextField } from "../../components/Input";
 import { ScreenHeader } from "../../components/ScreenHeader";
 import { Sheet } from "../../components/Sheet";
 import { Stepper } from "../../components/Stepper";
+import { Switch } from "../../components/Switch";
 import { aiUnavailableReason } from "../../lib/connection";
 import { dayKey, startOfWeek } from "../../lib/dates";
 import { getDB } from "../../lib/db";
 import { askPlan, usePlanRequest } from "../../lib/goalPlan";
-import { type GoalFields, type Row, loadPlan, removePlanLine, restoreLine, saveGoalFields, startGoal } from "../../lib/goals";
+import { type GoalFields, type Row, loadPlan, removePlanLine, restoreLine, saveGiveTimes, saveGoalFields, startGoal } from "../../lib/goals";
+import { planSlots } from "../../lib/goalSlots";
 import { goalFit, weekStats } from "../../lib/goalStats";
 import { NEW_GOAL_TITLE } from "../../lib/goalClarify";
 import { Refused, Unreachable } from "../../lib/http";
 import { showToast } from "../../lib/toast";
 import { isDraft, metaOf, proposalOf, writePassed } from "./guide";
-import { type LineKind, fitWords, monthsOf } from "./plan";
+import { type LineKind, fitWords, monthsOf, slotsNote, taskSlots } from "./plan";
 import { GoalPage } from "./GoalPage";
 import { PlanLineSheet } from "./PlanLineSheet";
 import { PlanSections } from "./PlanSections";
@@ -64,14 +68,15 @@ export function GoalPlanPage() {
     const goal = await db.nodes.get(goalId);
     if (!goal || goal.deleted_at || goal.type !== "goal") return null;
     const area = goal.area_id ? await db.areas.get(goal.area_id as string) : undefined;
-    if (isDraft(goal)) return { goal, area: null, plan: undefined, fit: undefined, stats: undefined };
+    if (isDraft(goal)) return { goal, area: null, plan: undefined, fit: undefined, stats: undefined, placed: undefined };
     const week = startOfWeek(today);
     const [plan, fit, stats] = await Promise.all([
       loadPlan(goalId),
       goalFit(goalId, week),
       metaOf(goal).starts_on != null ? weekStats(goalId, week) : undefined,
     ]);
-    return { goal, area: area && !area.deleted_at ? String(area.name) : null, plan, fit, stats };
+    const placed = metaOf(goal).starts_on == null ? await planSlots(plan) : undefined;
+    return { goal, area: area && !area.deleted_at ? String(area.name) : null, plan, fit, stats, placed };
   }, [goalId, today]);
 
   const [editing, setEditing] = useState<Row | null>(null);
@@ -93,7 +98,7 @@ export function GoalPlanPage() {
     );
   }
 
-  const { goal, area, plan, fit, stats } = data;
+  const { goal, area, plan, fit, stats, placed } = data;
   const meta = metaOf(goal);
   const started = meta.starts_on != null;
   const weeks = Number(meta.weeks ?? 0);
@@ -121,6 +126,8 @@ export function GoalPlanPage() {
   const lines = [...parts.milestones, ...parts.weekly, ...parts.once];
   const proposal = lines.some((l) => l.status === "suggested");
   const words = fitWords(fit);
+  const slots = placed?.on ? { ...taskSlots(plan), ...placed.slots } : taskSlots(plan);
+  const note = placed && dev !== "empty" ? slotsNote(placed) : null;
   const trimShown = trimProblem ?? (trim.failed || dev === "error" ? "Spark couldn’t trim it just now." : null);
   const canStart = parts.weekly.length + parts.once.length > 0 && !starting;
 
@@ -207,11 +214,28 @@ export function GoalPlanPage() {
         {words.allGoals && <p className="type-caption mt-2">{words.allGoals}</p>}
       </section>
 
+      {placed && (
+        <section aria-label="Times in your week" className="mb-5">
+          <Switch
+            label="Give these times in my week"
+            checked={placed.on}
+            onChange={(on) => void saveGiveTimes(goalId, on)}
+          />
+          {note && <p className="type-caption">{note.text}</p>}
+          {note?.settings && (
+            <Link to="/settings" hash="settings-Goals" className="type-body-s inline-flex min-h-tap items-center underline underline-offset-4">
+              Set it in Settings
+            </Link>
+          )}
+        </section>
+      )}
+
       <PlanSections
         milestones={parts.milestones}
         weekly={parts.weekly}
         once={parts.once}
         metrics={plan.metrics}
+        slots={slots}
         proposal={proposal}
         onEdit={setEditing}
         onAdd={setAdding}
@@ -235,6 +259,9 @@ export function GoalPlanPage() {
           line={editing}
           metric={plan.metrics?.find((m) => m.id === metaOf(editing).metric_id)}
           months={months}
+          slot={slots[editing.id]}
+          canTime={Boolean(placed?.on)}
+          task={plan.tasks?.find((t) => t.id === metaOf(editing).task_id)}
           onRemove={() => void remove(editing)}
           onClose={() => setEditing(null)}
         />

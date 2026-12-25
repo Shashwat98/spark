@@ -192,6 +192,38 @@ def build_cases() -> dict[str, Any]:
     ]
     paused_adjusted = apply(paused, goals.adjust(paused, added, today=LATER_DAY, now=LATER))
 
+    # Slots (P3-13): each action with its place in the week, as the device hands them to Start.
+    slotted = with_target(fresh, T1, start_time="19:00")
+    slotted = with_target(slotted, T3, start_time="18:30", due_date="2026-12-30")
+    slotted = with_target(slotted, T4, start_time="20:00", due_date="2026-12-31")
+    times_off = copy.deepcopy(slotted)
+    times_off["goal"]["metadata"]["give_times"] = False
+    own_time = copy.deepcopy(slotted)
+    own_time["tasks"][0] |= {"due_date": "2027-01-04", "start_time": "07:30:00"}
+    running_slots = apply(slotted, goals.start(slotted, today=TODAY, now=NOW))
+    carried: list[dict[str, Any]] = [
+        {
+            "id": T1,
+            "metadata": {
+                "est_minutes": 60,
+                "full": {"rrule": "FREQ=WEEKLY;BYDAY=MO,WE,FR", "est_minutes": 90},
+            },
+        },
+        {"id": T2},
+        {"id": T3, "metadata": {"due_date": "2027-01-19", "start_time": "18:30"}},
+        {"id": T4, "metadata": {"due_date": "2027-01-18", "start_time": None}},
+        {
+            "id": T5,
+            "title": "Record one song",
+            "metadata": {
+                "kind": "once",
+                "due_date": "2027-01-20",
+                "start_time": "18:00",
+                "est_minutes": 45,
+            },
+        },
+    ]
+
     bad_goal = copy.deepcopy(fresh)
     del bad_goal["goal"]["metadata"]["weeks"]
     draft_goal = copy.deepcopy(fresh)
@@ -224,6 +256,11 @@ def build_cases() -> dict[str, Any]:
         ("plan actions repeat daily or weekly", with_target(fresh, T1, rrule="FREQ=MONTHLY")),
         ("a target's milestone is in the plan", with_target(fresh, T1, milestone_id=uid(97))),
         ("a milestone belongs to this goal", other_goal_milestone),
+        ("actions with slots are fine", slotted),
+        ("a slot is a time of day", with_target(fresh, T1, start_time="19:00:00")),
+        ("a metric target has no slot", with_target(fresh, T2, start_time="19:00")),
+        ("a cleared slot is fine", with_target(fresh, T1, no_time=True)),
+        ("a cleared slot has no time", with_target(slotted, T1, no_time=True)),
         ("a one-off action doesn't repeat", with_target(fresh, T3, rrule="FREQ=DAILY")),
     ]
     rules = [
@@ -322,6 +359,22 @@ def build_cases() -> dict[str, Any]:
                 "now": NOW,
             }
             | outcome(lambda: goals.start(dated, today=TODAY, now=NOW)),
+            {"name": "slots become the tasks' times", "plan": slotted, "today": TODAY, "now": NOW}
+            | outcome(lambda: goals.start(slotted, today=TODAY, now=NOW)),
+            {
+                "name": "Give these times in my week off leaves them untimed",
+                "plan": times_off,
+                "today": TODAY,
+                "now": NOW,
+            }
+            | outcome(lambda: goals.start(times_off, today=TODAY, now=NOW)),
+            {
+                "name": "a linked task keeps the time it has",
+                "plan": own_time,
+                "today": TODAY,
+                "now": NOW,
+            }
+            | outcome(lambda: goals.start(own_time, today=TODAY, now=NOW)),
             {"name": "starting twice does nothing", "plan": started, "today": TODAY, "now": NOW}
             | outcome(lambda: goals.start(started, today=TODAY, now=NOW)),
             {
@@ -406,6 +459,14 @@ def build_cases() -> dict[str, Any]:
                 "now": LATER,
             }
             | outcome(lambda: goals.adjust(started, lighter_targets, today=LATER_DAY, now=LATER)),
+            {
+                "name": "a lighter week keeps the slot; carried and new one-offs get theirs",
+                "plan": running_slots,
+                "targets": carried,
+                "today": LATER_DAY,
+                "now": LATER,
+            }
+            | outcome(lambda: goals.adjust(running_slots, carried, today=LATER_DAY, now=LATER)),
             {
                 "name": "a one-off has no full shape",
                 "plan": started,

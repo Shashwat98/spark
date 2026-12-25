@@ -17,7 +17,7 @@ import {
   taskIdFor,
 } from "../../lib/goals";
 import { type Rows, buildToday } from "../today/data";
-import { about, fitWords, hours, monthsOf, newLine, weekWords } from "./plan";
+import { about, editedSlot, fitWords, hours, monthsOf, newLine, slotCaption, slotsNote, weekWords } from "./plan";
 
 const fit = (planned: number, goal: number, extra: Partial<Fit> = {}): Fit => ({
   planned_minutes: planned,
@@ -259,5 +259,46 @@ describe("this week on the goal page (P3-08)", () => {
     expect(weekWords(stats(none), true).caption).toBe("Paused, so nothing’s counted this week.");
     expect(weekWords(stats(none), false).caption).toBe("Nothing to count this week yet.");
     expect(weekWords(stats({ days: 3 }), true).caption).toBe("3 of 5 this week, until it was paused");
+  });
+});
+
+describe("times in the week, in words and edits (P3-13)", () => {
+  const action = { id: "a", metadata: { kind: "action", rrule: "FREQ=WEEKLY;BYDAY=MO,WE,FR", est_minutes: 135 } };
+  const once = { id: "o", metadata: { kind: "once", est_minutes: 30 } };
+
+  it("a slot reads as days, time, length", () => {
+    expect(slotCaption(action, { start_time: "19:00", rrule: "FREQ=WEEKLY;BYDAY=TU,WE,FR" }, "2026-12-28")).toBe("Tue, Wed, Fri · 19:00 · 45 min");
+    expect(slotCaption(once, { start_time: "18:00", due_date: "2026-12-29" }, "2026-12-28")).toBe("Tue 29 Dec · 18:00 · 30 min");
+    expect(slotCaption(once, { start_time: "18:00", due_date: "2026-12-28" }, "2026-12-28")).toBe("Today · 18:00 · 30 min");
+  });
+
+  it("says what has no time, or that the window isn't set, and nothing otherwise", () => {
+    expect(slotsNote({ on: true, hasWindow: true, untimed: ["a"] })?.text).toBe("1 action has no time yet.");
+    expect(slotsNote({ on: true, hasWindow: true, untimed: ["a", "b"] })?.text).toBe("2 actions have no time yet.");
+    expect(slotsNote({ on: true, hasWindow: false, untimed: ["a"] })).toMatchObject({ settings: true });
+    expect(slotsNote({ on: true, hasWindow: true, untimed: [] })).toBeNull();
+    expect(slotsNote({ on: false, hasWindow: false, untimed: [] })).toBeNull();
+  });
+
+  const shown = { time: "19:00", days: [2, 3, 5], day: null, auto: false }; // Spark moved Monday to Tuesday
+  it("leaves the slot to Spark when only the length changed", () => {
+    expect(editedSlot(action.metadata, shown, shown, 30)).toEqual({ ...action.metadata, est_minutes: 90 });
+  });
+  it("keeps a time the person set, on the days shown", () => {
+    expect(editedSlot(action.metadata, shown, { ...shown, time: "07:00" }, 45)).toMatchObject({
+      start_time: "07:00",
+      rrule: "FREQ=WEEKLY;BYDAY=TU,WE,FR",
+    });
+  });
+  it("clears a time, and gives it back to Spark", () => {
+    const cleared = editedSlot(action.metadata, shown, { ...shown, time: "" }, 45);
+    expect(cleared).toMatchObject({ start_time: null, no_time: true, rrule: action.metadata.rrule });
+    expect(editedSlot(cleared, { ...shown, time: "" }, { ...shown, time: "", auto: true }, 45)).toMatchObject({ no_time: null });
+  });
+  it("a one-off's day is the person's once chosen", () => {
+    const o = { time: "18:00", days: [], day: "2026-12-29", auto: false };
+    expect(editedSlot(once.metadata, o, o, 30)).toEqual(once.metadata);
+    expect(editedSlot(once.metadata, o, { ...o, day: "2026-12-31" }, 30)).toEqual({ ...once.metadata, due_date: "2026-12-31" });
+    expect(editedSlot(once.metadata, o, { ...o, time: "20:00" }, 30)).toMatchObject({ due_date: "2026-12-29", start_time: "20:00" });
   });
 });

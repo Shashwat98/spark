@@ -252,6 +252,13 @@ def _set(table: str, row_id: str, **values: Any) -> Op:
     return {"table": table, "id": row_id, "create": False, "set": values}
 
 
+def _slot_time(plan: Plan, meta: dict[str, Any]) -> str | None:
+    """The time Start gives this action's task (P3-13), as `tasks.start_time` is written."""
+    if _meta(plan["goal"]).get("give_times") is False or not meta.get("start_time"):
+        return None
+    return f"{meta['start_time']}:00"
+
+
 def _apply_target(plan: Plan, target: Row, today: str) -> tuple[list[Op], dict[str, Any]]:
     """Put a target to work: its task, or its metric's target. Returns ops and its metadata."""
     goal = plan["goal"]
@@ -265,6 +272,10 @@ def _apply_target(plan: Plan, target: Row, today: str) -> tuple[list[Op], dict[s
             # A first-week action is on Today (P3-07): an undated task gets the plan's day; a
             # date the person gave it stays.
             linked["due_date"] = meta.get("due_date") or today
+        time = _slot_time(plan, meta)
+        if time and task is not None and task.get("status") == "open":
+            if task.get("start_time") is None:  # a time the person gave it stays
+                linked["start_time"] = time
         ops.append(_set("tasks", meta["task_id"], **linked))
     elif meta["kind"] in ("action", "once"):
         task_id = task_id_for(str(target["id"]))
@@ -287,7 +298,7 @@ def _apply_target(plan: Plan, target: Row, today: str) -> tuple[list[Op], dict[s
                         if recurring
                         else (meta["est_minutes"] or None)
                     ),
-                    "start_time": None,
+                    "start_time": _slot_time(plan, meta),
                     "status": "open",
                 },
             }
@@ -430,7 +441,7 @@ def finish(plan: Plan, *, now: str) -> list[Op]:
 
 # ---------------------------------------------------------------- a new version (adjust)
 
-_EDITABLE = ("est_minutes", "rrule", "due_date", "target", "milestone_id", "full")
+_EDITABLE = ("est_minutes", "rrule", "due_date", "target", "milestone_id", "full", "start_time")
 
 
 def adjust(plan: Plan, targets: list[Row], *, today: str, now: str) -> list[Op]:
@@ -473,7 +484,7 @@ def adjust(plan: Plan, targets: list[Row], *, today: str, now: str) -> list[Op]:
                 values["title"] = title
             ops.append(_set("nodes", target_id, **values))
             if running:
-                ops += _changed_effect(old, title, meta)
+                ops += _changed_effect(plan, old, title, meta)
         else:
             meta = _meta(draft) | {"goal_id": goal_id, "plan_version": version}
             row = {"id": target_id, "title": draft["title"], "metadata": meta}
@@ -510,7 +521,7 @@ def adjust(plan: Plan, targets: list[Row], *, today: str, now: str) -> list[Op]:
     return ops
 
 
-def _changed_effect(old: Row, title: str, meta: dict[str, Any]) -> list[Op]:
+def _changed_effect(plan: Plan, old: Row, title: str, meta: dict[str, Any]) -> list[Op]:
     """Carry a kept target's edits to its task or metric."""
     before = _meta(old)
     if meta["kind"] == "metric":
@@ -539,4 +550,8 @@ def _changed_effect(old: Row, title: str, meta: dict[str, Any]) -> list[Op]:
             values["due_date"] = meta["due_date"]
         if meta["est_minutes"] != before.get("est_minutes"):
             values["est_minutes"] = meta["est_minutes"] or None
+    if meta.get("start_time") != before.get("start_time") or (
+        "due_date" in values and meta.get("start_time")
+    ):  # a carried one-off gets its new day's time, or none when nothing's free (P3-13)
+        values["start_time"] = _slot_time(plan, meta)
     return [_set("tasks", task_id, **values)] if values else []
