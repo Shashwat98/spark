@@ -30,11 +30,11 @@ from typing import Any
 from urllib.parse import urlencode, urlsplit
 
 import httpx
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import get_settings
-from app.models import CalendarSync, GoogleAuth
+from app.models import CalendarEvent, CalendarSync, GoogleAuth
 
 AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
 TOKEN_URL = "https://oauth2.googleapis.com/token"
@@ -80,6 +80,10 @@ class NeedsReconnect(Exception):
 
 class Unreachable(Exception):
     """Google couldn't be reached, or didn't answer properly; the next try may work."""
+
+
+class Gone(Exception):
+    """410: the sync token is no longer valid; a full read is needed (P3-11)."""
 
 
 # ---------------------------------------------------------------- connect
@@ -284,6 +288,8 @@ async def call(
             raise Unreachable from exc
         if response.status_code == 401 and attempt == 0:
             continue
+        if response.status_code == 410:
+            raise Gone  # an incremental sync's token is too old: read it all again
         if response.status_code >= 400:
             await _remember(session, "Google didn’t answer properly")
             raise Unreachable
@@ -375,7 +381,11 @@ async def disconnect(session: AsyncSession, http: httpx.AsyncClient) -> bool:
         revoked = False
     await session.delete(row)
     await session.execute(delete(CalendarSync))
-    # TODO(phase-3): P3-11 tombstones the events read from these calendars.
+    await session.execute(
+        update(CalendarEvent)
+        .where(CalendarEvent.deleted_at.is_(None))
+        .values(deleted_at=func.now(), updated_at=func.now())
+    )  # tombstones, so the devices let them go too
     await session.flush()
     return revoked
 

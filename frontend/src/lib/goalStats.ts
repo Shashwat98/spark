@@ -9,6 +9,7 @@
 
 import { type DayKey, addDays, dayKey, daysBetween, startOfDay, startOfWeek } from "./dates";
 import { type SparkDB, type SyncRow, getDB, getMeta } from "./db";
+import type { components } from "./api-types";
 import { occursOn } from "./recurrence";
 
 type Meta = Record<string, unknown>;
@@ -54,6 +55,10 @@ export interface Fit {
 
 /** The `meta` key caching the hours a week for all goals (lib/settings.ts). */
 export const GOAL_WEEK_MINUTES_KEY = "goal_week_minutes";
+/** The `meta` key caching the free window for goals (lib/settings.ts; P3-11, D-098d). */
+export const GOAL_FREE_WINDOW_KEY = "goal_free_window";
+
+export type FreeWindow = components["schemas"]["FreeWindow"];
 
 export const roundHalfUp = (x: number) => Math.floor(x + 0.5);
 
@@ -270,7 +275,7 @@ async function countWeek(stats: WeekStats, goalMeta: Meta, targets: Meta[], days
 }
 
 /** Busy calendar time in the week, in minutes: timed busy events, clipped to the week.
- * The laptop writes `calendar_events` from P3-11; until then there are none. */
+ */
 export async function busyMinutes(weekStart: DayKey, db: SparkDB = getDB()): Promise<number> {
   const start = startOfDay(weekStart).getTime();
   const end = startOfDay(addDays(weekStart, 7)).getTime();
@@ -282,6 +287,60 @@ export async function busyMinutes(weekStart: DayKey, db: SparkDB = getDB()): Pro
     if (from < end && to > start) ms += Math.min(to, end) - Math.max(from, start);
   }
   return roundHalfUp(ms / 1000 / 60);
+}
+
+/** A clock time on a local day, in milliseconds. */
+function at(day: DayKey, clock: string): number {
+  const [h, m] = clock.split(":").map(Number);
+  const d = startOfDay(day);
+  d.setHours(h!, m!);
+  return d.getTime();
+}
+
+/** The week's free time for goals (P3-11, D-098d): the free window (weekdays Monday to
+ * Friday, weekends Saturday and Sunday), minus the calendar's busy time inside it.
+ * Overlapping events count once. */
+export async function freeMinutes(weekStart: DayKey, window: FreeWindow, db: SparkDB = getDB()): Promise<number> {
+  const ranges: [number, number][] = [];
+  for (let offset = 0; offset < 7; offset++) {
+    const day = addDays(weekStart, offset);
+    const stretch = offset >= 5 ? window.weekends : window.weekdays;
+    if (stretch) ranges.push([at(day, stretch.start), at(day, stretch.end)]);
+  }
+  if (ranges.length === 0) return 0;
+  const first = ranges[0]![0];
+  const last = ranges[ranges.length - 1]![1];
+  const busy: [number, number][] = [];
+  for (const e of await db.calendar_events.toArray()) {
+    if (e.deleted_at != null || e.busy === false || e.all_day) continue;
+    const from = Date.parse(e.starts_at as string);
+    const to = Date.parse(e.ends_at as string);
+    if (from < last && to > first) busy.push([from, to]);
+  }
+  busy.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  let ms = 0;
+  for (const [start, end] of ranges) {
+    let free = end - start;
+    let cursor = start;
+    for (const [from, to] of busy) {
+      const lo = Math.max(from, cursor);
+      const hi = Math.min(to, end);
+      if (hi > lo) {
+        free -= hi - lo;
+        cursor = hi;
+      }
+    }
+    ms += free;
+  }
+  return roundHalfUp(ms / 1000 / 60);
+}
+
+/** The hours a week for all goals, in minutes: with a free window, this week's free time;
+ * without one, the typed total (D-094, D-098d), as cached from the laptop's settings. */
+export async function weekTotal(weekStart: DayKey, db: SparkDB = getDB()): Promise<number | null> {
+  const window = await getMeta<FreeWindow | null>(db, GOAL_FREE_WINDOW_KEY);
+  if (window && (window.weekdays || window.weekends)) return freeMinutes(weekStart, window, db);
+  return (await getMeta<number | null>(db, GOAL_WEEK_MINUTES_KEY)) ?? null;
 }
 
 function isRunning(m: Meta): boolean {
@@ -301,9 +360,7 @@ export async function goalFit(goalId: string, weekStart: DayKey, db: SparkDB = g
   const planned = planMinutes(targets.get(goal.id)!);
   const goalMinutes = (metaOf(goal).weekly_minutes as number | undefined) ?? 0;
   const allGoals = planned + others.reduce((s, g) => s + planMinutes(targets.get(g.id)!), 0);
-  const weekMinutes = (await getMeta<number | null>(db, GOAL_WEEK_MINUTES_KEY)) ?? null;
-  // TODO(phase-3): P3-11 computes the week total from the free window minus busy time once the
-  // calendar is connected (D-094, D-098d); until then it's the typed total.
+  const weekMinutes = await weekTotal(weekStart, db);
   return {
     planned_minutes: planned,
     goal_minutes: goalMinutes,

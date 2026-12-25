@@ -194,6 +194,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/calendar/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sync Now
+         * @description Read the chosen calendars now (Settings' Sync now, and after choosing calendars).
+         *     If the worker is reading at that moment, this one leaves it to the worker.
+         */
+        post: operations["sync_now_api_calendar_sync_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/chat/notes": {
         parameters: {
             query?: never;
@@ -1763,6 +1784,25 @@ export interface components {
             /** Week Minutes */
             week_minutes: number | null;
         };
+        /**
+         * FreeRange
+         * @description A daily stretch of time free for goals, "18:00" to "22:00" (end after start).
+         */
+        FreeRange: {
+            /** End */
+            end: string;
+            /** Start */
+            start: string;
+        };
+        /**
+         * FreeWindow
+         * @description The free window (D-098d, P3-11): when goals can have time, weekdays and weekends.
+         *     With it set, this week's hours for all goals are the window minus calendar busy time.
+         */
+        FreeWindow: {
+            weekdays?: components["schemas"]["FreeRange"] | null;
+            weekends?: components["schemas"]["FreeRange"] | null;
+        };
         /** FullShapeOut */
         FullShapeOut: {
             /** Est Minutes */
@@ -2558,6 +2598,7 @@ export interface components {
         SettingsOut: {
             /** Display Name */
             display_name: string;
+            goal_free_window: components["schemas"]["FreeWindow"] | null;
             /** Goal Week Minutes */
             goal_week_minutes: number | null;
         };
@@ -2565,6 +2606,7 @@ export interface components {
         SettingsPatch: {
             /** Display Name */
             display_name?: string | null;
+            goal_free_window?: components["schemas"]["FreeWindow"] | null;
             /** Goal Week Minutes */
             goal_week_minutes?: number | null;
         };
@@ -3611,6 +3653,37 @@ export interface operations {
         };
     };
     disconnect_api_calendar_disconnect_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                spark_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarStatusOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sync_now_api_calendar_sync_post: {
         parameters: {
             query?: never;
             header?: never;

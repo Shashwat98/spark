@@ -2,13 +2,14 @@
  * Server settings (D-019, D-030), editable only while the laptop is reachable and cached on
  * the device so they work offline:
  * - the display name, for the greeting;
- * - the hours a week for all goals (D-094, D-101), for the plan's fit (lib/goalStats.ts).
+ * - the hours a week for all goals (D-094, D-101), for the plan's fit (lib/goalStats.ts);
+ * - the free window for goals (P3-11, D-098d): with it, the week's total is its free time.
  */
 
 import { useLiveQuery } from "dexie-react-hooks";
 
 import { getDB, getMeta, setMeta } from "./db";
-import { GOAL_WEEK_MINUTES_KEY } from "./goalStats";
+import { type FreeWindow, GOAL_FREE_WINDOW_KEY, GOAL_WEEK_MINUTES_KEY } from "./goalStats";
 import { apiJson, jsonBody } from "./http";
 
 export const DEFAULT_DISPLAY_NAME = "Shash";
@@ -18,12 +19,15 @@ export interface ServerSettings {
   display_name: string;
   /** Minutes; null until it's been asked. */
   goal_week_minutes: number | null;
+  /** When goals can have time; null until it's set. */
+  goal_free_window: FreeWindow | null;
 }
 
 async function cache(settings: ServerSettings): Promise<ServerSettings> {
   const db = getDB();
   await setMeta(db, NAME_KEY, settings.display_name);
   await setMeta(db, GOAL_WEEK_MINUTES_KEY, settings.goal_week_minutes);
+  await setMeta(db, GOAL_FREE_WINDOW_KEY, settings.goal_free_window ?? null);
   return settings;
 }
 
@@ -37,6 +41,51 @@ export async function saveDisplayName(name: string): Promise<ServerSettings> {
 
 export async function saveGoalWeekMinutes(minutes: number): Promise<ServerSettings> {
   return cache(await apiJson<ServerSettings>("/api/settings", jsonBody({ goal_week_minutes: minutes }, "PATCH")));
+}
+
+/** Save the free window, or clear it with null (then the typed hours count again). */
+export async function saveFreeWindow(window: FreeWindow | null): Promise<ServerSettings> {
+  return cache(await apiJson<ServerSettings>("/api/settings", jsonBody({ goal_free_window: window }, "PATCH")));
+}
+
+/** One side of the free window as Settings edits it. */
+export interface StretchDraft {
+  on: boolean;
+  start: string;
+  end: string;
+}
+
+export interface WindowDraft {
+  weekdays: StretchDraft;
+  weekends: StretchDraft;
+}
+
+/** D-098d's example, offered when nothing's set yet (both off). */
+export function draftOf(window: FreeWindow | null | undefined): WindowDraft {
+  const side = (stretch: FreeWindow["weekdays"], start: string, end: string): StretchDraft =>
+    stretch ? { on: true, start: stretch.start, end: stretch.end } : { on: false, start, end };
+  return { weekdays: side(window?.weekdays, "18:00", "22:00"), weekends: side(window?.weekends, "10:00", "18:00") };
+}
+
+const CLOCK = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+/** The window to save, null to clear it (both off), or "invalid" when an end isn't after its
+ * start. */
+export function windowOf(draft: WindowDraft): FreeWindow | null | "invalid" {
+  const side = (s: StretchDraft) => {
+    if (!s.on) return null;
+    if (!CLOCK.test(s.start) || !CLOCK.test(s.end) || s.end <= s.start) return "invalid" as const;
+    return { start: s.start, end: s.end };
+  };
+  const weekdays = side(draft.weekdays);
+  const weekends = side(draft.weekends);
+  if (weekdays === "invalid" || weekends === "invalid") return "invalid";
+  return weekdays || weekends ? { weekdays, weekends } : null;
+}
+
+/** The free window, from the device's cache; null until it's set. */
+export function useFreeWindow(): FreeWindow | null | undefined {
+  return useLiveQuery(async () => (await getMeta<FreeWindow | null>(getDB(), GOAL_FREE_WINDOW_KEY)) ?? null);
 }
 
 /** Hours typed in Settings as whole minutes, or null when it isn't 0–168 hours. */

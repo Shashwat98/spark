@@ -397,21 +397,24 @@ def fit(
     goal_minutes: int,
     all_goals: int,
     busy: int,
+    free_window: dict[str, Any] | None = None,
+    free: int | None = None,
 ) -> dict[str, Any]:
+    """`week_minutes` is the typed total; with a free window, the week's total is `free`."""
+    total = free if free_window is not None else week_minutes
     return {
         "name": name,
         "goal_id": goal,
         "week_start": start,
         "week_minutes": week_minutes,
+        "free_window": free_window,
         "expect": {
             "planned_minutes": planned,
             "goal_minutes": goal_minutes,
             "over_minutes": max(0, planned - goal_minutes),
             "all_goals_minutes": all_goals,
-            "week_minutes": week_minutes,
-            "all_goals_over_minutes": None
-            if week_minutes is None
-            else max(0, all_goals - week_minutes),
+            "week_minutes": total,
+            "all_goals_over_minutes": None if total is None else max(0, all_goals - total),
             "busy_minutes": busy,
         },
     }
@@ -599,6 +602,37 @@ FITS = [
         goal_minutes=60,
         all_goals=70 + 330,
         busy=120,
+    ),
+    # The free window (P3-11, D-098d) replaces the typed 300: weekdays 09:00-12:00 (5 x 180)
+    # and weekends 22:00-23:30 (2 x 90) make 1080. Busy inside it: Tuesday's 09:00-17:00
+    # takes 180 and Sunday's 23:00 event 30 (the free event, the all-day one, the deleted one
+    # and Monday's 00:00-02:00 don't), so 1080 - 210 = 870.
+    fit(
+        "a free window minus the busy time inside it",
+        G.GOAL,
+        WEEK_2,
+        300,
+        planned=210,
+        goal_minutes=300,
+        all_goals=330,
+        busy=660,
+        free_window={
+            "weekdays": {"start": "09:00", "end": "12:00"},
+            "weekends": {"start": "22:00", "end": "23:30"},
+        },
+        free=870,
+    ),
+    fit(
+        "weekends only",
+        G.GOAL,
+        WEEK_1,
+        None,
+        planned=210,
+        goal_minutes=300,
+        all_goals=330,
+        busy=120,
+        free_window={"weekdays": None, "weekends": {"start": "10:00", "end": "12:00"}},
+        free=240,
     ),
 ]
 

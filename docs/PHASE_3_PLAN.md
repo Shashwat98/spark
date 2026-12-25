@@ -225,12 +225,14 @@ P3-13 and P3-14 were added on 2026-12-25 at the owner's request (D-109): a plan'
 **Done when:** the owner connects from Settings on the laptop and sees their calendars listed. The phone shows the state but connects only from the laptop's browser.
 
 ### P3-11 · Calendar read
-- [ ] Worker schedule every 10 minutes while connected, plus on demand from Settings.
+- [x] Worker schedule every 10 minutes while connected, plus on demand from Settings.
   - Incremental sync per calendar (`syncToken`; a full resync on 410), reading 7 days back to 8 weeks ahead, expanded.
   - Writes `calendar_events` (upsert; cancelled → tombstone).
-- [ ] Today's path shows the day's events in time order among the tasks, quiet and read only, with no actions (composed, flagged). All-day events go in one line at the top.
-- [ ] Busy time feeds P3-03's free hours and the goal prompts, as numbers.
-- [ ] Tests: incremental sync, cancelled events, the time zone (the laptop's), and recurring events expanded.
+- [x] Today's path shows the day's events in time order among the tasks, quiet and read only, with no actions (composed, flagged). All-day events go in one line at the top.
+- [x] Busy time feeds P3-03's free hours and the goal prompts, as numbers.
+- [x] Tests: incremental sync, cancelled events, the time zone (the laptop's), and recurring events expanded.
+
+**Done (D-111):** the worker's loop reads every 10 minutes (no job rows), Sync calendar now reads in the request, an advisory lock between them; full reads the first time, after a 410 and once a day, incremental in between; rows found again by event id, cancelled and gone ones tombstoned, unchanged ones not rewritten; events on Today's path in time order with timed tasks (untimed tasks first), all-day events in one line, a timed task's time shown; **Free time for goals** (D-098d) built here: the window minus busy time replaces the typed hours, laptop and phone alike. Real read on a copy of the database: 5 events, then an empty incremental.
 
 **Done when:** an event added in Google shows on the phone's Today within one sync cycle, and offline the phone still shows what it last had.
 
@@ -249,7 +251,7 @@ P3-13 and P3-14 were added on 2026-12-25 at the owner's request (D-109): a plan'
 
 ### P3-13 · Time slots for a plan (D-109)
 A plan's time gets real places in the week, so it can be seen on the calendar grid (P3-14) and in Google (P3-12).
-- [ ] **The free window** (D-098d) is set in Settings → Goals: per weekday, one or more ranges (default weekdays 18–22, weekends 10–18). Server setting, with a copy on the device for offline Start. If P3-11 already built it for free hours, reuse it.
+- [ ] **The free window** (D-098d) is set in Settings → Goals. Built in P3-11 (D-111): weekdays and weekends, one range each, a server setting cached on the device. Reuse it; widen it to per-day ranges only if placement needs it.
 - [ ] **Placement is code, never the LLM** (numbers from SQL, D-098c). One function, `placeSlots`, in TypeScript (Start runs on the device, D-098a), with a Python twin for the worker's checks and tests:
   - inputs: the plan's weekly actions and first-week one-offs (each `est_minutes` and times a week), the free window, calendar events from the read calendars (Dexie, P3-11), and every other timed task;
   - output: for each action a weekday set and a `start_time` (a weekly action becomes an `rrule` with `BYDAY` and a time; a one-off gets a date and a time), spread across the week, never overlapping busy time or another goal's slot, at most one block per action a day;

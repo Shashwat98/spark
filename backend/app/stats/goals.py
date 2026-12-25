@@ -37,6 +37,7 @@ from sqlalchemy import and_, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import CalendarEvent, Event, Metric, Node, Task
+from app.schemas.settings import FreeWindow
 from app.services import settings
 from app.services.errors import NotFound
 from app.services.tasks import occurs_on
@@ -315,8 +316,7 @@ async def _count_week(
 
 
 async def busy_minutes(session: AsyncSession, week_start: date, *, tz: tzinfo | None = None) -> int:
-    """Busy calendar time in the week, in minutes: timed busy events, clipped to the week.
-    The calendar table stays empty until P3-11 reads Google."""
+    """Busy calendar time in the week, in minutes: timed busy events, clipped to the week."""
     tz = tz or tzlocal()
     start = _local_midnight(week_start, tz)
     end = _local_midnight(week_start + timedelta(days=7), tz)
@@ -336,6 +336,67 @@ async def busy_minutes(session: AsyncSession, week_start: date, *, tz: tzinfo | 
     return round_half_up(float(total or 0) / 60)
 
 
+def _window_ranges(
+    window: FreeWindow, week_start: date, tz: tzinfo
+) -> list[tuple[datetime, datetime]]:
+    """The week's free stretches, in UTC: weekdays Monday to Friday, weekends Saturday and
+    Sunday (D-098d)."""
+    ranges = []
+    for offset in range(7):
+        day = week_start + timedelta(days=offset)
+        stretch = window.weekends if offset >= 5 else window.weekdays
+        if stretch is None:
+            continue
+        start = datetime.combine(day, time.fromisoformat(stretch.start), tzinfo=tz)
+        end = datetime.combine(day, time.fromisoformat(stretch.end), tzinfo=tz)
+        ranges.append((start.astimezone(UTC), end.astimezone(UTC)))
+    return ranges
+
+
+async def free_minutes(
+    session: AsyncSession, week_start: date, window: FreeWindow, *, tz: tzinfo | None = None
+) -> int:
+    """The week's free time for goals (D-098d, P3-11): the free window, minus the calendar's
+    busy time inside it. Overlapping events count once."""
+    tz = tz or tzlocal()
+    ranges = _window_ranges(window, week_start, tz)
+    if not ranges:
+        return 0
+    first, last = ranges[0][0], ranges[-1][1]
+    rows = await session.execute(
+        select(CalendarEvent.starts_at, CalendarEvent.ends_at).where(
+            CalendarEvent.deleted_at.is_(None),
+            CalendarEvent.busy.is_(True),
+            CalendarEvent.all_day.is_(False),
+            CalendarEvent.starts_at < last,
+            CalendarEvent.ends_at > first,
+        )
+    )
+    busy = sorted((s, e) for s, e in rows if s is not None and e is not None)
+    seconds = 0.0
+    for start, end in ranges:
+        free = (end - start).total_seconds()
+        cursor = start
+        for b_start, b_end in busy:  # the union of busy time inside the stretch
+            lo, hi = max(b_start, cursor), min(b_end, end)
+            if hi > lo:
+                free -= (hi - lo).total_seconds()
+                cursor = hi
+        seconds += free
+    return round_half_up(seconds / 60)
+
+
+async def week_total(
+    session: AsyncSession, week_start: date, *, tz: tzinfo | None = None
+) -> int | None:
+    """The hours a week for all goals, in minutes: with a free window, this week's free time
+    (the window minus busy time); without one, the typed total (D-094, D-098d)."""
+    window = await settings.goal_free_window(session)
+    if window is not None:
+        return await free_minutes(session, week_start, window, tz=tz)
+    return await settings.goal_week_minutes(session)
+
+
 async def fit(
     session: AsyncSession, goal_id: uuid.UUID, week_start: date, *, tz: tzinfo | None = None
 ) -> Meta:
@@ -349,10 +410,8 @@ async def fit(
     planned = plan_minutes(targets[goal.id])
     goal_minutes: int = (goal.metadata_ or {}).get("weekly_minutes") or 0  # none in a draft
     all_goals = planned + sum(plan_minutes(targets[g.id]) for g in others)
-    week_minutes = await settings.goal_week_minutes(session)
+    week_minutes = await week_total(session, week_start, tz=tz)
     over_all = None if week_minutes is None else max(0, all_goals - week_minutes)
-    # TODO(phase-3): P3-11 computes the week total from the free window minus busy time
-    # once the calendar is connected (D-094, D-098d); until then it's the typed total.
     return {
         "planned_minutes": planned,
         "goal_minutes": goal_minutes,

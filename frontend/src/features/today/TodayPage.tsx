@@ -27,6 +27,7 @@ import { DayDial } from "./DayDial";
 import { ProposedLogs } from "./ProposedLogs";
 import { QuickLog } from "./QuickLog";
 import { TaskPath } from "./TaskPath";
+import { hasPath } from "./helpers";
 import { useGoalsWeek } from "./goalsWeek";
 import { TrackerPanel } from "./TrackerPanel";
 
@@ -53,6 +54,7 @@ const EMPTY = (day: string): TodayView => ({
   path: [],
   stillOpen: [],
   upcoming: null,
+  calendar: { allDay: [], timed: [] },
 });
 
 function CompanionNote({ text, goals = [] }: { text: string | undefined; goals?: { id: string; title: string }[] }) {
@@ -214,7 +216,7 @@ export function TodayPage() {
             </p>
           )}
 
-          {view && (view.path.length > 0 || view.stillOpen.length > 0 || view.upcoming) && (
+          {view && hasPath(view) && (
             <div className="mt-6">
               <TaskPath key={day} view={view} today={today} onCompleted={onCompleted} />
             </div>

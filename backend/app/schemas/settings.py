@@ -1,15 +1,42 @@
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 DisplayName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=40)]
 # "Hours a week for all goals" (D-094, D-101), in minutes: at most a whole week.
 WeekMinutes = Annotated[int, Field(ge=0, le=7 * 24 * 60)]
+Clock = Annotated[str, StringConstraints(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")]
+
+
+class FreeRange(BaseModel):
+    """A daily stretch of time free for goals, "18:00" to "22:00" (end after start)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    start: Clock
+    end: Clock
+
+    @model_validator(mode="after")
+    def _ordered(self) -> "FreeRange":
+        if self.end <= self.start:
+            raise ValueError("The end comes after the start.")
+        return self
+
+
+class FreeWindow(BaseModel):
+    """The free window (D-098d, P3-11): when goals can have time, weekdays and weekends.
+    With it set, this week's hours for all goals are the window minus calendar busy time."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    weekdays: FreeRange | None = None
+    weekends: FreeRange | None = None
 
 
 class SettingsOut(BaseModel):
     display_name: str
     goal_week_minutes: int | None  # None until it's been asked
+    goal_free_window: FreeWindow | None  # None until it's set
 
 
 class SettingsPatch(BaseModel):
@@ -17,3 +44,5 @@ class SettingsPatch(BaseModel):
 
     display_name: DisplayName | None = None
     goal_week_minutes: WeekMinutes | None = None
+    # Sent as null to clear it; left out to keep it.
+    goal_free_window: FreeWindow | None = None

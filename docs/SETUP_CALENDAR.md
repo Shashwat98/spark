@@ -42,6 +42,12 @@ On the **laptop**, open Spark in its browser (`http://127.0.0.1:8000`, or the de
 
 Connect only works in the laptop's own browser, because Google sends you back to `127.0.0.1`. On the phone, Settings shows the state and says so.
 
+## 4. What Spark reads
+
+- The laptop's worker (`just serve` or `just dev` runs it) reads the calendars you switched on **every 10 minutes**, from 7 days back to 8 weeks ahead. **Sync calendar now** in Settings reads them at once, and so does switching a calendar on.
+- The day's events show on **Today**, among your tasks, read only. All-day events are one line at the top. The phone keeps what it last had, so they show offline too.
+- In **Settings → Goals → Free time for goals**, set when goals can have time (weekdays and weekends). Spark then counts this week's free time for goals as that window minus your busy events, instead of the hours you typed. Events marked "free" in Google don't count.
+
 ## Every week: Reconnect
 
 In Testing, Google ends the sign-in after 7 days. Spark then stops syncing the calendar (nothing else) and Settings says **"Google needs you to reconnect"**. On the laptop, press **Reconnect** and allow again. Nothing is lost.
@@ -63,4 +69,5 @@ In the laptop's database, in its own table (`google_auth`). It's never synced to
 | "Spark needs the calendar box ticked on Google's page" | Connect again and leave the calendar permission ticked. |
 | "Google needs you to reconnect" | The weekly Testing expiry, or the access was removed in your Google account: Reconnect. |
 | "Can't reach Google · will retry" | The laptop is offline or Google is busy; it tries again by itself. |
+| "Not synced yet" | Switch a calendar on (or press **Sync calendar now**); the worker must be running. |
 | Google says "Access blocked: Spark has not completed the Google verification process" | Your account isn't a test user (step 5). |

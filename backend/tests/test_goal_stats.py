@@ -82,6 +82,15 @@ async def set_week_minutes(session: AsyncSession, minutes: int | None) -> None:
     await session.flush()
 
 
+async def set_free_window(session: AsyncSession, window: dict[str, Any] | None) -> None:
+    row = await session.get(Setting, "goal_free_window")
+    if row is not None:
+        await session.delete(row)
+    if window is not None:
+        session.add(Setting(key="goal_free_window", value=window))
+    await session.flush()
+
+
 # ---------------------------------------------------------------- the shared cases
 
 
@@ -110,6 +119,7 @@ async def test_week(session: AsyncSession, case: dict[str, Any]) -> None:
 async def test_fit(session: AsyncSession, case: dict[str, Any]) -> None:
     await load_world(session)
     await set_week_minutes(session, case["week_minutes"])
+    await set_free_window(session, case["free_window"])
     found = await stats.fit(
         session, uuid.UUID(case["goal_id"]), date.fromisoformat(case["week_start"]), tz=UTC
     )
@@ -189,3 +199,36 @@ async def test_fit_of_something_that_isnt_a_goal(auth_client: AsyncClient) -> No
 
 async def test_fit_needs_auth(client: AsyncClient) -> None:
     assert (await client.get(f"/api/goals/{uuid.uuid4()}/fit")).status_code == 401
+
+
+async def test_overlapping_busy_time_counts_once_in_the_free_window(session: AsyncSession) -> None:
+    """Two events overlapping inside the window take their union (P3-11, D-098d); the twin
+    is in goalStats.test.ts with the same numbers."""
+    from app.schemas.settings import FreeWindow
+
+    def event(n: int, starts: str, ends: str) -> CalendarEvent:
+        return CalendarEvent(
+            id=uuid.UUID(int=n),
+            calendar_id="primary",
+            event_id=f"e{n}",
+            title="Busy",
+            all_day=False,
+            starts_at=datetime.fromisoformat(starts),
+            ends_at=datetime.fromisoformat(ends),
+            busy=True,
+            created_at=datetime(2027, 1, 1, tzinfo=UTC),
+            updated_at=datetime(2027, 1, 1, tzinfo=UTC),
+            origin_device="laptop",
+        )
+
+    session.add_all(
+        [
+            event(1, "2027-01-04T18:30:00+00:00", "2027-01-04T19:30:00+00:00"),
+            event(2, "2027-01-04T19:00:00+00:00", "2027-01-04T20:00:00+00:00"),  # overlaps 1
+            event(3, "2027-01-04T21:30:00+00:00", "2027-01-04T23:00:00+00:00"),  # past the end
+        ]
+    )
+    await session.flush()
+    window = FreeWindow.model_validate({"weekdays": {"start": "18:00", "end": "22:00"}})
+    # 5 x 240 = 1200; Monday loses 18:30-20:00 (90) and 21:30-22:00 (30)
+    assert await stats.free_minutes(session, date(2027, 1, 4), window, tz=UTC) == 1080
