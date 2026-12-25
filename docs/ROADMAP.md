@@ -63,6 +63,7 @@ Detailed tickets live in `PHASE_<N>_PLAN.md`, written at the start of each phase
 - [ ] Commit: goal nodes + tasks / metric targets on trackers
 - [ ] Weekly planned-vs-done and "adjust, don't scold" suggestions (from the goal page; D-093)
 - [ ] Google Calendar, both ways: events on Today and in the fit check; timed tasks to a Spark calendar (D-097)
+- [ ] A plan's actions placed at real times in the free window, and a calendar grid (week on the laptop, day on the phone) showing them among the calendar's events (D-109)
 
 **Gate:** one real goal has run for 4 weeks on a generated plan, and I adjusted it at least once instead of abandoning it. The calendar has synced both ways for those 4 weeks with nothing duplicated or lost.
 

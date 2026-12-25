@@ -1021,4 +1021,11 @@ The owner wants Spark to know how the week's hours really look. Spark uses the G
 - **Disconnect** revokes the token at Google and deletes it and the calendar rows on the laptop. Offline, it forgets anyway; Google's own account page can remove Spark too. There's no Undo, because a revoked token can't come back; Connect is the way back.
 - `docs/SETUP_CALENDAR.md` has the console steps, Connect, the weekly Reconnect, and what each Settings line means.
 
+**D-109 — A calendar grid, and plans placed at real times** · 2026-12-25 · accepted · D-097, D-098a, D-098c, D-098d, PHASE_3_PLAN P3-13, P3-14
+- **The owner's request:** a plan's time should be visible in a full calendar grid, not only as untimed tasks on Today. Considered and set aside: Today only (the plan as it stood) and a read-only week agenda (a list, not a grid).
+- **Two new Phase 3 tickets**, after calendar write (P3-12): **P3-13 Time slots** places a plan's weekly actions and one-offs in the free window around calendar events and other goals, and **P3-14 The calendar grid** shows the week (laptop) or the day (phone) with Google's events and Spark's timed tasks, moving Spark's own by drag or a sheet. Model evals become P3-15 and the phone pass P3-16.
+- **Placement is code, never the LLM** (D-098c): one function, on the device because Start is (D-098a), with a Python twin. What doesn't fit stays untimed; nothing is over-booked.
+- **Nothing new leaves the laptop:** a slot is a task's date, time, length and recurrence, which D-097 already allows to go to Google.
+- **The grid needs a design first:** no spec covers it, so P3-14 waits for a Claude Design mockup or the owner's answers in DESIGN_REVIEW C. No new dependency (CSS grid, pointer events, `rrule`).
+
 Open design questions (memory confidence, companion note in Phase 1, recurring tasks in "Still open", and others) are tracked in `DESIGN_REVIEW.md` until answered; record the answers here as new entries.

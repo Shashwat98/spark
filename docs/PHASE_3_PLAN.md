@@ -4,7 +4,7 @@ Goal: a goal turns into a realistic plan through a short conversation, runs on T
 
 Work through tickets **in dependency order**, one per Claude Code session where possible. Each ticket lists what "done" means. Tick the box when its acceptance criteria pass, tests are green and (for UI tickets) screenshots have been checked.
 
-**UI sources of truth:** `SCREENS.md` (§10 Goal guide) and `design-system.md` > `DESIGN.md` > guessing (never; ask). Screens the specs don't cover (the goals list, the goal page, calendar events on Today, a task's time, the calendar in Settings) are composed from existing components and flagged in `docs/DESIGN_REVIEW.md`.
+**UI sources of truth:** `SCREENS.md` (§10 Goal guide) and `design-system.md` > `DESIGN.md` > guessing (never; ask). Screens the specs don't cover (the goals list, the goal page, calendar events on Today, a task's time, the calendar in Settings, a plan's time slots) are composed from existing components and flagged in `docs/DESIGN_REVIEW.md`.
 
 **Status (2026-12-22): draft for the owner's review.** The decisions below were settled with the owner as D-092 to D-097; the defaults in "Defaults to confirm" (D-098) stand unless the owner changes them.
 
@@ -73,8 +73,12 @@ Tracks: **L** (LLM, worker), **B** (backend, sync, calendar), **S** (screens). B
 | P3-10 | Google Calendar: connect (OAuth) and pick calendars | B | 01 |
 | P3-11 | Calendar read: events on Today, busy hours | B | 10, 03 |
 | P3-12 | Calendar write: timed tasks to the Spark calendar and back | B | 11 |
-| P3-13 | Model evals for the goal tasks | L | 05, 09 |
-| P3-14 | Phone pass, screenshot pass, audit | — | all |
+| P3-13 | Time slots: a plan's actions placed in the free window | B, S | 07, 11, 12 |
+| P3-14 | The calendar grid: week and day, events and timed tasks | S | 13, a design (DESIGN_REVIEW C) |
+| P3-15 | Model evals for the goal tasks | L | 05, 09 |
+| P3-16 | Phone pass, screenshot pass, audit | — | all |
+
+P3-13 and P3-14 were added on 2026-12-25 at the owner's request (D-109): a plan's time should be visible in a full calendar grid. P3-14 is the only Phase 3 screen with no design at all, so it waits for a Claude Design mockup (or the owner's answers in DESIGN_REVIEW C) before it's built.
 
 ---
 
@@ -243,14 +247,45 @@ Tracks: **L** (LLM, worker), **B** (backend, sync, calendar), **S** (screens). B
 
 **Done when:** a task timed on the phone offline appears in Google after the next sync, moving it in Google moves it on the phone, and 2 weeks of real use show no duplicates.
 
-### P3-13 · Model evals for the goal tasks
+### P3-13 · Time slots for a plan (D-109)
+A plan's time gets real places in the week, so it can be seen on the calendar grid (P3-14) and in Google (P3-12).
+- [ ] **The free window** (D-098d) is set in Settings → Goals: per weekday, one or more ranges (default weekdays 18–22, weekends 10–18). Server setting, with a copy on the device for offline Start. If P3-11 already built it for free hours, reuse it.
+- [ ] **Placement is code, never the LLM** (numbers from SQL, D-098c). One function, `placeSlots`, in TypeScript (Start runs on the device, D-098a), with a Python twin for the worker's checks and tests:
+  - inputs: the plan's weekly actions and first-week one-offs (each `est_minutes` and times a week), the free window, calendar events from the read calendars (Dexie, P3-11), and every other timed task;
+  - output: for each action a weekday set and a `start_time` (a weekly action becomes an `rrule` with `BYDAY` and a time; a one-off gets a date and a time), spread across the week, never overlapping busy time or another goal's slot, at most one block per action a day;
+  - what doesn't fit stays untimed (as today), and the plan's panel says so: "{n} actions have no time yet." No over-booking.
+- [ ] **The plan screen** shows each action's slot ("Mon, Wed, Fri · 19:00 · 45 min") and lets it be changed or cleared before Start. A per-plan switch, **Give these times in my week** (on), leaves everything untimed when off.
+- [ ] **Weekly adjust** keeps the slots; a lighter week shortens a slot instead of moving it. A new one-off from adjust is placed the same way.
+- [ ] Timed goal tasks go to Google through P3-12 like any timed task (title, date, time, length, recurrence only, D-097).
+- [ ] **Tests:** placement around events and other goals, spreading across days, nothing overlapping, what doesn't fit stays untimed, the laptop's and the device's time zone, the TS and Python twins agreeing on shared cases, and Start offline with the last events the device had.
+
+**Done when:** a plan started on the phone shows its actions at real times that avoid the owner's events, and they appear in Google's Spark calendar after the next sync.
+
+### P3-14 · The calendar grid (D-109)
+A full calendar: the week (laptop) or the day (phone) as a time grid, showing Google's events and Spark's timed tasks together. **Needs a design first**: no spec covers it, so before building, the owner answers DESIGN_REVIEW C ("The calendar grid") or Claude Design draws it. Don't compose it from guesses.
+- [ ] **Where it lives** (to confirm): a **Calendar** screen, reached from More and from Today (a "Week" link), at `/calendar`. On desktop, also in the rail.
+- [ ] **The grid:** desktop shows the week (Monday to Sunday, D-107's weeks) with hours down the side; the phone shows one day, with a 7-day strip to change days and a swipe. An all-day row at the top. The free window shaded lightly; the "now" line in blue (the companion colour's one allowed use besides suggestions, CLAUDE.md).
+- [ ] **What's on it:**
+  - Google events from the read calendars: quiet blocks with title and time, read only, no actions (as on Today, P3-11);
+  - Spark's timed tasks, goal slots marked with their goal's name. Colour only from `design-system.md` tokens; per-goal colours would need new tokens, so ask.
+  - A done task shows done, never as missed. Nothing is ever red.
+- [ ] **Moving things** (Spark tasks only): drag to move and drag the bottom edge to change the length on desktop; on the phone, tap a block for a sheet with day, time and length. Writes `date`, `start_time` and `est_minutes` through the Dexie repository, works offline, Undo in a toast. A recurring task asks once: **This one** or **Every week** (to confirm; D-098i says a done occurrence isn't written back, and moving one occurrence needs an exception in the task's recurrence).
+- [ ] **Tap an empty slot** to add a task at that time (the capture sheet with the time filled; offline, no LLM).
+- [ ] **The plan screen** gets "See it in your week" before Start: the grid with the proposed slots dashed in the companion style, as suggestions are.
+- [ ] Every connection state (SCREENS §0): offline shows what the device last had, with the usual pill; "Can't reach Google · will retry" doesn't hide Spark's own tasks.
+- [ ] No new dependency: CSS grid and pointer events; `rrule` (npm) expands recurring tasks for the visible days.
+- [ ] **Tests:** layout of overlapping blocks, the all-day row, recurring tasks expanded on the right days, a move and its Undo, a move offline, the time zone, and keyboard moving for accessibility (arrow keys move 15 min). Screenshots at 360×800 and 1280×800, light and dark, every dev state.
+
+**Done when:** the owner sees a goal's week laid out among their real events on the laptop and the phone, moves a slot on the phone offline, and it moves in Google after the next sync.
+
+### P3-15 · Model evals for the goal tasks
 - [ ] Eval sets under `backend/tests/evals/sets/` for `goal_clarify`, `plan_goal`, `adjust_note` and `lighten_week` (drafted by Claude, approved by the owner). Properties include valid output, ≤ 6 questions, plans within budget or flagged, no invented ids, notes leading with what got done, and no guilt words (the companion guard's list).
 - [ ] `gemma4:e4b` against `qwen3.5:4b` (as in P2-24); routes changed only on a full-set win. Results in `docs/evals/models.md`.
 
 **Done when:** each goal task has a full-set result and a chosen model.
 
-### P3-14 · Phone pass, screenshot pass, audit
-- [ ] On the owner's phone: a goal from conversation to Start; Write a plan yourself offline; pause / resume; Weekly adjust; a timed task in both directions with Google; "Can't reach Google" while the laptop is offline.
+### P3-16 · Phone pass, screenshot pass, audit
+- [ ] On the owner's phone: a goal from conversation to Start; Write a plan yourself offline; pause / resume; Weekly adjust; a timed task in both directions with Google; the goal's slots on the calendar grid, moved once offline; "Can't reach Google" while the laptop is offline.
 - [ ] Screenshots of every Phase 3 screen in each dev state; the `web-design-guidelines` audit; the composed screens listed in `docs/DESIGN_REVIEW.md`.
 
 **Done when:** the checklist passes on the phone and the audit's findings are fixed or listed.
