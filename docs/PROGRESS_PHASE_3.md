@@ -6,7 +6,7 @@ The status board for **Phase 3** (goal guide and Google Calendar). **Read this f
 - Ticket detail and acceptance criteria live in `docs/PHASE_3_PLAN.md`; decisions in `docs/DECISIONS.md`.
 - Update this file at the end of every Phase 3 ticket, in the same branch as the ticket.
 
-**Last updated:** 2026-12-25. P3-09 is merged (#70). **P3-10** (Google Calendar: connect) is done and in review on `p3-10-calendar-connect` (#71); its "done when" needs you to Connect once on the laptop.
+**Last updated:** 2026-12-25. P3-10 is merged (#71) and connected on the laptop. **P3-11** (Calendar read) is in progress on `p3-11-calendar-read`. The calendar grid is planned (P3-13, P3-14; D-109, D-110).
 
 ---
 
@@ -15,10 +15,10 @@ The status board for **Phase 3** (goal guide and Google Calendar). **Read this f
 | | |
 | --- | --- |
 | Current phase | **3**: goal guide and Google Calendar (the Phase 1 and 2 gates passed, D-092) |
-| Last ticket merged | **P3-09** Weekly adjust (#70) |
-| In review | **P3-10** Google Calendar: connect (#71) |
-| In progress | Nothing |
-| Next | **P3-11** Calendar read: events on Today, busy hours (briefing below) |
+| Last ticket merged | **P3-10** Google Calendar: connect (#71) |
+| In review | Nothing |
+| In progress | **P3-11** Calendar read: events on Today, busy hours |
+| Next | **P3-12** Calendar write |
 | Blocked tickets | Nothing: the OAuth client is in `.env` (Testing mode, 2026-12-25) |
 | Dev database | Migrated to **`0009_google_auth`** (head) |
 
@@ -31,8 +31,8 @@ The status board for **Phase 3** (goal guide and Google Calendar). **Read this f
 6. **P3-07 (D-105):** look at `artifacts/screens/p3-07/` (`*-proposal`, `*-over`, `*-hand-*`, `*-started`, `*-today`, `*-brain`) and the copy listed in DESIGN_REVIEW. Two choices to check: Start gives a linked first-week task with no date the plan's day (so it's on Today), and a plan's targets stay out of the graph (only the goal and its milestones show).
 7. **P3-08 (D-106):** look at `artifacts/screens/p3-08/` (the list `*-list`, the goal page `*-goal`, `*-goal-end`, `*-paused`, `*-finished`, and the walk `m-offline-light-menu*`, `*-paused-toast`, `*-finished`, `*-finished-toast`, `*-finish-undone`) and the questions in DESIGN_REVIEW: the drawing's size, a finished goal's week panel, and deleting an unstarted plan.
 8. **P3-09 (D-107):** look at `artifacts/screens/p3-09/` (the adjust screen `*-adjust`, `*-adjust-end`, `*-back-to-full`; the walk `m-synced-light-chosen`, `*-tighter*`, `*-lighter-chosen`, `m-offline-light-set-up-toast`, `*-goal-after`; Today on a Sunday `*-today-sunday`) and the copy and questions in DESIGN_REVIEW. Read `docs/evals/adjust-results.md` (three weeks on the real model: the notes, next week's one-offs and the lighter weeks). One change from the plan: Sundays are the device's day, as Today's are.
-9. **P3-10 (D-108): Connect once, on the laptop.** That's the ticket's "done when". Restart Spark (`just dev` or `just serve`) so it reads the new `.env` lines, then on the laptop open Settings → Calendar → **Connect Google Calendar**, continue past "Google hasn't verified this app", and leave the calendar box ticked. You should land back on Settings with your calendars listed and a new **Spark** calendar in Google. Switch on only **Spark test** for now: until P3-14, real checks stay off your main calendar. Then look at `artifacts/screens/p3-10/` and the questions in DESIGN_REVIEW.
-10. **The calendar grid (D-109, P3-14) needs a design.** Answer the questions in DESIGN_REVIEW C ("The calendar grid has no design"), or draw it in Claude Design. It isn't needed until P3-11 to P3-13 are done.
+9. **P3-10 (D-108):** connected on 2026-12-25. Your main calendar is the one switched on (there's no "Spark test"), which is fine while Spark only reads. Before P3-12 writes anything, real checks write only to the **Spark** calendar. Look at `artifacts/screens/p3-10/` and the questions in DESIGN_REVIEW.
+10. **The calendar grid (D-110):** answered: a fifth tab, today first on the phone with the week a tap away, colours by hand, This one / Every week. P3-14 will show you a colour palette to approve.
 11. **Still open from Phase 2** (not blocking): the blind sample in `docs/evals/blind-sample.md`, the eval sets, the DESIGN_REVIEW items from D-071 to D-091, and the import of your own journal.
 
 ---
@@ -66,7 +66,7 @@ Same rhythm as Phases 1 and 2:
 | P3-11 | Calendar read: events on Today, busy hours | | |
 | P3-12 | Calendar write: timed tasks to the Spark calendar and back | | |
 | P3-13 | Time slots: a plan's actions placed in the free window (D-109) | | |
-| P3-14 | The calendar grid: week and day (D-109; needs a design) | | |
+| P3-14 | The calendar grid: a fifth tab, day and week (D-109, D-110) | | |
 | P3-15 | Model evals for the goal tasks | | |
 | P3-16 | Phone pass, screenshot pass, audit | | |
 

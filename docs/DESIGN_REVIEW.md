@@ -83,6 +83,7 @@ Tick each item once confirmed or changed. Items marked **Phase 1** or **Phase 2*
   - **Recurring tasks:** moving one asks **This one** / **Every week** (proposed). "This one" needs a per-occurrence exception, new in the data model.
   - **Empty slots:** tap to add a task at that time (proposed)?
   - **Plan preview:** "See it in your week" on the plan screen, proposed slots dashed in the companion style (proposed)?
+  → **Answered (D-110, 2026-12-25):** a fifth tab, Calendar; the phone opens on today with a choice of the whole week; colours chosen by hand per goal and calendar, from a new token palette the owner approves (no red, no blue); moving a recurring task asks This one / Every week. The other proposals stand unless changed: the whole day scrolled to now, tap an empty slot to add, the plan preview.
 - [ ] **Phase 3 (P3-13, D-109): a plan's time slots, composed.** On the plan screen each action shows "Mon, Wed, Fri · 19:00 · 45 min" with a way to change or clear it, the switch **Give these times in my week**, and "{n} actions have no time yet." when the free window is full. Review once built.
 
 - [x] **`design-system.md` path fix:** loader files are referenced as `sisyphus/`; they actually live at `frontend/src/assets/sisyphus/`. Fixed in all docs (D-037).

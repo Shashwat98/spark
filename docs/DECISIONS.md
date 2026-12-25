@@ -1028,4 +1028,11 @@ The owner wants Spark to know how the week's hours really look. Spark uses the G
 - **Nothing new leaves the laptop:** a slot is a task's date, time, length and recurrence, which D-097 already allows to go to Google.
 - **The grid needs a design first:** no spec covers it, so P3-14 waits for a Claude Design mockup or the owner's answers in DESIGN_REVIEW C. No new dependency (CSS grid, pointer events, `rrule`).
 
+**D-110 — The calendar grid: the owner's answers** · 2026-12-25 · accepted · D-109, DESIGN_REVIEW C, SCREENS §1
+- **A fifth tab, Calendar.** It joins the bottom tabs on the phone and the rail on desktop. This changes SCREENS' tab set; P3-14 updates SCREENS.md with it.
+- **The phone opens on today** (one day as a time grid), with a choice to see the whole week. The laptop shows the week.
+- **Colours are chosen by the owner.** Each goal (and each read calendar) can be given a colour by hand. The choices must come from a palette added to `design-system.md` as tokens, light and dark: no red, and no blue (the companion's), per CLAUDE.md. P3-14 proposes the palette for the owner to approve before using it.
+- **Moving a recurring task asks "This one" or "Every week".** "This one" needs a per-occurrence exception on the task's recurrence, a data-model change that P3-14 adds (migration and DATA_MODEL together).
+- Still proposed, standing unless the owner changes them: the whole day scrolled to now, tap an empty slot to add a task there, and "See it in your week" on the plan screen.
+
 Open design questions (memory confidence, companion note in Phase 1, recurring tasks in "Still open", and others) are tracked in `DESIGN_REVIEW.md` until answered; record the answers here as new entries.
