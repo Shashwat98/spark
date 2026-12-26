@@ -8,7 +8,8 @@
  *    end and Spark offers [Trim it], which needs the laptop. Never red. A line about all goals
  *    together shows only when they pass the week total (D-094).
  *    **Give these times in my week** (P3-13, D-113): on, each action shows the time Spark found
- *    in the free window; what has none says so. Without a free window, a line leads to Settings.
+ *    in the free window; what has none says so. **See it in your week** shows them on the
+ *    calendar, dashed (P3-14). Without a free window, a line leads to Settings.
  * 3–5. Milestones, every week and this week's actions (`PlanSections`). Before Start they're
  *    editable: tap a line for its sheet, or add one. A proposal's panels are dashed accent;
  *    lines written by hand are the person's own, so their panels are plain.
@@ -43,7 +44,7 @@ import { NEW_GOAL_TITLE } from "../../lib/goalClarify";
 import { Refused, Unreachable } from "../../lib/http";
 import { showToast } from "../../lib/toast";
 import { isDraft, metaOf, proposalOf, writePassed } from "./guide";
-import { type LineKind, fitWords, monthsOf, slotsNote, taskSlots } from "./plan";
+import { type LineKind, firstSlotDay, fitWords, monthsOf, slotsNote, taskSlots } from "./plan";
 import { GoalPage } from "./GoalPage";
 import { PlanLineSheet } from "./PlanLineSheet";
 import { PlanSections } from "./PlanSections";
@@ -129,6 +130,7 @@ export function GoalPlanPage() {
   const slots = placed?.on ? { ...taskSlots(plan), ...placed.slots } : taskSlots(plan);
   const note = placed && dev !== "empty" ? slotsNote(placed) : null;
   const trimShown = trimProblem ?? (trim.failed || dev === "error" ? "Spark couldn’t trim it just now." : null);
+  const firstSlot = placed ? firstSlotDay(placed.slots, today) : null;
   const canStart = parts.weekly.length + parts.once.length > 0 && !starting;
 
   const askTrim = () => {
@@ -225,6 +227,15 @@ export function GoalPlanPage() {
           {note?.settings && (
             <Link to="/settings" hash="settings-Goals" className="type-body-s inline-flex min-h-tap items-center underline underline-offset-4">
               Set it in Settings
+            </Link>
+          )}
+          {placed.on && dev !== "empty" && Object.keys(placed.slots).length > 0 && (
+            <Link
+              to="/calendar"
+              search={{ plan: goalId, ...(firstSlot ? { day: firstSlot } : {}) }}
+              className="type-body-s inline-flex min-h-tap items-center underline underline-offset-4"
+            >
+              See it in your week
             </Link>
           )}
         </section>

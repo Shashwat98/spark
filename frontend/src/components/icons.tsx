@@ -8,6 +8,7 @@ import type { SVGProps } from "react";
 
 export type IconName =
   | "today"
+  | "calendar"
   | "track"
   | "brain"
   | "journal"
@@ -21,6 +22,8 @@ export type IconName =
 
 const PATHS: Record<IconName, React.ReactNode> = {
   today: <path d="M3 17h18 M7 17a5 5 0 0 1 10 0 M12 4v3 M5.6 8.6l1.5 1.5 M18.4 8.6l-1.5 1.5" />,
+  // Drawn in the same hand for the Calendar tab (P3-14, flagged in DESIGN_REVIEW).
+  calendar: <path d="M6.5 5.5h11A2.5 2.5 0 0 1 20 8v9.5a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5V8a2.5 2.5 0 0 1 2.5-2.5z M4 10.5h16 M8.5 3.5v4 M15.5 3.5v4" />,
   track: <path d="M5 19v-7 M12 19V5 M19 19v-10" />,
   brain: (
     <>

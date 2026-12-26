@@ -27,6 +27,17 @@ Two first-class themes. Theme is set by `data-theme="light|dark"` on `<html>`; w
 | `--vignette` | `rgba(140,85,30,0.26)` | `rgba(0,0,0,0.40)` | Edge darkening of the page |
 | `--scrim` | `rgba(43,31,18,0.32)` | `rgba(0,0,0,0.50)` | Behind an open sheet or dialog (SCREENS.md §3.2; added in P1-10) |
 
+**Chosen colours** (P3-14, D-114): what a goal or a read calendar can be given by hand, for its blocks on the calendar grid. Nothing chosen shows in `--line-strong`.
+
+| Token | Light | Dark | Contrast on paper (light / dark) |
+|---|---|---|---|
+| `--hue-ochre` | `#544300` | `#B38123` | 6.7 / 5.1 |
+| `--hue-malachite` | `#107468` | `#0C8872` | 3.9 / 4.0 |
+| `--hue-fig` | `#7853B0` | `#896AB9` | 4.0 / 4.0 |
+| `--hue-lotus` | `#62194D` | `#E78AB4` | 8.3 / 7.2 |
+
+Every pair is at least 16 apart (OKLab × 100) in ordinary sight and 9.9 with red-green colour blindness, and they were kept away from `--accent` and `--attention`. They're for a block's edge or border and a 20% tint behind ink text, never for text, never for a state, and the goal's or event's name is always written with them.
+
 There is no red, no green "success", and no orange "warning". Status is carried by words and line icons.
 
 ### Measured contrast (WCAG 2.x, against flat paper / composited surface)
@@ -134,6 +145,10 @@ Express sizes in `rem` (base 16px) so system font scaling works. Nothing below 1
   --accent-soft: rgba(36,78,134,0.10);
   --attention: #8A4B12;
   --on-ink: #EAD5AC;
+  --hue-ochre: #544300;
+  --hue-malachite: #107468;
+  --hue-fig: #7853B0;
+  --hue-lotus: #62194D;
   --vignette: rgba(140,85,30,0.26);
   --scrim: rgba(43,31,18,0.32);
   --shadow-e1: 0 -6px 24px rgba(70,40,10,0.14);
@@ -173,6 +188,10 @@ Express sizes in `rem` (base 16px) so system font scaling works. Nothing below 1
   --accent-soft: rgba(142,177,227,0.14);
   --attention: #E0A868;
   --on-ink: #21180E;
+  --hue-ochre: #B38123;
+  --hue-malachite: #0C8872;
+  --hue-fig: #896AB9;
+  --hue-lotus: #E78AB4;
   --vignette: rgba(0,0,0,0.40);
   --scrim: rgba(0,0,0,0.50);
   --shadow-e1: 0 -6px 24px rgba(0,0,0,0.45);
@@ -191,6 +210,7 @@ Express sizes in `rem` (base 16px) so system font scaling works. Nothing below 1
     --line: #3E3222; --line-strong: #86735A;
     --accent: #8EB1E3; --accent-soft: rgba(142,177,227,0.14);
     --attention: #E0A868; --on-ink: #21180E;
+    --hue-ochre: #B38123; --hue-malachite: #0C8872; --hue-fig: #896AB9; --hue-lotus: #E78AB4;
     --vignette: rgba(0,0,0,0.40); --scrim: rgba(0,0,0,0.50); --shadow-e1: 0 -6px 24px rgba(0,0,0,0.45);
     --tex-fiber-rgb: 0.93 0.80 0.58; --tex-mottle-rgb: 0 0 0;
     --tex-fiber-h: 0.07; --tex-fiber-v: 0.05; --tex-mottle: 0.35;
@@ -239,6 +259,10 @@ Keep `tokens.css` as the source of truth; Tailwind maps onto it so theme switchi
   --color-accent-soft: var(--accent-soft);
   --color-attention: var(--attention);
   --color-on-ink: var(--on-ink);
+  --color-hue-ochre: var(--hue-ochre);
+  --color-hue-malachite: var(--hue-malachite);
+  --color-hue-fig: var(--hue-fig);
+  --color-hue-lotus: var(--hue-lotus);
 
   --font-display: var(--font-display);
   --font-ui: var(--font-ui);
@@ -417,7 +441,7 @@ All controls: min 44 × 44 hit area, `:focus-visible` ring in `--accent`, transi
 - `--surface-solid`, top corners `--r-l`, `--shadow-e1`, 36 × 4 grab handle in `--line-strong`, opens over `--dur-move` with `--ease`. Quick capture opens here with type chips: Thought · Link · PDF · Quick log · Task.
 
 **Tab bar**
-- 5 equal columns, height 62: Today · Track · Brain · Journal · More. Icon 22 + `type-tab`. Active: `--ink`, 600. Inactive: `--ink-muted`. No pill highlight, no badge counts.
+- 6 equal columns, height 62: Today · Calendar · Track · Brain · Journal · More. Icon 22 + `type-tab`. Active: `--ink`, 600. Inactive: `--ink-muted`. No pill highlight, no badge counts.
 
 **Toast**
 - Above the dock, `--surface-solid`, `--r-full`, `--shadow-e1`, `type-body-s`, auto-hides after 5s (the Undo window; D-036), always offers Undo for destructive or AI-applied changes. Example: "Saved · syncs when the laptop's back".

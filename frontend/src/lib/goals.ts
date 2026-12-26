@@ -13,6 +13,7 @@
  * or the device and the laptop making the same row, gives the same row.
  */
 
+import { type Colour, isColour } from "./colours";
 import { dayKey } from "./dates";
 import { type SparkDB, type SyncRow, type SyncTable, getDB } from "./db";
 import { planSlots, slotNextWeek, withSlots } from "./goalSlots";
@@ -192,6 +193,7 @@ export function goalValid(m: Meta): boolean {
     optional(m.paused_at, isTime) &&
     optional(m.finished_at, isTime) &&
     (m.give_times === undefined || typeof m.give_times === "boolean") &&
+    optional(m.colour, isColour) &&
     optional(m.assumed, (a) => Array.isArray(a) && a.every((f) => GOAL_FIELDS.has(f as string))) &&
     !(m.finished_at != null && m.paused_at != null)
   );
@@ -797,4 +799,11 @@ export async function adjustGoal(
   const plan = await loadPlan(goalId, db);
   const placed = await slotNextWeek(plan, targets, now, db); // next week's one-offs get times (P3-13)
   return applyWithUndo(await adjust(plan, placed, dayKey(now), now.toISOString()), db);
+}
+
+/** Give a goal its colour on the calendar, or take it away (P3-14, D-114). Returns the undo. */
+export async function saveGoalColour(goalId: string, colour: Colour | null, db: SparkDB = getDB()): Promise<Op[]> {
+  const goal = await db.nodes.get(goalId);
+  if (!goal || goal.deleted_at || goal.type !== "goal") throw new Error(`Goal ${goalId} isn't on this device`);
+  return applyWithUndo([set("nodes", goalId, { metadata: { ...meta(goal), colour } })], db);
 }

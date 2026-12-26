@@ -13,7 +13,7 @@ import { type DayKey, addDays, dayKey, isoWeekday } from "./dates";
 import { type SparkDB, getDB, getMeta } from "./db";
 import { GOAL_FREE_WINDOW_KEY, type FreeWindow } from "./goalStats";
 import { type Plan, type Row, currentTargets, minutesEach, taskIdFor } from "./goals";
-import { occursOn } from "./recurrence";
+import { type Scheduled, occurrencesOn } from "./recurrence";
 
 type Meta = Record<string, unknown>;
 
@@ -190,12 +190,16 @@ export function placeSlots(items: SlotItem[], { window, gap, now, events, tasks 
   }
 
   for (const t of tasks) {
-    if (t.deleted_at || t.status !== "open" || !t.start_time) continue;
-    const length = (t.est_minutes as number | null) || DEFAULT_MINUTES;
-    const repeating = t.rrule && t.starts_on ? { rrule: t.rrule as string, starts_on: t.starts_on as string } : null;
+    if (t.deleted_at || t.status !== "open") continue;
+    const goal = t.goal_id != null;
+    if (!t.rrule || !t.starts_on) {
+      const length = (t.est_minutes as number | null) || DEFAULT_MINUTES;
+      if (t.start_time && t.due_date) board.take(t.due_date as DayKey, minutesOf(t.start_time as string), length, goal);
+      continue;
+    }
     for (const day of days) {
-      if (repeating ? occursOn(repeating, day) : t.due_date === day) {
-        board.take(day, minutesOf(t.start_time as string), length, t.goal_id != null);
+      for (const o of occurrencesOn(t as unknown as Scheduled, day)) {
+        if (o.time) board.take(day, minutesOf(o.time), o.minutes || DEFAULT_MINUTES, goal);
       }
     }
   }

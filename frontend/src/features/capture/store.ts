@@ -71,6 +71,8 @@ export interface CaptureRequest {
   /** The last-used type (long-press on the dock "+"). */
   lastUsed?: boolean;
   prefill?: Prefill;
+  /** A task at this day and time ("HH:MM"): an empty place tapped on the calendar (P3-14). */
+  slot?: { day: string; time: string };
 }
 
 /** The open sheet's request, or null. A new object on every open, so the sheet re-initialises. */
@@ -149,6 +151,13 @@ export async function initialDraft(req: CaptureRequest): Promise<{ draft: Captur
     };
   }
   const saved = await loadDraft();
+  if (req.slot) {
+    // A draft that was waiting comes back as it was, so a stray tap never loses it; a task's
+    // (or one switched to a task) is now at this time.
+    const waiting = saved && hasContent(saved) ? saved : null;
+    const at = { starts: "pick" as const, pickDate: req.slot.day, time: req.slot.time };
+    return { draft: { ...blankDraft("task"), ...waiting, ...at }, restored: waiting !== null };
+  }
   if (saved && hasContent(saved)) return { draft: { ...blankDraft(), ...saved }, restored: true };
   return { draft: blankDraft(req.lastUsed ? await lastUsedType() : (req.type ?? "thought")), restored: false };
 }
