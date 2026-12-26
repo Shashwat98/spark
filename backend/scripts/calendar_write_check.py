@@ -200,8 +200,9 @@ async def run(c: Check) -> None:
     before = await c.task(series)
     counts = await c.sync()
     after = await c.task(series)
-    check("one occurrence stays Google's own",
-          after.updated_at == before.updated_at and counts["sent"] == 0, counts)  # fmt: skip
+    check("one occurrence comes back, the series as it was (more in calendar_days_check.py)",
+          len(after.exceptions or {}) == 2 and after.start_time == before.start_time
+          and counts["sent"] == 0, counts)  # fmt: skip
     await c.quiet("one occurrence")
 
     await c.google("PATCH", f"/{event['id']}", json={

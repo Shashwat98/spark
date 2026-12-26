@@ -189,6 +189,8 @@ async def _read(
     base: dict[str, str] = {"singleEvents": "true", "maxResults": "2500"}
     if full or not row.sync_token:
         base |= {"timeMin": start.isoformat(), "timeMax": end.isoformat()}
+        if row.is_spark:
+            base |= {"showDeleted": "true"}  # one occurrence skipped in Google (D-114)
     else:
         base |= {"syncToken": row.sync_token}
     items: list[Item] = []

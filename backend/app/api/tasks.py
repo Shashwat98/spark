@@ -21,6 +21,7 @@ from app.schemas.tasks import (
     TodayTask,
 )
 from app.services import tasks as service
+from app.services.tasks import Occurrence
 
 Session = Annotated[AsyncSession, Depends(get_session)]
 
@@ -88,6 +89,10 @@ def _local_today() -> date:
     return date.today()
 
 
-def _today_task(task: Task, occurrence: date | None, done: bool) -> TodayTask:
+def _today_task(task: Task, occurrence: Occurrence | None, done: bool) -> TodayTask:
     fields = TaskOut.model_validate(task).model_dump()
-    return TodayTask(**fields, occurrence_date=occurrence, done=done)
+    if occurrence is not None:
+        fields |= {"start_time": occurrence.start_time, "est_minutes": occurrence.minutes}
+    return TodayTask(
+        **fields, occurrence_date=occurrence.original if occurrence else None, done=done
+    )

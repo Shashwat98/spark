@@ -44,7 +44,8 @@ BEFORE = NOW - timedelta(hours=2)
 SECRET = "SECRET"  # in everything that must never leave
 
 # All that may be in an event Spark sends (D-097).
-MAY_LEAVE = {"summary", "start", "end", "recurrence", "extendedProperties"}
+# `status` is only ever "confirmed", on one occurrence that comes back after a skip (D-114).
+MAY_LEAVE = {"summary", "start", "end", "recurrence", "extendedProperties", "status"}
 
 
 class GoogleCalendar(FakeCalendar):
@@ -59,12 +60,17 @@ class GoogleCalendar(FakeCalendar):
         self.crash_after_insert = False
         self.sparks = [SPARK]  # the Spark calendars that exist
         self.writes: list[tuple[str, dict[str, Any]]] = []
+        # A series' changed occurrences: event id → instance id → its own fields. As the real
+        # Google does (seen 2026-12-27), a new time or rule for the series forgets them all.
+        self.changed: dict[str, dict[str, dict[str, Any]]] = {}
 
     # ---- as Google's own apps change it
 
     def touch(self, event_id: str, **fields: Any) -> None:
         self.version += 1
         event = self.spark[event_id]
+        if any(k in fields and fields[k] != event.get(k) for k in ("start", "recurrence")):
+            self.changed.pop(event_id, None)
         event |= fields
         event |= {"etag": f'"{self.version}"', "updated": self.at.isoformat()}
         event["v"] = self.version
@@ -74,6 +80,20 @@ class GoogleCalendar(FakeCalendar):
         self.touch(
             event_id, start={"dateTime": start} | zone, end={"dateTime": end} | zone, **fields
         )
+
+    def touch_day(self, instance_id: str, **fields: Any) -> None:
+        """Change one occurrence, by its id (`{series}_{original start}`)."""
+        series = instance_id.rpartition("_")[0]
+        self.touch(series)
+        own = self.changed.setdefault(series, {}).setdefault(instance_id, {})
+        own |= fields | {"updated": self.at.isoformat()}
+
+    def day(self, instance_id: str) -> dict[str, Any]:
+        """One occurrence as it is now."""
+        event = self.spark[instance_id.rpartition("_")[0]]
+        year = timedelta(days=366)
+        found = {i["id"]: i for i in self._instances(event, NOW - year, NOW + year)}
+        return found[instance_id]
 
     def delete(self, event_id: str) -> None:
         self.touch(event_id, status="cancelled")
@@ -112,7 +132,8 @@ class GoogleCalendar(FakeCalendar):
         length = datetime.fromisoformat(event["end"]["dateTime"]) - start
         rule = rrulestr(event["recurrence"][0], dtstart=start.astimezone(UTC))
         del clean["recurrence"]
-        return [
+        own = self.changed.get(event["id"], {})
+        instances = [
             clean
             | {
                 "id": f"{event['id']}_{day.strftime('%Y%m%dT%H%M%SZ')}",
@@ -123,6 +144,7 @@ class GoogleCalendar(FakeCalendar):
             }
             for day in rule.between(low.astimezone(UTC), high.astimezone(UTC))
         ]
+        return [i | own.get(i["id"], {}) for i in instances]
 
     def _list_spark(self, params: dict[str, str]) -> httpx.Response:
         if wanted := params.get("privateExtendedProperty"):
@@ -143,6 +165,7 @@ class GoogleCalendar(FakeCalendar):
             if e["v"] > after and (token or e["status"] != "cancelled")
             for i in self._instances(e, low, high)
             if token or self._overlaps(i, low, high)
+            if token or i["status"] != "cancelled" or params.get("showDeleted") == "true"
         ]
         return httpx.Response(200, json={"items": items, "nextSyncToken": f"tok-{self.version}"})
 
@@ -174,6 +197,23 @@ class GoogleCalendar(FakeCalendar):
             if self.crash_after_insert:
                 raise RuntimeError("the laptop went to sleep")  # Google has it; Spark doesn't know
             return httpx.Response(200, json=self._clean(self.spark[event_id]))
+        if event_id and event_id.endswith("/instances"):
+            start = datetime.fromisoformat(request.url.params["originalStart"]).astimezone(UTC)
+            instance_id = f"{event_id.removesuffix('/instances')}_{start:%Y%m%dT%H%M%SZ}"
+            try:
+                return httpx.Response(200, json={"items": [self.day(instance_id)]})
+            except KeyError:
+                return httpx.Response(200, json={"items": []})
+        if event_id and event_id not in self.spark and "_" in event_id:
+            if request.method == "DELETE":
+                self.writes.append(("DELETE", {}))
+                self.touch_day(event_id, status="cancelled")
+                return httpx.Response(204)
+            assert request.method == "PATCH"
+            body = json.loads(request.content)
+            self.writes.append(("PATCH", body))
+            self.touch_day(event_id, **body)
+            return httpx.Response(200, json=self._clean(self.day(event_id)))
         event = self.spark.get(event_id or "")
         if event is None:
             return httpx.Response(404)
@@ -204,6 +244,7 @@ def fake(monkeypatch: pytest.MonkeyPatch) -> Iterator[GoogleCalendar]:
     for _, body in fake.writes:  # the privacy guard, on every write of every test here
         assert set(body) <= MAY_LEAVE
         assert SECRET not in json.dumps(body)
+        assert body.get("status") in (None, "confirmed")
 
 
 async def add_task(**fields: Any) -> uuid.UUID:
@@ -600,38 +641,149 @@ async def test_a_rule_spark_cant_hold_is_ignored(fake: GoogleCalendar) -> None:
     assert (await sync(20))["sent"] == 0
 
 
+# ---------------------------------------------------------------- one occurrence (D-114)
+
+
+def change(
+    day: str | None = None, at: str | None = None, minutes: int | None = None
+) -> dict[str, Any]:
+    return {"skip": day is None, "day": day, "start_time": at, "est_minutes": minutes}
+
+
+def on(event: dict[str, Any]) -> tuple[str, int]:
+    """Its start in Kolkata and its length."""
+    start, end = (datetime.fromisoformat(event[k]["dateTime"]) for k in ("start", "end"))
+    local = start.astimezone(KOLKATA)
+    return f"{local:%Y-%m-%d %H:%M}", round((end - start).total_seconds() / 60)
+
+
+def instance(event_id: str, day: str, at: str = "18:00") -> str:
+    start = datetime.fromisoformat(f"{day}T{at}:00+05:30").astimezone(UTC)
+    return f"{event_id}_{start:%Y%m%dT%H%M%SZ}"
+
+
+DAILY: dict[str, Any] = {
+    "due_date": None,
+    "starts_on": THU,
+    "rrule": "FREQ=DAILY",
+    "est_minutes": 45,
+}
+
+
 @pytest.mark.usefixtures("connected")
-async def test_one_occurrence_changed_in_google_stays_in_google(fake: GoogleCalendar) -> None:
-    task_id = await add_task(**WEEKLY)
+async def test_one_days_changes_go_to_google(fake: GoogleCalendar) -> None:
+    changes = {"2026-12-25": change("2026-12-26", "07:30", 20), "2026-12-27": change()}
+    task_id = await add_task(**DAILY, exceptions=changes)
     await sync()
-    event_id = fake.live()[0]["id"]
+    (event,) = fake.live()  # one series still
+    moved, skipped = instance(event["id"], "2026-12-25"), instance(event["id"], "2026-12-27")
+    assert on(fake.day(moved)) == ("2026-12-26 07:30", 20)
+    assert fake.day(skipped)["status"] == "cancelled"
+    assert on(fake.day(instance(event["id"], "2026-12-26"))) == ("2026-12-26 18:00", 45)
+    writes = len(fake.writes)
+    for n in (10, 20):
+        counts = await sync(n)
+        assert (counts["sent"], counts["tasks"]) == (0, 0)
+    assert len(fake.writes) == writes and await events() == {}
+
+    await edit(task_id, NOW + timedelta(minutes=25), exceptions=None)  # Undo
+    await sync(30)
+    assert on(fake.day(moved)) == ("2026-12-25 18:00", 45)
+    assert fake.day(skipped)["status"] == "confirmed"
+    assert (await sync(40))["sent"] == 0
+
+
+@pytest.mark.usefixtures("connected")
+async def test_moving_every_week_keeps_the_one_day_changes(fake: GoogleCalendar) -> None:
+    changes = {"2026-12-25": change("2026-12-26", "07:30"), "2026-12-27": change()}
+    task_id = await add_task(**DAILY, exceptions=changes)
+    await sync()
+    await edit(task_id, NOW + timedelta(minutes=5), start_time=time(19, 0))
+    await sync(10)
+    (event,) = fake.live()
+    assert on(fake.day(instance(event["id"], "2026-12-25", "19:00"))) == ("2026-12-26 07:30", 45)
+    assert fake.day(instance(event["id"], "2026-12-27", "19:00"))["status"] == "cancelled"
+    assert on(fake.day(instance(event["id"], "2026-12-28", "19:00"))) == ("2026-12-28 19:00", 45)
+    counts = await sync(20)
+    assert (counts["sent"], counts["tasks"]) == (0, 0)
+    assert (await get(task_id)).exceptions == changes
+
+
+@pytest.mark.usefixtures("connected")
+async def test_one_day_changed_in_google_comes_back(fake: GoogleCalendar) -> None:
+    task_id = await add_task(**DAILY)
+    await sync()
     before = await get(task_id)
-    real = fake._list_spark
-
-    def with_exceptions(params: dict[str, str]) -> httpx.Response:
-        body = json.loads(real(params).content)
-        body["items"] += [
-            {"id": f"{event_id}_20261225T013000Z", "status": "cancelled"},
-            timed(
-                f"{event_id}_20261230T013000Z",
-                "2026-12-30T21:00:00+05:30",
-                "2026-12-30T21:30:00+05:30",
-                recurringEventId=event_id,
-                extendedProperties=before.calendar and {"private": {"spark_task_id": str(task_id)}},
-            ),
-        ]
-        return httpx.Response(200, json=body)
-
-    fake._list_spark = with_exceptions  # type: ignore[method-assign]
-    counts = await sync(10)
-    assert (counts["tasks"], counts["sent"]) == (0, 0)
-    after = await get(task_id)
-    assert (after.start_time, after.rrule, after.updated_at) == (
-        before.start_time,
-        before.rrule,
-        before.updated_at,
+    (event,) = fake.live()
+    fake.at = NOW + timedelta(minutes=5)
+    moved = instance(event["id"], "2026-12-25")
+    fake.touch_day(
+        moved,
+        start={"dateTime": "2026-12-26T09:00:00+05:30"},
+        end={"dateTime": "2026-12-26T09:45:00+05:30"},
     )
-    assert await events() == {}
+    fake.touch_day(instance(event["id"], "2026-12-27"), status="cancelled")
+    counts = await sync(10)
+    assert (counts["tasks"], counts["sent"]) == (1, 0)
+    task = await get(task_id)
+    want = {"2026-12-25": change("2026-12-26", "09:00"), "2026-12-27": change()}
+    assert task.exceptions == want
+    assert (task.start_time, task.rrule) == (before.start_time, before.rrule)
+    assert task.updated_at > before.updated_at and await events() == {}
+
+    counts = await sync(60 * 24)  # the next day's full read finds the skipped day too
+    assert (counts["tasks"], counts["sent"]) == (0, 0)
+    assert (await get(task_id)).exceptions == want
+
+    fake.changed[event["id"]].pop(moved)  # put back in Google
+    fake.touch(event["id"])
+    await sync(60 * 24 + 10)
+    assert (await get(task_id)).exceptions == {"2026-12-27": change()}
+
+
+@pytest.mark.usefixtures("connected")
+@pytest.mark.parametrize(("spark_at", "wins"), [(3, "09:00"), (7, "21:00")])
+async def test_one_day_changed_on_both_sides_the_last_write_wins(
+    fake: GoogleCalendar, spark_at: int, wins: str
+) -> None:
+    task_id = await add_task(**DAILY)
+    await sync()
+    moved = instance(fake.live()[0]["id"], "2026-12-25")
+    fake.at = NOW + timedelta(minutes=5)
+    fake.touch_day(
+        moved,
+        start={"dateTime": "2026-12-25T09:00:00+05:30"},
+        end={"dateTime": "2026-12-25T09:45:00+05:30"},
+    )
+    mine = {"2026-12-25": change("2026-12-25", "21:00")}
+    await edit(task_id, NOW + timedelta(minutes=spark_at), exceptions=mine)
+    await sync(10)
+    assert (await get(task_id)).exceptions == {"2026-12-25": change("2026-12-25", wins)}
+    assert on(fake.day(moved)) == (f"2026-12-25 {wins}", 45)
+    assert (await sync(20))["sent"] == 0
+
+
+@pytest.mark.usefixtures("connected")
+async def test_the_series_moved_in_google_puts_its_days_back(fake: GoogleCalendar) -> None:
+    task_id = await add_task(**DAILY, exceptions={"2026-12-25": change("2026-12-26", "07:30")})
+    await sync()
+    fake.at = NOW + timedelta(minutes=5)
+    fake.move(fake.live()[0]["id"], "2026-12-24T20:00:00+05:30", "2026-12-24T20:45:00+05:30")
+    await sync(10)
+    task = await get(task_id)
+    assert (task.start_time, task.exceptions) == (time(20, 0), None)
+    assert (await sync(20))["sent"] == 0
+
+
+@pytest.mark.usefixtures("connected")
+async def test_no_longer_repeating_in_google_drops_the_changes(fake: GoogleCalendar) -> None:
+    task_id = await add_task(**DAILY, exceptions={"2026-12-25": change()})
+    await sync()
+    fake.at = NOW + timedelta(minutes=5)
+    fake.touch(fake.live()[0]["id"], recurrence=[])
+    await sync(10)
+    task = await get(task_id)
+    assert (task.rrule, task.due_date, task.exceptions) == (None, THU, None)
 
 
 @pytest.mark.usefixtures("connected")

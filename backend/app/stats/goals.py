@@ -13,8 +13,9 @@ actions and `at_most` metric targets (a limit, not time given) aren't in it.
 **A week** (Monday to Sunday, in the laptop's time zone; D-089) counts the goal's days
 from `starts_on`, up to and including the day it was paused or finished. For each of the
 current version's targets:
-- a recurring action: its task's occurrences on those days, each its task's minutes;
-  done when a `task_done` event names the occurrence;
+- a recurring action: its task's occurrences on those days, each its own minutes; done when
+  a `task_done` event names the occurrence. One that was moved counts on the day it's on
+  now ("3 of 4" here, "of 6" there); a skipped one stays in its own week's number (D-114);
 - a one-off action: its whole minutes in the week of its task's `due_date` (else the
   target's, else the day the plan started); done when its task is done;
 - an `at_least` metric target: its minutes a week, prorated by the days counted. A day's
@@ -40,7 +41,7 @@ from app.models import CalendarEvent, Event, Metric, Node, Task
 from app.schemas.settings import FreeWindow
 from app.services import settings
 from app.services.errors import NotFound
-from app.services.tasks import occurs_on
+from app.services.tasks import occurrence_of, occurrences_on
 
 Meta = dict[str, Any]
 
@@ -248,7 +249,7 @@ async def _count_week(
                 Event.kind == "task_done",
                 Event.deleted_at.is_(None),
                 Event.task_id.in_(task_ids),
-                Event.payload["occurrence_date"].astext.in_([d.isoformat() for d in days]),
+                Event.payload["occurrence_date"].astext.is_not(None),
             )
         )
         done = {(task_id, day) for task_id, day in rows if task_id is not None}
@@ -286,14 +287,15 @@ async def _count_week(
         kind = meta["kind"]
         task = tasks.get(uuid.UUID(meta["task_id"])) if meta.get("task_id") else None
         if kind == "action" and task is not None:
-            each = task.est_minutes or 0
-            occurrences = [d for d in days if occurs_on(task, d)]
-            finished = [d for d in occurrences if (task.id, d.isoformat()) in done]
+            occurrences = [o for d in days for o in occurrences_on(task, d)]
+            own = [occurrence_of(task, d) for d in days]
+            occurrences += [o for o in own if o is not None and o.skipped]
+            finished = [o for o in occurrences if (task.id, o.original.isoformat()) in done]
             if occurrences:
                 add(
                     meta,
-                    each * len(occurrences),
-                    each * len(finished),
+                    sum(o.minutes or 0 for o in occurrences),
+                    sum(o.minutes or 0 for o in finished),
                     len(occurrences),
                     len(finished),
                 )

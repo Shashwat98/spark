@@ -15,6 +15,7 @@ from typing import Annotated, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
+from app.schemas.settings import Colour
 from app.services.tracking_rules import Target
 
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
@@ -70,6 +71,7 @@ class GoalMeta(_Meta):
     assumed: list[GoalField] = Field(default_factory=list)
     # "Give these times in my week" (P3-13, D-113): off leaves every action untimed.
     give_times: bool = True
+    colour: Colour | None = None  # on the calendar grid (P3-14, D-114); None: no colour
 
     @model_validator(mode="after")
     def _finished_isnt_paused(self) -> Self:

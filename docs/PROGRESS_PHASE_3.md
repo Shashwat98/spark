@@ -6,7 +6,7 @@ The status board for **Phase 3** (goal guide and Google Calendar). **Read this f
 - Ticket detail and acceptance criteria live in `docs/PHASE_3_PLAN.md`; decisions in `docs/DECISIONS.md`.
 - Update this file at the end of every Phase 3 ticket, in the same branch as the ticket.
 
-**Last updated:** 2026-12-26. P3-12 is merged (#73). **P3-13** (Time slots) is in review (#74). The calendar grid (P3-14; D-109, D-110) is next.
+**Last updated:** 2026-12-26. P3-13 is merged (#74). **P3-14** (The calendar grid; D-109, D-110, D-114) is in progress.
 
 ---
 
@@ -15,10 +15,10 @@ The status board for **Phase 3** (goal guide and Google Calendar). **Read this f
 | | |
 | --- | --- |
 | Current phase | **3**: goal guide and Google Calendar (the Phase 1 and 2 gates passed, D-092) |
-| Last ticket merged | **P3-12** Calendar write (#73) |
-| In review | **P3-13** Time slots for a plan (#74) |
-| In progress | Nothing |
-| Next | **P3-14** The calendar grid |
+| Last ticket merged | **P3-13** Time slots for a plan (#74) |
+| In review | Nothing |
+| In progress | **P3-14** The calendar grid |
+| Next | **P3-15** Model evals for the goal tasks |
 | Blocked tickets | Nothing: the OAuth client is in `.env` (Testing mode, 2026-12-25) |
 | Dev database | Migrated to **`0009_google_auth`** (head) |
 
