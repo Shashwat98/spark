@@ -509,6 +509,7 @@
         "due_date": "2026-12-30",
         "starts_on": null,
         "rrule": null,
+        "exceptions": null,
         "est_minutes": null,
         "start_time": null,
         "calendar": null,
@@ -527,6 +528,7 @@
         "due_date": null,
         "starts_on": "2026-12-28",
         "rrule": "FREQ=WEEKLY;BYDAY=MO,WE,FR",
+        "exceptions": null,
         "est_minutes": 30,
         "start_time": null,
         "calendar": null,
@@ -545,6 +547,7 @@
         "due_date": "2026-12-28",
         "starts_on": null,
         "rrule": null,
+        "exceptions": null,
         "est_minutes": 30,
         "start_time": null,
         "calendar": null,
@@ -563,6 +566,7 @@
         "due_date": null,
         "starts_on": "2026-12-28",
         "rrule": "FREQ=WEEKLY;BYDAY=TU,TH,SA",
+        "exceptions": null,
         "est_minutes": 40,
         "start_time": null,
         "calendar": null,
@@ -581,6 +585,7 @@
         "due_date": null,
         "starts_on": "2026-12-28",
         "rrule": "FREQ=DAILY",
+        "exceptions": null,
         "est_minutes": 10,
         "start_time": null,
         "calendar": null,
@@ -599,6 +604,32 @@
         "due_date": null,
         "starts_on": "2027-01-04",
         "rrule": "FREQ=WEEKLY;BYDAY=SA,SU",
+        "exceptions": {
+          "2027-01-14": {
+            "skip": false,
+            "day": "2027-01-15",
+            "start_time": null,
+            "est_minutes": null
+          },
+          "2027-01-16": {
+            "skip": false,
+            "day": "2027-01-19",
+            "start_time": null,
+            "est_minutes": 45
+          },
+          "2027-01-17": {
+            "skip": true,
+            "day": null,
+            "start_time": null,
+            "est_minutes": null
+          },
+          "2027-01-23": {
+            "skip": false,
+            "day": "2027-01-13",
+            "start_time": null,
+            "est_minutes": null
+          }
+        },
         "est_minutes": 60,
         "start_time": null,
         "calendar": null,
@@ -970,6 +1001,23 @@
         "payload": {
           "occurrence_date": "2027-01-10"
         }
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000611",
+        "created_at": "2026-12-20T09:00:00.000Z",
+        "updated_at": "2026-12-20T09:00:00.000Z",
+        "deleted_at": null,
+        "origin_device": "cases",
+        "ts": "2027-01-23T19:00:00.000Z",
+        "kind": "task_done",
+        "metric_id": null,
+        "node_id": null,
+        "task_id": "6af93912-4590-5db9-8bc6-75c01192286a",
+        "value_num": null,
+        "value_text": null,
+        "payload": {
+          "occurrence_date": "2027-01-23"
+        }
       }
     ],
     "calendar_events": [
@@ -1078,6 +1126,36 @@
     ]
   },
   "week": [
+    {
+      "name": "a day moved away, one skipped, and one moved in",
+      "goal_id": "00000000-0000-4000-8000-000000000130",
+      "week_start": "2027-01-11",
+      "expect": {
+        "week_number": 2,
+        "weeks": 12,
+        "days": 7,
+        "planned_minutes": 120,
+        "done_minutes": 60,
+        "things": 2,
+        "things_done": 1,
+        "line": "Week 2 of 12 · 1 of 2 this week"
+      }
+    },
+    {
+      "name": "the week a moved day lands in",
+      "goal_id": "00000000-0000-4000-8000-000000000130",
+      "week_start": "2027-01-18",
+      "expect": {
+        "week_number": 3,
+        "weeks": 12,
+        "days": 7,
+        "planned_minutes": 105,
+        "done_minutes": 0,
+        "things": 2,
+        "things_done": 0,
+        "line": "Week 3 of 12 · 0 of 2 this week"
+      }
+    },
     {
       "name": "a running goal's first week",
       "goal_id": "00000000-0000-4000-8000-000000000002",

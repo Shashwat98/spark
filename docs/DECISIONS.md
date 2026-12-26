@@ -1073,3 +1073,15 @@ The owner wants Spark to know how the week's hours really look. Spark uses the G
 - **After Start the task is what counts:** the goal page shows the task's own time, so a move on Today or in Google shows there. A resumed goal keeps its old times, even if something has since been put on them.
 
 Open design questions (memory confidence, companion note in Phase 1, recurring tasks in "Still open", and others) are tracked in `DESIGN_REVIEW.md` until answered; record the answers here as new entries.
+
+**D-114 — The calendar grid: the last answers, and one-day changes** · 2026-12-27 · accepted · D-107, D-109, D-110, D-112, PHASE_3_PLAN P3-14
+- **Palette (the owner's choice):** four colours, tokens in `design-system.md` §1: Ochre, Malachite, Fig, Lotus. Every pair stays apart in normal and in red-green colour-blind sight, and from the companion's blue and `--attention`. A fifth (a green) was offered and set aside: some pairs came too close in light mode. Nothing chosen shows in `--line-strong`. A name is always written on a block, so colour is never the only sign.
+- **Six tabs:** Today, Calendar, Track, Brain, Journal, More. D-110 said "a fifth tab", but five existed already. At 360 px each is about 57 px wide.
+- **Where a colour is chosen:** a goal's in the ⋯ menu on its page, a calendar's beside its name in Settings → Calendar.
+- **"This one"** can move an occurrence, change its length, or skip it. The same changes made to one occurrence in Google come back to the task (this replaces D-112's "stays Google's own").
+- **"3 of 5":** a moved occurrence counts in the week it lands in, so one week becomes "of 4" and the next "of 6". A skipped one still counts in its own week's number ("3 of 5" stays).
+- **How it's kept:** `tasks.exceptions`, a map from the occurrence's *original* day to where it went or that it's skipped. `payload.occurrence_date` on `task_done` keeps naming the original day, so a moved occurrence can't be mistaken for another one on the same day. An entry whose day the rule no longer has does nothing.
+- **Google wipes one-day changes when a series' time or rule changes** (seen on the real Google). So when Spark changes the series it writes the still-valid one-day changes again, and a series moved in Google drops Spark's too. A skipped day put back is sent as `status: "confirmed"`, the one field added to P3-12's guard; it says nothing about the person.
+- **"Every week"** onto another weekday changes the rule and the goal's days with it, past weeks included. It's offered only when the rule can take the new day: not one the task already has, nor a rule without weekdays (every day, every month).
+- **On the grid:** drags are for a mouse or pen; a finger scrolls and swipes, so the phone moves by the sheet. A waiting capture draft comes back when an empty place is tapped, whatever its type, so a stray tap never loses it.
+- **Settings reach the phone:** the calendar screen refreshes the colours and the free window from the laptop when it's reachable. Before, only opening Settings did.

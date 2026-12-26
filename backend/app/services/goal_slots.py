@@ -21,7 +21,7 @@ The rules (D-113):
 """
 
 from collections import defaultdict
-from datetime import date, datetime, timedelta, tzinfo
+from datetime import date, datetime, time, timedelta, tzinfo
 from typing import Any
 
 from app.models import Task
@@ -188,21 +188,28 @@ def place_slots(
                 board.take(day, first, last - first, goal=False)
 
     for row in tasks:
-        if row.get("deleted_at") or row.get("status") != "open" or not row.get("start_time"):
+        if row.get("deleted_at") or row.get("status") != "open":
             continue
-        length = row.get("est_minutes") or DEFAULT_MINUTES
-        repeating = None
-        if row.get("rrule") and row.get("starts_on"):
-            repeating = Task(rrule=row["rrule"], starts_on=date.fromisoformat(row["starts_on"]))
+        goal = row.get("goal_id") is not None
+        clock_time = row.get("start_time")
+        if not row.get("rrule") or not row.get("starts_on"):
+            if clock_time and row.get("due_date"):
+                length = row.get("est_minutes") or DEFAULT_MINUTES
+                day = date.fromisoformat(row["due_date"])
+                board.take(day, minutes_of(clock_time), length, goal=goal)
+            continue
+        repeating = Task(
+            rrule=row["rrule"],
+            starts_on=date.fromisoformat(row["starts_on"]),
+            start_time=time.fromisoformat(clock_time) if clock_time else None,
+            est_minutes=row.get("est_minutes"),
+            exceptions=row.get("exceptions"),
+        )
         for day in days:
-            on = (
-                task_rules.occurs_on(repeating, day)
-                if repeating is not None
-                else row.get("due_date") == day.isoformat()
-            )
-            if on:
-                goal = row.get("goal_id") is not None
-                board.take(day, minutes_of(row["start_time"]), length, goal=goal)
+            for found in task_rules.occurrences_on(repeating, day):
+                if found.start_time is not None:
+                    start = found.start_time.hour * 60 + found.start_time.minute
+                    board.take(day, start, found.minutes or DEFAULT_MINUTES, goal=goal)
 
     slots: dict[str, Row] = {}
 

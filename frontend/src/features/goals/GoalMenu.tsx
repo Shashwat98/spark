@@ -7,15 +7,19 @@
  *   back exactly what Finish changed (D-106).
  * - **Delete** (a draft left alone, follow-up 5): a tombstone, with Undo.
  *
+ * - **Colour on the calendar** (P3-14, D-114): one of four, or none, with Undo.
+ *
  * All of it is written on the device first, so it works offline and syncs later.
  */
 
 import { useState } from "react";
 
 import { Button } from "../../components/Button";
+import { ColourPicker } from "../../components/ColourPicker";
 import { Sheet } from "../../components/Sheet";
+import { type Colour, isColour } from "../../lib/colours";
 import type { SyncRow } from "../../lib/db";
-import { type Op, deleteDraftGoal, finishGoal, pauseGoal, resumeGoal } from "../../lib/goals";
+import { type Op, deleteDraftGoal, finishGoal, pauseGoal, resumeGoal, saveGoalColour } from "../../lib/goals";
 import { applyOps } from "../../lib/repo";
 import { showToast } from "../../lib/toast";
 import { type GoalAction, actionsFor, goalState } from "./list";
@@ -37,6 +41,11 @@ const RUN: Record<GoalAction, (goalId: string) => Promise<Op[]>> = {
   delete: (id) => deleteDraftGoal(id),
 };
 
+function goalColour(goal: SyncRow): Colour | null {
+  const colour = (goal.metadata as Record<string, unknown> | null)?.colour;
+  return isColour(colour) ? colour : null;
+}
+
 /** The ⋯ menu and the finished sheet. Render `element` once; call `open(goal)` from a ⋯ button. */
 export function useGoalMenu({ onDeleted }: { onDeleted?: () => void } = {}) {
   const [goal, setGoal] = useState<SyncRow | null>(null);
@@ -51,6 +60,12 @@ export function useGoalMenu({ onDeleted }: { onDeleted?: () => void } = {}) {
     // The finished sheet covers the toast, so it carries its own Undo; the toast follows it.
     if (action === "finish") setFinished({ goal: target, undo });
     else toast(action, undo);
+  };
+
+  const colour = async (target: SyncRow, chosen: Colour | null) => {
+    setGoal(null);
+    const undo = await saveGoalColour(target.id, chosen);
+    showToast("Colour changed", () => void applyOps(undo));
   };
 
   const closeFinished = () => {
@@ -80,6 +95,8 @@ export function useGoalMenu({ onDeleted }: { onDeleted?: () => void } = {}) {
               </li>
             ))}
           </ul>
+          <h3 className="type-meta mb-1 mt-5">Colour on the calendar</h3>
+          <ColourPicker label="Colour on the calendar" value={goalColour(goal)} onChange={(chosen) => void colour(goal, chosen)} />
         </Sheet>
       )}
       {finished && (

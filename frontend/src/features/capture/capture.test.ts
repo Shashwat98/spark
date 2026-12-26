@@ -269,6 +269,23 @@ describe("drafts and the last-used type (SCREENS §3.1, §3.6)", () => {
   });
 });
 
+describe("a task added from the calendar (P3-14)", () => {
+  const slot = { day: THU, time: "18:30" };
+
+  it("starts as a task on that day at that time, and saves so", async () => {
+    const { draft: opened, restored } = await initialDraft({ slot });
+    expect([opened.type, opened.starts, opened.pickDate, opened.time, restored]).toEqual(["task", "pick", THU, "18:30", false]);
+    expect(rowFor({ ...opened, main: "Call home" }).fields).toMatchObject({ due_date: THU, start_time: "18:30:00" });
+  });
+
+  it("brings back what was waiting, a task at the new time", async () => {
+    await saveDraft(draft({ type: "task", main: "Call home", time: "09:00" }));
+    expect((await initialDraft({ slot })).draft).toMatchObject({ main: "Call home", time: "18:30", pickDate: THU });
+    await saveDraft(draft({ type: "thought", main: "An idea" }));
+    expect((await initialDraft({ slot })).draft).toMatchObject({ type: "thought", main: "An idea" });
+  });
+});
+
 describe("shortcuts (D-036)", () => {
   const key = (k: string, extra: Partial<KeyboardEvent> = {}) =>
     ({ key: k, metaKey: false, ctrlKey: false, altKey: false, shiftKey: false, repeat: false, target: null, ...extra }) as KeyboardEvent;

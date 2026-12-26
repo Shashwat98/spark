@@ -1,6 +1,6 @@
 /**
  * Navigation (design-system.md §7, DESIGN.md §8). Phone and tablet: a bottom tab bar,
- * five equal columns, 62 high, icon 22 + type-tab; active is ink 600, inactive muted;
+ * six equal columns, 62 high, icon 22 + type-tab; active is ink 600, inactive muted;
  * no highlight pill, no badges. Desktop (≥ 1024): a left rail, 88 wide, icon + label.
  */
 

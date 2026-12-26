@@ -325,7 +325,7 @@ describe("calendar events on the path (P3-11)", () => {
     ];
     const view = buildToday(rows({ calendar }), WED);
     expect(hasPath(view)).toBe(true);
-    expect(view.calendar.allDay).toEqual(["Holiday"]);
+    expect(view.calendar.allDay.map((e) => e.title)).toEqual(["Holiday"]);
     expect(entries(view)).toEqual(["event Standup"]);
     expect(hasPath(buildToday(rows({}), WED))).toBe(false);
   });

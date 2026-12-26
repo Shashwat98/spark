@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { addDays } from "./dates";
 import fixture from "./recurrence.cases.json";
-import { nextOccurrence, normaliseRrule, occursOn } from "./recurrence";
+import { type Scheduled, nextOccurrence, normaliseRrule, occurrencesOn, occursOn } from "./recurrence";
 
 // The same cases the backend checks (backend/tests/test_recurrence_cases.py), with dates
 // generated from tasks.py `occurs_on`: the phone and the laptop agree on every day.
@@ -13,6 +13,15 @@ describe("repeat rules match the laptop's (D-044)", () => {
       if (occursOn({ rrule: c.rrule, starts_on: c.starts_on }, day)) found.push(day);
     }
     expect(found).toEqual(c.dates);
+  });
+});
+
+describe("one-day changes match the laptop's (D-114)", () => {
+  it.each(fixture.changed.map((c) => [c.name, c] as const))("%s", (_name, c) => {
+    for (const [day, expected] of Object.entries(c.days)) {
+      const found = occurrencesOn(c.task as unknown as Scheduled, day).map((o) => [o.original, o.time, o.minutes]);
+      expect(found, day).toEqual(expected);
+    }
   });
 });
 

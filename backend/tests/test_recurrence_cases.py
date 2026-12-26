@@ -6,14 +6,15 @@ holds the fixture to `occurs_on`, and the frontend's holds its own expansion to 
 """
 
 import json
-from datetime import date, timedelta
+from datetime import date, time, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
 import pytest
 
-from app.services.tasks import occurs_on
+from app.models import Task
+from app.services.tasks import occurrences_on, occurs_on
 
 REPO = Path(__file__).resolve().parents[2]
 CASES_FILE = REPO / "frontend" / "src" / "lib" / "recurrence.cases.json"
@@ -31,3 +32,28 @@ def test_occurrences_match_the_shared_cases(case: dict[str, Any]) -> None:
         day += timedelta(days=1)
 
     assert found == case["dates"]
+
+
+@pytest.mark.parametrize("case", FIXTURE["changed"], ids=lambda case: case["name"])
+def test_changed_days_match_the_shared_cases(case: dict[str, Any]) -> None:
+    """One-day changes (P3-14, D-114): each day's occurrences as [original day, time, minutes]."""
+    row = case["task"]
+    task = Task(
+        rrule=row["rrule"],
+        starts_on=date.fromisoformat(row["starts_on"]),
+        start_time=time.fromisoformat(row["start_time"]) if row["start_time"] else None,
+        est_minutes=row["est_minutes"],
+        exceptions=row["exceptions"],
+    )
+    found = {
+        day: [
+            [
+                o.original.isoformat(),
+                o.start_time.strftime("%H:%M") if o.start_time else None,
+                o.minutes,
+            ]
+            for o in occurrences_on(task, date.fromisoformat(day))
+        ]
+        for day in case["days"]
+    }
+    assert found == case["days"]

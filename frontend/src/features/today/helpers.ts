@@ -32,9 +32,12 @@ export function hasPath(view: TodayView): boolean {
   return path.length > 0 || stillOpen.length > 0 || !!upcoming || calendar.timed.length > 0 || calendar.allDay.length > 0;
 }
 
+/** A row's time, "18:00": the occurrence's own when it was moved (P3-14). */
+const timeOf = (item: PathItem) => (item.at ? item.at.time : (item.task.start_time?.slice(0, 5) ?? null));
+
 /** A timed task's start on the day, in milliseconds; null for an untimed one. */
 function taskStart(item: PathItem, day: DayKey): number | null {
-  const time = item.task.start_time;
+  const time = timeOf(item);
   if (!time) return null;
   const [h, m] = time.split(":").map(Number);
   const at = startOfDay(day);
@@ -44,8 +47,7 @@ function taskStart(item: PathItem, day: DayKey): number | null {
 
 /** The line under a task: its time when it has one (P3-11), then its area. "18:00 · Music". */
 export function taskCaption(item: PathItem): string {
-  const time = item.task.start_time ? item.task.start_time.slice(0, 5) : null;
-  return [time, item.task.area_id ? item.areaName : null].filter(Boolean).join(" · ");
+  return [timeOf(item), item.task.area_id ? item.areaName : null].filter(Boolean).join(" · ");
 }
 
 /** The path's rows (P3-11): the day's untimed tasks as before, then timed tasks and calendar

@@ -15,14 +15,15 @@ tasks, then `send` brings Google up to date with the tasks.
 - **Who changed it** is read against `sent`, not from clocks: only one side changed means
   that side's change stands. Both changed: the last write wins (Google's `updated` against
   the task's `updated_at`, D-098i).
-- **One occurrence** moved or deleted in Google stays Google's own; only changes to the whole
-  series come back (the owner's choice, until P3-14 can store an exception).
+- **One occurrence** (P3-14, D-114) moved, resized or skipped goes both ways: the task's
+  `exceptions` and the series' instance, told apart by the occurrence's original day. The
+  link's `days` is what both sides last agreed on for each, as `sent` is for the series.
 - **Removing** takes away what's still to come: a future event is deleted, a series that has
   begun is ended now, and a past event stays as it was.
 """
 
 import uuid
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import asdict, dataclass, replace
 from datetime import UTC, date, datetime, time, timedelta, tzinfo
 from typing import Any
@@ -37,7 +38,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models import Task
 from app.services import google_calendar as google
 from app.services.errors import Invalid
-from app.services.tasks import normalise_rrule, parse_rrule
+from app.services.tasks import normalise_rrule, occurrence_of, parse_rrule
 
 DEFAULT_MINUTES = 30  # D-098g
 MAX_MINUTES = 24 * 60  # what a task's est_minutes can hold
@@ -49,6 +50,8 @@ _WEEKDAYS = ("MO", "TU", "WE", "TH", "FR", "SA", "SU")
 
 Item = dict[str, Any]
 Link = dict[str, Any]
+# One changed occurrence: {"skip": True}, or {"day", "at" ("HH:MM", or None), "minutes"}.
+Day = dict[str, Any]
 
 
 # ---------------------------------------------------------------- the slot
@@ -145,6 +148,28 @@ def wanted(task: Task, zone: str) -> Slot | None:
     )
 
 
+def wanted_days(task: Task, slot: Slot) -> dict[str, Day]:
+    """The task's one-day changes that make a difference to its series, by original day."""
+    days: dict[str, Day] = {}
+    for key in task.exceptions or {}:
+        found = occurrence_of(task, date.fromisoformat(key))
+        if found is None:
+            continue
+        minutes = found.minutes or DEFAULT_MINUTES
+        day = {"skip": True} if found.skipped else _day(found.day, found.start_time, minutes)
+        if day != _usual(slot, key):
+            days[key] = day
+    return days
+
+
+def _day(day: date, at: time | None, minutes: int) -> Day:
+    return {"day": day.isoformat(), "at": at.strftime("%H:%M") if at else None, "minutes": minutes}
+
+
+def _usual(slot: Slot, key: str) -> Day:
+    return _day(date.fromisoformat(key), slot.at, slot.minutes)
+
+
 # ---------------------------------------------------------------- the privacy guard
 
 
@@ -155,9 +180,11 @@ class OutgoingEvent:
     body: dict[str, Any]
 
 
-def outgoing(task_id: uuid.UUID, slot: Slot) -> OutgoingEvent:
+def outgoing(task_id: uuid.UUID, slot: Slot, *, instance: bool = False) -> OutgoingEvent:
     """The one place an event for Google is built (D-097): title, date, time, length,
-    recurrence and the task's id, nothing else. It's given a slot, never a task."""
+    recurrence and the task's id, nothing else. It's given a slot, never a task. An `instance`
+    is one occurrence of a series: no rule of its own, and "confirmed", which brings back one
+    that had been skipped."""
     start = slot.starts()
     end = (start.astimezone(UTC) + timedelta(minutes=slot.minutes)).astimezone(start.tzinfo)
     return OutgoingEvent(
@@ -165,9 +192,13 @@ def outgoing(task_id: uuid.UUID, slot: Slot) -> OutgoingEvent:
             "summary": slot.title,
             "start": {"dateTime": start.isoformat(), "timeZone": slot.zone, "date": None},
             "end": {"dateTime": end.isoformat(), "timeZone": slot.zone, "date": None},
-            "recurrence": [_google_rule(slot)] if slot.rule else [],
             "extendedProperties": {"private": {TASK_KEY: str(task_id)}},
         }
+        | (
+            {"status": "confirmed"}
+            if instance
+            else {"recurrence": [_google_rule(slot)] if slot.rule else []}
+        )
     )
 
 
@@ -277,6 +308,7 @@ def _take(task: Task, theirs: Slot, updated: datetime | None, now: datetime) -> 
     task.start_time = theirs.at
     if theirs.rule is None:
         task.due_date, task.starts_on, task.rrule = theirs.day, None, None
+        task.exceptions = None
     else:
         mine = wanted(task, theirs.zone)
         if mine is None or (mine.rule, mine.day) != (theirs.rule, theirs.day):
@@ -284,6 +316,23 @@ def _take(task: Task, theirs: Slot, updated: datetime | None, now: datetime) -> 
     if theirs.minutes != (task.est_minutes or DEFAULT_MINUTES):
         task.est_minutes = theirs.minutes
     _stamp(task, updated, now)
+
+
+def _take_day(task: Task, key: str, theirs: Day | None, usual_minutes: int) -> None:
+    """Google's version of one occurrence becomes the task's; None puts it back as usual."""
+    changes = dict(task.exceptions or {})
+    if theirs is None:
+        changes.pop(key, None)
+    else:
+        skip = bool(theirs.get("skip"))
+        minutes = None if skip or theirs["minutes"] == usual_minutes else theirs["minutes"]
+        changes[key] = {
+            "skip": skip,
+            "day": None if skip else theirs["day"],
+            "start_time": None if skip else theirs["at"],
+            "est_minutes": minutes,
+        }
+    task.exceptions = changes or None
 
 
 def _stamp(task: Task, updated: datetime | None, now: datetime) -> None:
@@ -339,6 +388,7 @@ async def settle(
     found: dict[str, tuple[Task, Item | None]] = {}  # event id → its task, and it if whole
     adopted: set[uuid.UUID] = set()
     seen: set[str] = set()
+    instances: dict[str, list[Item]] = {}
     for item in items:
         event_id = str(item["id"])
         series = str(item.get("recurringEventId") or event_id)
@@ -347,6 +397,7 @@ async def settle(
                 series = event_id.rpartition("_")[0]  # an instance: `{series}_{start}`
             if series in links:
                 found.setdefault(series, (links[series], None))
+                instances.setdefault(series, []).append(item)
             others.append(item)  # it may be one of the events kept as events
             continue
         if series in links:
@@ -365,6 +416,8 @@ async def settle(
             others.append({"id": series, "status": "cancelled"})  # if it was kept as an event
         seen.add(series)
         whole = None if item.get("recurringEventId") else item
+        if whole is None:
+            instances.setdefault(series, []).append(item)
         found.setdefault(series, (task, whole))
     if full:  # a linked event this read didn't show: out of the window, or gone
         for event_id, owner in links.items():
@@ -376,7 +429,9 @@ async def settle(
         event = whole or await google.call(
             session, http, "GET", _path(calendar_id, event_id), missing_ok=True
         )
-        changed += await _settle_one(session, owner, calendar_id, event, zone, now)
+        moved = await _settle_one(session, owner, calendar_id, event, zone, now)
+        moved |= _settle_days(owner, calendar_id, instances.get(event_id, []), now)
+        changed += moved
     await session.flush()
     return others, changed
 
@@ -416,17 +471,79 @@ async def _settle_one(
     if link and (link.get("ended") or link.get("etag") == event.get("etag")):
         return False  # what Spark itself wrote
     if sent is not None and incoming(event, sent) == sent:
-        task.calendar = _link(calendar_id, event, sent, now)
+        task.calendar = _link(calendar_id, event, sent, now, days=(link or {}).get("days", {}))
         return False  # something Spark doesn't keep changed (a colour, a reminder)
 
     theirs = incoming(event, mine or (replace(sent, zone=zone) if sent else _blank(task, zone)))
-    task.calendar = _link(calendar_id, event, theirs, now)
+    days = link.get("days", {}) if link else {}
+    task.calendar = _link(calendar_id, event, theirs, now, days=days)
     if task.deleted_at is not None or task.status != "open" or mine == theirs:
         return False
     if in_spark and (updated is None or task.updated_at >= updated):
         return False  # Spark's is the last write: `send` sees the difference
     _take(task, theirs, updated, now)
     return True
+
+
+def _settle_days(task: Task, calendar_id: str, items: Sequence[Item], now: datetime) -> bool:
+    """Compare a series' instances with the task's one-day changes, each day on its own, as
+    `_settle_one` does the series. Returns whether the task changed."""
+    link = _linked(task, calendar_id)
+    if link is None or link.get("ended") or task.deleted_at is not None or task.status != "open":
+        return False
+    sent = Slot.from_json(link["sent"])
+    series = wanted(task, sent.zone)
+    if sent.rule is None or series is None or series.rule is None:
+        return False
+    theirs: dict[str, tuple[Day | None, datetime | None]] = {}
+    for item in items:
+        if read := _read_day(item, sent):
+            key, day = read
+            if day != {"skip": True} or key not in theirs:  # after a change of time, the old
+                theirs[key] = (day, _updated(item))  # instance is cancelled beside the new one
+    mine = wanted_days(task, series)
+    agreed: dict[str, Day] = dict(link.get("days", {}))
+    updates: list[datetime] = []
+    changed = False
+    for key, (day, updated) in sorted(theirs.items()):
+        before = agreed.get(key)
+        if day == before or occurrence_of(task, date.fromisoformat(key)) is None:
+            continue
+        if day is None:
+            agreed.pop(key)
+        else:
+            agreed[key] = day
+        in_spark = mine.get(key) != before
+        if mine.get(key) == day or (in_spark and (updated is None or task.updated_at >= updated)):
+            continue  # the same already, or Spark's is the last write: `send` sees it
+        _take_day(task, key, day, series.minutes)
+        changed = True
+        if updated:
+            updates.append(updated)
+    if agreed != link.get("days", {}):
+        task.calendar = link | {"days": agreed}
+    if changed:
+        _stamp(task, max(updates, default=None), now)
+    return changed
+
+
+def _read_day(item: Item, sent: Slot) -> tuple[str, Day | None] | None:
+    """An instance as (original day, its change), the change None when it's as usual. None for
+    what says nothing: no original start, or a leftover of the series' earlier time."""
+    zone = ZoneInfo(sent.zone)
+    original = item.get("originalStartTime") or {}
+    if "dateTime" in original:
+        begins = datetime.fromisoformat(original["dateTime"]).astimezone(zone)
+        key, at = begins.date().isoformat(), begins.time().replace(second=0, microsecond=0)
+    elif "date" in original:
+        key, at = original["date"], None
+    else:
+        return None
+    if item.get("status") == "cancelled":
+        return (key, {"skip": True}) if at == sent.at else None
+    slot = incoming(item, replace(sent, rule=None))
+    day = _day(slot.day, slot.at, slot.minutes)
+    return key, None if day == _usual(sent, key) else day
 
 
 def _blank(task: Task, zone: str) -> Slot:
@@ -483,7 +600,10 @@ async def send(
             before = _linked(task, calendar_id)
             slot = wanted(task, zone) if on else None
             try:
-                after = await _send_one(session, http, calendar_id, task.id, before, slot, now)
+                days = wanted_days(task, slot) if slot and slot.rule else {}
+                after = await _send_one(
+                    session, http, calendar_id, task.id, before, slot, days, now
+                )
             except google.Refused:
                 continue  # Google won't take this one; it mustn't hold up the rest
             if after != task.calendar:
@@ -503,13 +623,14 @@ async def _send_one(
     task_id: uuid.UUID,
     link: Link | None,
     slot: Slot | None,
+    days: Mapping[str, Day],
     now: datetime,
 ) -> Link | None:
     """Write, change or remove one task's event if it needs it; returns the task's link."""
     if slot is None:
         return await _remove(session, http, calendar_id, link, now) if link else None
     if link and not link.get("ended") and link["sent"] == slot.to_json():
-        return link
+        return await _send_days(session, http, calendar_id, task_id, link, slot, days, now)
     event_id: str | None = link["event_id"] if link else None
     if link and link.get("ended"):  # ended when it was paused or untimed; is it still there?
         path = _path(calendar_id, link["event_id"])
@@ -523,7 +644,78 @@ async def _send_one(
     event = await _write(session, http, calendar_id, outgoing(task_id, slot), event_id)
     if not event:
         return link  # deleted in Google meanwhile: the next read unschedules the task
-    return _link(calendar_id, event, slot, now)
+    old = link.get("days", {}) if link else {}
+    link = _link(calendar_id, event, slot, now, days=old)
+    if slot.rule is None:
+        return link | {"days": {}}
+    # The series' instances may have been made anew with it, so every change is written again.
+    return await _send_days(
+        session, http, calendar_id, task_id, link, slot, days, now, again=event_id is not None
+    )
+
+
+async def _send_days(
+    session: AsyncSession,
+    http: httpx.AsyncClient,
+    calendar_id: str,
+    task_id: uuid.UUID,
+    link: Link,
+    slot: Slot,
+    days: Mapping[str, Day],
+    now: datetime,
+    *,
+    again: bool = False,
+) -> Link:
+    """Bring a series' single occurrences up to date with the task's one-day changes."""
+    agreed: dict[str, Day] = dict(link.get("days", {}))
+    today = now.astimezone(ZoneInfo(slot.zone)).date().isoformat()
+    for key in sorted(agreed.keys() | days.keys()):
+        want = days.get(key)
+        ahead = max(key, (want or {}).get("day") or "") >= today
+        if want == agreed.get(key) and not (again and ahead):
+            continue
+        try:
+            await _send_day(session, http, calendar_id, task_id, link, slot, key, want)
+        except google.Refused:
+            continue  # tried again at the next sync, as a refused series is
+        if want is None:
+            agreed.pop(key)
+        else:
+            agreed[key] = want
+    return link if agreed == link.get("days", {}) else link | {"days": agreed}
+
+
+async def _send_day(
+    session: AsyncSession,
+    http: httpx.AsyncClient,
+    calendar_id: str,
+    task_id: uuid.UUID,
+    link: Link,
+    slot: Slot,
+    key: str,
+    want: Day | None,
+) -> None:
+    """Move, resize or cancel one instance of a series, or (None) put it back as usual."""
+    original = replace(slot, day=date.fromisoformat(key), rule=None)
+    params = {"originalStart": original.starts().isoformat(), "showDeleted": "true"}
+    path = _path(calendar_id, link["event_id"]) + "/instances"
+    data = await google.call(session, http, "GET", path, params=params, missing_ok=True)
+    found = next(iter(data.get("items", [])), None)
+    if found is None:
+        return  # the series has no such day in Google (any more)
+    instance = str(found["id"])
+    if want == {"skip": True}:
+        if not _gone(found):
+            path = _path(calendar_id, instance)
+            await google.call(session, http, "DELETE", path, missing_ok=True)
+        return
+    target = original
+    if want is not None:
+        at = time.fromisoformat(want["at"]) if want["at"] else None
+        day = date.fromisoformat(want["day"])
+        target = replace(original, day=day, at=at, minutes=want["minutes"])
+    event = outgoing(task_id, target, instance=True)
+    await _write(session, http, calendar_id, event, instance)
 
 
 def _reaches(slot: Slot, today: date) -> bool:

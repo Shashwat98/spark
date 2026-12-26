@@ -4,11 +4,13 @@
  * - the display name, for the greeting;
  * - the hours a week for all goals (D-094, D-101), for the plan's fit (lib/goalStats.ts);
  * - the free window for goals (P3-11, D-098d): with it, the week's total is its free time;
- * - the minutes kept free around a goal's slot (P3-13, D-113), 15 until changed.
+ * - the minutes kept free around a goal's slot (P3-13, D-113), 15 until changed;
+ * - the read calendars' colours, by Google calendar id (P3-14, D-114).
  */
 
 import { useLiveQuery } from "dexie-react-hooks";
 
+import type { Colour } from "./colours";
 import { getDB, getMeta, setMeta } from "./db";
 import { type FreeWindow, GOAL_FREE_WINDOW_KEY, GOAL_WEEK_MINUTES_KEY } from "./goalStats";
 import { DEFAULT_GAP, GOAL_GAP_KEY } from "./goalSlots";
@@ -16,6 +18,8 @@ import { apiJson, jsonBody } from "./http";
 
 export const DEFAULT_DISPLAY_NAME = "Shash";
 const NAME_KEY = "display_name";
+/** The `meta` key caching the read calendars' colours, for the calendar grid. */
+export const CALENDAR_COLOURS_KEY = "calendar_colours";
 
 export interface ServerSettings {
   display_name: string;
@@ -25,6 +29,7 @@ export interface ServerSettings {
   goal_free_window: FreeWindow | null;
   /** Minutes kept free between a goal's slot and what's around it. */
   goal_gap_minutes: number;
+  calendar_colours: Record<string, Colour>;
 }
 
 async function cache(settings: ServerSettings): Promise<ServerSettings> {
@@ -33,6 +38,7 @@ async function cache(settings: ServerSettings): Promise<ServerSettings> {
   await setMeta(db, GOAL_WEEK_MINUTES_KEY, settings.goal_week_minutes);
   await setMeta(db, GOAL_FREE_WINDOW_KEY, settings.goal_free_window ?? null);
   await setMeta(db, GOAL_GAP_KEY, settings.goal_gap_minutes ?? DEFAULT_GAP);
+  await setMeta(db, CALENDAR_COLOURS_KEY, settings.calendar_colours ?? {});
   return settings;
 }
 
@@ -55,6 +61,16 @@ export async function saveFreeWindow(window: FreeWindow | null): Promise<ServerS
 
 export async function saveGoalGap(minutes: number): Promise<ServerSettings> {
   return cache(await apiJson<ServerSettings>("/api/settings", jsonBody({ goal_gap_minutes: minutes }, "PATCH")));
+}
+
+/** Give a read calendar a colour, or take it away. */
+export async function saveCalendarColour(calendarId: string, colour: Colour | null): Promise<ServerSettings> {
+  return cache(await apiJson<ServerSettings>("/api/settings", jsonBody({ calendar_colours: { [calendarId]: colour } }, "PATCH")));
+}
+
+/** The read calendars' colours, from the device's cache. */
+export function useCalendarColours(): Record<string, Colour> {
+  return useLiveQuery(() => getMeta<Record<string, Colour>>(getDB(), CALENDAR_COLOURS_KEY)) ?? {};
 }
 
 /** The minutes kept free around a slot, from the device's cache. */

@@ -12,7 +12,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { type CalendarDay, type CalendarEventRow, calendarRows, eventsOn } from "../../lib/calendarDay";
 import { type DayKey, dayKey, middayOf } from "../../lib/dates";
 import { getDB, type SyncRow } from "../../lib/db";
-import { nextOccurrence, occursOn } from "../../lib/recurrence";
+import { type Occurrence, nextOccurrence, occurrencesOn } from "../../lib/recurrence";
 import { create, remove, update } from "../../lib/repo";
 import { areaXp } from "../../lib/history";
 import { consistencyCaption, dueOn, levelLabel } from "../../lib/stats";
@@ -46,8 +46,10 @@ export interface TodayTracker extends Tracker {
 
 export interface PathItem {
   task: Task;
-  /** For a repeating task, the occurrence this row stands for. */
+  /** For a repeating task, the occurrence this row stands for: its original day. */
   occurrence: DayKey | null;
+  /** That occurrence as it is on this day, moved or not (P3-14). */
+  at?: Occurrence;
   done: boolean;
   /** The task's area name, for the caption under it. */
   areaName: string | null;
@@ -147,17 +149,13 @@ export function buildToday(rows: Rows, day: DayKey, options: BuildOptions = {}):
     areaName: areaName(task),
   });
   const doneOn = new Set(
-    events
-      .filter((e) => e.kind === "task_done" && e.payload?.occurrence_date === day)
-      .map((e) => e.task_id),
+    events.filter((e) => e.kind === "task_done").map((e) => `${e.task_id}|${(e.payload?.occurrence_date as string | undefined) ?? ""}`),
   );
-  const path: PathItem[] = tasks
-    .filter((t) =>
-      t.rrule
-        ? t.status === "open" && !!t.starts_on && t.starts_on <= day && occursOn(t, day)
-        : t.due_date === day && t.status !== "archived",
-    )
-    .map((task) => (task.rrule ? item(task, day, doneOn.has(task.id)) : item(task, null, task.status === "done")));
+  const path: PathItem[] = tasks.flatMap((task) => {
+    if (!task.rrule) return task.due_date === day && task.status !== "archived" ? [item(task, null, task.status === "done")] : [];
+    if (task.status !== "open") return [];
+    return occurrencesOn(task, day).map((at) => ({ ...item(task, at.original, doneOn.has(`${task.id}|${at.original}`)), at }));
+  });
 
   const isToday = day === today;
   const stillOpen: PathItem[] = isToday

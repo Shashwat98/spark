@@ -22,6 +22,7 @@ import { Panel } from "../../components/Panel";
 import { ScreenHeader } from "../../components/ScreenHeader";
 import { StatusDot } from "../../components/StatusPill";
 import { Stepper } from "../../components/Stepper";
+import { ColourPicker } from "../../components/ColourPicker";
 import { Switch } from "../../components/Switch";
 import { aiQueueLine } from "../../lib/aiStatus";
 import {
@@ -37,6 +38,7 @@ import {
   returnedMessage,
   sendTasksAndSync,
 } from "../../lib/calendar";
+import type { Colour } from "../../lib/colours";
 import { laptopUnavailableReason } from "../../lib/connection";
 import { getDB } from "../../lib/db";
 import {
@@ -58,10 +60,12 @@ import {
   type WindowDraft,
   draftOf,
   fetchSettings,
+  saveCalendarColour,
   saveDisplayName,
   saveFreeWindow,
   saveGoalGap,
   saveGoalWeekMinutes,
+  useCalendarColours,
   useDisplayName,
   useFreeWindow,
   useGoalGap,
@@ -479,6 +483,11 @@ function CalendarSection() {
   };
   const choose = useMutation({ mutationFn: chooseAndSync, onSuccess: read });
   const sending = useMutation({ mutationFn: sendTasksAndSync, onSuccess: read });
+  const colours = useCalendarColours();
+  const colour = useMutation({
+    mutationFn: ({ id, chosen }: { id: string; chosen: Colour | null }) => saveCalendarColour(id, chosen),
+    onSuccess: (data) => queryClient.setQueryData(["settings"], data),
+  });
   const syncNow = useMutation({ mutationFn: syncCalendar, onSuccess: read });
   const disconnect = useMutation({
     mutationFn: disconnectCalendar,
@@ -550,13 +559,24 @@ function CalendarSection() {
             {data.calendars
               .filter((c) => !c.is_spark)
               .map((c) => (
-                <Switch
-                  key={c.id}
-                  label={c.name}
-                  checked={c.read}
-                  disabled={choose.isPending}
-                  onChange={(read) => choose.mutate({ [c.id]: read })}
-                />
+                <div key={c.id}>
+                  <Switch
+                    label={c.name}
+                    checked={c.read}
+                    disabled={choose.isPending}
+                    onChange={(read) => choose.mutate({ [c.id]: read })}
+                  />
+                  {c.read && (
+                    <div className="pb-2">
+                      <ColourPicker
+                        label={`Colour of ${c.name} on the calendar`}
+                        value={colours[c.id] ?? null}
+                        disabled={colour.isPending}
+                        onChange={(chosen) => colour.mutate({ id: c.id, chosen })}
+                      />
+                    </div>
+                  )}
+                </div>
               ))}
           </div>
           {data.calendars.some((c) => c.is_spark) && (
