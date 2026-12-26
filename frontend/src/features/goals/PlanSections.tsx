@@ -9,9 +9,10 @@
 import type { ReactNode } from "react";
 
 import { Icon } from "../../components/icons";
+import { dayKey } from "../../lib/dates";
 import type { Row } from "../../lib/goals";
 import { duration, metaOf, monthOf, weeklyCaption } from "./guide";
-import type { LineKind } from "./plan";
+import { type LineKind, type ShownSlot, slotCaption } from "./plan";
 
 interface SectionProps {
   label: string;
@@ -94,6 +95,8 @@ interface PlanSectionsProps {
   started?: boolean;
   /** The one-off section's heading; the goal page says "First week’s actions" (P3-08). */
   onceLabel?: string;
+  /** Times in the week, by target id (P3-13): the caption leads with them. */
+  slots?: Record<string, ShownSlot>;
   /** Tasks already done (the goal page): their one-off line says "done". */
   doneTaskIds?: ReadonlySet<string>;
 }
@@ -109,8 +112,10 @@ export function PlanSections({
   started = false,
   onceLabel = "This week’s actions",
   doneTaskIds,
+  slots = {},
 }: PlanSectionsProps) {
   const metricOf = (t: Row) => metrics.find((m) => m.id === metaOf(t).metric_id);
+  const today = dayKey();
   const edit = (line: Row) => (onEdit ? () => onEdit(line) : undefined);
   const shows = (rows: Row[] | undefined): rows is Row[] => rows !== undefined && (rows.length > 0 || !!onAdd);
   return (
@@ -126,7 +131,7 @@ export function PlanSections({
       {shows(weekly) && (
         <Section label="Every week" proposal={proposal}>
           {weekly.map((t) => (
-            <Line key={t.id} title={String(t.title)} caption={weeklyCaption(t, metricOf(t))} onEdit={edit(t)} />
+            <Line key={t.id} title={String(t.title)} caption={slots[t.id] ? slotCaption(t, slots[t.id]!, today) : weeklyCaption(t, metricOf(t))} onEdit={edit(t)} />
           ))}
           {onAdd && <AddLine label="Add something weekly" onAdd={() => onAdd("action")} />}
         </Section>
@@ -137,7 +142,7 @@ export function PlanSections({
             const m = metaOf(t);
             const done = typeof m.task_id === "string" && !!doneTaskIds?.has(m.task_id);
             const caption = [
-              duration(Number(m.est_minutes ?? 0)),
+              slots[t.id] ? slotCaption(t, slots[t.id]!, today) : duration(Number(m.est_minutes ?? 0)),
               m.task_id && !started ? "already on your list" : null,
               done ? "done" : null,
             ]

@@ -13,6 +13,7 @@ async def test_display_name_defaults_to_the_seed(auth_client: AsyncClient) -> No
         "display_name": "Shash",
         "goal_week_minutes": None,
         "goal_free_window": None,
+        "goal_gap_minutes": 15,
     }
 
 
@@ -38,6 +39,7 @@ async def test_hours_a_week_for_all_goals(auth_client: AsyncClient) -> None:
         "display_name": "Shash",
         "goal_week_minutes": 480,
         "goal_free_window": None,
+        "goal_gap_minutes": 15,
     }
     assert (await auth_client.get("/api/settings")).json()["goal_week_minutes"] == 480
     # Changing the name leaves the hours alone.
@@ -101,3 +103,19 @@ async def test_invalid_free_windows(auth_client: AsyncClient, stretch: object) -
         "/api/settings", json={"goal_free_window": {"weekdays": stretch}}
     )
     assert response.status_code == 422
+
+
+async def test_the_gap_around_slots_defaults_to_15_and_changes(auth_client: AsyncClient) -> None:
+    response = await auth_client.patch("/api/settings", json={"goal_gap_minutes": 0})
+
+    assert response.json()["goal_gap_minutes"] == 0
+    await auth_client.patch("/api/settings", json={"goal_week_minutes": 300})
+    assert (await auth_client.get("/api/settings")).json()["goal_gap_minutes"] == 0
+    await auth_client.patch("/api/settings", json={"goal_gap_minutes": 15})  # back to the default
+
+
+@pytest.mark.parametrize("minutes", [-5, 121, 7.5, "ten"])
+async def test_invalid_gaps(auth_client: AsyncClient, minutes: object) -> None:
+    assert (
+        await auth_client.patch("/api/settings", json={"goal_gap_minutes": minutes})
+    ).status_code == 422

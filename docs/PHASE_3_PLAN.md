@@ -253,15 +253,17 @@ P3-13 and P3-14 were added on 2026-12-25 at the owner's request (D-109): a plan'
 
 ### P3-13 · Time slots for a plan (D-109)
 A plan's time gets real places in the week, so it can be seen on the calendar grid (P3-14) and in Google (P3-12).
-- [ ] **The free window** (D-098d) is set in Settings → Goals. Built in P3-11 (D-111): weekdays and weekends, one range each, a server setting cached on the device. Reuse it; widen it to per-day ranges only if placement needs it.
-- [ ] **Placement is code, never the LLM** (numbers from SQL, D-098c). One function, `placeSlots`, in TypeScript (Start runs on the device, D-098a), with a Python twin for the worker's checks and tests:
+- [x] **The free window** (D-098d) is set in Settings → Goals. Built in P3-11 (D-111): weekdays and weekends, one range each, a server setting cached on the device. Reuse it; widen it to per-day ranges only if placement needs it.
+- [x] **Placement is code, never the LLM** (numbers from SQL, D-098c). One function, `placeSlots`, in TypeScript (Start runs on the device, D-098a), with a Python twin for the worker's checks and tests:
   - inputs: the plan's weekly actions and first-week one-offs (each `est_minutes` and times a week), the free window, calendar events from the read calendars (Dexie, P3-11), and every other timed task;
   - output: for each action a weekday set and a `start_time` (a weekly action becomes an `rrule` with `BYDAY` and a time; a one-off gets a date and a time), spread across the week, never overlapping busy time or another goal's slot, at most one block per action a day;
   - what doesn't fit stays untimed (as today), and the plan's panel says so: "{n} actions have no time yet." No over-booking.
-- [ ] **The plan screen** shows each action's slot ("Mon, Wed, Fri · 19:00 · 45 min") and lets it be changed or cleared before Start. A per-plan switch, **Give these times in my week** (on), leaves everything untimed when off.
-- [ ] **Weekly adjust** keeps the slots; a lighter week shortens a slot instead of moving it. A new one-off from adjust is placed the same way.
-- [ ] Timed goal tasks go to Google through P3-12 like any timed task (title, date, time, length, recurrence only, D-097).
-- [ ] **Tests:** placement around events and other goals, spreading across days, nothing overlapping, what doesn't fit stays untimed, the laptop's and the device's time zone, the TS and Python twins agreeing on shared cases, and Start offline with the last events the device had.
+- [x] **The plan screen** shows each action's slot ("Mon, Wed, Fri · 19:00 · 45 min") and lets it be changed or cleared before Start. A per-plan switch, **Give these times in my week** (on), leaves everything untimed when off.
+- [x] **Weekly adjust** keeps the slots; a lighter week shortens a slot instead of moving it. A new one-off from adjust is placed the same way.
+- [x] Timed goal tasks go to Google through P3-12 like any timed task (title, date, time, length, recurrence only, D-097).
+- [x] **Tests:** placement around events and other goals, spreading across days, nothing overlapping, what doesn't fit stays untimed, the laptop's and the device's time zone, the TS and Python twins agreeing on shared cases, and Start offline with the last events the device had.
+
+**Done (D-113):** `services/goal_slots.py` and `lib/goalSlots.ts` with `goalSlots.cases.json` (three time zones, twelve made-up busy weeks); slots in the target's metadata until Start; the switch, the slot captions and the line sheet's day and time; the 15-minute gap, changed in Settings → Goals. Walked in the browser: a plan started offline with real times around seeded events. Not walked against the real Google: a slot is an ordinary timed task (P3-12).
 
 **Done when:** a plan started on the phone shows its actions at real times that avoid the owner's events, and they appear in Google's Spark calendar after the next sync.
 

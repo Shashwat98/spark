@@ -6,6 +6,8 @@ DisplayName = Annotated[str, StringConstraints(strip_whitespace=True, min_length
 # "Hours a week for all goals" (D-094, D-101), in minutes: at most a whole week.
 WeekMinutes = Annotated[int, Field(ge=0, le=7 * 24 * 60)]
 Clock = Annotated[str, StringConstraints(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")]
+# Minutes left free between a goal's slot and what's around it (P3-13, D-113).
+GapMinutes = Annotated[int, Field(ge=0, le=120)]
 
 
 class FreeRange(BaseModel):
@@ -37,6 +39,7 @@ class SettingsOut(BaseModel):
     display_name: str
     goal_week_minutes: int | None  # None until it's been asked
     goal_free_window: FreeWindow | None  # None until it's set
+    goal_gap_minutes: int  # 15 until it's changed
 
 
 class SettingsPatch(BaseModel):
@@ -46,3 +49,4 @@ class SettingsPatch(BaseModel):
     goal_week_minutes: WeekMinutes | None = None
     # Sent as null to clear it; left out to keep it.
     goal_free_window: FreeWindow | None = None
+    goal_gap_minutes: GapMinutes | None = None

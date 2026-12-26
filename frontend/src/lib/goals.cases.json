@@ -1595,6 +1595,741 @@
       ]
     },
     {
+      "name": "actions with slots are fine",
+      "plan": {
+        "goal": {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "type": "goal",
+          "title": "Play three songs start to finish",
+          "area_id": "00000000-0000-4000-8000-000000000001",
+          "status": "suggested",
+          "deleted_at": null,
+          "metadata": {
+            "outcome": "Play three songs start to finish",
+            "why": "To play for friends",
+            "weeks": 13,
+            "weekly_minutes": 300,
+            "plan_version": 1,
+            "processed": false
+          }
+        },
+        "milestones": [
+          {
+            "id": "00000000-0000-4000-8000-000000000003",
+            "type": "milestone",
+            "title": "Clean chord changes",
+            "status": "suggested",
+            "deleted_at": null,
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 1,
+              "period_start": "2027-01-01",
+              "period_end": "2027-01-31"
+            }
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000004",
+            "type": "milestone",
+            "title": "First song end to end",
+            "status": "suggested",
+            "deleted_at": null,
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 1,
+              "period_start": "2027-02-01",
+              "period_end": "2027-02-28"
+            }
+          }
+        ],
+        "targets": [
+          {
+            "id": "00000000-0000-4000-8000-000000000005",
+            "type": "target",
+            "title": "Practice scales",
+            "status": "suggested",
+            "deleted_at": null,
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 1,
+              "processed": false,
+              "kind": "action",
+              "rrule": "FREQ=WEEKLY;BYDAY=MO,WE,FR",
+              "est_minutes": 90,
+              "milestone_id": "00000000-0000-4000-8000-000000000003",
+              "start_time": "19:00"
+            }
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000006",
+            "type": "target",
+            "title": "Guitar practice",
+            "status": "suggested",
+            "deleted_at": null,
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 1,
+              "processed": false,
+              "kind": "metric",
+              "metric_id": "00000000-0000-4000-8000-000000000020",
+              "target": {
+                "value": 1800,
+                "per": "day",
+                "direction": "at_least"
+              },
+              "est_minutes": 120
+            }
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000007",
+            "type": "target",
+            "title": "Pick the three songs",
+            "status": "suggested",
+            "deleted_at": null,
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 1,
+              "processed": false,
+              "kind": "once",
+              "est_minutes": 30,
+              "start_time": "18:30",
+              "due_date": "2026-12-30"
+            }
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000008",
+            "type": "target",
+            "title": "Restring the guitar",
+            "status": "suggested",
+            "deleted_at": null,
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 1,
+              "processed": false,
+              "kind": "once",
+              "task_id": "00000000-0000-4000-8000-000000000030",
+              "est_minutes": 20,
+              "start_time": "20:00",
+              "due_date": "2026-12-31"
+            }
+          }
+        ],
+        "metrics": [
+          {
+            "id": "00000000-0000-4000-8000-000000000020",
+            "type": "duration",
+            "target": {
+              "value": 900,
+              "per": "day",
+              "direction": "at_least"
+            },
+            "deleted_at": null
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000021",
+            "type": "scale",
+            "target": null,
+            "deleted_at": null
+          }
+        ],
+        "tasks": [
+          {
+            "id": "00000000-0000-4000-8000-000000000030",
+            "status": "open",
+            "goal_id": null,
+            "deleted_at": null
+          }
+        ]
+      },
+      "errors": []
+    },
+    {
+      "name": "a slot is a time of day",
+      "plan": {
+        "goal": {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "type": "goal",
+          "title": "Play three songs start to finish",
+          "area_id": "00000000-0000-4000-8000-000000000001",
+          "status": "suggested",
+          "deleted_at": null,
+          "metadata": {
+            "outcome": "Play three songs start to finish",
+            "why": "To play for friends",
+            "weeks": 13,
+            "weekly_minutes": 300,
+            "plan_version": 1,
+            "processed": false
+          }
+        },
+        "milestones": [
+          {
+            "id": "00000000-0000-4000-8000-000000000003",
+            "type": "milestone",
+            "title": "Clean chord changes",
+            "status": "suggested",
+            "deleted_at": null,
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 1,
+              "period_start": "2027-01-01",
+              "period_end": "2027-01-31"
+            }
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000004",
+            "type": "milestone",
+            "title": "First song end to end",
+            "status": "suggested",
+            "deleted_at": null,
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 1,
+              "period_start": "2027-02-01",
+              "period_end": "2027-02-28"
+            }
+          }
+        ],
+        "targets": [
+          {
+            "id": "00000000-0000-4000-8000-000000000005",
+            "type": "target",
+            "title": "Practice scales",
+            "status": "suggested",
+            "deleted_at": null,
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 1,
+              "processed": false,
+              "kind": "action",
+              "rrule": "FREQ=WEEKLY;BYDAY=MO,WE,FR",
+              "est_minutes": 90,
+              "milestone_id": "00000000-0000-4000-8000-000000000003",
+              "start_time": "19:00:00"
+            }
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000006",
+            "type": "target",
+            "title": "Guitar practice",
+            "status": "suggested",
+            "deleted_at": null,
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 1,
+              "processed": false,
+              "kind": "metric",
+              "metric_id": "00000000-0000-4000-8000-000000000020",
+              "target": {
+                "value": 1800,
+                "per": "day",
+                "direction": "at_least"
+              },
+              "est_minutes": 120
+            }
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000007",
+            "type": "target",
+            "title": "Pick the three songs",
+            "status": "suggested",
+            "deleted_at": null,
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 1,
+              "processed": false,
+              "kind": "once",
+              "est_minutes": 30
+            }
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000008",
+            "type": "target",
+            "title": "Restring the guitar",
+            "status": "suggested",
+            "deleted_at": null,
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 1,
+              "processed": false,
+              "kind": "once",
+              "task_id": "00000000-0000-4000-8000-000000000030",
+              "est_minutes": 20
+            }
+          }
+        ],
+        "metrics": [
+          {
+            "id": "00000000-0000-4000-8000-000000000020",
+            "type": "duration",
+            "target": {
+              "value": 900,
+              "per": "day",
+              "direction": "at_least"
+            },
+            "deleted_at": null
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000021",
+            "type": "scale",
+            "target": null,
+            "deleted_at": null
+          }
+        ],
+        "tasks": [
+          {
+            "id": "00000000-0000-4000-8000-000000000030",
+            "status": "open",
+            "goal_id": null,
+            "deleted_at": null
+          }
+        ]
+      },
+      "errors": [
+        "target.metadata"
+      ]
+    },
+    {
+      "name": "a metric target has no slot",
+      "plan": {
+        "goal": {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "type": "goal",
+          "title": "Play three songs start to finish",
+          "area_id": "00000000-0000-4000-8000-000000000001",
+          "status": "suggested",
+          "deleted_at": null,
+          "metadata": {
+            "outcome": "Play three songs start to finish",
+            "why": "To play for friends",
+            "weeks": 13,
+            "weekly_minutes": 300,
+            "plan_version": 1,
+            "processed": false
+          }
+        },
+        "milestones": [
+          {
+            "id": "00000000-0000-4000-8000-000000000003",
+            "type": "milestone",
+            "title": "Clean chord changes",
+            "status": "suggested",
+            "deleted_at": null,
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 1,
+              "period_start": "2027-01-01",
+              "period_end": "2027-01-31"
+            }
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000004",
+            "type": "milestone",
+            "title": "First song end to end",
+            "status": "suggested",
+            "deleted_at": null,
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 1,
+              "period_start": "2027-02-01",
+              "period_end": "2027-02-28"
+            }
+          }
+        ],
+        "targets": [
+          {
+            "id": "00000000-0000-4000-8000-000000000005",
+            "type": "target",
+            "title": "Practice scales",
+            "status": "suggested",
+            "deleted_at": null,
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 1,
+              "processed": false,
+              "kind": "action",
+              "rrule": "FREQ=WEEKLY;BYDAY=MO,WE,FR",
+              "est_minutes": 90,
+              "milestone_id": "00000000-0000-4000-8000-000000000003"
+            }
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000006",
+            "type": "target",
+            "title": "Guitar practice",
+            "status": "suggested",
+            "deleted_at": null,
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 1,
+              "processed": false,
+              "kind": "metric",
+              "metric_id": "00000000-0000-4000-8000-000000000020",
+              "target": {
+                "value": 1800,
+                "per": "day",
+                "direction": "at_least"
+              },
+              "est_minutes": 120,
+              "start_time": "19:00"
+            }
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000007",
+            "type": "target",
+            "title": "Pick the three songs",
+            "status": "suggested",
+            "deleted_at": null,
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 1,
+              "processed": false,
+              "kind": "once",
+              "est_minutes": 30
+            }
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000008",
+            "type": "target",
+            "title": "Restring the guitar",
+            "status": "suggested",
+            "deleted_at": null,
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 1,
+              "processed": false,
+              "kind": "once",
+              "task_id": "00000000-0000-4000-8000-000000000030",
+              "est_minutes": 20
+            }
+          }
+        ],
+        "metrics": [
+          {
+            "id": "00000000-0000-4000-8000-000000000020",
+            "type": "duration",
+            "target": {
+              "value": 900,
+              "per": "day",
+              "direction": "at_least"
+            },
+            "deleted_at": null
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000021",
+            "type": "scale",
+            "target": null,
+            "deleted_at": null
+          }
+        ],
+        "tasks": [
+          {
+            "id": "00000000-0000-4000-8000-000000000030",
+            "status": "open",
+            "goal_id": null,
+            "deleted_at": null
+          }
+        ]
+      },
+      "errors": [
+        "target.metadata"
+      ]
+    },
+    {
+      "name": "a cleared slot is fine",
+      "plan": {
+        "goal": {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "type": "goal",
+          "title": "Play three songs start to finish",
+          "area_id": "00000000-0000-4000-8000-000000000001",
+          "status": "suggested",
+          "deleted_at": null,
+          "metadata": {
+            "outcome": "Play three songs start to finish",
+            "why": "To play for friends",
+            "weeks": 13,
+            "weekly_minutes": 300,
+            "plan_version": 1,
+            "processed": false
+          }
+        },
+        "milestones": [
+          {
+            "id": "00000000-0000-4000-8000-000000000003",
+            "type": "milestone",
+            "title": "Clean chord changes",
+            "status": "suggested",
+            "deleted_at": null,
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 1,
+              "period_start": "2027-01-01",
+              "period_end": "2027-01-31"
+            }
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000004",
+            "type": "milestone",
+            "title": "First song end to end",
+            "status": "suggested",
+            "deleted_at": null,
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 1,
+              "period_start": "2027-02-01",
+              "period_end": "2027-02-28"
+            }
+          }
+        ],
+        "targets": [
+          {
+            "id": "00000000-0000-4000-8000-000000000005",
+            "type": "target",
+            "title": "Practice scales",
+            "status": "suggested",
+            "deleted_at": null,
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 1,
+              "processed": false,
+              "kind": "action",
+              "rrule": "FREQ=WEEKLY;BYDAY=MO,WE,FR",
+              "est_minutes": 90,
+              "milestone_id": "00000000-0000-4000-8000-000000000003",
+              "no_time": true
+            }
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000006",
+            "type": "target",
+            "title": "Guitar practice",
+            "status": "suggested",
+            "deleted_at": null,
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 1,
+              "processed": false,
+              "kind": "metric",
+              "metric_id": "00000000-0000-4000-8000-000000000020",
+              "target": {
+                "value": 1800,
+                "per": "day",
+                "direction": "at_least"
+              },
+              "est_minutes": 120
+            }
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000007",
+            "type": "target",
+            "title": "Pick the three songs",
+            "status": "suggested",
+            "deleted_at": null,
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 1,
+              "processed": false,
+              "kind": "once",
+              "est_minutes": 30
+            }
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000008",
+            "type": "target",
+            "title": "Restring the guitar",
+            "status": "suggested",
+            "deleted_at": null,
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 1,
+              "processed": false,
+              "kind": "once",
+              "task_id": "00000000-0000-4000-8000-000000000030",
+              "est_minutes": 20
+            }
+          }
+        ],
+        "metrics": [
+          {
+            "id": "00000000-0000-4000-8000-000000000020",
+            "type": "duration",
+            "target": {
+              "value": 900,
+              "per": "day",
+              "direction": "at_least"
+            },
+            "deleted_at": null
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000021",
+            "type": "scale",
+            "target": null,
+            "deleted_at": null
+          }
+        ],
+        "tasks": [
+          {
+            "id": "00000000-0000-4000-8000-000000000030",
+            "status": "open",
+            "goal_id": null,
+            "deleted_at": null
+          }
+        ]
+      },
+      "errors": []
+    },
+    {
+      "name": "a cleared slot has no time",
+      "plan": {
+        "goal": {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "type": "goal",
+          "title": "Play three songs start to finish",
+          "area_id": "00000000-0000-4000-8000-000000000001",
+          "status": "suggested",
+          "deleted_at": null,
+          "metadata": {
+            "outcome": "Play three songs start to finish",
+            "why": "To play for friends",
+            "weeks": 13,
+            "weekly_minutes": 300,
+            "plan_version": 1,
+            "processed": false
+          }
+        },
+        "milestones": [
+          {
+            "id": "00000000-0000-4000-8000-000000000003",
+            "type": "milestone",
+            "title": "Clean chord changes",
+            "status": "suggested",
+            "deleted_at": null,
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 1,
+              "period_start": "2027-01-01",
+              "period_end": "2027-01-31"
+            }
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000004",
+            "type": "milestone",
+            "title": "First song end to end",
+            "status": "suggested",
+            "deleted_at": null,
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 1,
+              "period_start": "2027-02-01",
+              "period_end": "2027-02-28"
+            }
+          }
+        ],
+        "targets": [
+          {
+            "id": "00000000-0000-4000-8000-000000000005",
+            "type": "target",
+            "title": "Practice scales",
+            "status": "suggested",
+            "deleted_at": null,
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 1,
+              "processed": false,
+              "kind": "action",
+              "rrule": "FREQ=WEEKLY;BYDAY=MO,WE,FR",
+              "est_minutes": 90,
+              "milestone_id": "00000000-0000-4000-8000-000000000003",
+              "start_time": "19:00",
+              "no_time": true
+            }
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000006",
+            "type": "target",
+            "title": "Guitar practice",
+            "status": "suggested",
+            "deleted_at": null,
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 1,
+              "processed": false,
+              "kind": "metric",
+              "metric_id": "00000000-0000-4000-8000-000000000020",
+              "target": {
+                "value": 1800,
+                "per": "day",
+                "direction": "at_least"
+              },
+              "est_minutes": 120
+            }
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000007",
+            "type": "target",
+            "title": "Pick the three songs",
+            "status": "suggested",
+            "deleted_at": null,
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 1,
+              "processed": false,
+              "kind": "once",
+              "est_minutes": 30,
+              "start_time": "18:30",
+              "due_date": "2026-12-30"
+            }
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000008",
+            "type": "target",
+            "title": "Restring the guitar",
+            "status": "suggested",
+            "deleted_at": null,
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 1,
+              "processed": false,
+              "kind": "once",
+              "task_id": "00000000-0000-4000-8000-000000000030",
+              "est_minutes": 20,
+              "start_time": "20:00",
+              "due_date": "2026-12-31"
+            }
+          }
+        ],
+        "metrics": [
+          {
+            "id": "00000000-0000-4000-8000-000000000020",
+            "type": "duration",
+            "target": {
+              "value": 900,
+              "per": "day",
+              "direction": "at_least"
+            },
+            "deleted_at": null
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000021",
+            "type": "scale",
+            "target": null,
+            "deleted_at": null
+          }
+        ],
+        "tasks": [
+          {
+            "id": "00000000-0000-4000-8000-000000000030",
+            "status": "open",
+            "goal_id": null,
+            "deleted_at": null
+          }
+        ]
+      },
+      "errors": [
+        "target.metadata"
+      ]
+    },
+    {
       "name": "a one-off action doesn't repeat",
       "plan": {
         "goal": {
@@ -2570,6 +3305,1021 @@
               "kind": "once",
               "task_id": "00000000-0000-4000-8000-000000000030",
               "est_minutes": 20
+            }
+          }
+        },
+        {
+          "table": "tasks",
+          "id": "00000000-0000-4000-8000-000000000030",
+          "create": false,
+          "set": {
+            "goal_id": "00000000-0000-4000-8000-000000000002"
+          }
+        },
+        {
+          "table": "events",
+          "id": "0e4ee8d0-ce61-5f35-9cc8-1e1745e8bf15",
+          "create": true,
+          "set": {
+            "ts": "2026-12-28T09:00:00.000Z",
+            "kind": "plan_committed",
+            "node_id": "00000000-0000-4000-8000-000000000002",
+            "metric_id": null,
+            "task_id": null,
+            "value_num": null,
+            "value_text": null,
+            "payload": {
+              "plan_version": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "slots become the tasks' times",
+      "plan": {
+        "goal": {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "type": "goal",
+          "title": "Play three songs start to finish",
+          "area_id": "00000000-0000-4000-8000-000000000001",
+          "status": "suggested",
+          "deleted_at": null,
+          "metadata": {
+            "outcome": "Play three songs start to finish",
+            "why": "To play for friends",
+            "weeks": 13,
+            "weekly_minutes": 300,
+            "plan_version": 1,
+            "processed": false
+          }
+        },
+        "milestones": [
+          {
+            "id": "00000000-0000-4000-8000-000000000003",
+            "type": "milestone",
+            "title": "Clean chord changes",
+            "status": "suggested",
+            "deleted_at": null,
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 1,
+              "period_start": "2027-01-01",
+              "period_end": "2027-01-31"
+            }
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000004",
+            "type": "milestone",
+            "title": "First song end to end",
+            "status": "suggested",
+            "deleted_at": null,
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 1,
+              "period_start": "2027-02-01",
+              "period_end": "2027-02-28"
+            }
+          }
+        ],
+        "targets": [
+          {
+            "id": "00000000-0000-4000-8000-000000000005",
+            "type": "target",
+            "title": "Practice scales",
+            "status": "suggested",
+            "deleted_at": null,
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 1,
+              "processed": false,
+              "kind": "action",
+              "rrule": "FREQ=WEEKLY;BYDAY=MO,WE,FR",
+              "est_minutes": 90,
+              "milestone_id": "00000000-0000-4000-8000-000000000003",
+              "start_time": "19:00"
+            }
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000006",
+            "type": "target",
+            "title": "Guitar practice",
+            "status": "suggested",
+            "deleted_at": null,
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 1,
+              "processed": false,
+              "kind": "metric",
+              "metric_id": "00000000-0000-4000-8000-000000000020",
+              "target": {
+                "value": 1800,
+                "per": "day",
+                "direction": "at_least"
+              },
+              "est_minutes": 120
+            }
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000007",
+            "type": "target",
+            "title": "Pick the three songs",
+            "status": "suggested",
+            "deleted_at": null,
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 1,
+              "processed": false,
+              "kind": "once",
+              "est_minutes": 30,
+              "start_time": "18:30",
+              "due_date": "2026-12-30"
+            }
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000008",
+            "type": "target",
+            "title": "Restring the guitar",
+            "status": "suggested",
+            "deleted_at": null,
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 1,
+              "processed": false,
+              "kind": "once",
+              "task_id": "00000000-0000-4000-8000-000000000030",
+              "est_minutes": 20,
+              "start_time": "20:00",
+              "due_date": "2026-12-31"
+            }
+          }
+        ],
+        "metrics": [
+          {
+            "id": "00000000-0000-4000-8000-000000000020",
+            "type": "duration",
+            "target": {
+              "value": 900,
+              "per": "day",
+              "direction": "at_least"
+            },
+            "deleted_at": null
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000021",
+            "type": "scale",
+            "target": null,
+            "deleted_at": null
+          }
+        ],
+        "tasks": [
+          {
+            "id": "00000000-0000-4000-8000-000000000030",
+            "status": "open",
+            "goal_id": null,
+            "deleted_at": null
+          }
+        ]
+      },
+      "today": "2026-12-28",
+      "now": "2026-12-28T09:00:00.000Z",
+      "ops": [
+        {
+          "table": "nodes",
+          "id": "00000000-0000-4000-8000-000000000002",
+          "create": false,
+          "set": {
+            "status": "active",
+            "metadata": {
+              "outcome": "Play three songs start to finish",
+              "why": "To play for friends",
+              "weeks": 13,
+              "weekly_minutes": 300,
+              "plan_version": 1,
+              "processed": false,
+              "starts_on": "2026-12-28"
+            }
+          }
+        },
+        {
+          "table": "nodes",
+          "id": "00000000-0000-4000-8000-000000000003",
+          "create": false,
+          "set": {
+            "status": "active"
+          }
+        },
+        {
+          "table": "nodes",
+          "id": "00000000-0000-4000-8000-000000000004",
+          "create": false,
+          "set": {
+            "status": "active"
+          }
+        },
+        {
+          "table": "nodes",
+          "id": "00000000-0000-4000-8000-000000000005",
+          "create": false,
+          "set": {
+            "status": "active",
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 1,
+              "processed": false,
+              "kind": "action",
+              "rrule": "FREQ=WEEKLY;BYDAY=MO,WE,FR",
+              "est_minutes": 90,
+              "milestone_id": "00000000-0000-4000-8000-000000000003",
+              "start_time": "19:00",
+              "task_id": "a8aa85e0-6c4f-5bf2-81bd-b1b197e41525"
+            }
+          }
+        },
+        {
+          "table": "tasks",
+          "id": "a8aa85e0-6c4f-5bf2-81bd-b1b197e41525",
+          "create": true,
+          "set": {
+            "title": "Practice scales",
+            "notes": null,
+            "area_id": "00000000-0000-4000-8000-000000000001",
+            "goal_id": "00000000-0000-4000-8000-000000000002",
+            "due_date": null,
+            "starts_on": "2026-12-28",
+            "rrule": "FREQ=WEEKLY;BYDAY=MO,WE,FR",
+            "est_minutes": 30,
+            "start_time": "19:00:00",
+            "status": "open"
+          }
+        },
+        {
+          "table": "nodes",
+          "id": "00000000-0000-4000-8000-000000000006",
+          "create": false,
+          "set": {
+            "status": "active",
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 1,
+              "processed": false,
+              "kind": "metric",
+              "metric_id": "00000000-0000-4000-8000-000000000020",
+              "target": {
+                "value": 1800,
+                "per": "day",
+                "direction": "at_least"
+              },
+              "est_minutes": 120,
+              "previous_target": {
+                "value": 900,
+                "per": "day",
+                "direction": "at_least"
+              }
+            }
+          }
+        },
+        {
+          "table": "metrics",
+          "id": "00000000-0000-4000-8000-000000000020",
+          "create": false,
+          "set": {
+            "target": {
+              "value": 1800,
+              "per": "day",
+              "direction": "at_least"
+            }
+          }
+        },
+        {
+          "table": "nodes",
+          "id": "00000000-0000-4000-8000-000000000007",
+          "create": false,
+          "set": {
+            "status": "active",
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 1,
+              "processed": false,
+              "kind": "once",
+              "est_minutes": 30,
+              "start_time": "18:30",
+              "due_date": "2026-12-30",
+              "task_id": "e8a3ce27-f0bc-5e4e-8cc1-28ef474b517a"
+            }
+          }
+        },
+        {
+          "table": "tasks",
+          "id": "e8a3ce27-f0bc-5e4e-8cc1-28ef474b517a",
+          "create": true,
+          "set": {
+            "title": "Pick the three songs",
+            "notes": null,
+            "area_id": "00000000-0000-4000-8000-000000000001",
+            "goal_id": "00000000-0000-4000-8000-000000000002",
+            "due_date": "2026-12-30",
+            "starts_on": null,
+            "rrule": null,
+            "est_minutes": 30,
+            "start_time": "18:30:00",
+            "status": "open"
+          }
+        },
+        {
+          "table": "nodes",
+          "id": "00000000-0000-4000-8000-000000000008",
+          "create": false,
+          "set": {
+            "status": "active",
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 1,
+              "processed": false,
+              "kind": "once",
+              "task_id": "00000000-0000-4000-8000-000000000030",
+              "est_minutes": 20,
+              "start_time": "20:00",
+              "due_date": "2026-12-31"
+            }
+          }
+        },
+        {
+          "table": "tasks",
+          "id": "00000000-0000-4000-8000-000000000030",
+          "create": false,
+          "set": {
+            "goal_id": "00000000-0000-4000-8000-000000000002",
+            "due_date": "2026-12-31",
+            "start_time": "20:00:00"
+          }
+        },
+        {
+          "table": "events",
+          "id": "0e4ee8d0-ce61-5f35-9cc8-1e1745e8bf15",
+          "create": true,
+          "set": {
+            "ts": "2026-12-28T09:00:00.000Z",
+            "kind": "plan_committed",
+            "node_id": "00000000-0000-4000-8000-000000000002",
+            "metric_id": null,
+            "task_id": null,
+            "value_num": null,
+            "value_text": null,
+            "payload": {
+              "plan_version": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Give these times in my week off leaves them untimed",
+      "plan": {
+        "goal": {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "type": "goal",
+          "title": "Play three songs start to finish",
+          "area_id": "00000000-0000-4000-8000-000000000001",
+          "status": "suggested",
+          "deleted_at": null,
+          "metadata": {
+            "outcome": "Play three songs start to finish",
+            "why": "To play for friends",
+            "weeks": 13,
+            "weekly_minutes": 300,
+            "plan_version": 1,
+            "processed": false,
+            "give_times": false
+          }
+        },
+        "milestones": [
+          {
+            "id": "00000000-0000-4000-8000-000000000003",
+            "type": "milestone",
+            "title": "Clean chord changes",
+            "status": "suggested",
+            "deleted_at": null,
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 1,
+              "period_start": "2027-01-01",
+              "period_end": "2027-01-31"
+            }
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000004",
+            "type": "milestone",
+            "title": "First song end to end",
+            "status": "suggested",
+            "deleted_at": null,
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 1,
+              "period_start": "2027-02-01",
+              "period_end": "2027-02-28"
+            }
+          }
+        ],
+        "targets": [
+          {
+            "id": "00000000-0000-4000-8000-000000000005",
+            "type": "target",
+            "title": "Practice scales",
+            "status": "suggested",
+            "deleted_at": null,
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 1,
+              "processed": false,
+              "kind": "action",
+              "rrule": "FREQ=WEEKLY;BYDAY=MO,WE,FR",
+              "est_minutes": 90,
+              "milestone_id": "00000000-0000-4000-8000-000000000003",
+              "start_time": "19:00"
+            }
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000006",
+            "type": "target",
+            "title": "Guitar practice",
+            "status": "suggested",
+            "deleted_at": null,
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 1,
+              "processed": false,
+              "kind": "metric",
+              "metric_id": "00000000-0000-4000-8000-000000000020",
+              "target": {
+                "value": 1800,
+                "per": "day",
+                "direction": "at_least"
+              },
+              "est_minutes": 120
+            }
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000007",
+            "type": "target",
+            "title": "Pick the three songs",
+            "status": "suggested",
+            "deleted_at": null,
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 1,
+              "processed": false,
+              "kind": "once",
+              "est_minutes": 30,
+              "start_time": "18:30",
+              "due_date": "2026-12-30"
+            }
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000008",
+            "type": "target",
+            "title": "Restring the guitar",
+            "status": "suggested",
+            "deleted_at": null,
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 1,
+              "processed": false,
+              "kind": "once",
+              "task_id": "00000000-0000-4000-8000-000000000030",
+              "est_minutes": 20,
+              "start_time": "20:00",
+              "due_date": "2026-12-31"
+            }
+          }
+        ],
+        "metrics": [
+          {
+            "id": "00000000-0000-4000-8000-000000000020",
+            "type": "duration",
+            "target": {
+              "value": 900,
+              "per": "day",
+              "direction": "at_least"
+            },
+            "deleted_at": null
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000021",
+            "type": "scale",
+            "target": null,
+            "deleted_at": null
+          }
+        ],
+        "tasks": [
+          {
+            "id": "00000000-0000-4000-8000-000000000030",
+            "status": "open",
+            "goal_id": null,
+            "deleted_at": null
+          }
+        ]
+      },
+      "today": "2026-12-28",
+      "now": "2026-12-28T09:00:00.000Z",
+      "ops": [
+        {
+          "table": "nodes",
+          "id": "00000000-0000-4000-8000-000000000002",
+          "create": false,
+          "set": {
+            "status": "active",
+            "metadata": {
+              "outcome": "Play three songs start to finish",
+              "why": "To play for friends",
+              "weeks": 13,
+              "weekly_minutes": 300,
+              "plan_version": 1,
+              "processed": false,
+              "give_times": false,
+              "starts_on": "2026-12-28"
+            }
+          }
+        },
+        {
+          "table": "nodes",
+          "id": "00000000-0000-4000-8000-000000000003",
+          "create": false,
+          "set": {
+            "status": "active"
+          }
+        },
+        {
+          "table": "nodes",
+          "id": "00000000-0000-4000-8000-000000000004",
+          "create": false,
+          "set": {
+            "status": "active"
+          }
+        },
+        {
+          "table": "nodes",
+          "id": "00000000-0000-4000-8000-000000000005",
+          "create": false,
+          "set": {
+            "status": "active",
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 1,
+              "processed": false,
+              "kind": "action",
+              "rrule": "FREQ=WEEKLY;BYDAY=MO,WE,FR",
+              "est_minutes": 90,
+              "milestone_id": "00000000-0000-4000-8000-000000000003",
+              "start_time": "19:00",
+              "task_id": "a8aa85e0-6c4f-5bf2-81bd-b1b197e41525"
+            }
+          }
+        },
+        {
+          "table": "tasks",
+          "id": "a8aa85e0-6c4f-5bf2-81bd-b1b197e41525",
+          "create": true,
+          "set": {
+            "title": "Practice scales",
+            "notes": null,
+            "area_id": "00000000-0000-4000-8000-000000000001",
+            "goal_id": "00000000-0000-4000-8000-000000000002",
+            "due_date": null,
+            "starts_on": "2026-12-28",
+            "rrule": "FREQ=WEEKLY;BYDAY=MO,WE,FR",
+            "est_minutes": 30,
+            "start_time": null,
+            "status": "open"
+          }
+        },
+        {
+          "table": "nodes",
+          "id": "00000000-0000-4000-8000-000000000006",
+          "create": false,
+          "set": {
+            "status": "active",
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 1,
+              "processed": false,
+              "kind": "metric",
+              "metric_id": "00000000-0000-4000-8000-000000000020",
+              "target": {
+                "value": 1800,
+                "per": "day",
+                "direction": "at_least"
+              },
+              "est_minutes": 120,
+              "previous_target": {
+                "value": 900,
+                "per": "day",
+                "direction": "at_least"
+              }
+            }
+          }
+        },
+        {
+          "table": "metrics",
+          "id": "00000000-0000-4000-8000-000000000020",
+          "create": false,
+          "set": {
+            "target": {
+              "value": 1800,
+              "per": "day",
+              "direction": "at_least"
+            }
+          }
+        },
+        {
+          "table": "nodes",
+          "id": "00000000-0000-4000-8000-000000000007",
+          "create": false,
+          "set": {
+            "status": "active",
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 1,
+              "processed": false,
+              "kind": "once",
+              "est_minutes": 30,
+              "start_time": "18:30",
+              "due_date": "2026-12-30",
+              "task_id": "e8a3ce27-f0bc-5e4e-8cc1-28ef474b517a"
+            }
+          }
+        },
+        {
+          "table": "tasks",
+          "id": "e8a3ce27-f0bc-5e4e-8cc1-28ef474b517a",
+          "create": true,
+          "set": {
+            "title": "Pick the three songs",
+            "notes": null,
+            "area_id": "00000000-0000-4000-8000-000000000001",
+            "goal_id": "00000000-0000-4000-8000-000000000002",
+            "due_date": "2026-12-30",
+            "starts_on": null,
+            "rrule": null,
+            "est_minutes": 30,
+            "start_time": null,
+            "status": "open"
+          }
+        },
+        {
+          "table": "nodes",
+          "id": "00000000-0000-4000-8000-000000000008",
+          "create": false,
+          "set": {
+            "status": "active",
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 1,
+              "processed": false,
+              "kind": "once",
+              "task_id": "00000000-0000-4000-8000-000000000030",
+              "est_minutes": 20,
+              "start_time": "20:00",
+              "due_date": "2026-12-31"
+            }
+          }
+        },
+        {
+          "table": "tasks",
+          "id": "00000000-0000-4000-8000-000000000030",
+          "create": false,
+          "set": {
+            "goal_id": "00000000-0000-4000-8000-000000000002",
+            "due_date": "2026-12-31"
+          }
+        },
+        {
+          "table": "events",
+          "id": "0e4ee8d0-ce61-5f35-9cc8-1e1745e8bf15",
+          "create": true,
+          "set": {
+            "ts": "2026-12-28T09:00:00.000Z",
+            "kind": "plan_committed",
+            "node_id": "00000000-0000-4000-8000-000000000002",
+            "metric_id": null,
+            "task_id": null,
+            "value_num": null,
+            "value_text": null,
+            "payload": {
+              "plan_version": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "a linked task keeps the time it has",
+      "plan": {
+        "goal": {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "type": "goal",
+          "title": "Play three songs start to finish",
+          "area_id": "00000000-0000-4000-8000-000000000001",
+          "status": "suggested",
+          "deleted_at": null,
+          "metadata": {
+            "outcome": "Play three songs start to finish",
+            "why": "To play for friends",
+            "weeks": 13,
+            "weekly_minutes": 300,
+            "plan_version": 1,
+            "processed": false
+          }
+        },
+        "milestones": [
+          {
+            "id": "00000000-0000-4000-8000-000000000003",
+            "type": "milestone",
+            "title": "Clean chord changes",
+            "status": "suggested",
+            "deleted_at": null,
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 1,
+              "period_start": "2027-01-01",
+              "period_end": "2027-01-31"
+            }
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000004",
+            "type": "milestone",
+            "title": "First song end to end",
+            "status": "suggested",
+            "deleted_at": null,
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 1,
+              "period_start": "2027-02-01",
+              "period_end": "2027-02-28"
+            }
+          }
+        ],
+        "targets": [
+          {
+            "id": "00000000-0000-4000-8000-000000000005",
+            "type": "target",
+            "title": "Practice scales",
+            "status": "suggested",
+            "deleted_at": null,
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 1,
+              "processed": false,
+              "kind": "action",
+              "rrule": "FREQ=WEEKLY;BYDAY=MO,WE,FR",
+              "est_minutes": 90,
+              "milestone_id": "00000000-0000-4000-8000-000000000003",
+              "start_time": "19:00"
+            }
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000006",
+            "type": "target",
+            "title": "Guitar practice",
+            "status": "suggested",
+            "deleted_at": null,
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 1,
+              "processed": false,
+              "kind": "metric",
+              "metric_id": "00000000-0000-4000-8000-000000000020",
+              "target": {
+                "value": 1800,
+                "per": "day",
+                "direction": "at_least"
+              },
+              "est_minutes": 120
+            }
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000007",
+            "type": "target",
+            "title": "Pick the three songs",
+            "status": "suggested",
+            "deleted_at": null,
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 1,
+              "processed": false,
+              "kind": "once",
+              "est_minutes": 30,
+              "start_time": "18:30",
+              "due_date": "2026-12-30"
+            }
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000008",
+            "type": "target",
+            "title": "Restring the guitar",
+            "status": "suggested",
+            "deleted_at": null,
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 1,
+              "processed": false,
+              "kind": "once",
+              "task_id": "00000000-0000-4000-8000-000000000030",
+              "est_minutes": 20,
+              "start_time": "20:00",
+              "due_date": "2026-12-31"
+            }
+          }
+        ],
+        "metrics": [
+          {
+            "id": "00000000-0000-4000-8000-000000000020",
+            "type": "duration",
+            "target": {
+              "value": 900,
+              "per": "day",
+              "direction": "at_least"
+            },
+            "deleted_at": null
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000021",
+            "type": "scale",
+            "target": null,
+            "deleted_at": null
+          }
+        ],
+        "tasks": [
+          {
+            "id": "00000000-0000-4000-8000-000000000030",
+            "status": "open",
+            "goal_id": null,
+            "deleted_at": null,
+            "due_date": "2027-01-04",
+            "start_time": "07:30:00"
+          }
+        ]
+      },
+      "today": "2026-12-28",
+      "now": "2026-12-28T09:00:00.000Z",
+      "ops": [
+        {
+          "table": "nodes",
+          "id": "00000000-0000-4000-8000-000000000002",
+          "create": false,
+          "set": {
+            "status": "active",
+            "metadata": {
+              "outcome": "Play three songs start to finish",
+              "why": "To play for friends",
+              "weeks": 13,
+              "weekly_minutes": 300,
+              "plan_version": 1,
+              "processed": false,
+              "starts_on": "2026-12-28"
+            }
+          }
+        },
+        {
+          "table": "nodes",
+          "id": "00000000-0000-4000-8000-000000000003",
+          "create": false,
+          "set": {
+            "status": "active"
+          }
+        },
+        {
+          "table": "nodes",
+          "id": "00000000-0000-4000-8000-000000000004",
+          "create": false,
+          "set": {
+            "status": "active"
+          }
+        },
+        {
+          "table": "nodes",
+          "id": "00000000-0000-4000-8000-000000000005",
+          "create": false,
+          "set": {
+            "status": "active",
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 1,
+              "processed": false,
+              "kind": "action",
+              "rrule": "FREQ=WEEKLY;BYDAY=MO,WE,FR",
+              "est_minutes": 90,
+              "milestone_id": "00000000-0000-4000-8000-000000000003",
+              "start_time": "19:00",
+              "task_id": "a8aa85e0-6c4f-5bf2-81bd-b1b197e41525"
+            }
+          }
+        },
+        {
+          "table": "tasks",
+          "id": "a8aa85e0-6c4f-5bf2-81bd-b1b197e41525",
+          "create": true,
+          "set": {
+            "title": "Practice scales",
+            "notes": null,
+            "area_id": "00000000-0000-4000-8000-000000000001",
+            "goal_id": "00000000-0000-4000-8000-000000000002",
+            "due_date": null,
+            "starts_on": "2026-12-28",
+            "rrule": "FREQ=WEEKLY;BYDAY=MO,WE,FR",
+            "est_minutes": 30,
+            "start_time": "19:00:00",
+            "status": "open"
+          }
+        },
+        {
+          "table": "nodes",
+          "id": "00000000-0000-4000-8000-000000000006",
+          "create": false,
+          "set": {
+            "status": "active",
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 1,
+              "processed": false,
+              "kind": "metric",
+              "metric_id": "00000000-0000-4000-8000-000000000020",
+              "target": {
+                "value": 1800,
+                "per": "day",
+                "direction": "at_least"
+              },
+              "est_minutes": 120,
+              "previous_target": {
+                "value": 900,
+                "per": "day",
+                "direction": "at_least"
+              }
+            }
+          }
+        },
+        {
+          "table": "metrics",
+          "id": "00000000-0000-4000-8000-000000000020",
+          "create": false,
+          "set": {
+            "target": {
+              "value": 1800,
+              "per": "day",
+              "direction": "at_least"
+            }
+          }
+        },
+        {
+          "table": "nodes",
+          "id": "00000000-0000-4000-8000-000000000007",
+          "create": false,
+          "set": {
+            "status": "active",
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 1,
+              "processed": false,
+              "kind": "once",
+              "est_minutes": 30,
+              "start_time": "18:30",
+              "due_date": "2026-12-30",
+              "task_id": "e8a3ce27-f0bc-5e4e-8cc1-28ef474b517a"
+            }
+          }
+        },
+        {
+          "table": "tasks",
+          "id": "e8a3ce27-f0bc-5e4e-8cc1-28ef474b517a",
+          "create": true,
+          "set": {
+            "title": "Pick the three songs",
+            "notes": null,
+            "area_id": "00000000-0000-4000-8000-000000000001",
+            "goal_id": "00000000-0000-4000-8000-000000000002",
+            "due_date": "2026-12-30",
+            "starts_on": null,
+            "rrule": null,
+            "est_minutes": 30,
+            "start_time": "18:30:00",
+            "status": "open"
+          }
+        },
+        {
+          "table": "nodes",
+          "id": "00000000-0000-4000-8000-000000000008",
+          "create": false,
+          "set": {
+            "status": "active",
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 1,
+              "processed": false,
+              "kind": "once",
+              "task_id": "00000000-0000-4000-8000-000000000030",
+              "est_minutes": 20,
+              "start_time": "20:00",
+              "due_date": "2026-12-31"
             }
           }
         },
@@ -6157,6 +7907,452 @@
               "task_id": "00000000-0000-4000-8000-000000000030",
               "est_minutes": 20
             }
+          }
+        },
+        {
+          "table": "events",
+          "id": "dc17e3c6-e570-5e38-b384-2eebe30d5f88",
+          "create": true,
+          "set": {
+            "ts": "2027-01-11T20:00:00.000Z",
+            "kind": "plan_adjusted",
+            "node_id": "00000000-0000-4000-8000-000000000002",
+            "metric_id": null,
+            "task_id": null,
+            "value_num": null,
+            "value_text": null,
+            "payload": {
+              "plan_version": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "a lighter week keeps the slot; carried and new one-offs get theirs",
+      "plan": {
+        "goal": {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "type": "goal",
+          "title": "Play three songs start to finish",
+          "area_id": "00000000-0000-4000-8000-000000000001",
+          "status": "active",
+          "deleted_at": null,
+          "metadata": {
+            "outcome": "Play three songs start to finish",
+            "why": "To play for friends",
+            "weeks": 13,
+            "weekly_minutes": 300,
+            "plan_version": 1,
+            "processed": false,
+            "starts_on": "2026-12-28"
+          }
+        },
+        "milestones": [
+          {
+            "id": "00000000-0000-4000-8000-000000000003",
+            "type": "milestone",
+            "title": "Clean chord changes",
+            "status": "active",
+            "deleted_at": null,
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 1,
+              "period_start": "2027-01-01",
+              "period_end": "2027-01-31"
+            }
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000004",
+            "type": "milestone",
+            "title": "First song end to end",
+            "status": "active",
+            "deleted_at": null,
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 1,
+              "period_start": "2027-02-01",
+              "period_end": "2027-02-28"
+            }
+          }
+        ],
+        "targets": [
+          {
+            "id": "00000000-0000-4000-8000-000000000005",
+            "type": "target",
+            "title": "Practice scales",
+            "status": "active",
+            "deleted_at": null,
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 1,
+              "processed": false,
+              "kind": "action",
+              "rrule": "FREQ=WEEKLY;BYDAY=MO,WE,FR",
+              "est_minutes": 90,
+              "milestone_id": "00000000-0000-4000-8000-000000000003",
+              "start_time": "19:00",
+              "task_id": "a8aa85e0-6c4f-5bf2-81bd-b1b197e41525"
+            }
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000006",
+            "type": "target",
+            "title": "Guitar practice",
+            "status": "active",
+            "deleted_at": null,
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 1,
+              "processed": false,
+              "kind": "metric",
+              "metric_id": "00000000-0000-4000-8000-000000000020",
+              "target": {
+                "value": 1800,
+                "per": "day",
+                "direction": "at_least"
+              },
+              "est_minutes": 120,
+              "previous_target": {
+                "value": 900,
+                "per": "day",
+                "direction": "at_least"
+              }
+            }
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000007",
+            "type": "target",
+            "title": "Pick the three songs",
+            "status": "active",
+            "deleted_at": null,
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 1,
+              "processed": false,
+              "kind": "once",
+              "est_minutes": 30,
+              "start_time": "18:30",
+              "due_date": "2026-12-30",
+              "task_id": "e8a3ce27-f0bc-5e4e-8cc1-28ef474b517a"
+            }
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000008",
+            "type": "target",
+            "title": "Restring the guitar",
+            "status": "active",
+            "deleted_at": null,
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 1,
+              "processed": false,
+              "kind": "once",
+              "task_id": "00000000-0000-4000-8000-000000000030",
+              "est_minutes": 20,
+              "start_time": "20:00",
+              "due_date": "2026-12-31"
+            }
+          }
+        ],
+        "metrics": [
+          {
+            "id": "00000000-0000-4000-8000-000000000020",
+            "type": "duration",
+            "target": {
+              "value": 1800,
+              "per": "day",
+              "direction": "at_least"
+            },
+            "deleted_at": null
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000021",
+            "type": "scale",
+            "target": null,
+            "deleted_at": null
+          }
+        ],
+        "tasks": [
+          {
+            "id": "00000000-0000-4000-8000-000000000030",
+            "status": "open",
+            "goal_id": "00000000-0000-4000-8000-000000000002",
+            "deleted_at": null,
+            "due_date": "2026-12-31",
+            "start_time": "20:00:00"
+          },
+          {
+            "id": "a8aa85e0-6c4f-5bf2-81bd-b1b197e41525",
+            "deleted_at": null,
+            "title": "Practice scales",
+            "notes": null,
+            "area_id": "00000000-0000-4000-8000-000000000001",
+            "goal_id": "00000000-0000-4000-8000-000000000002",
+            "due_date": null,
+            "starts_on": "2026-12-28",
+            "rrule": "FREQ=WEEKLY;BYDAY=MO,WE,FR",
+            "est_minutes": 30,
+            "start_time": "19:00:00",
+            "status": "open"
+          },
+          {
+            "id": "e8a3ce27-f0bc-5e4e-8cc1-28ef474b517a",
+            "deleted_at": null,
+            "title": "Pick the three songs",
+            "notes": null,
+            "area_id": "00000000-0000-4000-8000-000000000001",
+            "goal_id": "00000000-0000-4000-8000-000000000002",
+            "due_date": "2026-12-30",
+            "starts_on": null,
+            "rrule": null,
+            "est_minutes": 30,
+            "start_time": "18:30:00",
+            "status": "open"
+          }
+        ]
+      },
+      "targets": [
+        {
+          "id": "00000000-0000-4000-8000-000000000005",
+          "metadata": {
+            "est_minutes": 60,
+            "full": {
+              "rrule": "FREQ=WEEKLY;BYDAY=MO,WE,FR",
+              "est_minutes": 90
+            }
+          }
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000006"
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000007",
+          "metadata": {
+            "due_date": "2027-01-19",
+            "start_time": "18:30"
+          }
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000008",
+          "metadata": {
+            "due_date": "2027-01-18",
+            "start_time": null
+          }
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000009",
+          "title": "Record one song",
+          "metadata": {
+            "kind": "once",
+            "due_date": "2027-01-20",
+            "start_time": "18:00",
+            "est_minutes": 45
+          }
+        }
+      ],
+      "today": "2027-01-11",
+      "now": "2027-01-11T20:00:00.000Z",
+      "ops": [
+        {
+          "table": "nodes",
+          "id": "00000000-0000-4000-8000-000000000002",
+          "create": false,
+          "set": {
+            "metadata": {
+              "outcome": "Play three songs start to finish",
+              "why": "To play for friends",
+              "weeks": 13,
+              "weekly_minutes": 300,
+              "plan_version": 2,
+              "processed": false,
+              "starts_on": "2026-12-28"
+            }
+          }
+        },
+        {
+          "table": "nodes",
+          "id": "00000000-0000-4000-8000-000000000003",
+          "create": false,
+          "set": {
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 2,
+              "period_start": "2027-01-01",
+              "period_end": "2027-01-31"
+            }
+          }
+        },
+        {
+          "table": "nodes",
+          "id": "00000000-0000-4000-8000-000000000004",
+          "create": false,
+          "set": {
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 2,
+              "period_start": "2027-02-01",
+              "period_end": "2027-02-28"
+            }
+          }
+        },
+        {
+          "table": "nodes",
+          "id": "00000000-0000-4000-8000-000000000005",
+          "create": false,
+          "set": {
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 2,
+              "processed": false,
+              "kind": "action",
+              "rrule": "FREQ=WEEKLY;BYDAY=MO,WE,FR",
+              "est_minutes": 60,
+              "milestone_id": "00000000-0000-4000-8000-000000000003",
+              "start_time": "19:00",
+              "task_id": "a8aa85e0-6c4f-5bf2-81bd-b1b197e41525",
+              "full": {
+                "rrule": "FREQ=WEEKLY;BYDAY=MO,WE,FR",
+                "est_minutes": 90
+              }
+            }
+          }
+        },
+        {
+          "table": "tasks",
+          "id": "a8aa85e0-6c4f-5bf2-81bd-b1b197e41525",
+          "create": false,
+          "set": {
+            "rrule": "FREQ=WEEKLY;BYDAY=MO,WE,FR",
+            "est_minutes": 20
+          }
+        },
+        {
+          "table": "nodes",
+          "id": "00000000-0000-4000-8000-000000000006",
+          "create": false,
+          "set": {
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 2,
+              "processed": false,
+              "kind": "metric",
+              "metric_id": "00000000-0000-4000-8000-000000000020",
+              "target": {
+                "value": 1800,
+                "per": "day",
+                "direction": "at_least"
+              },
+              "est_minutes": 120,
+              "previous_target": {
+                "value": 900,
+                "per": "day",
+                "direction": "at_least"
+              }
+            }
+          }
+        },
+        {
+          "table": "nodes",
+          "id": "00000000-0000-4000-8000-000000000007",
+          "create": false,
+          "set": {
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 2,
+              "processed": false,
+              "kind": "once",
+              "est_minutes": 30,
+              "start_time": "18:30",
+              "due_date": "2027-01-19",
+              "task_id": "e8a3ce27-f0bc-5e4e-8cc1-28ef474b517a"
+            }
+          }
+        },
+        {
+          "table": "tasks",
+          "id": "e8a3ce27-f0bc-5e4e-8cc1-28ef474b517a",
+          "create": false,
+          "set": {
+            "due_date": "2027-01-19",
+            "start_time": "18:30:00"
+          }
+        },
+        {
+          "table": "nodes",
+          "id": "00000000-0000-4000-8000-000000000008",
+          "create": false,
+          "set": {
+            "metadata": {
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 2,
+              "processed": false,
+              "kind": "once",
+              "task_id": "00000000-0000-4000-8000-000000000030",
+              "est_minutes": 20,
+              "start_time": null,
+              "due_date": "2027-01-18"
+            }
+          }
+        },
+        {
+          "table": "tasks",
+          "id": "00000000-0000-4000-8000-000000000030",
+          "create": false,
+          "set": {
+            "due_date": "2027-01-18",
+            "start_time": null
+          }
+        },
+        {
+          "table": "nodes",
+          "id": "00000000-0000-4000-8000-000000000009",
+          "create": true,
+          "set": {
+            "type": "target",
+            "title": "Record one song",
+            "body": null,
+            "status": "active",
+            "area_id": "00000000-0000-4000-8000-000000000001",
+            "private": false,
+            "source_url": null,
+            "metadata": {
+              "kind": "once",
+              "due_date": "2027-01-20",
+              "start_time": "18:00",
+              "est_minutes": 45,
+              "goal_id": "00000000-0000-4000-8000-000000000002",
+              "plan_version": 2,
+              "task_id": "4574ad42-93d2-5597-836b-47c1be9f7363"
+            }
+          }
+        },
+        {
+          "table": "edges",
+          "id": "0da3214e-1163-5b55-9ef6-4f7dbc98aa33",
+          "create": true,
+          "set": {
+            "src": "00000000-0000-4000-8000-000000000009",
+            "dst": "00000000-0000-4000-8000-000000000002",
+            "type": "part_of",
+            "status": "manual"
+          }
+        },
+        {
+          "table": "tasks",
+          "id": "4574ad42-93d2-5597-836b-47c1be9f7363",
+          "create": true,
+          "set": {
+            "title": "Record one song",
+            "notes": null,
+            "area_id": "00000000-0000-4000-8000-000000000001",
+            "goal_id": "00000000-0000-4000-8000-000000000002",
+            "due_date": "2027-01-20",
+            "starts_on": null,
+            "rrule": null,
+            "est_minutes": 45,
+            "start_time": "18:00:00",
+            "status": "open"
           }
         },
         {

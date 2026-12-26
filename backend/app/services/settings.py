@@ -1,6 +1,7 @@
 """Server-side settings (DATA_MODEL `settings`; D-019, D-030). The display name used in
 Today's greeting, the hours a week for all goals (D-094, D-101), and the free window
-for goals (D-098d, P3-11). Per-device preferences (theme) live on the device.
+for goals (D-098d, P3-11) with the gap around its slots (P3-13). Per-device preferences
+(theme) live on the device.
 """
 
 from typing import Any
@@ -13,6 +14,8 @@ from app.schemas.settings import FreeWindow, SettingsOut, SettingsPatch
 DEFAULT_DISPLAY_NAME = "Shash"
 GOAL_WEEK_MINUTES = "goal_week_minutes"
 GOAL_FREE_WINDOW = "goal_free_window"
+GOAL_GAP_MINUTES = "goal_gap_minutes"
+DEFAULT_GAP_MINUTES = 15  # the owner's choice (D-113)
 CALENDAR_SEND_TASKS = "calendar_send_tasks"
 
 
@@ -30,6 +33,13 @@ async def goal_free_window(session: AsyncSession) -> FreeWindow | None:
         return None
     window = FreeWindow.model_validate(row.value)
     return window if window.weekdays or window.weekends else None
+
+
+async def goal_gap_minutes(session: AsyncSession) -> int:
+    """Minutes left free around a goal's slot (P3-13); 15 until it's changed."""
+    row = await session.get(Setting, GOAL_GAP_MINUTES)
+    value = row.value if row is not None else None
+    return value if isinstance(value, int) and not isinstance(value, bool) else DEFAULT_GAP_MINUTES
 
 
 async def calendar_send_tasks(session: AsyncSession) -> bool:
@@ -50,6 +60,7 @@ async def read(session: AsyncSession) -> SettingsOut:
         display_name=name,
         goal_week_minutes=await goal_week_minutes(session),
         goal_free_window=await goal_free_window(session),
+        goal_gap_minutes=await goal_gap_minutes(session),
     )
 
 
@@ -66,6 +77,8 @@ async def update(session: AsyncSession, patch: SettingsPatch) -> SettingsOut:
         await _put(session, "display_name", patch.display_name)
     if patch.goal_week_minutes is not None:
         await _put(session, GOAL_WEEK_MINUTES, patch.goal_week_minutes)
+    if patch.goal_gap_minutes is not None:
+        await _put(session, GOAL_GAP_MINUTES, patch.goal_gap_minutes)
     if "goal_free_window" in patch.model_fields_set:
         window = patch.goal_free_window
         if window and (window.weekdays or window.weekends):

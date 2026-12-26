@@ -3,13 +3,15 @@
  * the device so they work offline:
  * - the display name, for the greeting;
  * - the hours a week for all goals (D-094, D-101), for the plan's fit (lib/goalStats.ts);
- * - the free window for goals (P3-11, D-098d): with it, the week's total is its free time.
+ * - the free window for goals (P3-11, D-098d): with it, the week's total is its free time;
+ * - the minutes kept free around a goal's slot (P3-13, D-113), 15 until changed.
  */
 
 import { useLiveQuery } from "dexie-react-hooks";
 
 import { getDB, getMeta, setMeta } from "./db";
 import { type FreeWindow, GOAL_FREE_WINDOW_KEY, GOAL_WEEK_MINUTES_KEY } from "./goalStats";
+import { DEFAULT_GAP, GOAL_GAP_KEY } from "./goalSlots";
 import { apiJson, jsonBody } from "./http";
 
 export const DEFAULT_DISPLAY_NAME = "Shash";
@@ -21,6 +23,8 @@ export interface ServerSettings {
   goal_week_minutes: number | null;
   /** When goals can have time; null until it's set. */
   goal_free_window: FreeWindow | null;
+  /** Minutes kept free between a goal's slot and what's around it. */
+  goal_gap_minutes: number;
 }
 
 async function cache(settings: ServerSettings): Promise<ServerSettings> {
@@ -28,6 +32,7 @@ async function cache(settings: ServerSettings): Promise<ServerSettings> {
   await setMeta(db, NAME_KEY, settings.display_name);
   await setMeta(db, GOAL_WEEK_MINUTES_KEY, settings.goal_week_minutes);
   await setMeta(db, GOAL_FREE_WINDOW_KEY, settings.goal_free_window ?? null);
+  await setMeta(db, GOAL_GAP_KEY, settings.goal_gap_minutes ?? DEFAULT_GAP);
   return settings;
 }
 
@@ -46,6 +51,15 @@ export async function saveGoalWeekMinutes(minutes: number): Promise<ServerSettin
 /** Save the free window, or clear it with null (then the typed hours count again). */
 export async function saveFreeWindow(window: FreeWindow | null): Promise<ServerSettings> {
   return cache(await apiJson<ServerSettings>("/api/settings", jsonBody({ goal_free_window: window }, "PATCH")));
+}
+
+export async function saveGoalGap(minutes: number): Promise<ServerSettings> {
+  return cache(await apiJson<ServerSettings>("/api/settings", jsonBody({ goal_gap_minutes: minutes }, "PATCH")));
+}
+
+/** The minutes kept free around a slot, from the device's cache. */
+export function useGoalGap(): number {
+  return useLiveQuery(async () => (await getMeta<number>(getDB(), GOAL_GAP_KEY)) ?? DEFAULT_GAP) ?? DEFAULT_GAP;
 }
 
 /** One side of the free window as Settings edits it. */

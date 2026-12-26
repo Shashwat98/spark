@@ -18,6 +18,8 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_vali
 from app.services.tracking_rules import Target
 
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
+# A slot's time of day, to the minute, in the laptop's zone (P3-13).
+Clock = Annotated[str, StringConstraints(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")]
 Minutes = Annotated[int, Field(ge=0, le=7 * 24 * 60)]  # per week
 PlanVersion = Annotated[int, Field(ge=1)]
 # Fields the conversation filled with a sensible default, shown as editable (SCREENS §10.2).
@@ -66,6 +68,8 @@ class GoalMeta(_Meta):
     paused_at: dt.datetime | None = None  # pausing needs no reason (D-098f)
     finished_at: dt.datetime | None = None  # a finished goal is also archived
     assumed: list[GoalField] = Field(default_factory=list)
+    # "Give these times in my week" (P3-13, D-113): off leaves every action untimed.
+    give_times: bool = True
 
     @model_validator(mode="after")
     def _finished_isnt_paused(self) -> Self:
@@ -119,6 +123,10 @@ class TargetMeta(_Meta):
     - `metric`: a target on an existing metric. It remembers the metric's earlier target
       (`previous_target`, None when it had none) so pausing or finishing the goal can put
       it back (D-098b).
+
+    An action or a one-off can have a slot (P3-13, D-113): `start_time`, with its `rrule` or
+    `due_date`. Before Start it's there only when the person set it; Start writes every slot
+    it placed. `no_time` is a slot the person cleared, so none is placed.
     """
 
     goal_id: uuid.UUID
@@ -136,9 +144,14 @@ class TargetMeta(_Meta):
     previous_target: Target | None = None
     # Set by Use the lighter week (P3-09): the weekly shape it had before.
     full: FullShape | None = None
+    # A slot (P3-13), action or once.
+    start_time: Clock | None = None
+    no_time: bool | None = None
 
     @model_validator(mode="after")
     def _fits_its_kind(self) -> Self:
+        if self.start_time is not None and self.no_time:
+            raise ValueError("a cleared slot has no time")
         if self.kind == "once" and self.full is not None:
             raise ValueError("only a weekly target has a full shape")
         if self.kind != "metric" and (self.metric_id is not None or self.target is not None):
@@ -152,6 +165,8 @@ class TargetMeta(_Meta):
         if self.kind == "metric":
             if self.metric_id is None or self.target is None:
                 raise ValueError("a metric target needs metric_id and target")
+            if self.start_time is not None:
+                raise ValueError("a metric target has no slot")
             if self.rrule is not None or self.task_id is not None:
                 raise ValueError("a metric target has no task")
         return self
