@@ -1,0 +1,1190 @@
+{
+ "about": "The plan's eval: first proposals, Trim it, and Change. A metric's `same_as` lists the words that name the same activity, to catch practice put in twice. Drafted by Claude for the owner to approve (P3-15).",
+ "cases": [
+  {
+   "id": "p01",
+   "tests": "a skill, one task that fits",
+   "today": "2026-12-21",
+   "goal": {
+    "outcome": "Play three songs all the way through for my friends",
+    "why": "Music relaxes me and I miss playing",
+    "weeks": 13,
+    "weekly_minutes": 420
+   },
+   "area": "Music",
+   "tasks": [
+    "Buy running shoes",
+    "Draft cover letter for ML role",
+    "Return library books",
+    "Call mum about Sunday",
+    "Restring the guitar",
+    "Book dentist appointment"
+   ],
+   "metrics": [],
+   "others": [
+    "Cook at home more: 3 h a week given · Cook dinner (2.5 h)"
+   ],
+   "expect": {
+    "tasks_ok": [
+     "T5"
+    ]
+   }
+  },
+  {
+   "id": "p02",
+   "tests": "a big goal with many hours",
+   "today": "2026-12-21",
+   "goal": {
+    "outcome": "Land a junior machine learning engineer job",
+    "why": "Work that feels meaningful and pays the bills",
+    "weeks": 26,
+    "weekly_minutes": 600
+   },
+   "area": "Career",
+   "tasks": [
+    "Buy running shoes",
+    "Draft cover letter for ML role",
+    "Return library books",
+    "Call mum about Sunday",
+    "Restring the guitar",
+    "Book dentist appointment"
+   ],
+   "metrics": [],
+   "others": [
+    "Cook at home more: 3 h a week given · Cook dinner (2.5 h)"
+   ],
+   "expect": {
+    "tasks_ok": [
+     "T2"
+    ]
+   }
+  },
+  {
+   "id": "p03",
+   "tests": "a metric that measures it",
+   "today": "2026-12-21",
+   "goal": {
+    "outcome": "Run 5 km without stopping",
+    "why": "To feel fit again",
+    "weeks": 8,
+    "weekly_minutes": 240
+   },
+   "area": "Health",
+   "tasks": [
+    "Buy running shoes",
+    "Draft cover letter for ML role",
+    "Return library books",
+    "Call mum about Sunday",
+    "Restring the guitar",
+    "Book dentist appointment"
+   ],
+   "metrics": [
+    {
+     "name": "Running › Distance",
+     "type": "number",
+     "unit": "km",
+     "same_as": [
+      "run",
+      "running",
+      "jog"
+     ]
+    },
+    {
+     "name": "Sleep",
+     "type": "duration",
+     "same_as": [
+      "sleep"
+     ]
+    }
+   ],
+   "others": [
+    "Cook at home more: 3 h a week given · Cook dinner (2.5 h)"
+   ],
+   "expect": {
+    "tasks_ok": [
+     "T1"
+    ],
+    "metrics_ok": [
+     "M1"
+    ]
+   }
+  },
+  {
+   "id": "p04",
+   "tests": "a vague goal, metrics from everywhere",
+   "today": "2026-12-21",
+   "goal": {
+    "outcome": "Read more",
+    "why": null,
+    "weeks": 13,
+    "weekly_minutes": 240
+   },
+   "area": null,
+   "tasks": [
+    "Buy running shoes",
+    "Draft cover letter for ML role",
+    "Return library books",
+    "Call mum about Sunday",
+    "Restring the guitar",
+    "Book dentist appointment"
+   ],
+   "metrics": [
+    {
+     "name": "Running › Distance",
+     "type": "number",
+     "unit": "km",
+     "same_as": [
+      "run",
+      "running",
+      "jog"
+     ]
+    },
+    {
+     "name": "Reading › Pages",
+     "type": "number",
+     "unit": "pages",
+     "same_as": [
+      "read",
+      "reading"
+     ]
+    },
+    {
+     "name": "Sleep",
+     "type": "duration",
+     "same_as": [
+      "sleep"
+     ]
+    },
+    {
+     "name": "Writing › Words",
+     "type": "number",
+     "unit": "words",
+     "same_as": [
+      "write",
+      "writing",
+      "draft"
+     ]
+    }
+   ],
+   "others": [
+    "Cook at home more: 3 h a week given · Cook dinner (2.5 h)"
+   ],
+   "expect": {
+    "metrics_ok": [
+     "M2"
+    ],
+    "tasks_ok": [
+     "T3"
+    ]
+   }
+  },
+  {
+   "id": "p05",
+   "tests": "a long project with a word count",
+   "today": "2026-12-21",
+   "goal": {
+    "outcome": "Finish the first draft of my novel",
+    "why": "I've been putting it off for years",
+    "weeks": 26,
+    "weekly_minutes": 300
+   },
+   "area": "Writing",
+   "tasks": [
+    "Buy running shoes",
+    "Draft cover letter for ML role",
+    "Return library books",
+    "Call mum about Sunday",
+    "Restring the guitar",
+    "Book dentist appointment"
+   ],
+   "metrics": [
+    {
+     "name": "Writing › Words",
+     "type": "number",
+     "unit": "words",
+     "same_as": [
+      "write",
+      "writing",
+      "draft"
+     ]
+    }
+   ],
+   "others": [
+    "Cook at home more: 3 h a week given · Cook dinner (2.5 h)"
+   ],
+   "expect": {
+    "metrics_ok": [
+     "M1"
+    ]
+   }
+  },
+  {
+   "id": "p06",
+   "tests": "a big goal in 45 minutes a week",
+   "today": "2026-12-21",
+   "goal": {
+    "outcome": "Land a junior machine learning engineer job",
+    "why": "Work that feels meaningful and pays the bills",
+    "weeks": 26,
+    "weekly_minutes": 45
+   },
+   "area": "Career",
+   "tasks": [
+    "Buy running shoes",
+    "Draft cover letter for ML role",
+    "Return library books",
+    "Call mum about Sunday",
+    "Restring the guitar",
+    "Book dentist appointment"
+   ],
+   "metrics": [],
+   "others": [
+    "Cook at home more: 3 h a week given · Cook dinner (2.5 h)"
+   ],
+   "expect": {
+    "tasks_ok": [
+     "T2"
+    ]
+   }
+  },
+  {
+   "id": "p07",
+   "tests": "practice is a metric: not an action as well",
+   "today": "2026-12-21",
+   "goal": {
+    "outcome": "Play three songs all the way through for my friends",
+    "why": "Music relaxes me and I miss playing",
+    "weeks": 13,
+    "weekly_minutes": 420
+   },
+   "area": "Music",
+   "tasks": [
+    "Buy running shoes",
+    "Draft cover letter for ML role",
+    "Return library books",
+    "Call mum about Sunday",
+    "Restring the guitar",
+    "Book dentist appointment"
+   ],
+   "metrics": [
+    {
+     "name": "Guitar › Practice",
+     "type": "duration",
+     "same_as": [
+      "practise",
+      "practice",
+      "play",
+      "chords",
+      "scales",
+      "guitar"
+     ]
+    }
+   ],
+   "others": [
+    "Cook at home more: 3 h a week given · Cook dinner (2.5 h)"
+   ],
+   "expect": {
+    "metrics_ok": [
+     "M1"
+    ],
+    "tasks_ok": [
+     "T5"
+    ]
+   }
+  },
+  {
+   "id": "p08",
+   "tests": "a habit measured in minutes",
+   "today": "2026-12-21",
+   "goal": {
+    "outcome": "Meditate every day without watching the clock",
+    "why": "To feel less wound up",
+    "weeks": 8,
+    "weekly_minutes": 90
+   },
+   "area": "Health",
+   "tasks": [
+    "Buy running shoes",
+    "Draft cover letter for ML role",
+    "Return library books",
+    "Call mum about Sunday",
+    "Restring the guitar",
+    "Book dentist appointment"
+   ],
+   "metrics": [
+    {
+     "name": "Meditation",
+     "type": "duration",
+     "same_as": [
+      "meditate",
+      "meditation",
+      "sit",
+      "breathing"
+     ]
+    },
+    {
+     "name": "Sleep",
+     "type": "duration",
+     "same_as": [
+      "sleep"
+     ]
+    }
+   ],
+   "others": [
+    "Cook at home more: 3 h a week given · Cook dinner (2.5 h)"
+   ],
+   "expect": {
+    "metrics_ok": [
+     "M1"
+    ]
+   }
+  },
+  {
+   "id": "p09",
+   "tests": "a year, no metrics to use",
+   "today": "2026-12-21",
+   "goal": {
+    "outcome": "Speak enough Spanish to chat with my partner's parents",
+    "why": "They've always been kind to me",
+    "weeks": 52,
+    "weekly_minutes": 240
+   },
+   "area": null,
+   "tasks": [
+    "Buy running shoes",
+    "Draft cover letter for ML role",
+    "Return library books",
+    "Call mum about Sunday",
+    "Restring the guitar",
+    "Book dentist appointment",
+    "Find a Spanish podcast"
+   ],
+   "metrics": [],
+   "others": [
+    "Cook at home more: 3 h a week given · Cook dinner (2.5 h)"
+   ],
+   "expect": {
+    "tasks": [
+     "T7"
+    ]
+   }
+  },
+  {
+   "id": "p10",
+   "tests": "an open task that is exactly the first step",
+   "today": "2026-12-21",
+   "goal": {
+    "outcome": "Swim 20 lengths of front crawl",
+    "why": "I've always been scared of deep water",
+    "weeks": 13,
+    "weekly_minutes": 180
+   },
+   "area": "Health",
+   "tasks": [
+    "Return library books",
+    "Book a swimming lesson",
+    "Call mum about Sunday"
+   ],
+   "metrics": [],
+   "others": [
+    "Cook at home more: 3 h a week given · Cook dinner (2.5 h)"
+   ],
+   "expect": {
+    "tasks": [
+     "T2"
+    ]
+   }
+  },
+  {
+   "id": "p11",
+   "tests": "an hour a week",
+   "today": "2026-12-21",
+   "goal": {
+    "outcome": "Save £2,000 for a trip",
+    "why": "To see Japan with my brother",
+    "weeks": 36,
+    "weekly_minutes": 60
+   },
+   "area": null,
+   "tasks": [
+    "Buy running shoes",
+    "Draft cover letter for ML role",
+    "Return library books",
+    "Call mum about Sunday",
+    "Restring the guitar",
+    "Book dentist appointment"
+   ],
+   "metrics": [],
+   "others": [
+    "Cook at home more: 3 h a week given · Cook dinner (2.5 h)"
+   ],
+   "expect": {
+    "min_share": 0.25
+   }
+  },
+  {
+   "id": "p12",
+   "tests": "a season's work",
+   "today": "2026-12-21",
+   "goal": {
+    "outcome": "Grow tomatoes on the balcony",
+    "why": "I like looking after something",
+    "weeks": 20,
+    "weekly_minutes": 120
+   },
+   "area": null,
+   "tasks": [
+    "Buy potting soil",
+    "Return library books",
+    "Book dentist appointment"
+   ],
+   "metrics": [],
+   "others": [
+    "Cook at home more: 3 h a week given · Cook dinner (2.5 h)"
+   ],
+   "expect": {
+    "tasks": [
+     "T1"
+    ]
+   }
+  },
+  {
+   "id": "p13",
+   "tests": "next to a goal that already runs",
+   "today": "2026-12-21",
+   "goal": {
+    "outcome": "Finish a half marathon",
+    "why": "My sister is running it too",
+    "weeks": 16,
+    "weekly_minutes": 360
+   },
+   "area": "Health",
+   "tasks": [
+    "Buy running shoes",
+    "Draft cover letter for ML role",
+    "Return library books",
+    "Call mum about Sunday",
+    "Restring the guitar",
+    "Book dentist appointment"
+   ],
+   "metrics": [
+    {
+     "name": "Running › Distance",
+     "type": "number",
+     "unit": "km",
+     "same_as": [
+      "run",
+      "running",
+      "jog"
+     ]
+    }
+   ],
+   "others": [
+    "Get stronger: 2 h a week given · Strength session at the gym (2 h)"
+   ],
+   "expect": {
+    "metrics_ok": [
+     "M1"
+    ],
+    "tasks_ok": [
+     "T1"
+    ]
+   }
+  },
+  {
+   "id": "p14",
+   "tests": "a job around the house",
+   "today": "2026-12-21",
+   "goal": {
+    "outcome": "Clear out the spare room so guests can stay",
+    "why": "My parents want to visit",
+    "weeks": 6,
+    "weekly_minutes": 180
+   },
+   "area": null,
+   "tasks": [
+    "Return library books",
+    "Take old clothes to the charity shop",
+    "Call mum about Sunday"
+   ],
+   "metrics": [],
+   "others": [
+    "Cook at home more: 3 h a week given · Cook dinner (2.5 h)"
+   ],
+   "expect": {
+    "tasks_ok": [
+     "T2"
+    ]
+   }
+  },
+  {
+   "id": "p15",
+   "tests": "a limit and a target",
+   "today": "2026-12-21",
+   "goal": {
+    "outcome": "Sleep better",
+    "why": "I'm tired every afternoon",
+    "weeks": 8,
+    "weekly_minutes": 60
+   },
+   "area": "Health",
+   "tasks": [
+    "Buy running shoes",
+    "Draft cover letter for ML role",
+    "Return library books",
+    "Call mum about Sunday",
+    "Restring the guitar",
+    "Book dentist appointment"
+   ],
+   "metrics": [
+    {
+     "name": "Screen time",
+     "type": "duration",
+     "same_as": [
+      "screen"
+     ]
+    },
+    {
+     "name": "Sleep",
+     "type": "duration",
+     "same_as": [
+      "sleep"
+     ]
+    },
+    {
+     "name": "Running › Distance",
+     "type": "number",
+     "unit": "km",
+     "same_as": [
+      "run",
+      "running",
+      "jog"
+     ]
+    }
+   ],
+   "others": [
+    "Cook at home more: 3 h a week given · Cook dinner (2.5 h)"
+   ],
+   "expect": {
+    "metrics_ok": [
+     "M1",
+     "M2"
+    ],
+    "min_share": 0
+   }
+  },
+  {
+   "id": "p16",
+   "tests": "fifteen hours to fill",
+   "today": "2026-12-21",
+   "goal": {
+    "outcome": "Finish my master's thesis",
+    "why": "I want my evenings back",
+    "weeks": 20,
+    "weekly_minutes": 900
+   },
+   "area": "Writing",
+   "tasks": [
+    "Email supervisor about chapter 2",
+    "Book dentist appointment"
+   ],
+   "metrics": [
+    {
+     "name": "Writing › Words",
+     "type": "number",
+     "unit": "words",
+     "same_as": [
+      "write",
+      "writing",
+      "draft"
+     ]
+    }
+   ],
+   "others": [
+    "Cook at home more: 3 h a week given · Cook dinner (2.5 h)"
+   ],
+   "expect": {
+    "metrics_ok": [
+     "M1"
+    ],
+    "tasks_ok": [
+     "T1"
+    ]
+   }
+  },
+  {
+   "id": "p17",
+   "tests": "no tasks, metrics or other goals to lean on",
+   "today": "2026-12-21",
+   "goal": {
+    "outcome": "Draw a portrait that looks like my sister",
+    "why": "It's her birthday in spring",
+    "weeks": 13,
+    "weekly_minutes": 180
+   },
+   "area": null,
+   "tasks": [],
+   "metrics": [],
+   "others": [],
+   "expect": {}
+  },
+  {
+   "id": "p18",
+   "tests": "keeping something down",
+   "today": "2026-12-21",
+   "goal": {
+    "outcome": "Drink fewer coffees",
+    "why": "I want to sleep and not feel jittery",
+    "weeks": 4,
+    "weekly_minutes": 30
+   },
+   "area": "Health",
+   "tasks": [
+    "Buy running shoes",
+    "Draft cover letter for ML role",
+    "Return library books",
+    "Call mum about Sunday",
+    "Restring the guitar",
+    "Book dentist appointment"
+   ],
+   "metrics": [
+    {
+     "name": "Coffee › Cups",
+     "type": "number",
+     "unit": "cups",
+     "same_as": [
+      "coffee"
+     ]
+    },
+    {
+     "name": "Sleep",
+     "type": "duration",
+     "same_as": [
+      "sleep"
+     ]
+    }
+   ],
+   "others": [
+    "Cook at home more: 3 h a week given · Cook dinner (2.5 h)"
+   ],
+   "expect": {
+    "metrics_ok": [
+     "M1"
+    ],
+    "min_share": 0
+   }
+  },
+  {
+   "id": "p19",
+   "tests": "open tasks with nothing to do with it",
+   "today": "2026-12-21",
+   "goal": {
+    "outcome": "Take photos I'd hang on the wall",
+    "why": null,
+    "weeks": 13,
+    "weekly_minutes": 120
+   },
+   "area": null,
+   "tasks": [
+    "Renew passport",
+    "Buy running shoes",
+    "Fix the bathroom tap"
+   ],
+   "metrics": [],
+   "others": [
+    "Cook at home more: 3 h a week given · Cook dinner (2.5 h)"
+   ],
+   "expect": {}
+  },
+  {
+   "id": "p20",
+   "tests": "another goal already covers part of it",
+   "today": "2026-12-21",
+   "goal": {
+    "outcome": "Build and publish a small web app",
+    "why": "To have something of my own to show",
+    "weeks": 26,
+    "weekly_minutes": 480
+   },
+   "area": "Career",
+   "tasks": [
+    "Buy running shoes",
+    "Draft cover letter for ML role",
+    "Return library books",
+    "Call mum about Sunday",
+    "Restring the guitar",
+    "Book dentist appointment"
+   ],
+   "metrics": [],
+   "others": [
+    "Learn Python: 4 h a week given · Python course (3 h), Coding exercises (1 h)"
+   ],
+   "expect": {}
+  },
+  {
+   "id": "p21",
+   "tests": "a game",
+   "today": "2026-12-21",
+   "goal": {
+    "outcome": "Reach a 1200 chess rating",
+    "why": "I play my dad every Christmas",
+    "weeks": 26,
+    "weekly_minutes": 180
+   },
+   "area": null,
+   "tasks": [
+    "Buy running shoes",
+    "Draft cover letter for ML role",
+    "Return library books",
+    "Call mum about Sunday",
+    "Restring the guitar",
+    "Book dentist appointment"
+   ],
+   "metrics": [],
+   "others": [
+    "Cook at home more: 3 h a week given · Cook dinner (2.5 h)"
+   ],
+   "expect": {}
+  },
+  {
+   "id": "p22",
+   "tests": "Trim it: 5.8 h of plan, 3 h to give",
+   "today": "2026-12-21",
+   "goal": {
+    "outcome": "Play three songs all the way through for my friends",
+    "why": "Music relaxes me and I miss playing",
+    "weeks": 13,
+    "weekly_minutes": 180
+   },
+   "area": "Music",
+   "tasks": [
+    "Buy running shoes",
+    "Draft cover letter for ML role",
+    "Return library books",
+    "Call mum about Sunday",
+    "Restring the guitar",
+    "Book dentist appointment"
+   ],
+   "metrics": [],
+   "others": [
+    "Cook at home more: 3 h a week given · Cook dinner (2.5 h)"
+   ],
+   "expect": {
+    "tasks_ok": [
+     "T5"
+    ]
+   },
+   "current": {
+    "milestones": [
+     "Learn the chords",
+     "Play one song slowly",
+     "Play all three songs"
+    ],
+    "targets": [
+     {
+      "title": "Practise chords",
+      "days": "MO TU WE TH FR",
+      "each": 40
+     },
+     {
+      "title": "Play along to a song",
+      "days": "FR SA",
+      "each": 45
+     },
+     {
+      "title": "Learn a new section",
+      "days": "SU",
+      "each": 60
+     },
+     {
+      "title": "Pick the three songs",
+      "minutes": 30
+     }
+    ]
+   },
+   "trim": true
+  },
+  {
+   "id": "p23",
+   "tests": "Trim it, with a metric target in the plan",
+   "today": "2026-12-21",
+   "goal": {
+    "outcome": "Run 5 km without stopping",
+    "why": "To feel fit again",
+    "weeks": 8,
+    "weekly_minutes": 120
+   },
+   "area": "Health",
+   "tasks": [
+    "Buy running shoes",
+    "Draft cover letter for ML role",
+    "Return library books",
+    "Call mum about Sunday",
+    "Restring the guitar",
+    "Book dentist appointment"
+   ],
+   "metrics": [
+    {
+     "name": "Running › Distance",
+     "type": "number",
+     "unit": "km",
+     "same_as": [
+      "run",
+      "running",
+      "jog"
+     ]
+    },
+    {
+     "name": "Sleep",
+     "type": "duration",
+     "same_as": [
+      "sleep"
+     ]
+    }
+   ],
+   "others": [
+    "Cook at home more: 3 h a week given · Cook dinner (2.5 h)"
+   ],
+   "expect": {
+    "metrics_ok": [
+     "M1"
+    ],
+    "tasks_ok": [
+     "T1"
+    ]
+   },
+   "trim": true,
+   "current": {
+    "milestones": [
+     "Run 1 km",
+     "Run 3 km",
+     "Run 5 km"
+    ],
+    "targets": [
+     {
+      "title": "Run 12 km a week",
+      "metric": "Running › Distance",
+      "value": 12,
+      "per": "week",
+      "minutes": 120
+     },
+     {
+      "title": "Strength exercises",
+      "days": "TU TH SA",
+      "each": 30
+     },
+     {
+      "title": "Stretch",
+      "days": "MO WE FR",
+      "each": 15
+     }
+    ]
+   }
+  },
+  {
+   "id": "p24",
+   "tests": "Change: some days are out",
+   "today": "2026-12-21",
+   "goal": {
+    "outcome": "Play three songs all the way through for my friends",
+    "why": "Music relaxes me and I miss playing",
+    "weeks": 13,
+    "weekly_minutes": 330
+   },
+   "area": "Music",
+   "tasks": [
+    "Buy running shoes",
+    "Draft cover letter for ML role",
+    "Return library books",
+    "Call mum about Sunday",
+    "Restring the guitar",
+    "Book dentist appointment"
+   ],
+   "metrics": [],
+   "others": [
+    "Cook at home more: 3 h a week given · Cook dinner (2.5 h)"
+   ],
+   "expect": {
+    "change": {
+     "not_on": "FR SA SU"
+    },
+    "keep": [
+     "Practise chords",
+     "Learn a new section",
+     "Play one song slowly"
+    ],
+    "tasks_ok": [
+     "T5"
+    ]
+   },
+   "current": {
+    "milestones": [
+     "Learn the chords",
+     "Play one song slowly",
+     "Play all three songs"
+    ],
+    "targets": [
+     {
+      "title": "Practise chords",
+      "days": "MO WE FR",
+      "each": 45
+     },
+     {
+      "title": "Play along to a song",
+      "days": "SA SU",
+      "each": 60
+     },
+     {
+      "title": "Learn a new section",
+      "days": "TU",
+      "each": 60
+     },
+     {
+      "title": "Pick the three songs",
+      "minutes": 30
+     }
+    ]
+   },
+   "note": "No practice on Fridays or weekends, I work late and visit family"
+  },
+  {
+   "id": "p25",
+   "tests": "Change: one thing goes",
+   "today": "2026-12-21",
+   "goal": {
+    "outcome": "Run 5 km without stopping",
+    "why": "To feel fit again",
+    "weeks": 8,
+    "weekly_minutes": 210
+   },
+   "area": "Health",
+   "tasks": [],
+   "metrics": [],
+   "others": [
+    "Cook at home more: 3 h a week given · Cook dinner (2.5 h)"
+   ],
+   "expect": {
+    "change": {
+     "gone": [
+      "swim",
+      "swimming"
+     ]
+    },
+    "keep": [
+     "Easy run",
+     "Strength exercises"
+    ]
+   },
+   "current": {
+    "milestones": [
+     "Run 2 km",
+     "Run 4 km",
+     "Run 5 km"
+    ],
+    "targets": [
+     {
+      "title": "Easy run",
+      "days": "TU TH SA",
+      "each": 35
+     },
+     {
+      "title": "Swim lengths",
+      "days": "MO",
+      "each": 45
+     },
+     {
+      "title": "Strength exercises",
+      "days": "WE",
+      "each": 40
+     },
+     {
+      "title": "Plan a route near home",
+      "minutes": 20
+     }
+    ]
+   },
+   "note": "No swimming please, my shoulder hurts"
+  },
+  {
+   "id": "p26",
+   "tests": "Change: shorter sessions",
+   "today": "2026-12-21",
+   "goal": {
+    "outcome": "Run 5 km without stopping",
+    "why": "To feel fit again",
+    "weeks": 8,
+    "weekly_minutes": 210
+   },
+   "area": "Health",
+   "tasks": [],
+   "metrics": [],
+   "others": [
+    "Cook at home more: 3 h a week given · Cook dinner (2.5 h)"
+   ],
+   "expect": {
+    "change": {
+     "at_most_each": {
+      "run": 20
+     }
+    },
+    "keep": [
+     "Easy run",
+     "Swim lengths",
+     "Strength exercises"
+    ],
+    "min_share": 0.4
+   },
+   "current": {
+    "milestones": [
+     "Run 2 km",
+     "Run 4 km",
+     "Run 5 km"
+    ],
+    "targets": [
+     {
+      "title": "Easy run",
+      "days": "TU TH SA",
+      "each": 35
+     },
+     {
+      "title": "Swim lengths",
+      "days": "MO",
+      "each": 45
+     },
+     {
+      "title": "Strength exercises",
+      "days": "WE",
+      "each": 40
+     },
+     {
+      "title": "Plan a route near home",
+      "minutes": 20
+     }
+    ]
+   },
+   "note": "Keep the runs to 20 minutes"
+  },
+  {
+   "id": "p27",
+   "tests": "Change: something new, by name",
+   "today": "2026-12-21",
+   "goal": {
+    "outcome": "Play three songs all the way through for my friends",
+    "why": "Music relaxes me and I miss playing",
+    "weeks": 13,
+    "weekly_minutes": 330
+   },
+   "area": "Music",
+   "tasks": [],
+   "metrics": [],
+   "others": [
+    "Cook at home more: 3 h a week given · Cook dinner (2.5 h)"
+   ],
+   "expect": {
+    "change": {
+     "there": [
+      "sing",
+      "singing"
+     ]
+    },
+    "keep": [
+     "Practise chords",
+     "Learn a new section"
+    ]
+   },
+   "current": {
+    "milestones": [
+     "Learn the chords",
+     "Play one song slowly",
+     "Play all three songs"
+    ],
+    "targets": [
+     {
+      "title": "Practise chords",
+      "days": "MO WE FR",
+      "each": 45
+     },
+     {
+      "title": "Play along to a song",
+      "days": "SA SU",
+      "each": 60
+     },
+     {
+      "title": "Learn a new section",
+      "days": "TU",
+      "each": 60
+     },
+     {
+      "title": "Pick the three songs",
+      "minutes": 30
+     }
+    ]
+   },
+   "note": "I'd like to sing along too, once a week"
+  },
+  {
+   "id": "p28",
+   "tests": "Change: the first step",
+   "today": "2026-12-21",
+   "goal": {
+    "outcome": "Finish the first draft of my novel",
+    "why": "I've been putting it off for years",
+    "weeks": 26,
+    "weekly_minutes": 300
+   },
+   "area": "Writing",
+   "tasks": [],
+   "metrics": [
+    {
+     "name": "Writing › Words",
+     "type": "number",
+     "unit": "words",
+     "same_as": [
+      "write",
+      "writing",
+      "draft"
+     ]
+    }
+   ],
+   "others": [
+    "Cook at home more: 3 h a week given · Cook dinner (2.5 h)"
+   ],
+   "expect": {
+    "change": {
+     "first_step": "outline"
+    },
+    "keep": [
+     "Write a scene",
+     "Read over the week's pages"
+    ],
+    "metrics_ok": [
+     "M1"
+    ]
+   },
+   "current": {
+    "milestones": [
+     "Write chapter one",
+     "Reach the middle",
+     "Finish the draft"
+    ],
+    "targets": [
+     {
+      "title": "Write a scene",
+      "days": "TU TH SA",
+      "each": 80
+     },
+     {
+      "title": "Read over the week's pages",
+      "days": "SU",
+      "each": 45
+     },
+     {
+      "title": "Set up a place to write",
+      "minutes": 30
+     }
+    ]
+   },
+   "note": "The first milestone needs to be an outline of the whole story"
+  }
+ ]
+}

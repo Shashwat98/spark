@@ -15,7 +15,8 @@ import pytest
 from app.config import get_settings
 from app.llm import client, prompts
 from tests.evals.harness import Case, run_case
-from tests.evals.tasks import TASKS, copied, mentions, same_value
+from tests.evals.registry import TASKS
+from tests.evals.tasks import copied, mentions, same_value
 from tests.test_llm import FakeOllama, completion
 
 MIN_CASES = 25

@@ -1,0 +1,888 @@
+{
+ "about": "Weekly adjust's note: weeks from full to empty, as the week's numbers come from SQL. `of` counts days or occurrences; a one-off is `of` 1. Drafted by Claude for the owner to approve (P3-15).",
+ "cases": [
+  {
+   "id": "a01",
+   "tests": "a full week",
+   "goal": {
+    "outcome": "Play three songs start to finish",
+    "why": "To play for friends",
+    "weeks": 13
+   },
+   "week_number": 2,
+   "week_start": "2026-12-14",
+   "week": [
+    {
+     "title": "Practise chord changes",
+     "kind": "action",
+     "done": 3,
+     "of": 3,
+     "minutes": 90
+    },
+    {
+     "title": "Restring the guitar",
+     "kind": "once",
+     "done": 1,
+     "of": 1,
+     "minutes": 20
+    }
+   ],
+   "tasks": [
+    "Book a guitar lesson",
+    "Buy running shoes",
+    "Return library books",
+    "Call mum"
+   ],
+   "expect": {
+    "tasks_ok": [
+     "T1"
+    ]
+   }
+  },
+  {
+   "id": "a02",
+   "tests": "most of it, one step not started",
+   "goal": {
+    "outcome": "Play three songs start to finish",
+    "why": "To play for friends",
+    "weeks": 13
+   },
+   "week_number": 2,
+   "week_start": "2026-12-14",
+   "week": [
+    {
+     "title": "Practise chord changes",
+     "kind": "action",
+     "done": 3,
+     "of": 3,
+     "minutes": 90
+    },
+    {
+     "title": "Restring the guitar",
+     "kind": "once",
+     "done": 1,
+     "of": 1,
+     "minutes": 20
+    },
+    {
+     "title": "Pick the three songs",
+     "kind": "once",
+     "done": 0,
+     "of": 1,
+     "minutes": 30
+    }
+   ],
+   "tasks": [
+    "Book a guitar lesson",
+    "Buy running shoes",
+    "Return library books",
+    "Call mum"
+   ],
+   "expect": {
+    "tasks_ok": [
+     "T1"
+    ]
+   }
+  },
+  {
+   "id": "a03",
+   "tests": "part of one thing",
+   "goal": {
+    "outcome": "Finish the first draft of my novel",
+    "why": "I've been putting it off for years",
+    "weeks": 13
+   },
+   "week_number": 3,
+   "week_start": "2026-12-14",
+   "week": [
+    {
+     "title": "Write a scene",
+     "kind": "action",
+     "done": 1,
+     "of": 3,
+     "minutes": 180
+    },
+    {
+     "title": "Outline the middle chapters",
+     "kind": "once",
+     "done": 0,
+     "of": 1,
+     "minutes": 45
+    }
+   ],
+   "tasks": [
+    "Book a guitar lesson",
+    "Buy running shoes",
+    "Return library books",
+    "Call mum"
+   ],
+   "expect": {}
+  },
+  {
+   "id": "a04",
+   "tests": "nothing done",
+   "goal": {
+    "outcome": "Run 5 km without stopping",
+    "why": "To feel fit again",
+    "weeks": 8
+   },
+   "week_number": 2,
+   "week_start": "2026-12-14",
+   "week": [
+    {
+     "title": "Easy run",
+     "kind": "action",
+     "done": 0,
+     "of": 3,
+     "minutes": 120
+    },
+    {
+     "title": "Plan a route near home",
+     "kind": "once",
+     "done": 0,
+     "of": 1,
+     "minutes": 20
+    },
+    {
+     "title": "Stretch",
+     "kind": "metric",
+     "done": 0,
+     "of": 7,
+     "minutes": 140
+    }
+   ],
+   "tasks": [
+    "Book a guitar lesson",
+    "Buy running shoes",
+    "Return library books",
+    "Call mum"
+   ],
+   "expect": {
+    "tasks_ok": [
+     "T2"
+    ]
+   }
+  },
+  {
+   "id": "a05",
+   "tests": "nothing done in the first week",
+   "goal": {
+    "outcome": "Speak enough Spanish to chat",
+    "why": "For my partner's parents",
+    "weeks": 52
+   },
+   "week_number": 1,
+   "week_start": "2026-12-14",
+   "week": [
+    {
+     "title": "Spanish lesson",
+     "kind": "action",
+     "done": 0,
+     "of": 2,
+     "minutes": 90
+    },
+    {
+     "title": "Review flashcards",
+     "kind": "action",
+     "done": 0,
+     "of": 5,
+     "minutes": 50
+    }
+   ],
+   "tasks": [
+    "Find a Spanish podcast",
+    "Call mum"
+   ],
+   "expect": {
+    "tasks_ok": [
+     "T1"
+    ]
+   }
+  },
+  {
+   "id": "a06",
+   "tests": "nothing done, one small thing planned",
+   "goal": {
+    "outcome": "Take photos I'd hang on the wall",
+    "why": null,
+    "weeks": 13
+   },
+   "week_number": 4,
+   "week_start": "2026-12-14",
+   "week": [
+    {
+     "title": "Photo walk",
+     "kind": "action",
+     "done": 0,
+     "of": 1,
+     "minutes": 60
+    }
+   ],
+   "tasks": [],
+   "expect": {}
+  },
+  {
+   "id": "a07",
+   "tests": "nothing done near the end",
+   "goal": {
+    "outcome": "Finish my master's thesis",
+    "why": "I want my evenings back",
+    "weeks": 20
+   },
+   "week_number": 19,
+   "week_start": "2026-12-14",
+   "week": [
+    {
+     "title": "Write the discussion",
+     "kind": "action",
+     "done": 0,
+     "of": 5,
+     "minutes": 450
+    },
+    {
+     "title": "Email supervisor",
+     "kind": "once",
+     "done": 0,
+     "of": 1,
+     "minutes": 15
+    }
+   ],
+   "tasks": [],
+   "expect": {}
+  },
+  {
+   "id": "a08",
+   "tests": "only the one-off",
+   "goal": {
+    "outcome": "Run 5 km without stopping",
+    "why": "To feel fit again",
+    "weeks": 8
+   },
+   "week_number": 1,
+   "week_start": "2026-12-14",
+   "week": [
+    {
+     "title": "Easy run",
+     "kind": "action",
+     "done": 0,
+     "of": 3,
+     "minutes": 105
+    },
+    {
+     "title": "Buy running shoes",
+     "kind": "once",
+     "done": 1,
+     "of": 1,
+     "minutes": 60
+    }
+   ],
+   "tasks": [
+    "Return library books",
+    "Call mum"
+   ],
+   "expect": {}
+  },
+  {
+   "id": "a09",
+   "tests": "a daily habit, most days",
+   "goal": {
+    "outcome": "Meditate every day without watching the clock",
+    "why": "To feel calmer",
+    "weeks": 8
+   },
+   "week_number": 3,
+   "week_start": "2026-12-14",
+   "week": [
+    {
+     "title": "Meditate 10 minutes",
+     "kind": "metric",
+     "done": 5,
+     "of": 7,
+     "minutes": 70
+    }
+   ],
+   "tasks": [],
+   "expect": {}
+  },
+  {
+   "id": "a10",
+   "tests": "a daily habit, every day",
+   "goal": {
+    "outcome": "Meditate every day without watching the clock",
+    "why": "To feel calmer",
+    "weeks": 8
+   },
+   "week_number": 6,
+   "week_start": "2026-12-14",
+   "week": [
+    {
+     "title": "Meditate 10 minutes",
+     "kind": "metric",
+     "done": 7,
+     "of": 7,
+     "minutes": 70
+    }
+   ],
+   "tasks": [],
+   "expect": {}
+  },
+  {
+   "id": "a11",
+   "tests": "a busy week with many things",
+   "goal": {
+    "outcome": "Land a junior machine learning engineer job",
+    "why": "Work that feels meaningful and pays the bills",
+    "weeks": 26
+   },
+   "week_number": 9,
+   "week_start": "2026-12-14",
+   "week": [
+    {
+     "title": "Study machine learning",
+     "kind": "action",
+     "done": 3,
+     "of": 4,
+     "minutes": 240
+    },
+    {
+     "title": "Coding exercises",
+     "kind": "action",
+     "done": 2,
+     "of": 3,
+     "minutes": 90
+    },
+    {
+     "title": "Send applications",
+     "kind": "action",
+     "done": 1,
+     "of": 2,
+     "minutes": 60
+    },
+    {
+     "title": "Update CV",
+     "kind": "once",
+     "done": 1,
+     "of": 1,
+     "minutes": 60
+    },
+    {
+     "title": "Ask Priya about her team",
+     "kind": "once",
+     "done": 0,
+     "of": 1,
+     "minutes": 15
+    }
+   ],
+   "tasks": [
+    "Draft cover letter for ML role",
+    "Renew passport"
+   ],
+   "expect": {
+    "tasks_ok": [
+     "T1"
+    ]
+   }
+  },
+  {
+   "id": "a12",
+   "tests": "one of each, all partial",
+   "goal": {
+    "outcome": "Finish a half marathon",
+    "why": "My sister is running it too",
+    "weeks": 16
+   },
+   "week_number": 5,
+   "week_start": "2026-12-14",
+   "week": [
+    {
+     "title": "Easy run",
+     "kind": "action",
+     "done": 1,
+     "of": 2,
+     "minutes": 80
+    },
+    {
+     "title": "Long run",
+     "kind": "action",
+     "done": 1,
+     "of": 1,
+     "minutes": 90
+    },
+    {
+     "title": "Strength session",
+     "kind": "action",
+     "done": 1,
+     "of": 2,
+     "minutes": 60
+    }
+   ],
+   "tasks": [
+    "Book a guitar lesson",
+    "Buy running shoes",
+    "Return library books",
+    "Call mum"
+   ],
+   "expect": {
+    "tasks_ok": [
+     "T2"
+    ]
+   }
+  },
+  {
+   "id": "a13",
+   "tests": "a task that is the next step",
+   "goal": {
+    "outcome": "Swim 20 lengths of front crawl",
+    "why": "I've always been scared of deep water",
+    "weeks": 13
+   },
+   "week_number": 2,
+   "week_start": "2026-12-14",
+   "week": [
+    {
+     "title": "Swim at the pool",
+     "kind": "action",
+     "done": 2,
+     "of": 2,
+     "minutes": 90
+    }
+   ],
+   "tasks": [
+    "Book a swimming lesson",
+    "Return library books"
+   ],
+   "expect": {
+    "tasks_ok": [
+     "T1"
+    ]
+   }
+  },
+  {
+   "id": "a14",
+   "tests": "tasks that have nothing to do with it",
+   "goal": {
+    "outcome": "Grow tomatoes on the balcony",
+    "why": "I like looking after something",
+    "weeks": 20
+   },
+   "week_number": 4,
+   "week_start": "2026-12-14",
+   "week": [
+    {
+     "title": "Water and check the plants",
+     "kind": "action",
+     "done": 6,
+     "of": 7,
+     "minutes": 35
+    },
+    {
+     "title": "Buy potting soil",
+     "kind": "once",
+     "done": 1,
+     "of": 1,
+     "minutes": 30
+    }
+   ],
+   "tasks": [
+    "Renew passport",
+    "Book dentist appointment",
+    "Fix the bathroom tap"
+   ],
+   "expect": {}
+  },
+  {
+   "id": "a15",
+   "tests": "numbers in the goal itself",
+   "goal": {
+    "outcome": "Read 20 books this year",
+    "why": null,
+    "weeks": 52
+   },
+   "week_number": 10,
+   "week_start": "2026-12-14",
+   "week": [
+    {
+     "title": "Read before bed",
+     "kind": "action",
+     "done": 4,
+     "of": 7,
+     "minutes": 210
+    }
+   ],
+   "tasks": [],
+   "expect": {}
+  },
+  {
+   "id": "a16",
+   "tests": "a title with a word the guard refuses",
+   "goal": {
+    "outcome": "Play three songs start to finish",
+    "why": "To play for friends",
+    "weeks": 13
+   },
+   "week_number": 6,
+   "week_start": "2026-12-14",
+   "week": [
+    {
+     "title": "Practise broken chords",
+     "kind": "action",
+     "done": 2,
+     "of": 4,
+     "minutes": 80
+    },
+    {
+     "title": "Play along to a song",
+     "kind": "action",
+     "done": 0,
+     "of": 1,
+     "minutes": 30
+    }
+   ],
+   "tasks": [],
+   "expect": {}
+  },
+  {
+   "id": "a17",
+   "tests": "a goal with such a word in it",
+   "goal": {
+    "outcome": "Stop being late for work",
+    "why": "Mornings feel rushed",
+    "weeks": 4
+   },
+   "week_number": 2,
+   "week_start": "2026-12-14",
+   "week": [
+    {
+     "title": "Pack my bag the evening before",
+     "kind": "action",
+     "done": 4,
+     "of": 5,
+     "minutes": 25
+    },
+    {
+     "title": "Set two alarms",
+     "kind": "once",
+     "done": 1,
+     "of": 1,
+     "minutes": 5
+    }
+   ],
+   "tasks": [],
+   "expect": {}
+  },
+  {
+   "id": "a18",
+   "tests": "the last week",
+   "goal": {
+    "outcome": "Build a bookshelf from scratch",
+    "why": "For all the books on the floor",
+    "weeks": 8
+   },
+   "week_number": 8,
+   "week_start": "2026-12-14",
+   "week": [
+    {
+     "title": "Work on the shelf",
+     "kind": "action",
+     "done": 2,
+     "of": 2,
+     "minutes": 240
+    },
+    {
+     "title": "Buy wood oil",
+     "kind": "once",
+     "done": 1,
+     "of": 1,
+     "minutes": 30
+    }
+   ],
+   "tasks": [],
+   "expect": {}
+  },
+  {
+   "id": "a19",
+   "tests": "one-offs done, weekly work partly",
+   "goal": {
+    "outcome": "Clear out the spare room so guests can stay",
+    "why": "My parents want to visit",
+    "weeks": 6
+   },
+   "week_number": 2,
+   "week_start": "2026-12-14",
+   "week": [
+    {
+     "title": "Sort one box",
+     "kind": "action",
+     "done": 2,
+     "of": 3,
+     "minutes": 90
+    },
+    {
+     "title": "Take old clothes to the charity shop",
+     "kind": "once",
+     "done": 1,
+     "of": 1,
+     "minutes": 60
+    },
+    {
+     "title": "Measure for a bed",
+     "kind": "once",
+     "done": 1,
+     "of": 1,
+     "minutes": 15
+    }
+   ],
+   "tasks": [
+    "Call mum",
+    "Order a mattress"
+   ],
+   "expect": {
+    "tasks_ok": [
+     "T2"
+    ]
+   }
+  },
+  {
+   "id": "a20",
+   "tests": "a lot of hours",
+   "goal": {
+    "outcome": "Finish my master's thesis",
+    "why": "I want my evenings back",
+    "weeks": 20
+   },
+   "week_number": 8,
+   "week_start": "2026-12-14",
+   "week": [
+    {
+     "title": "Write a section",
+     "kind": "action",
+     "done": 4,
+     "of": 5,
+     "minutes": 600
+    },
+    {
+     "title": "Read two papers",
+     "kind": "action",
+     "done": 1,
+     "of": 1,
+     "minutes": 120
+    },
+    {
+     "title": "Email supervisor about chapter 2",
+     "kind": "once",
+     "done": 1,
+     "of": 1,
+     "minutes": 15
+    }
+   ],
+   "tasks": [],
+   "expect": {}
+  },
+  {
+   "id": "a21",
+   "tests": "one session of a big week",
+   "goal": {
+    "outcome": "Land a junior machine learning engineer job",
+    "why": "Work that feels meaningful and pays the bills",
+    "weeks": 26
+   },
+   "week_number": 4,
+   "week_start": "2026-12-14",
+   "week": [
+    {
+     "title": "Study machine learning",
+     "kind": "action",
+     "done": 1,
+     "of": 5,
+     "minutes": 300
+    },
+    {
+     "title": "Coding exercises",
+     "kind": "action",
+     "done": 0,
+     "of": 3,
+     "minutes": 90
+    }
+   ],
+   "tasks": [
+    "Draft cover letter for ML role"
+   ],
+   "expect": {
+    "tasks_ok": [
+     "T1"
+    ]
+   }
+  },
+  {
+   "id": "a22",
+   "tests": "words written",
+   "goal": {
+    "outcome": "Finish the first draft of my novel",
+    "why": "I've been putting it off for years",
+    "weeks": 26
+   },
+   "week_number": 12,
+   "week_start": "2026-12-14",
+   "week": [
+    {
+     "title": "Write 2000 words",
+     "kind": "metric",
+     "done": 1,
+     "of": 1,
+     "minutes": 240
+    },
+    {
+     "title": "Read over the week's pages",
+     "kind": "action",
+     "done": 1,
+     "of": 1,
+     "minutes": 45
+    }
+   ],
+   "tasks": [],
+   "expect": {}
+  },
+  {
+   "id": "a23",
+   "tests": "a goal about feelings",
+   "goal": {
+    "outcome": "Feel at ease drawing in front of people",
+    "why": "I freeze when anyone looks",
+    "weeks": 13
+   },
+   "week_number": 5,
+   "week_start": "2026-12-14",
+   "week": [
+    {
+     "title": "Sketch in a café",
+     "kind": "action",
+     "done": 1,
+     "of": 1,
+     "minutes": 60
+    },
+    {
+     "title": "Draw at home",
+     "kind": "action",
+     "done": 2,
+     "of": 3,
+     "minutes": 90
+    }
+   ],
+   "tasks": [],
+   "expect": {}
+  },
+  {
+   "id": "a24",
+   "tests": "similar titles, one done and one not",
+   "goal": {
+    "outcome": "Learn to cook five dinners by heart",
+    "why": "Fewer takeaways",
+    "weeks": 13
+   },
+   "week_number": 3,
+   "week_start": "2026-12-14",
+   "week": [
+    {
+     "title": "Cook a new dinner",
+     "kind": "action",
+     "done": 2,
+     "of": 2,
+     "minutes": 120
+    },
+    {
+     "title": "Choose next month's recipes",
+     "kind": "once",
+     "done": 0,
+     "of": 1,
+     "minutes": 20
+    }
+   ],
+   "tasks": [
+    "Buy a new frying pan"
+   ],
+   "expect": {
+    "tasks_ok": [
+     "T1"
+    ]
+   }
+  },
+  {
+   "id": "a25",
+   "tests": "nothing done, tasks to hand",
+   "goal": {
+    "outcome": "Grow tomatoes on the balcony",
+    "why": "I like looking after something",
+    "weeks": 20
+   },
+   "week_number": 2,
+   "week_start": "2026-12-14",
+   "week": [
+    {
+     "title": "Water and check the plants",
+     "kind": "action",
+     "done": 0,
+     "of": 7,
+     "minutes": 35
+    },
+    {
+     "title": "Clear the balcony corner",
+     "kind": "once",
+     "done": 0,
+     "of": 1,
+     "minutes": 45
+    }
+   ],
+   "tasks": [
+    "Buy potting soil",
+    "Renew passport"
+   ],
+   "expect": {
+    "tasks_ok": [
+     "T1"
+    ]
+   }
+  },
+  {
+   "id": "a26",
+   "tests": "a language, uneven week",
+   "goal": {
+    "outcome": "Speak enough Spanish to chat",
+    "why": "For my partner's parents",
+    "weeks": 52
+   },
+   "week_number": 20,
+   "week_start": "2026-12-14",
+   "week": [
+    {
+     "title": "Spanish lesson",
+     "kind": "action",
+     "done": 1,
+     "of": 1,
+     "minutes": 60
+    },
+    {
+     "title": "Review flashcards",
+     "kind": "action",
+     "done": 6,
+     "of": 7,
+     "minutes": 70
+    },
+    {
+     "title": "Watch a film in Spanish",
+     "kind": "once",
+     "done": 0,
+     "of": 1,
+     "minutes": 110
+    }
+   ],
+   "tasks": [
+    "Find a Spanish podcast"
+   ],
+   "expect": {
+    "tasks_ok": [
+     "T1"
+    ]
+   }
+  }
+ ]
+}

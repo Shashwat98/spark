@@ -1,0 +1,609 @@
+{
+ "about": "The lighter week's eval: plans of one to four things, from a little tighter to almost no time. `each` is minutes a session; `free` the minutes free next week. Drafted by Claude for the owner to approve (P3-15).",
+ "cases": [
+  {
+   "id": "l01",
+   "tests": "one thing, half the time",
+   "goal": {
+    "outcome": "Play three songs start to finish",
+    "why": "To play for friends"
+   },
+   "free": 45,
+   "metrics": [],
+   "weekly": [
+    {
+     "title": "Practise chord changes",
+     "days": "MO WE FR",
+     "each": 30
+    }
+   ]
+  },
+  {
+   "id": "l02",
+   "tests": "an action and a daily habit",
+   "goal": {
+    "outcome": "Run 5 km without stopping",
+    "why": "To feel fit again"
+   },
+   "free": 130,
+   "metrics": [
+    {
+     "name": "Body › Stretching",
+     "type": "duration"
+    }
+   ],
+   "weekly": [
+    {
+     "title": "Easy run",
+     "days": "TU TH SA",
+     "each": 40
+    },
+    {
+     "title": "Stretch every day",
+     "metric": "Body › Stretching",
+     "value": 20,
+     "per": "day",
+     "minutes": 140
+    }
+   ]
+  },
+  {
+   "id": "l03",
+   "tests": "very little time",
+   "goal": {
+    "outcome": "Run 5 km without stopping",
+    "why": "To feel fit again"
+   },
+   "free": 60,
+   "metrics": [
+    {
+     "name": "Body › Stretching",
+     "type": "duration"
+    }
+   ],
+   "weekly": [
+    {
+     "title": "Easy run",
+     "days": "TU TH SA",
+     "each": 40
+    },
+    {
+     "title": "Stretch every day",
+     "metric": "Body › Stretching",
+     "value": 20,
+     "per": "day",
+     "minutes": 140
+    }
+   ]
+  },
+  {
+   "id": "l04",
+   "tests": "a little tighter",
+   "goal": {
+    "outcome": "Finish the first draft of my novel",
+    "why": "I've been putting it off for years"
+   },
+   "free": 150,
+   "metrics": [],
+   "weekly": [
+    {
+     "title": "Write a scene",
+     "days": "TU TH SA",
+     "each": 60
+    }
+   ]
+  },
+  {
+   "id": "l05",
+   "tests": "a word count",
+   "goal": {
+    "outcome": "Finish the first draft of my novel",
+    "why": "I've been putting it off for years"
+   },
+   "free": 120,
+   "metrics": [
+    {
+     "name": "Writing › Words",
+     "type": "number",
+     "unit": "words"
+    }
+   ],
+   "weekly": [
+    {
+     "title": "Write 2000 words",
+     "metric": "Writing › Words",
+     "value": 2000,
+     "per": "week",
+     "minutes": 240
+    }
+   ]
+  },
+  {
+   "id": "l06",
+   "tests": "four things",
+   "goal": {
+    "outcome": "Land a junior machine learning engineer job",
+    "why": "Work that feels meaningful and pays the bills"
+   },
+   "free": 240,
+   "metrics": [],
+   "weekly": [
+    {
+     "title": "Study machine learning",
+     "days": "MO TU TH SA",
+     "each": 60
+    },
+    {
+     "title": "Coding exercises",
+     "days": "WE FR",
+     "each": 45
+    },
+    {
+     "title": "Send applications",
+     "days": "SU",
+     "each": 60
+    },
+    {
+     "title": "Read a paper",
+     "days": "SU",
+     "each": 45
+    }
+   ]
+  },
+  {
+   "id": "l07",
+   "tests": "four things in an hour",
+   "goal": {
+    "outcome": "Land a junior machine learning engineer job",
+    "why": "Work that feels meaningful and pays the bills"
+   },
+   "free": 60,
+   "metrics": [],
+   "weekly": [
+    {
+     "title": "Study machine learning",
+     "days": "MO TU TH SA",
+     "each": 60
+    },
+    {
+     "title": "Coding exercises",
+     "days": "WE FR",
+     "each": 45
+    },
+    {
+     "title": "Send applications",
+     "days": "SU",
+     "each": 60
+    },
+    {
+     "title": "Read a paper",
+     "days": "SU",
+     "each": 45
+    }
+   ]
+  },
+  {
+   "id": "l08",
+   "tests": "every day, short already",
+   "goal": {
+    "outcome": "Speak enough Spanish to chat",
+    "why": "For my partner's parents"
+   },
+   "free": 40,
+   "metrics": [],
+   "weekly": [
+    {
+     "title": "Review flashcards",
+     "days": "MO TU WE TH FR SA SU",
+     "each": 10
+    }
+   ]
+  },
+  {
+   "id": "l09",
+   "tests": "a lesson and flashcards",
+   "goal": {
+    "outcome": "Speak enough Spanish to chat",
+    "why": "For my partner's parents"
+   },
+   "free": 90,
+   "metrics": [],
+   "weekly": [
+    {
+     "title": "Spanish lesson",
+     "days": "WE",
+     "each": 60
+    },
+    {
+     "title": "Review flashcards",
+     "days": "MO TU WE TH FR",
+     "each": 15
+    }
+   ]
+  },
+  {
+   "id": "l10",
+   "tests": "distance",
+   "goal": {
+    "outcome": "Finish a half marathon",
+    "why": "My sister is running it too"
+   },
+   "free": 150,
+   "metrics": [
+    {
+     "name": "Running › Distance",
+     "type": "number",
+     "unit": "km"
+    }
+   ],
+   "weekly": [
+    {
+     "title": "Run 25 km",
+     "metric": "Running › Distance",
+     "value": 25,
+     "per": "week",
+     "minutes": 180
+    },
+    {
+     "title": "Strength session",
+     "days": "MO TH",
+     "each": 40
+    }
+   ]
+  },
+  {
+   "id": "l11",
+   "tests": "times already set: shorter, not moved",
+   "goal": {
+    "outcome": "Play three songs start to finish",
+    "why": "To play for friends"
+   },
+   "free": 90,
+   "metrics": [],
+   "weekly": [
+    {
+     "title": "Practise chord changes",
+     "days": "MO WE FR",
+     "each": 45,
+     "start_time": "19:00"
+    },
+    {
+     "title": "Play along to a song",
+     "days": "SU",
+     "each": 45,
+     "start_time": "10:00"
+    }
+   ]
+  },
+  {
+   "id": "l12",
+   "tests": "many hours",
+   "goal": {
+    "outcome": "Finish my master's thesis",
+    "why": "I want my evenings back"
+   },
+   "free": 480,
+   "metrics": [],
+   "weekly": [
+    {
+     "title": "Write a section",
+     "days": "MO TU WE TH FR",
+     "each": 120
+    },
+    {
+     "title": "Read two papers",
+     "days": "SA",
+     "each": 120
+    }
+   ]
+  },
+  {
+   "id": "l13",
+   "tests": "many hours, a hard week",
+   "goal": {
+    "outcome": "Finish my master's thesis",
+    "why": "I want my evenings back"
+   },
+   "free": 180,
+   "metrics": [],
+   "weekly": [
+    {
+     "title": "Write a section",
+     "days": "MO TU WE TH FR",
+     "each": 120
+    },
+    {
+     "title": "Read two papers",
+     "days": "SA",
+     "each": 120
+    }
+   ]
+  },
+  {
+   "id": "l14",
+   "tests": "pages a day",
+   "goal": {
+    "outcome": "Read 20 books this year",
+    "why": null
+   },
+   "free": 100,
+   "metrics": [
+    {
+     "name": "Reading › Pages",
+     "type": "number",
+     "unit": "pages"
+    }
+   ],
+   "weekly": [
+    {
+     "title": "Read 30 pages a day",
+     "metric": "Reading › Pages",
+     "value": 30,
+     "per": "day",
+     "minutes": 210
+    }
+   ]
+  },
+  {
+   "id": "l15",
+   "tests": "one weekly session",
+   "goal": {
+    "outcome": "Build a bookshelf from scratch",
+    "why": "For all the books on the floor"
+   },
+   "free": 60,
+   "metrics": [],
+   "weekly": [
+    {
+     "title": "Work on the shelf",
+     "days": "SA",
+     "each": 150
+    }
+   ]
+  },
+  {
+   "id": "l16",
+   "tests": "two weekend sessions",
+   "goal": {
+    "outcome": "Build a bookshelf from scratch",
+    "why": "For all the books on the floor"
+   },
+   "free": 120,
+   "metrics": [],
+   "weekly": [
+    {
+     "title": "Work on the shelf",
+     "days": "SA SU",
+     "each": 120
+    }
+   ]
+  },
+  {
+   "id": "l17",
+   "tests": "just over",
+   "goal": {
+    "outcome": "Swim 20 lengths of front crawl",
+    "why": "I've always been scared of deep water"
+   },
+   "free": 85,
+   "metrics": [],
+   "weekly": [
+    {
+     "title": "Swim at the pool",
+     "days": "TU SA",
+     "each": 45
+    }
+   ]
+  },
+  {
+   "id": "l18",
+   "tests": "five small things",
+   "goal": {
+    "outcome": "Sleep better",
+    "why": "I'm tired every afternoon"
+   },
+   "free": 60,
+   "metrics": [],
+   "weekly": [
+    {
+     "title": "Wind down without a screen",
+     "days": "MO TU WE TH FR",
+     "each": 10
+    },
+    {
+     "title": "Walk after lunch",
+     "days": "MO WE FR",
+     "each": 20
+    },
+    {
+     "title": "Stretch before bed",
+     "days": "TU TH",
+     "each": 10
+    },
+    {
+     "title": "Tidy the bedroom",
+     "days": "SU",
+     "each": 20
+    }
+   ]
+  },
+  {
+   "id": "l19",
+   "tests": "half an hour in all",
+   "goal": {
+    "outcome": "Take photos I'd hang on the wall",
+    "why": null
+   },
+   "free": 30,
+   "metrics": [],
+   "weekly": [
+    {
+     "title": "Photo walk",
+     "days": "SA",
+     "each": 60
+    },
+    {
+     "title": "Edit photos",
+     "days": "SU",
+     "each": 45
+    }
+   ]
+  },
+  {
+   "id": "l20",
+   "tests": "uneven sizes",
+   "goal": {
+    "outcome": "Reach a 1200 chess rating",
+    "why": "I play my dad every Christmas"
+   },
+   "free": 100,
+   "metrics": [],
+   "weekly": [
+    {
+     "title": "Play a long game",
+     "days": "SA",
+     "each": 90
+    },
+    {
+     "title": "Chess puzzles",
+     "days": "MO TU WE TH FR",
+     "each": 15
+    }
+   ]
+  },
+  {
+   "id": "l21",
+   "tests": "a target and two actions",
+   "goal": {
+    "outcome": "Play three songs start to finish",
+    "why": "To play for friends"
+   },
+   "free": 150,
+   "metrics": [
+    {
+     "name": "Guitar › Practice",
+     "type": "duration"
+    }
+   ],
+   "weekly": [
+    {
+     "title": "Practise 30 minutes a day",
+     "metric": "Guitar › Practice",
+     "value": 30,
+     "per": "day",
+     "minutes": 210
+    },
+    {
+     "title": "Learn a new section",
+     "days": "SU",
+     "each": 45
+    },
+    {
+     "title": "Play for someone",
+     "days": "SA",
+     "each": 30
+    }
+   ]
+  },
+  {
+   "id": "l22",
+   "tests": "an odd number of minutes",
+   "goal": {
+    "outcome": "Learn to cook five dinners by heart",
+    "why": "Fewer takeaways"
+   },
+   "free": 95,
+   "metrics": [],
+   "weekly": [
+    {
+     "title": "Cook a new dinner",
+     "days": "TU TH SA",
+     "each": 55
+    }
+   ]
+  },
+  {
+   "id": "l23",
+   "tests": "one thing matters most",
+   "goal": {
+    "outcome": "Finish a half marathon",
+    "why": "My sister is running it too"
+   },
+   "free": 140,
+   "metrics": [],
+   "weekly": [
+    {
+     "title": "Long run",
+     "days": "SU",
+     "each": 100
+    },
+    {
+     "title": "Easy run",
+     "days": "TU TH",
+     "each": 40
+    },
+    {
+     "title": "Strength session",
+     "days": "WE FR",
+     "each": 30
+    }
+   ]
+  },
+  {
+   "id": "l24",
+   "tests": "twenty minutes",
+   "goal": {
+    "outcome": "Meditate every day without watching the clock",
+    "why": "To feel calmer"
+   },
+   "free": 20,
+   "metrics": [],
+   "weekly": [
+    {
+     "title": "Meditate",
+     "days": "MO TU WE TH FR SA SU",
+     "each": 10
+    }
+   ]
+  },
+  {
+   "id": "l25",
+   "tests": "a title with a number in it",
+   "goal": {
+    "outcome": "Read 20 books this year",
+    "why": null
+   },
+   "free": 60,
+   "metrics": [],
+   "weekly": [
+    {
+     "title": "Read for 30 minutes",
+     "days": "MO WE FR SU",
+     "each": 30
+    }
+   ]
+  },
+  {
+   "id": "l26",
+   "tests": "a goal from a sad week",
+   "goal": {
+    "outcome": "Feel at ease drawing in front of people",
+    "why": "I freeze when anyone looks"
+   },
+   "free": 70,
+   "metrics": [],
+   "weekly": [
+    {
+     "title": "Sketch in a café",
+     "days": "SA",
+     "each": 60
+    },
+    {
+     "title": "Draw at home",
+     "days": "MO WE FR",
+     "each": 30
+    }
+   ]
+  }
+ ]
+}

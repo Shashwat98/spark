@@ -4,6 +4,7 @@
     uv run python -u scripts/eval.py run --task all --model gemma4:e4b --subset
     uv run python scripts/eval.py blind            # the owner's blind sample
     uv run python scripts/eval.py report           # docs/evals/models.md
+    uv run python scripts/eval.py sets             # docs/evals/goal-sets.md, to approve
 
 `run` asks one model every case of a task's set (tests/evals/sets/, built by
 tests/evals/tasks.py) the way the worker would, and appends each result to
@@ -49,12 +50,13 @@ from app.worker.handlers import Park, Transient
 from app.worker.tasks.chat_notes import MAX_SOURCES, passages_text
 from app.worker.tasks.search import embed_query
 from tests.evals.harness import CORPUS_DIR, SETS_DIR, Result, run_case
-from tests.evals.tasks import TASKS
+from tests.evals.registry import GOAL_TASKS, TASKS
 
 REPO = Path(__file__).resolve().parents[2]
 EVALS = REPO / "docs" / "evals"
 RUNS = EVALS / "runs"
 REPORT = EVALS / "models.md"
+GOAL_SETS = EVALS / "goal-sets.md"
 BLIND = EVALS / "blind-sample.md"
 BLIND_KEY = EVALS / "blind-key.json"
 BLIND_CASES = 6  # per task
@@ -394,6 +396,28 @@ def blind_scores() -> dict[tuple[str, str], tuple[int, int]]:
     return {k: (v[0], v[1]) for k, v in out.items()}
 
 
+def sets() -> None:
+    """The goal tasks' cases as the owner reads them before any model runs (P3-15)."""
+    lines = [
+        "# The goal tasks' eval sets (P3-15)",
+        "",
+        "Written by `backend/scripts/eval.py sets` from `backend/tests/evals/sets/`. Each case is "
+        "one situation Spark's model has to handle, and what a good answer does in it. Each task "
+        "starts with the rules every one of its answers is held to: *valid* is Spark's own check, "
+        "*keep* is what this eval adds. Nothing here is from your own data.",
+        "",
+    ]
+    for name, task in GOAL_TASKS.items():
+        cases = task.cases()
+        lines += [f"## {name} ({len(cases)} cases)", "", task.about, ""]
+        for case in cases:
+            lines.append(f"**{case['id']} · {case['tests']}**")
+            lines += [f"- {line}" for line in task.outline(case)]
+            lines.append("")
+    GOAL_SETS.write_text("\n".join(lines), encoding="utf-8", newline="\n")
+    print(f"Wrote {GOAL_SETS.relative_to(REPO)}")
+
+
 def pct(n: int, d: int) -> str:
     return f"{n}/{d} ({100 * n / d:.0f}%)" if d else "—"
 
@@ -512,6 +536,8 @@ async def main(args: argparse.Namespace) -> int:
             blind()
         elif args.command == "report":
             report()
+        elif args.command == "sets":
+            sets()
         return 0
     finally:
         await get_engine().dispose()
@@ -528,4 +554,5 @@ if __name__ == "__main__":
     f.add_argument("what", choices=["links-chat", "radar"])
     commands.add_parser("blind", help="write the owner's blind sample")
     commands.add_parser("report", help="write docs/evals/models.md")
+    commands.add_parser("sets", help="write docs/evals/goal-sets.md, for the owner to approve")
     sys.exit(asyncio.run(main(parser.parse_args())))

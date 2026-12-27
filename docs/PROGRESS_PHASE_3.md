@@ -6,7 +6,7 @@ The status board for **Phase 3** (goal guide and Google Calendar). **Read this f
 - Ticket detail and acceptance criteria live in `docs/PHASE_3_PLAN.md`; decisions in `docs/DECISIONS.md`.
 - Update this file at the end of every Phase 3 ticket, in the same branch as the ticket.
 
-**Last updated:** 2026-12-27. **P3-14** (The calendar grid; D-114) is in review (#75).
+**Last updated:** 2026-12-27. **P3-14** is merged (#75). **P3-15** (Model evals for the goal tasks) is in progress: the sets are drafted in `docs/evals/goal-sets.md` and wait for the owner's approval before any model runs.
 
 ---
 
@@ -15,12 +15,12 @@ The status board for **Phase 3** (goal guide and Google Calendar). **Read this f
 | | |
 | --- | --- |
 | Current phase | **3**: goal guide and Google Calendar (the Phase 1 and 2 gates passed, D-092) |
-| Last ticket merged | **P3-13** Time slots for a plan (#74) |
-| In review | **P3-14** The calendar grid (#75) |
-| In progress | Nothing |
-| Next | **P3-15** Model evals for the goal tasks |
+| Last ticket merged | **P3-14** The calendar grid (#75) |
+| In review | Nothing |
+| In progress | **P3-15** Model evals for the goal tasks (waiting for the owner to approve the sets) |
+| Next | **P3-16** Phone pass, screenshot pass, audit |
 | Blocked tickets | Nothing: the OAuth client is in `.env` (Testing mode, 2026-12-25) |
-| Dev database | At `0009_google_auth`; P3-14 adds **`0010_task_exceptions`**, so run `just migrate` after merging it |
+| Dev database | At `0009_google_auth`; P3-14 adds **`0010_task_exceptions`**, so run `just migrate` now that it's merged |
 
 **Waiting on you:**
 1. **The defaults in D-098** still stand unless you change them: a plan as nodes started on the device; targets only on existing metrics; how done hours are counted; the free window; calendar conflict rules.
@@ -32,7 +32,7 @@ The status board for **Phase 3** (goal guide and Google Calendar). **Read this f
 7. **P3-08 (D-106):** look at `artifacts/screens/p3-08/` (the list `*-list`, the goal page `*-goal`, `*-goal-end`, `*-paused`, `*-finished`, and the walk `m-offline-light-menu*`, `*-paused-toast`, `*-finished`, `*-finished-toast`, `*-finish-undone`) and the questions in DESIGN_REVIEW: the drawing's size, a finished goal's week panel, and deleting an unstarted plan.
 8. **P3-09 (D-107):** look at `artifacts/screens/p3-09/` (the adjust screen `*-adjust`, `*-adjust-end`, `*-back-to-full`; the walk `m-synced-light-chosen`, `*-tighter*`, `*-lighter-chosen`, `m-offline-light-set-up-toast`, `*-goal-after`; Today on a Sunday `*-today-sunday`) and the copy and questions in DESIGN_REVIEW. Read `docs/evals/adjust-results.md` (three weeks on the real model: the notes, next week's one-offs and the lighter weeks). One change from the plan: Sundays are the device's day, as Today's are.
 9. **P3-10 (D-108):** connected on 2026-12-25. Your main calendar is the one switched on (there's no "Spark test"), which is fine while Spark only reads. Before P3-12 writes anything, real checks write only to the **Spark** calendar. Look at `artifacts/screens/p3-10/` and the questions in DESIGN_REVIEW.
-10. **P3-14 (D-114):** after the merge run `just migrate`, then restart Spark (`just serve`), or tasks can't sync. Open **Calendar**; give a goal a colour in its ⋯ menu, and a calendar one in Settings → Calendar. Then the ticket's own check: on the phone, with the laptop offline, move one day of a goal's action, and see it move in Google after the next sync. Look at `artifacts/screens/p3-14/` and the questions in DESIGN_REVIEW.
+10. **P3-14 (D-114, merged):** run `just migrate`, then restart Spark (`just serve`), or tasks can't sync. Open **Calendar**; give a goal a colour in its ⋯ menu, and a calendar one in Settings → Calendar. Then the ticket's own check: on the phone, with the laptop offline, move one day of a goal's action, and see it move in Google after the next sync. Look at `artifacts/screens/p3-14/` and the questions in DESIGN_REVIEW.
 11. **P3-11 (D-111):** restart Spark (`just serve`) so the worker starts reading your calendar; Today then shows the day's events. In **Settings → Goals → Free time for goals**, set when goals can have time: the plans then count this week's free time (the window minus your events) instead of the typed hours. Look at `artifacts/screens/p3-11/` and the questions in DESIGN_REVIEW (events counting towards the path's five rows, the order of untimed tasks).
 12. **P3-12 (D-112):** restart Spark (`just serve`) after the merge. Then give a task a time (Capture → Task, or tap it on Today) and it's in Google's **Spark** calendar within 10 minutes, or at once with **Sync calendar now**. The 2 weeks of real use start here: tell me about any event that shows up twice, disappears or moves by itself. Look at `artifacts/screens/p3-12/` and the questions in DESIGN_REVIEW. One choice to check: an event made all-day in Google keeps its new day in Spark but loses its time, so it leaves the Spark calendar.
 13. **P3-13 (D-113):** after the merge, restart Spark and set **Settings → Goals → Free time for goals**; the next plan you open then shows a time for each action. Look at `artifacts/screens/p3-13/` and the questions in DESIGN_REVIEW. One limit to know: an action has one time for all its days, so with separate weekday and weekend hours an every-day action stays untimed.
@@ -69,8 +69,8 @@ Same rhythm as Phases 1 and 2:
 | P3-11 | Calendar read: events on Today, busy hours | Done (D-111) | #72 |
 | P3-12 | Calendar write: timed tasks to the Spark calendar and back | Done (D-112) | #73 |
 | P3-13 | Time slots: a plan's actions placed in the free window (D-109) | Done (D-113) | #74 |
-| P3-14 | The calendar grid: a new tab, day and week (D-109, D-110) | In review (D-114) | #75 |
-| P3-15 | Model evals for the goal tasks | | |
+| P3-14 | The calendar grid: a new tab, day and week (D-109, D-110) | Done (D-114) | #75 |
+| P3-15 | Model evals for the goal tasks | In progress: sets drafted | |
 | P3-16 | Phone pass, screenshot pass, audit | | |
 
 ---
