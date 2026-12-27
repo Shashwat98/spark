@@ -6,7 +6,8 @@ keep / change / skip, and writes the next plan version itself on one tap.
 
 The week's numbers come from SQL (`stats.week` with its items); the model only narrates
 them. A note with a guilt word, or a task label that wasn't offered, goes back once with
-the error (D-069). A goal is personal: always the local model.
+the error (D-069). A week with nothing done gets a fixed note instead (D-116). A goal is
+personal: always the local model.
 """
 
 from datetime import date
@@ -67,6 +68,30 @@ def variables(ctx: proposals.Context, facts: adjust.NoteFacts, week_start: date)
     }
 
 
+def checked(
+    ctx: proposals.Context, facts: adjust.NoteFacts, out: AdjustOut
+) -> tuple[str, list[dict[str, Any]]]:
+    """The note and next week's one-offs; InvalidOutput says what to fix."""
+    week, meta = facts.week, ctx.goal.metadata_ or {}
+    allowed = [
+        *facts.lines,
+        totals(week),
+        str(week["week_number"]),
+        str(week["weeks"]),
+        meta["outcome"],  # "Run 5 km"
+        meta.get("why") or "",
+    ]
+    try:
+        if week["things_done"]:
+            note = adjust.guard(out.note, "note")
+            adjust.numbers_from(note, "\n".join(allowed))
+        else:
+            note = adjust.QUIET_NOTE
+        return note, adjust.next_week(ctx, [o.model_dump() for o in out.next_week])
+    except adjust.Refused as exc:
+        raise InvalidOutput(str(exc)) from exc
+
+
 @handler("adjust_note", uses_llm=True)
 async def adjust_note(ctx: JobContext) -> dict[str, Any]:
     week_start = date.fromisoformat(ctx.input["week_start"])
@@ -82,22 +107,8 @@ async def adjust_note(ctx: JobContext) -> dict[str, Any]:
     out = await generate(
         ctx, prompt, variables(plan_ctx, facts, week_start), AdjustOut, private=True
     )
-    try:
-        note = adjust.guard(out.note, "note")
-        week = facts.week
-        meta = goal.metadata_ or {}
-        facts_text = [
-            *facts.lines,
-            totals(week),
-            str(week["week_number"]),
-            str(week["weeks"]),
-            meta["outcome"],  # "Run 5 km"
-            meta.get("why") or "",
-        ]
-        adjust.numbers_from(note, "\n".join(facts_text))
-        proposed = adjust.next_week(plan_ctx, [o.model_dump() for o in out.next_week])
-    except adjust.Refused as exc:
-        raise InvalidOutput(str(exc)) from exc
+    note, proposed = checked(plan_ctx, facts, out)
+    week = facts.week
     return {
         "goal_id": str(goal.id),
         "week_start": week_start.isoformat(),

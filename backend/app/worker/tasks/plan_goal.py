@@ -20,8 +20,9 @@ again by **Trim it**. One interactive job:
 A goal is personal: always the local model (D-070). Numbers (hours, fit) come from code.
 """
 
+import uuid
 from dataclasses import replace
-from datetime import datetime
+from datetime import date, datetime
 from typing import Annotated, Any, Literal, Self
 
 from dateutil.tz import tzlocal
@@ -177,6 +178,19 @@ def variables(
 # ---------------------------------------------------------------- one try
 
 
+def checked(
+    plan_ctx: proposals.Context, out: PlanOut, *, job_id: uuid.UUID, today: date
+) -> tuple[goals.Plan, list[goals.Op]]:
+    """The answer as a plan the engine accepts; InvalidOutput says what to fix."""
+    try:
+        plan = proposals.to_plan(plan_ctx, out.model_dump(), job_id=job_id, today=today)
+        return plan, goals.build(plan, status="suggested")
+    except proposals.UnknownLabel as exc:
+        raise InvalidOutput(str(exc)) from exc
+    except goals.PlanError as exc:
+        raise InvalidOutput(f"the plan doesn't hold together: {exc}") from exc
+
+
 async def propose(
     ctx: JobContext,
     plan_ctx: proposals.Context,
@@ -189,19 +203,7 @@ async def propose(
     prompt = prompts.load("plan_goal")
     values = variables(plan_ctx, today=today, budget=budget, note=note)
     out = await generate(ctx, prompt, values, PlanOut, private=True)
-    try:
-        plan = proposals.to_plan(
-            plan_ctx,
-            out.model_dump(),
-            job_id=ctx.job_id,
-            today=datetime.fromisoformat(today).date(),
-        )
-        ops = goals.build(plan, status="suggested")
-    except proposals.UnknownLabel as exc:
-        raise InvalidOutput(str(exc)) from exc
-    except goals.PlanError as exc:
-        raise InvalidOutput(f"the plan doesn't hold together: {exc}") from exc
-    return plan, ops
+    return checked(plan_ctx, out, job_id=ctx.job_id, today=date.fromisoformat(today))
 
 
 @handler("plan_goal", uses_llm=True)

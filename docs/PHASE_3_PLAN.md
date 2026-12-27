@@ -288,10 +288,12 @@ A full calendar: the week (laptop) or the day (phone) as a time grid, showing Go
 **Done (D-114):** built as listed. "This one" can also change the length or skip the day, and comes back from Google. The offline move on a phone and its arrival in Google were each checked (the browser offline against a throwaway server; one-day changes on the real Google), but not yet as one piece on the owner's phone: that's in P3-16.
 
 ### P3-15 · Model evals for the goal tasks
-- [ ] Eval sets under `backend/tests/evals/sets/` for `goal_clarify`, `plan_goal`, `adjust_note` and `lighten_week` (drafted by Claude, approved by the owner). Properties include valid output, ≤ 6 questions, plans within budget or flagged, no invented ids, notes leading with what got done, and no guilt words (the companion guard's list).
-- [ ] `gemma4:e4b` against `qwen3.5:4b` (as in P2-24); routes changed only on a full-set win. Results in `docs/evals/models.md`.
+- [x] Eval sets under `backend/tests/evals/sets/` for `goal_clarify`, `plan_goal`, `adjust_note` and `lighten_week` (drafted by Claude, approved by the owner). Properties include valid output, ≤ 6 questions, plans within budget or flagged, no invented ids, notes leading with what got done, and no guilt words (the companion guard's list).
+- [x] `gemma4:e4b` against `qwen3.5:4b` (as in P2-24); routes changed only on a full-set win. Results in `docs/evals/models.md`.
 
 **Done when:** each goal task has a full-set result and a chosen model.
+
+**Done (D-115):** 110 cases, both models on every one. `gemma4:e4b` stays on all four tasks (20/30, 11/28, 21/26, 18/26 kept, against 15, 9, 15, 17), so no route changes. Three of the things it got wrong are fixed in code (D-116); the rest is follow-up 18 in the tracker.
 
 ### P3-16 · Phone pass, screenshot pass, audit
 - [ ] On the owner's phone: a goal from conversation to Start; Write a plan yourself offline; pause / resume; Weekly adjust; a timed task in both directions with Google; the goal's slots on the calendar grid, moved once offline; "Can't reach Google" while the laptop is offline.

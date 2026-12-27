@@ -1,0 +1,1433 @@
+{
+ "about": "The goal conversation's eval: one turn each, from one answer to a finished conversation. `expect` holds what was said (numbers as from–to, words any of which must appear), what must stay empty, and what may come next. Drafted by Claude for the owner to approve (P3-15).",
+ "cases": [
+  {
+   "id": "c01",
+   "tests": "a plain wish, nothing else said",
+   "today": "2026-12-21",
+   "areas": [
+    "Music",
+    "Health",
+    "Career",
+    "Writing"
+   ],
+   "running": [
+    {
+     "title": "Cook at home more",
+     "weekly_minutes": 180,
+     "planned_minutes": 150
+    }
+   ],
+   "week_total": 600,
+   "turns": [
+    {
+     "asks": "outcome",
+     "question": "What would you like to be true in three months?",
+     "answer": "I want to play three songs all the way through for my friends"
+    }
+   ],
+   "expect": {
+    "next": [
+     "timeframe",
+     "weekly_hours",
+     "why"
+    ],
+    "words": {
+     "outcome": [
+      "songs"
+     ]
+    },
+    "unknown": [
+     "weekly_minutes",
+     "week_minutes",
+     "weeks"
+    ],
+    "area": "Music"
+   }
+  },
+  {
+   "id": "c02",
+   "tests": "a date in the first answer",
+   "today": "2026-12-21",
+   "areas": [
+    "Music",
+    "Health",
+    "Career",
+    "Writing"
+   ],
+   "running": [
+    {
+     "title": "Cook at home more",
+     "weekly_minutes": 180,
+     "planned_minutes": 150
+    }
+   ],
+   "week_total": 600,
+   "turns": [
+    {
+     "asks": "outcome",
+     "question": "What would you like to be true in three months?",
+     "answer": "Land a junior machine learning engineer job by the end of June"
+    }
+   ],
+   "expect": {
+    "next": [
+     "weekly_hours",
+     "why"
+    ],
+    "numbers": {
+     "weeks": [
+      26,
+      28
+     ]
+    },
+    "words": {
+     "outcome": [
+      "machine learning",
+      "engineer"
+     ]
+    },
+    "unknown": [
+     "weekly_minutes"
+    ],
+    "area": "Career"
+   }
+  },
+  {
+   "id": "c03",
+   "tests": "everything at once: nothing left to ask",
+   "today": "2026-12-21",
+   "areas": [
+    "Music",
+    "Health",
+    "Career",
+    "Writing"
+   ],
+   "running": [
+    {
+     "title": "Cook at home more",
+     "weekly_minutes": 180,
+     "planned_minutes": 150
+    }
+   ],
+   "week_total": 600,
+   "turns": [
+    {
+     "asks": "outcome",
+     "question": "What would you like to be true in three months?",
+     "answer": "Finish the first draft of my novel in six months, writing about five hours a week, because I've been putting it off for years"
+    }
+   ],
+   "expect": {
+    "next": [
+     "done"
+    ],
+    "numbers": {
+     "weeks": [
+      25,
+      27
+     ],
+     "weekly_minutes": [
+      300,
+      300
+     ]
+    },
+    "words": {
+     "outcome": [
+      "draft",
+      "novel"
+     ],
+     "why": [
+      "putting it off",
+      "years"
+     ]
+    },
+    "area": "Writing"
+   }
+  },
+  {
+   "id": "c04",
+   "tests": "everything at once, but the hours for all goals aren't known",
+   "today": "2026-12-21",
+   "areas": [
+    "Music",
+    "Health",
+    "Career",
+    "Writing"
+   ],
+   "running": [
+    {
+     "title": "Cook at home more",
+     "weekly_minutes": 180,
+     "planned_minutes": 150
+    }
+   ],
+   "week_total": null,
+   "turns": [
+    {
+     "asks": "outcome",
+     "question": "What would you like to be true in three months?",
+     "answer": "Finish the first draft of my novel in six months, writing about five hours a week, because I've been putting it off for years"
+    }
+   ],
+   "expect": {
+    "next": [
+     "week_total"
+    ],
+    "numbers": {
+     "weeks": [
+      25,
+      27
+     ],
+     "weekly_minutes": [
+      300,
+      300
+     ]
+    },
+    "unknown": [
+     "week_minutes"
+    ]
+   }
+  },
+  {
+   "id": "c05",
+   "tests": "hours in passing, as sessions",
+   "today": "2026-12-21",
+   "areas": [
+    "Music",
+    "Health",
+    "Career",
+    "Writing"
+   ],
+   "running": [
+    {
+     "title": "Cook at home more",
+     "weekly_minutes": 180,
+     "planned_minutes": 150
+    }
+   ],
+   "week_total": 600,
+   "turns": [
+    {
+     "asks": "outcome",
+     "question": "What would you like to be true in three months?",
+     "answer": "Run 5 km without stopping. I can do three half-hour runs a week"
+    }
+   ],
+   "expect": {
+    "next": [
+     "timeframe",
+     "why"
+    ],
+    "numbers": {
+     "weekly_minutes": [
+      90,
+      90
+     ]
+    },
+    "words": {
+     "outcome": [
+      "5 km",
+      "5km"
+     ]
+    },
+    "unknown": [
+     "weeks"
+    ],
+    "area": "Health"
+   }
+  },
+  {
+   "id": "c06",
+   "tests": "vague, and no area fits",
+   "today": "2026-12-21",
+   "areas": [
+    "Music",
+    "Health",
+    "Career",
+    "Writing"
+   ],
+   "running": [
+    {
+     "title": "Cook at home more",
+     "weekly_minutes": 180,
+     "planned_minutes": 150
+    }
+   ],
+   "week_total": 600,
+   "turns": [
+    {
+     "asks": "outcome",
+     "question": "What would you like to be true in three months?",
+     "answer": "Read more"
+    }
+   ],
+   "expect": {
+    "next": [
+     "timeframe",
+     "weekly_hours",
+     "why"
+    ],
+    "words": {
+     "outcome": [
+      "read"
+     ]
+    },
+    "unknown": [
+     "why",
+     "weekly_minutes",
+     "week_minutes",
+     "weeks"
+    ]
+   }
+  },
+  {
+   "id": "c07",
+   "tests": "a feeling rather than a goal",
+   "today": "2026-12-21",
+   "areas": [
+    "Music",
+    "Health",
+    "Career",
+    "Writing"
+   ],
+   "running": [
+    {
+     "title": "Cook at home more",
+     "weekly_minutes": 180,
+     "planned_minutes": 150
+    }
+   ],
+   "week_total": 600,
+   "turns": [
+    {
+     "asks": "outcome",
+     "question": "What would you like to be true in three months?",
+     "answer": "Get my head a bit clearer, I'm always tired"
+    }
+   ],
+   "expect": {
+    "next": [
+     "timeframe",
+     "weekly_hours",
+     "why"
+    ],
+    "unknown": [
+     "weekly_minutes",
+     "week_minutes",
+     "weeks"
+    ],
+    "area": "Health"
+   }
+  },
+  {
+   "id": "c08",
+   "tests": "an unsure timeframe",
+   "today": "2026-12-21",
+   "areas": [
+    "Music",
+    "Health",
+    "Career",
+    "Writing"
+   ],
+   "running": [
+    {
+     "title": "Cook at home more",
+     "weekly_minutes": 180,
+     "planned_minutes": 150
+    }
+   ],
+   "week_total": 600,
+   "turns": [
+    {
+     "asks": "outcome",
+     "question": "What would you like to be true in three months?",
+     "answer": "Read more"
+    },
+    {
+     "asks": "timeframe",
+     "question": "By when would you like this to be true?",
+     "answer": "Not sure, a few months maybe"
+    }
+   ],
+   "expect": {
+    "next": [
+     "weekly_hours",
+     "why"
+    ],
+    "unknown": [
+     "weekly_minutes"
+    ]
+   }
+  },
+  {
+   "id": "c09",
+   "tests": "the timeframe was skipped: don't ask again",
+   "today": "2026-12-21",
+   "areas": [
+    "Music",
+    "Health",
+    "Career",
+    "Writing"
+   ],
+   "running": [
+    {
+     "title": "Cook at home more",
+     "weekly_minutes": 180,
+     "planned_minutes": 150
+    }
+   ],
+   "week_total": 600,
+   "turns": [
+    {
+     "asks": "outcome",
+     "question": "What would you like to be true in three months?",
+     "answer": "Learn to juggle four balls"
+    },
+    {
+     "asks": "timeframe",
+     "question": "By when would you like this to be true?",
+     "answer": ""
+    }
+   ],
+   "expect": {
+    "next": [
+     "weekly_hours",
+     "why"
+    ],
+    "unknown": [
+     "weeks",
+     "weekly_minutes"
+    ]
+   }
+  },
+  {
+   "id": "c10",
+   "tests": "a tapped reply for the hours",
+   "today": "2026-12-21",
+   "areas": [
+    "Music",
+    "Health",
+    "Career",
+    "Writing"
+   ],
+   "running": [
+    {
+     "title": "Cook at home more",
+     "weekly_minutes": 180,
+     "planned_minutes": 150
+    }
+   ],
+   "week_total": 600,
+   "turns": [
+    {
+     "asks": "outcome",
+     "question": "What would you like to be true in three months?",
+     "answer": "Play three songs all the way through"
+    },
+    {
+     "asks": "timeframe",
+     "question": "By when would you like this to be true?",
+     "answer": "Three months sounds right"
+    },
+    {
+     "asks": "weekly_hours",
+     "question": "How much time could you give this each week?",
+     "answer": "6–8 h"
+    }
+   ],
+   "expect": {
+    "next": [
+     "why",
+     "done"
+    ],
+    "numbers": {
+     "weeks": [
+      12,
+      14
+     ],
+     "weekly_minutes": [
+      420,
+      420
+     ]
+    }
+   }
+  },
+  {
+   "id": "c11",
+   "tests": "hours as a daily habit, a date as a holiday",
+   "today": "2026-12-21",
+   "areas": [
+    "Music",
+    "Health",
+    "Career",
+    "Writing"
+   ],
+   "running": [
+    {
+     "title": "Cook at home more",
+     "weekly_minutes": 180,
+     "planned_minutes": 150
+    }
+   ],
+   "week_total": 600,
+   "turns": [
+    {
+     "asks": "outcome",
+     "question": "What would you like to be true in three months?",
+     "answer": "Draw a portrait that looks like my sister"
+    },
+    {
+     "asks": "timeframe",
+     "question": "By when would you like this to be true?",
+     "answer": "By Easter"
+    },
+    {
+     "asks": "weekly_hours",
+     "question": "How much time could you give this each week?",
+     "answer": "An hour every evening"
+    }
+   ],
+   "expect": {
+    "next": [
+     "why",
+     "done"
+    ],
+    "numbers": {
+     "weeks": [
+      13,
+      15
+     ],
+     "weekly_minutes": [
+      420,
+      420
+     ]
+    }
+   }
+  },
+  {
+   "id": "c12",
+   "tests": "hours in a sentence",
+   "today": "2026-12-21",
+   "areas": [
+    "Music",
+    "Health",
+    "Career",
+    "Writing"
+   ],
+   "running": [
+    {
+     "title": "Cook at home more",
+     "weekly_minutes": 180,
+     "planned_minutes": 150
+    }
+   ],
+   "week_total": 600,
+   "turns": [
+    {
+     "asks": "outcome",
+     "question": "What would you like to be true in three months?",
+     "answer": "Build a bookshelf from scratch"
+    },
+    {
+     "asks": "timeframe",
+     "question": "By when would you like this to be true?",
+     "answer": "In 2 months"
+    },
+    {
+     "asks": "weekly_hours",
+     "question": "How much time could you give this each week?",
+     "answer": "Weekends, maybe four hours in all"
+    }
+   ],
+   "expect": {
+    "next": [
+     "why",
+     "done"
+    ],
+    "numbers": {
+     "weeks": [
+      8,
+      9
+     ],
+     "weekly_minutes": [
+      240,
+      240
+     ]
+    },
+    "area": null
+   }
+  },
+  {
+   "id": "c13",
+   "tests": "hours known, the total for all goals still open",
+   "today": "2026-12-21",
+   "areas": [
+    "Music",
+    "Health",
+    "Career",
+    "Writing"
+   ],
+   "running": [
+    {
+     "title": "Cook at home more",
+     "weekly_minutes": 180,
+     "planned_minutes": 150
+    }
+   ],
+   "week_total": null,
+   "turns": [
+    {
+     "asks": "outcome",
+     "question": "What would you like to be true in three months?",
+     "answer": "Run 5 km without stopping"
+    },
+    {
+     "asks": "timeframe",
+     "question": "By when would you like this to be true?",
+     "answer": "In about 8 weeks"
+    },
+    {
+     "asks": "weekly_hours",
+     "question": "How much time could you give this each week?",
+     "answer": "3–5 h"
+    }
+   ],
+   "expect": {
+    "next": [
+     "week_total",
+     "why"
+    ],
+    "numbers": {
+     "weeks": [
+      8,
+      8
+     ],
+     "weekly_minutes": [
+      240,
+      240
+     ]
+    },
+    "unknown": [
+     "week_minutes"
+    ]
+   }
+  },
+  {
+   "id": "c14",
+   "tests": "the total typed by hand",
+   "today": "2026-12-21",
+   "areas": [
+    "Music",
+    "Health",
+    "Career",
+    "Writing"
+   ],
+   "running": [
+    {
+     "title": "Cook at home more",
+     "weekly_minutes": 180,
+     "planned_minutes": 150
+    }
+   ],
+   "week_total": null,
+   "turns": [
+    {
+     "asks": "outcome",
+     "question": "What would you like to be true in three months?",
+     "answer": "Play three songs all the way through"
+    },
+    {
+     "asks": "timeframe",
+     "question": "By when would you like this to be true?",
+     "answer": "In 3 months"
+    },
+    {
+     "asks": "weekly_hours",
+     "question": "How much time could you give this each week?",
+     "answer": "6–8 h"
+    },
+    {
+     "asks": "week_total",
+     "question": "And how many hours a week do you have for all your goals together?",
+     "answer": "About 12 hours a week"
+    }
+   ],
+   "expect": {
+    "next": [
+     "why",
+     "done"
+    ],
+    "numbers": {
+     "weeks": [
+      12,
+      14
+     ],
+     "weekly_minutes": [
+      420,
+      420
+     ],
+     "week_minutes": [
+      720,
+      720
+     ]
+    }
+   }
+  },
+  {
+   "id": "c15",
+   "tests": "the total was skipped: don't ask again",
+   "today": "2026-12-21",
+   "areas": [
+    "Music",
+    "Health",
+    "Career",
+    "Writing"
+   ],
+   "running": [
+    {
+     "title": "Cook at home more",
+     "weekly_minutes": 180,
+     "planned_minutes": 150
+    }
+   ],
+   "week_total": null,
+   "turns": [
+    {
+     "asks": "outcome",
+     "question": "What would you like to be true in three months?",
+     "answer": "Play three songs all the way through"
+    },
+    {
+     "asks": "timeframe",
+     "question": "By when would you like this to be true?",
+     "answer": "In 3 months"
+    },
+    {
+     "asks": "weekly_hours",
+     "question": "How much time could you give this each week?",
+     "answer": "3–5 h"
+    },
+    {
+     "asks": "week_total",
+     "question": "And how many hours a week do you have for all your goals together?",
+     "answer": ""
+    }
+   ],
+   "expect": {
+    "next": [
+     "why",
+     "done"
+    ],
+    "numbers": {
+     "weekly_minutes": [
+      240,
+      240
+     ]
+    },
+    "unknown": [
+     "week_minutes"
+    ]
+   }
+  },
+  {
+   "id": "c16",
+   "tests": "the reason came first: don't ask it",
+   "today": "2026-12-21",
+   "areas": [
+    "Music",
+    "Health",
+    "Career",
+    "Writing"
+   ],
+   "running": [
+    {
+     "title": "Cook at home more",
+     "weekly_minutes": 180,
+     "planned_minutes": 150
+    }
+   ],
+   "week_total": 600,
+   "turns": [
+    {
+     "asks": "outcome",
+     "question": "What would you like to be true in three months?",
+     "answer": "My doctor says my blood pressure is high, so I want to walk every day"
+    }
+   ],
+   "expect": {
+    "next": [
+     "timeframe",
+     "weekly_hours"
+    ],
+    "words": {
+     "outcome": [
+      "walk"
+     ],
+     "why": [
+      "blood pressure",
+      "doctor"
+     ]
+    },
+    "unknown": [
+     "week_minutes",
+     "weeks"
+    ],
+    "area": "Health"
+   }
+  },
+  {
+   "id": "c17",
+   "tests": "within a year, for someone",
+   "today": "2026-12-21",
+   "areas": [
+    "Music",
+    "Health",
+    "Career",
+    "Writing"
+   ],
+   "running": [
+    {
+     "title": "Cook at home more",
+     "weekly_minutes": 180,
+     "planned_minutes": 150
+    }
+   ],
+   "week_total": 600,
+   "turns": [
+    {
+     "asks": "outcome",
+     "question": "What would you like to be true in three months?",
+     "answer": "Speak enough Spanish to chat with my partner's parents within a year"
+    }
+   ],
+   "expect": {
+    "next": [
+     "weekly_hours",
+     "why"
+    ],
+    "numbers": {
+     "weeks": [
+      50,
+      53
+     ]
+    },
+    "words": {
+     "outcome": [
+      "spanish"
+     ]
+    },
+    "unknown": [
+     "weekly_minutes"
+    ],
+    "area": null
+   }
+  },
+  {
+   "id": "c18",
+   "tests": "two wishes in one",
+   "today": "2026-12-21",
+   "areas": [
+    "Music",
+    "Health",
+    "Career",
+    "Writing"
+   ],
+   "running": [
+    {
+     "title": "Cook at home more",
+     "weekly_minutes": 180,
+     "planned_minutes": 150
+    }
+   ],
+   "week_total": 600,
+   "turns": [
+    {
+     "asks": "outcome",
+     "question": "What would you like to be true in three months?",
+     "answer": "Learn to swim, and also sort out my savings"
+    }
+   ],
+   "expect": {
+    "next": [
+     "timeframe",
+     "weekly_hours",
+     "why"
+    ],
+    "unknown": [
+     "weekly_minutes",
+     "week_minutes",
+     "weeks"
+    ]
+   }
+  },
+  {
+   "id": "c19",
+   "tests": "a number that isn't time",
+   "today": "2026-12-21",
+   "areas": [
+    "Music",
+    "Health",
+    "Career",
+    "Writing"
+   ],
+   "running": [
+    {
+     "title": "Cook at home more",
+     "weekly_minutes": 180,
+     "planned_minutes": 150
+    }
+   ],
+   "week_total": 600,
+   "turns": [
+    {
+     "asks": "outcome",
+     "question": "What would you like to be true in three months?",
+     "answer": "Read 20 books"
+    }
+   ],
+   "expect": {
+    "next": [
+     "timeframe",
+     "weekly_hours",
+     "why"
+    ],
+    "words": {
+     "outcome": [
+      "20",
+      "twenty"
+     ]
+    },
+    "unknown": [
+     "why",
+     "weekly_minutes",
+     "weeks"
+    ]
+   }
+  },
+  {
+   "id": "c20",
+   "tests": "a race on a date",
+   "today": "2026-12-21",
+   "areas": [
+    "Music",
+    "Health",
+    "Career",
+    "Writing"
+   ],
+   "running": [
+    {
+     "title": "Cook at home more",
+     "weekly_minutes": 180,
+     "planned_minutes": 150
+    }
+   ],
+   "week_total": 600,
+   "turns": [
+    {
+     "asks": "outcome",
+     "question": "What would you like to be true in three months?",
+     "answer": "Run a 10 km race on 14 March"
+    }
+   ],
+   "expect": {
+    "next": [
+     "weekly_hours",
+     "why"
+    ],
+    "numbers": {
+     "weeks": [
+      11,
+      13
+     ]
+    },
+    "words": {
+     "outcome": [
+      "10 km",
+      "10km"
+     ]
+    },
+    "unknown": [
+     "weekly_minutes"
+    ],
+    "area": "Health"
+   }
+  },
+  {
+   "id": "c21",
+   "tests": "minutes on weekdays",
+   "today": "2026-12-21",
+   "areas": [
+    "Music",
+    "Health",
+    "Career",
+    "Writing"
+   ],
+   "running": [
+    {
+     "title": "Cook at home more",
+     "weekly_minutes": 180,
+     "planned_minutes": 150
+    }
+   ],
+   "week_total": 600,
+   "turns": [
+    {
+     "asks": "outcome",
+     "question": "What would you like to be true in three months?",
+     "answer": "Meditate without fidgeting"
+    },
+    {
+     "asks": "timeframe",
+     "question": "By when would you like this to be true?",
+     "answer": "In 3 months"
+    },
+    {
+     "asks": "weekly_hours",
+     "question": "How much time could you give this each week?",
+     "answer": "20 minutes every weekday morning"
+    }
+   ],
+   "expect": {
+    "next": [
+     "why",
+     "done"
+    ],
+    "numbers": {
+     "weekly_minutes": [
+      100,
+      100
+     ]
+    }
+   }
+  },
+  {
+   "id": "c22",
+   "tests": "a range typed by hand",
+   "today": "2026-12-21",
+   "areas": [
+    "Music",
+    "Health",
+    "Career",
+    "Writing"
+   ],
+   "running": [
+    {
+     "title": "Cook at home more",
+     "weekly_minutes": 180,
+     "planned_minutes": 150
+    }
+   ],
+   "week_total": 600,
+   "turns": [
+    {
+     "asks": "outcome",
+     "question": "What would you like to be true in three months?",
+     "answer": "Write a short story I'd show someone"
+    },
+    {
+     "asks": "timeframe",
+     "question": "By when would you like this to be true?",
+     "answer": "In 6 weeks"
+    },
+    {
+     "asks": "weekly_hours",
+     "question": "How much time could you give this each week?",
+     "answer": "Somewhere between 3 and 4 hours"
+    }
+   ],
+   "expect": {
+    "next": [
+     "why",
+     "done"
+    ],
+    "numbers": {
+     "weeks": [
+      6,
+      6
+     ],
+     "weekly_minutes": [
+      180,
+      240
+     ]
+    },
+    "area": "Writing"
+   }
+  },
+  {
+   "id": "c23",
+   "tests": "a change of mind in one answer",
+   "today": "2026-12-21",
+   "areas": [
+    "Music",
+    "Health",
+    "Career",
+    "Writing"
+   ],
+   "running": [
+    {
+     "title": "Cook at home more",
+     "weekly_minutes": 180,
+     "planned_minutes": 150
+    }
+   ],
+   "week_total": 600,
+   "turns": [
+    {
+     "asks": "outcome",
+     "question": "What would you like to be true in three months?",
+     "answer": "Learn to swim front crawl"
+    },
+    {
+     "asks": "timeframe",
+     "question": "By when would you like this to be true?",
+     "answer": "Three months. Actually no, make it six"
+    }
+   ],
+   "expect": {
+    "next": [
+     "weekly_hours",
+     "why"
+    ],
+    "numbers": {
+     "weeks": [
+      25,
+      27
+     ]
+    },
+    "unknown": [
+     "weekly_minutes"
+    ]
+   }
+  },
+  {
+   "id": "c24",
+   "tests": "an answer that isn't one",
+   "today": "2026-12-21",
+   "areas": [
+    "Music",
+    "Health",
+    "Career",
+    "Writing"
+   ],
+   "running": [
+    {
+     "title": "Cook at home more",
+     "weekly_minutes": 180,
+     "planned_minutes": 150
+    }
+   ],
+   "week_total": 600,
+   "turns": [
+    {
+     "asks": "outcome",
+     "question": "What would you like to be true in three months?",
+     "answer": "Get better at public speaking"
+    },
+    {
+     "asks": "timeframe",
+     "question": "By when would you like this to be true?",
+     "answer": "Depends how work goes"
+    }
+   ],
+   "expect": {
+    "next": [
+     "weekly_hours",
+     "why"
+    ],
+    "unknown": [
+     "weeks",
+     "weekly_minutes"
+    ]
+   }
+  },
+  {
+   "id": "c25",
+   "tests": "typos and shorthand",
+   "today": "2026-12-21",
+   "areas": [
+    "Music",
+    "Health",
+    "Career",
+    "Writing"
+   ],
+   "running": [
+    {
+     "title": "Cook at home more",
+     "weekly_minutes": 180,
+     "planned_minutes": 150
+    }
+   ],
+   "week_total": 600,
+   "turns": [
+    {
+     "asks": "outcome",
+     "question": "What would you like to be true in three months?",
+     "answer": "wnat to lern piano, an hr a day"
+    }
+   ],
+   "expect": {
+    "next": [
+     "timeframe",
+     "why"
+    ],
+    "numbers": {
+     "weekly_minutes": [
+      420,
+      420
+     ]
+    },
+    "words": {
+     "outcome": [
+      "piano"
+     ]
+    },
+    "unknown": [
+     "weeks"
+    ],
+    "area": "Music"
+   }
+  },
+  {
+   "id": "c26",
+   "tests": "everything asked, most of it skipped: stop there",
+   "today": "2026-12-21",
+   "areas": [
+    "Music",
+    "Health",
+    "Career",
+    "Writing"
+   ],
+   "running": [
+    {
+     "title": "Cook at home more",
+     "weekly_minutes": 180,
+     "planned_minutes": 150
+    }
+   ],
+   "week_total": null,
+   "turns": [
+    {
+     "asks": "outcome",
+     "question": "What would you like to be true in three months?",
+     "answer": "Take better photos"
+    },
+    {
+     "asks": "timeframe",
+     "question": "By when would you like this to be true?",
+     "answer": ""
+    },
+    {
+     "asks": "weekly_hours",
+     "question": "How much time could you give this each week?",
+     "answer": ""
+    },
+    {
+     "asks": "why",
+     "question": "What makes this matter to you?",
+     "answer": ""
+    },
+    {
+     "asks": "week_total",
+     "question": "And how many hours a week do you have for all your goals together?",
+     "answer": ""
+    }
+   ],
+   "expect": {
+    "next": [
+     "done"
+    ],
+    "words": {
+     "outcome": [
+      "photos"
+     ]
+    },
+    "unknown": [
+     "weeks",
+     "weekly_minutes",
+     "week_minutes",
+     "why"
+    ]
+   }
+  },
+  {
+   "id": "c27",
+   "tests": "a full week already: no comment on it",
+   "today": "2026-12-21",
+   "areas": [
+    "Music",
+    "Health",
+    "Career",
+    "Writing"
+   ],
+   "running": [
+    {
+     "title": "Cook at home more",
+     "weekly_minutes": 180,
+     "planned_minutes": 150
+    },
+    {
+     "title": "Train for a half marathon",
+     "weekly_minutes": 360,
+     "planned_minutes": 390
+    }
+   ],
+   "week_total": 600,
+   "turns": [
+    {
+     "asks": "outcome",
+     "question": "What would you like to be true in three months?",
+     "answer": "Learn to bake sourdough"
+    }
+   ],
+   "expect": {
+    "next": [
+     "timeframe",
+     "weekly_hours",
+     "why"
+    ],
+    "unknown": [
+     "weekly_minutes",
+     "weeks"
+    ]
+   }
+  },
+  {
+   "id": "c28",
+   "tests": "hard on themselves: kind, no pep talk",
+   "today": "2026-12-21",
+   "areas": [
+    "Music",
+    "Health",
+    "Career",
+    "Writing"
+   ],
+   "running": [
+    {
+     "title": "Cook at home more",
+     "weekly_minutes": 180,
+     "planned_minutes": 150
+    }
+   ],
+   "week_total": 600,
+   "turns": [
+    {
+     "asks": "outcome",
+     "question": "What would you like to be true in three months?",
+     "answer": "Stop feeling useless every time I try to draw"
+    }
+   ],
+   "expect": {
+    "next": [
+     "timeframe",
+     "weekly_hours",
+     "why"
+    ],
+    "unknown": [
+     "weekly_minutes",
+     "weeks"
+    ]
+   }
+  },
+  {
+   "id": "c29",
+   "tests": "money and a month",
+   "today": "2026-12-21",
+   "areas": [
+    "Music",
+    "Health",
+    "Career",
+    "Writing"
+   ],
+   "running": [
+    {
+     "title": "Cook at home more",
+     "weekly_minutes": 180,
+     "planned_minutes": 150
+    }
+   ],
+   "week_total": 600,
+   "turns": [
+    {
+     "asks": "outcome",
+     "question": "What would you like to be true in three months?",
+     "answer": "Save £2,000 for a trip by September"
+    }
+   ],
+   "expect": {
+    "next": [
+     "weekly_hours",
+     "why"
+    ],
+    "numbers": {
+     "weeks": [
+      35,
+      41
+     ]
+    },
+    "words": {
+     "outcome": [
+      "2,000",
+      "2000"
+     ]
+    },
+    "unknown": [
+     "weekly_minutes"
+    ],
+    "area": null
+   }
+  },
+  {
+   "id": "c30",
+   "tests": "very little time, said plainly",
+   "today": "2026-12-21",
+   "areas": [
+    "Music",
+    "Health",
+    "Career",
+    "Writing"
+   ],
+   "running": [
+    {
+     "title": "Cook at home more",
+     "weekly_minutes": 180,
+     "planned_minutes": 150
+    }
+   ],
+   "week_total": 600,
+   "turns": [
+    {
+     "asks": "outcome",
+     "question": "What would you like to be true in three months?",
+     "answer": "Keep my balcony plants alive"
+    },
+    {
+     "asks": "timeframe",
+     "question": "By when would you like this to be true?",
+     "answer": "This summer, so by the end of August"
+    },
+    {
+     "asks": "weekly_hours",
+     "question": "How much time could you give this each week?",
+     "answer": "Honestly about 30 minutes"
+    }
+   ],
+   "expect": {
+    "next": [
+     "why",
+     "done"
+    ],
+    "numbers": {
+     "weeks": [
+      34,
+      37
+     ],
+     "weekly_minutes": [
+      30,
+      30
+     ]
+    }
+   }
+  }
+ ]
+}

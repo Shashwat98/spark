@@ -1085,3 +1085,26 @@ Open design questions (memory confidence, companion note in Phase 1, recurring t
 - **"Every week"** onto another weekday changes the rule and the goal's days with it, past weeks included. It's offered only when the rule can take the new day: not one the task already has, nor a rule without weekdays (every day, every month).
 - **On the grid:** drags are for a mouse or pen; a finger scrolls and swipes, so the phone moves by the sheet. A waiting capture draft comes back when an empty place is tapped, whatever its type, so a stray tap never loses it.
 - **Settings reach the phone:** the calendar screen refreshes the colours and the free window from the laptop when it's reachable. Before, only opening Settings did.
+
+**D-115 — Model evals for the goal tasks: `gemma4:e4b` stays on all four (P3-15)** · 2026-12-27 · accepted · D-090, D-102, D-103, D-107, PHASE_3_PLAN P3-15
+- **Sets:** `goal_clarify` 30 cases, `plan_goal` 28, `adjust_note` 26, `lighten_week` 26, all made up, drafted by Claude and approved by the owner before any model ran (`docs/evals/goal-sets.md`, written by `scripts/eval.py sets`). They use P2-24's harness and the handlers' own prompts and checks, now pure functions. `run_case` also copies what the worker does for a goal: the fixed question on the conversation's retry, and the lighter second plan.
+- **The owner's rules:** a plan uses at least half the hours given and at most 10% over; a timed metric target plus an action for the same activity is counted twice; when something got done, a note that names anything not started fails.
+- **Results** (both models on every case; keep, median seconds):
+
+  | Task | `gemma4:e4b` | `qwen3.5:4b` |
+  | --- | --- | --- |
+  | goal_clarify | **20/30**, 12 s | 15/30, 26 s |
+  | plan_goal | **11/28**, 25 s | 9/28, 42 s |
+  | adjust_note | **21/26**, 17 s | 15/26, 24 s |
+  | lighten_week | 18/26, 17 s | 17/26, 20 s |
+
+- **Choice:** `gemma4:e4b` for all four, so no route and no `.env` change. `qwen3.5:4b` led on none. The lighter week is a tie in practice (one case), and so nearly is the plan (two); a tie stays on the default, which is faster and needs no model swap.
+- **The checks were corrected after the run,** by reading all 220 answers, and the stored answers scored again. Before: 20–15, 10–9, 19–14, 20–18 (gemma first), so no choice depended on it. Unfair fails removed: "Practise song 1" and "song 2" taken for one thing; gathering photos for studying them; "meditation sessions" not counting as "Meditate"; "no runs were completed" read as a claim; "about 15" for 14.3. Lucky passes removed: a number that was true of something else in the week, and an unrelated open task named without its label.
+- **What the chosen model still gets wrong** (tracker follow-up 18): it says a week with nothing done was "completed" (3 of 5 such weeks); it doesn't link an open task by its label in any plan; it misses a date said in the first answer; and its lighter week's own sum was over the free time in 14 of 25, so code scales the week while the summary stays as written. Fixing these means code or new prompt versions, not another of these two models, and is left for the owner to decide.
+- **The table measures the model before D-116,** whose fixes change what Spark does with an answer, not the answers.
+
+**D-116 — Three things the goal evals found, fixed in code** · 2026-12-27 · accepted · the owner asked for them · D-103, D-107, D-115
+- **A week with nothing done gets a fixed note:** "Next week is open. One small step is enough to start with." The model had called such a week "completed" in 3 of 5 cases. It still proposes next week's one-offs.
+- **An open task named without its label is linked** in a plan, as Weekly adjust already did, so it isn't made twice. The step takes the task's own name, so the match is strict: three quarters of the longer title's words, and the same numbers ("Book doctor appointment" isn't "Book dentist appointment"). A label the model gives comes first.
+- **A lighter week's summary is written by code,** from the shape the person would get: "Easy run: Mon and Fri, 40 min each. Stretch: 10 instead of 20 min a day." The model wrote its summary before its sums were made to fit, so it could be untrue. This applies whether or not the week was scaled. The released prompt still asks for a summary, which is ignored.
+- **Not fixed:** the conversation's missed dates and hours, and light plans; both need new prompt versions and a fresh eval run.
