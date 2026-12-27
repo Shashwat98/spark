@@ -20,6 +20,7 @@ What someone wants from their life is personal: always the local model (D-070).
 import json
 import re
 import time
+from dataclasses import dataclass
 from datetime import date, datetime
 from typing import Annotated, Any
 
@@ -263,33 +264,71 @@ def _hours(minutes: int) -> str:
     return f"{h:g} h"
 
 
-async def _context(week_start: date) -> tuple[dict[str, str], dict[str, str], bool]:
+@dataclass
+class Around:
+    """What the prompt says besides the conversation: the person's areas, goals and time."""
+
+    areas: list[str]
+    running: list[dict[str, Any]]  # `stats.running_goals`
+    week_total: int | None  # the hours a week for all goals, in minutes
+    busy: int  # this week's calendar events, in minutes
+
+
+def prompt_variables(turns: list[dict[str, Any]], around: Around, today: date) -> dict[str, str]:
+    """The prompt's variables (the evals build theirs here too, P3-15)."""
+    goal_lines = [
+        f"- {g['title']}: {_hours(g['weekly_minutes'])} a week given, "
+        f"{_hours(g['planned_minutes'])} planned"
+        for g in around.running
+    ]
+    total = around.week_total
+    left = MAX_QUESTIONS - len(turns)
+    done_asks = asked(turns)
+    return {
+        "areas": ", ".join(around.areas) or "none yet",
+        "goals": "\n".join(goal_lines) or "- none yet",
+        "week_total": (
+            f"{_hours(total)} (already known: never ask it)"
+            if total is not None
+            else "not known yet: ask it once, after this goal's weekly hours (asks: week_total)"
+        ),
+        "busy": (
+            f"{_hours(around.busy)} of calendar events this week"
+            if around.busy
+            else "not connected"
+        ),
+        "today": today.isoformat(),
+        "asked": ", ".join(a for a in ASKS_FIELD if a in done_asks) or "nothing yet",
+        "not_asked": ", ".join(
+            a
+            for a in ASKS_FIELD
+            if a not in done_asks and not (a == "week_total" and total is not None)
+        )
+        or "nothing: set done to true",
+        "turns": turns_text(turns),
+        "left": (
+            f"{left} more at most"
+            if left > 0
+            else "none: set done to true and fill in what you know"
+        ),
+    }
+
+
+async def _context(week_start: date) -> tuple[Around, dict[str, str]]:
+    """What's around the conversation, and the areas' ids by name."""
     async with get_sessionmaker()() as session:
         area_rows = list(
             await session.scalars(
                 select(Area).where(Area.deleted_at.is_(None), Area.archived_at.is_(None))
             )
         )
-        running = await stats.running_goals(session)
-        week_total = await stats.week_total(session, week_start)
-        busy = await stats.busy_minutes(session, week_start)
-    areas = {str(a.name).casefold(): str(a.id) for a in area_rows}
-    goal_lines = [
-        f"- {g['title']}: {_hours(g['weekly_minutes'])} a week given, "
-        f"{_hours(g['planned_minutes'])} planned"
-        for g in running
-    ]
-    variables = {
-        "areas": ", ".join(str(a.name) for a in area_rows) or "none yet",
-        "goals": "\n".join(goal_lines) or "- none yet",
-        "week_total": (
-            f"{_hours(week_total)} (already known: never ask it)"
-            if week_total is not None
-            else "not known yet: ask it once, after this goal's weekly hours (asks: week_total)"
-        ),
-        "busy": f"{_hours(busy)} of calendar events this week" if busy else "not connected",
-    }
-    return variables, areas, week_total is not None
+        around = Around(
+            areas=[str(a.name) for a in area_rows],
+            running=await stats.running_goals(session),
+            week_total=await stats.week_total(session, week_start),
+            busy=await stats.busy_minutes(session, week_start),
+        )
+    return around, {str(a.name).casefold(): str(a.id) for a in area_rows}
 
 
 async def _report(ctx: JobContext, output: dict[str, Any]) -> None:
@@ -304,27 +343,9 @@ async def goal_clarify(ctx: JobContext) -> dict[str, Any]:
         opener = {"question": OPENER, "asks": "outcome", "replies": []}
         return {"partial": False, "done": False, "turn": opener, "known": None, "assumed": []}
 
-    variables, areas, week_total_set = await _context(
-        stats.week_start_of(datetime.now(tzlocal()).date())
-    )
-    left = MAX_QUESTIONS - len(turns)
-    done_asks = asked(turns)
-    variables |= {
-        "today": datetime.now(tzlocal()).date().isoformat(),
-        "asked": ", ".join(a for a in ASKS_FIELD if a in done_asks) or "nothing yet",
-        "not_asked": ", ".join(
-            a
-            for a in ASKS_FIELD
-            if a not in done_asks and not (a == "week_total" and week_total_set)
-        )
-        or "nothing: set done to true",
-        "turns": turns_text(turns),
-        "left": (
-            f"{left} more at most"
-            if left > 0
-            else "none: set done to true and fill in what you know"
-        ),
-    }
+    today = datetime.now(tzlocal()).date()
+    around, areas = await _context(stats.week_start_of(today))
+    variables = prompt_variables(turns, around, today)
     prompt = prompts.load("goal_clarify")
     try:
         chosen = route(prompt.task, private=True)  # someone's own goals stay on the laptop
@@ -353,7 +374,7 @@ async def goal_clarify(ctx: JobContext) -> dict[str, Any]:
             out = GoalClarifyOut.model_validate_json(raw)
         except ValidationError as exc:
             raise InvalidOutput(describe(exc, raw)) from exc
-        turn = check(out, turns, week_total_set, last_try=ctx.attempt >= 2)
+        turn = check(out, turns, around.week_total is not None, last_try=ctx.attempt >= 2)
     except Exception:
         # Only a checked turn is kept: clear the partial question before the retry.
         await _report(ctx, {"partial": True, "turn": {"question": ""}})

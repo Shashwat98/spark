@@ -87,6 +87,19 @@ class Task(ABC):
         except ValidationError as exc:
             raise InvalidOutput(describe(exc, raw)) from exc
 
+    def check_last(self, case: Case, raw: str) -> Any:
+        """The retry's check, for a handler that is easier on its last try."""
+        return self.check(case, raw)
+
+    def follow_up(self, case: Case, output: Any) -> Case | None:
+        """A second question the handler asks at once after this answer (`plan_goal` asks for
+        a lighter plan), as a case; None for most. An answer that doesn't validate is dropped."""
+        return None
+
+    def settle(self, first: Any, second: Any) -> Any:
+        """Which of the two answers the handler keeps."""
+        return second
+
     @abstractmethod
     def properties(self, case: Case, output: Any) -> tuple[dict[str, bool], dict[str, float]]:
         """Checks (all must hold for a keep) and scores, for a valid answer."""
@@ -139,10 +152,16 @@ async def run_case(task: Task, case: Case, model: str, settings: Settings | None
     for attempt in range(2):
         try:
             raw = await ask(task, case, route, error)
-            output = task.check(case, raw)
+            output = task.check(case, raw) if attempt == 0 else task.check_last(case, raw)
         except InvalidOutput as exc:
             error = str(exc)
             continue
+        if (again := task.follow_up(case, output)) is not None:
+            try:
+                second = task.check(again, await ask(task, again, route, None))
+                output = task.settle(output, second)
+            except InvalidOutput:
+                pass  # the first answer stands, as in the handler
         checks, scores = task.properties(case, output)
         return Result(
             task.name,
