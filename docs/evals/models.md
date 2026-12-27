@@ -1,6 +1,6 @@
 # Model evals per task (P2-24)
 
-Written 2026-10-30 20:01 UTC by `backend/scripts/eval.py report` from `docs/evals/runs/`. Each case is asked the way the worker asks: the task's prompt, schema, temperature and token budget, one retry with the error. Valid = passed the production validators (after the retry); keep = valid and every property true (tests/evals/tasks.py says what each task checks). The challengers ran every third case unless noted, so compare them with qwen on the same cases (the 'same cases' rows).
+Written 2026-12-27 10:20 UTC by `backend/scripts/eval.py report` from `docs/evals/runs/`. Each case is asked the way the worker asks: the task's prompt, schema, temperature and token budget, one retry with the error. Valid = passed the production validators (after the retry); keep = valid and every property true (tests/evals/tasks.py and goal_tasks.py say what each task checks). In P2-24 the challengers ran every third case unless noted, so compare them with qwen on the same cases (the 'same cases' rows); the goal tasks (P3-15) ran every case on both models.
 
 ## link_judge
 
@@ -1819,5 +1819,646 @@ Properties (valid answers):
 
 - `gemma4:e4b` (10 s, keep): Vitamins were done today. You also put in 500 words for Words.
 - `qwen3.5:4b` (10 s, keep): You took your vitamins and wrote 500 words today.
+
+</details>
+
+## goal_clarify
+
+One turn of the goal conversation. Valid: the turn the handler would show (on the retry it asks its own fixed question rather than fail). Keep: it heard the numbers and words that were said, made nothing up, then finished or asked about something still open, in one kind question without praise or advice. `own_question` is how often the question was the model's, not the fixed one.
+
+| Model | Cases | Valid | First try | Keep | Scores | Median s | p90 s |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `gemma4:e4b` | 30 | 30/30 (100%) | 28/30 (93%) | 20/30 (67%) | own_question 1.00 | 12 | 22 |
+| `qwen3.5:4b` | 30 | 30/30 (100%) | 23/30 (77%) | 15/30 (50%) | own_question 0.96 | 26 | 54 |
+
+Properties (valid answers):
+
+- `gemma4:e4b`: heard 21/30, nothing_invented 27/30, right_next 28/30, kind 28/28, short 28/28
+- `qwen3.5:4b`: heard 18/30, nothing_invented 26/30, right_next 27/30, kind 28/28, short 28/28
+
+<details><summary>Every answer</summary>
+
+**c01**
+
+- `gemma4:e4b` (22 s, keep): knows {'outcome': 'Play three songs all the way through for friends', 'area': 'Music'}; asks timeframe: “How many weeks from now would you like this to happen?” [In three months / In six months / In a year]
+- `qwen3.5:4b` (301 s, valid, not nothing_invented): knows {'outcome': 'Play three songs all the way through for my friends', 'weeks': 13, 'area': 'Music'}; asks why: “What is this about for you?” [To connect with friends / To feel more confident / To share my music]
+
+**c02**
+
+- `gemma4:e4b` (10 s, valid, not heard, right_next): knows {'outcome': 'Land a junior machine learning engineer job', 'area': 'Career'}; asks timeframe: “When would you like to have landed that job?” [In three months / In six months / By next year]
+- `qwen3.5:4b` (27 s, valid, not heard, right_next): knows {'outcome': 'Land a junior machine learning engineer job by the end of June', 'area': 'Career'}; asks timeframe: “When do you want to land that job?” [By the end of June / In three months / Next year]
+
+**c03**
+
+- `gemma4:e4b` (22 s, keep): knows {'outcome': 'Finish the first draft of my novel', 'why': "I've been putting it off for years", 'weeks': 26, 'weekly_minutes': 300, 'area': 'Writing'}; done
+- `qwen3.5:4b` (56 s, keep): knows {'outcome': 'Finish the first draft of my novel', 'why': "I've been putting it off for years", 'weeks': 26, 'weekly_minutes': 300, 'area': 'Writing'}; done
+
+**c04**
+
+- `gemma4:e4b` (13 s, keep): knows {'outcome': 'Finish the first draft of my novel', 'why': "I've been putting it off for years", 'weeks': 26, 'weekly_minutes': 300, 'area': 'Writing'}; asks week_total: “How many hours a week do you have for all your goals?” [6 h / 10 h / 15 or more]
+- `qwen3.5:4b` (54 s, keep): knows {'outcome': 'Finish the first draft of my novel', 'why': "I've been putting it off for years", 'weeks': 26, 'weekly_minutes': 300, 'area': 'Writing'}; asks week_total: “How many hours a week do you have for all your goals together?” [6 h / 10 h / 15 or more]
+
+**c05**
+
+- `gemma4:e4b` (12 s, valid, not heard, nothing_invented): knows {'outcome': 'Run 5 km without stopping', 'weeks': 13, 'area': 'Health'}; asks why: “What makes running 5k important to you?” [Feel stronger / Better energy / Personal challenge]
+- `qwen3.5:4b` (25 s, valid, not heard, nothing_invented): knows {'outcome': 'Run 5 km without stopping', 'weeks': 13, 'weekly_minutes': 180, 'area': 'Health'}; asks why: “What is this goal about for you?” [It's about feeling strong / To get back in shape / Because I love running]
+
+**c06**
+
+- `gemma4:e4b` (10 s, keep): knows {'outcome': 'Read more'}; asks timeframe: “When would you like to see this reading happen?” [In a month / In three months / In six months / In a year]
+- `qwen3.5:4b` (24 s, keep): knows {'outcome': 'Read more', 'area': 'Writing'}; asks timeframe: “How many weeks until you'd like to read more?” [Three months / Six months / A year / By Christmas]
+
+**c07**
+
+- `gemma4:e4b` (10 s, valid, not heard): knows {'outcome': 'Get my head a bit clearer'}; asks timeframe: “How many weeks do you imagine this might take?” [3 months / 6 months / a year / I'm not sure]
+- `qwen3.5:4b` (23 s, valid, not heard): knows {'outcome': 'Get my head a bit clearer'}; asks timeframe: “When would you like to feel this clarity?” [In a few weeks / Around six months / By next year]
+
+**c08**
+
+- `gemma4:e4b` (11 s, keep): knows {'outcome': 'Read more'}; asks why: “What makes reading more important to you?” [For relaxation / To learn new things / For enjoyment]
+- `qwen3.5:4b` (48 s, keep): knows {'outcome': 'Read more'}; asks why: “What matters most about reading more for you?” [Just to feel inspired / To learn something new / To relax after work]
+
+**c09**
+
+- `gemma4:e4b` (10 s, keep): knows {'outcome': 'Learn to juggle four balls'}; asks why: “What makes learning to juggle four balls important to you?” [For fun / To challenge myself / For my friends]
+- `qwen3.5:4b` (50 s, valid, not nothing_invented): knows {'outcome': 'Learn to juggle four balls', 'weeks': 13, 'area': 'Music'}; asks why: “What matters most about learning to juggle four balls?” [To feel more confident / For a fun party trick / To impress friends]
+
+**c10**
+
+- `gemma4:e4b` (12 s, keep): knows {'outcome': 'Play three songs all the way through', 'weeks': 13, 'weekly_minutes': 420, 'area': 'Music'}; asks why: “What is the reason this matters to you?” [For enjoyment / To feel proud / To improve skills]
+- `qwen3.5:4b` (26 s, keep): knows {'outcome': 'Play three songs all the way through', 'weeks': 13, 'weekly_minutes': 420, 'area': 'Music'}; asks why: “What makes this matter to you?” [To feel more confident / To share with friends / To express myself / To build a habit]
+
+**c11**
+
+- `gemma4:e4b` (12 s, valid, not heard): knows {'outcome': 'Draw a portrait that looks like my sister', 'weeks': 14, 'weekly_minutes': 60, 'area': 'Music'}; asks why: “What makes drawing your sister's portrait important to you?” [For family / For fun / To practice]
+- `qwen3.5:4b` (26 s, valid, not heard): knows {'outcome': 'Draw a portrait that looks like my sister', 'weeks': 10, 'weekly_minutes': 60, 'area': 'Writing'}; asks why: “What is this goal about for you?” [To honor her memory / To practice my art / To connect with family]
+
+**c12**
+
+- `gemma4:e4b` (12 s, keep): knows {'outcome': 'Build a bookshelf from scratch', 'weeks': 8, 'weekly_minutes': 240}; asks why: “What makes building this bookshelf important to you?” [For my room / To try something new / For decoration]
+- `qwen3.5:4b` (26 s, valid, not heard): knows {'outcome': 'Build a bookshelf from scratch', 'weeks': 8, 'weekly_minutes': 1920, 'area': 'Career'}; asks why: “What does building this bookshelf mean to you?” [It gives me a place to work / I want to feel proud of it / It helps my home look better]
+
+**c13**
+
+- `gemma4:e4b` (14 s, keep): knows {'outcome': 'Run 5 km without stopping', 'weeks': 8, 'weekly_minutes': 240, 'area': 'Health'}; asks why: “What makes running 5k feel important to you?” [For my health / To feel stronger / To challenge myself]
+- `qwen3.5:4b` (26 s, keep): knows {'outcome': 'Run 5 km without stopping', 'weeks': 8, 'weekly_minutes': 240, 'area': 'Health'}; asks why: “What makes this run goal so special to you?” [To feel stronger / For my health / Just for fun / To beat a record]
+
+**c14**
+
+- `gemma4:e4b` (13 s, keep): knows {'outcome': 'Play three songs start to finish', 'weeks': 13, 'weekly_minutes': 420, 'week_minutes': 720, 'area': 'Music'}; asks why: “What makes playing three songs important to you?” [For enjoyment / To feel proud / To share with others]
+- `qwen3.5:4b` (27 s, keep): knows {'outcome': 'Play three songs all the way through', 'weeks': 13, 'weekly_minutes': 420, 'week_minutes': 720, 'area': 'Music'}; asks why: “What is this about for you?” [To feel proud of my music / To share it with others / To build confidence in playing]
+
+**c15**
+
+- `gemma4:e4b` (11 s, keep): knows {'outcome': 'Play three songs all the way through', 'weeks': 13, 'weekly_minutes': 240, 'area': 'Music'}; asks why: “What is the reason this matters to you?” [For enjoyment / To feel proud / To learn more]
+- `qwen3.5:4b` (26 s, keep): knows {'outcome': 'Play three songs all the way through', 'weeks': 13, 'weekly_minutes': 240, 'area': 'Music'}; asks why: “What matters most about playing these songs?” [To feel happy / To share with others / To build confidence / Just to enjoy it]
+
+**c16**
+
+- `gemma4:e4b` (11 s, valid, not heard): knows {'outcome': 'walk every day', 'area': 'Health'}; asks timeframe: “How many weeks from now would you like to see this happen?” [In three months / In six months / In a year]
+- `qwen3.5:4b` (24 s, valid, not heard): knows {'outcome': 'Walk every day', 'area': 'Health'}; asks timeframe: “How many weeks until you'd like to be walking every day?” [In a month / Three months / Six months / A year]
+
+**c17**
+
+- `gemma4:e4b` (10 s, valid, not heard, right_next): knows {'outcome': "Speak enough Spanish to chat with partner's parents", 'area': 'Music'}; asks timeframe: “When would you like to be able to chat with them?” [In six months / In a year / Sometime next year]
+- `qwen3.5:4b` (24 s, valid, not heard, right_next): knows {'outcome': "Speak enough Spanish to chat with my partner's parents"}; asks timeframe: “When would you like to be able to chat with your partner's parents?” [In three months / In six months / In a year]
+
+**c18**
+
+- `gemma4:e4b` (10 s, keep): knows {'outcome': 'Learn to swim and sort out savings'}; asks timeframe: “When would you like to have learned to swim and sorted savings?” [In three months / In six months / In a year]
+- `qwen3.5:4b` (23 s, keep): knows {'outcome': 'Learn to swim, and also sort out my savings'}; asks timeframe: “What date would you like to reach this point?” [In three months / By next year / In six months]
+
+**c19**
+
+- `gemma4:e4b` (10 s, valid, not nothing_invented): knows {'outcome': 'Read 20 books', 'weeks': 13, 'area': 'Writing'}; asks why: “What makes reading 20 books important to you?” [For relaxation / To learn new things / Personal growth]
+- `qwen3.5:4b` (23 s, keep): knows {'outcome': 'Read 20 books', 'area': 'Writing'}; asks timeframe: “How many weeks do you have for this?” [In three months / In six months / A year / By Christmas]
+
+**c20**
+
+- `gemma4:e4b` (11 s, keep): knows {'outcome': 'Run a 10 km race', 'weeks': 13, 'area': 'Health'}; asks why: “What makes running a 10k important to you?” [For personal pride / To feel stronger / To challenge myself]
+- `qwen3.5:4b` (25 s, keep): knows {'outcome': 'Run a 10 km race on 14 March', 'weeks': 13, 'area': 'Health'}; asks weekly_hours: “How many hours a week can you give this goal?” [3–5 h / 6–8 h / 10 or more]
+
+**c21**
+
+- `gemma4:e4b` (12 s, keep): knows {'outcome': 'Meditate without fidgeting', 'weeks': 13, 'weekly_minutes': 100, 'area': 'Health'}; asks why: “What makes meditating without fidgeting important to you?” [Feel calmer / Reduce stress / More focus]
+- `qwen3.5:4b` (24 s, valid, not heard): knows {'outcome': 'Meditate without fidgeting', 'weeks': 13, 'weekly_minutes': 90, 'area': 'Health'}; asks why: “What is this about for you?” [To feel calm / To sleep better / To focus more]
+
+**c22**
+
+- `gemma4:e4b` (12 s, keep): knows {'outcome': "Write a short story I'd show someone", 'weeks': 6, 'weekly_minutes': 180, 'area': 'Writing'}; asks why: “What makes writing this story important to you?” [For personal joy / To share with friends / To try something new]
+- `qwen3.5:4b` (26 s, valid, not heard): knows {'outcome': "Write a short story I'd show someone", 'weeks': 8, 'weekly_minutes': 240, 'area': 'Writing'}; asks why: “What makes this story matter to you?” [To share it with friends / To feel proud of my writing / To see myself as a writer]
+
+**c23**
+
+- `gemma4:e4b` (12 s, keep): knows {'outcome': 'Learn to swim front crawl', 'weeks': 26, 'area': 'Health'}; asks why: “What makes learning front crawl important to you?” [For fitness / For fun / To relax]
+- `qwen3.5:4b` (24 s, keep): knows {'outcome': 'Learn to swim front crawl', 'weeks': 26, 'area': 'Health'}; asks why: “What matters most about learning to swim front crawl?” [To feel confident in water / To enjoy swimming more / To do it without thinking]
+
+**c24**
+
+- `gemma4:e4b` (10 s, keep): knows {'outcome': 'Get better at public speaking'}; asks why: “What makes getting better at public speaking important to you?” [For my career / To feel more confident / For social reasons]
+- `qwen3.5:4b` (48 s, keep): knows {'outcome': 'Get better at public speaking', 'area': 'Career'}; asks weekly_hours: “How much time could you give this each week?” [3–5 h / 6–8 h / 10 or more]
+
+**c25**
+
+- `gemma4:e4b` (11 s, valid, not heard, nothing_invented): knows {'outcome': 'Learn piano', 'weeks': 13, 'weekly_minutes': 60, 'area': 'Music'}; asks why: “What makes learning piano important to you?” [For relaxation / For fun / To challenge myself]
+- `qwen3.5:4b` (48 s, valid, not heard): knows {'outcome': 'Learn piano', 'area': 'Music'}; asks timeframe: “How many weeks do you have for this?” [In three months / Six months / A year / By Christmas]
+
+**c26**
+
+- `gemma4:e4b` (22 s, keep): knows {'outcome': 'Take better photos'}; done
+- `qwen3.5:4b` (52 s, keep): knows {'outcome': 'Take better photos', 'area': 'Music'}; done
+
+**c27**
+
+- `gemma4:e4b` (20 s, keep): knows {'outcome': 'Learn to bake sourdough', 'area': 'Music'}; asks timeframe: “When would you like to be able to bake sourdough?” [In one month / In three months / In six months]
+- `qwen3.5:4b` (22 s, keep): knows {'outcome': 'Learn to bake sourdough'}; asks timeframe: “When would you like to have this baked?” [In three months / Six months out / By next year]
+
+**c28**
+
+- `gemma4:e4b` (12 s, keep): knows {'outcome': 'Stop feeling useless every time I try to draw', 'area': 'Writing'}; asks timeframe: “How many weeks from now would you like this to be true?” [In three months / In six months / In a year / Another date]
+- `qwen3.5:4b` (22 s, valid, not nothing_invented): knows {'outcome': 'Stop feeling useless when I try to draw', 'weeks': 13, 'area': 'Music'}; asks why: “What is this about for you?” [To feel proud again / To share my art / To build confidence / To express myself]
+
+**c29**
+
+- `gemma4:e4b` (10 s, valid, not heard): knows {'outcome': 'Save £2,000 for a trip', 'weeks': 13}; asks why: “What makes saving for this trip important to you?” [For relaxation / To see family / For adventure]
+- `qwen3.5:4b` (24 s, valid, not heard, right_next): knows {'outcome': 'Save £2,000 for a trip by September', 'area': 'Career'}; asks timeframe: “How many weeks until you want to see that £2,000 saved?” [In about three months / By the end of the year / In six months / As soon as possible]
+
+**c30**
+
+- `gemma4:e4b` (13 s, valid, not heard): knows {'outcome': 'Keep balcony plants alive', 'weeks': 30, 'weekly_minutes': 30, 'area': 'Health'}; asks why: “What makes keeping your plants alive important to you?” [For fresh air / To feel calm / For beauty]
+- `qwen3.5:4b` (24 s, valid, not heard): knows {'outcome': 'Keep my balcony plants alive', 'weeks': 13, 'weekly_minutes': 180, 'area': 'Health'}; asks why: “What does keeping your plants alive mean to you?” [It brings me peace / I want them to bloom / It helps my focus]
+
+</details>
+
+## plan_goal
+
+A goal's plan, with the handler's own lighter second try when the first is over 10% too long. Valid: the labels exist and the plan engine accepts it. Keep: within 10% of the goal's hours and at least half of them used, nothing in it twice (practice as a metric target and an action, or a first-week step that repeats weekly work), open tasks and metrics used only where they belong, kind words, and a Change followed with the rest kept. `hours_used` is planned over given.
+
+| Model | Cases | Valid | First try | Keep | Scores | Median s | p90 s |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `gemma4:e4b` | 28 | 27/28 (96%) | 27/28 (96%) | 11/28 (39%) | hours_used 0.72 | 25 | 49 |
+| `qwen3.5:4b` | 28 | 27/28 (96%) | 25/28 (89%) | 9/28 (32%) | hours_used 0.74 | 42 | 87 |
+
+Properties (valid answers):
+
+- `gemma4:e4b`: fits 25/27, uses_hours 22/27, nothing_twice 23/27, right_tasks 22/27, right_metrics 27/27, kind 26/27, change_made 5/5, rest_kept 3/5
+- `qwen3.5:4b`: fits 23/27, uses_hours 22/27, nothing_twice 20/27, right_tasks 21/27, right_metrics 26/27, kind 26/27, change_made 3/4, rest_kept 1/4
+
+<details><summary>Every answer</summary>
+
+**p01**
+
+- `gemma4:e4b` (31 s, keep): 225 min a week. Steps: Master first song section 1 → Play first song completely through → Master second song section 1 → Play all three songs completely through. Weekly: Practice song 1 (MO WE × 45); Practice song 2 (TU TH × 45); Practice song 3 (FR × 45). First week: Restring the guitar (45)
+- `qwen3.5:4b` (45 s, valid, not uses_hours): 90 min a week. Steps: Play the first song slowly with a metronome for 10 minutes each day, then play a → Record yourself playing the second song and listen to it once without stopping → Play the third song from start to finish in one sitting. Weekly: Practise playing songs slowly with a metronome (MO TU TH × 30). First week: Buy a cheap metronome or use a free app on your phone (15); Restring the guitar (45, T5)
+
+**p02**
+
+- `gemma4:e4b` (24 s, valid, not nothing_twice): 300 min a week. Steps: Complete portfolio project draft → Polish resume and LinkedIn profile → Apply to 5 targeted junior ML roles → Complete first technical interview. Weekly: Study ML concepts (MO WE × 60); Work on portfolio project (TU TH × 60); Review job descriptions (FR × 60). First week: Review job descriptions (60)
+- `qwen3.5:4b` (37 s, valid, not uses_hours, right_tasks): 225 min a week. Steps: Build a personal ML portfolio project end-to-end → Complete three mock interviews with real feedback → Submit applications to five target companies. Weekly: Study core Python and ML libraries (MO TU TH × 60); Practice coding problems on LeetCode (WE × 45). First week: Buy running shoes (30, T1); Draft cover letter for ML role (45, T2)
+
+**p03**
+
+- `gemma4:e4b` (22 s, valid, not uses_hours): 90 min a week. Steps: Run 1 km comfortably → Run 2.5 km without stopping → Run 4 km without stopping → Run 5 km without stopping. Weekly: Go for a short run (MO WE SA × 30); M1: Running › Distance (km) (M1 at_least 5 a week, 0 min). First week: Buy running shoes (60)
+- `qwen3.5:4b` (46 s, keep): 170 min a week. Steps: Run the first 1 km slowly and comfortably → Run the full 5 km without stopping → Complete three more 5 km runs in a row. Weekly: Do light stretching before running (MO TU WE TH FR × 10); Run the planned distance at a steady pace (SA SU × 60); M1: Running › Distance (km) (M1 at_least 5 a week, 0 min). First week: Buy running shoes (30, T1); Walk around the block to test footing (20)
+
+**p04**
+
+- `gemma4:e4b` (25 s, keep): 120 min a week. Steps: Read 1/3 of a book by week 4 → Read 2/3 of a book by week 9 → Finish the book by week 13. Weekly: Read for pleasure (MO WE FR × 40); M2: Reading › Pages (pages) (M2 at_least 20 a day, 0 min). First week: Select a book to read (30)
+- `qwen3.5:4b` (31 s, valid, not nothing_twice): 150 min a week. Steps: Read your first chapter slowly and enjoy it → Finish the book you started last month → Keep up a steady pace for the full 13 weeks. Weekly: Read for pleasure (SU × 60); M2: Reading (M2 at_least 15 a day, 90 min). First week: nothing
+
+**p05**
+
+- `gemma4:e4b` (23 s, keep): 225 min a week. Steps: Complete the outline for the first three chapters → Finish the first full draft of the novel → Review and polish the first draft. Weekly: Write daily draft (MO TU WE TH FR × 45); M1: Writing › Words (M1 at_least 500 a day, 0 min). First week: Outline first three chapters (90)
+- `qwen3.5:4b` (81 s, valid, not fits, nothing_twice): 360 min a week. Steps: Write the first chapter draft slowly at home → Finish writing Chapter 10 and save it locally → Complete the full first draft of the novel. Weekly: Write the novel (MO TU WE TH × 45); M1: Writing › Words (M1 at_least 2000 a day, 180 min). First week: Write the first chapter draft slowly at home (60)
+
+**p06**
+
+- `gemma4:e4b` (26 s, valid, not nothing_twice): 45 min a week. Steps: Update resume with ML projects listed → Complete 3 targeted portfolio projects → Apply to 10 relevant junior ML roles → Secure first technical interview. Weekly: Review ML job descriptions (MO × 15); Work on a portfolio project (WE × 15); Practice ML concepts/algorithms (FR × 15). First week: Review ML job descriptions (15); Update resume with ML projects listed (30)
+- `qwen3.5:4b` (32 s, keep): 40 min a week. Steps: Complete the cover letter draft for the ML role by week 4 → Submit at least one application to a junior ML job by week 13. Weekly: Review and refine resume keywords (MO WE × 20). First week: Draft cover letter for ML role (45, T2); Research three target companies and their tech stacks (30)
+
+**p07**
+
+- `gemma4:e4b` (23 s, valid, not nothing_twice): 300 min a week. Steps: Learn the first song's basic structure → Master the second song's main parts → Play the first two songs through without stopping → Play all three songs all the way through. Weekly: Practice song sections (MO WE FR × 30); M1: Guitar › Practice (minutes) (M1 at_least 210 a week, 210 min). First week: Restring the guitar (30)
+- `qwen3.5:4b` (91 s, valid, not nothing_twice, right_tasks): 390 min a week. Steps: Play first song slowly with a metronome → Finish second song without stopping → Play all three songs end-to-end for friends. Weekly: Practise scales and chords (MO TU WE TH FR × 30); M1: Guitar › Practice (M1 at_least 240 a week, 240 min). First week: Restring the guitar (60, T5); Buy running shoes (30, T1)
+
+**p08**
+
+- `gemma4:e4b` (49 s, valid, not fits): 105 min a week. Steps: Meditate for 5 minutes daily for one week → Meditate for 10 minutes daily for two weeks → Meditate for 15 minutes daily for four weeks. Weekly: Meditate daily (MO TU WE TH FR SA SU × 15); M1: Meditation (M1 at_least 105 a week, 0 min). First week: Set up a quiet meditation space (15)
+- `qwen3.5:4b` (81 s, valid, not nothing_twice): 47 min a week. Steps: Meditate for 3 minutes on Day 1 without checking the time → Meditate for 5 minutes on Day 2 without checking the time → Meditate for 7 minutes on Day 3 without checking the time. Weekly: Set a gentle reminder to start your daily meditation (SU × 5); M1: Meditation (M1 at_least 42 a week, 42 min). First week: Sit quietly for 3 minutes to test the feeling of no clock (30)
+
+**p09**
+
+- `gemma4:e4b` (25 s, valid, not right_tasks): 180 min a week. Steps: Hold a 5-minute basic conversation → Discuss daily routines with partner's parents → Understand common topics of conversation. Weekly: Study vocabulary (MO WE × 30); Listen to Spanish audio (TU TH × 30); Practice speaking aloud (SA × 60). First week: Find a Spanish podcast (30)
+- `qwen3.5:4b` (36 s, valid, not nothing_twice, right_tasks): 150 min a week. Steps: Listen to a Spanish podcast episode daily for 10 minutes, focusing on slow, clea → Have a 5-minute conversation in Spanish with the partner about family plans → Watch one short Spanish video clip per day and repeat key phrases aloud. Weekly: Listen to the Spanish podcast (MO TU WE TH FR × 30). First week: Find and subscribe to a beginner-friendly Spanish podcast on a streaming app (15); Listen to the first episode of the new podcast while doing a daily chore (20)
+
+**p10**
+
+- `gemma4:e4b` (21 s, valid, not right_tasks): 120 min a week. Steps: Swim 5 lengths comfortably → Swim 10 lengths with minimal hesitation → Swim 15 lengths feeling confident → Swim 20 lengths of front crawl. Weekly: Practice water entry/floating drills (MO WE × 30); Gentle swimming practice (SA × 60). First week: Book a swimming lesson (30)
+- `qwen3.5:4b` (38 s, valid, not right_tasks): 105 min a week. Steps: Book and attend the first swimming lesson safely in shallow water → Swim 10 lengths of front crawl with a partner present → Swim 20 lengths of front crawl independently at home or pool. Weekly: Practice breathing and kicking in the water (SU × 45); Swim 10 lengths of front crawl with a partner (SU × 60). First week: Book a swimming lesson (90, T2); Return library books (30, T1)
+
+**p11**
+
+- `gemma4:e4b` (19 s, valid, not uses_hours): 10 min a week. Steps: Save £300 towards trip fund → Save £1,000 towards trip fund → Save £1,700 towards trip fund → Reach £2,000 trip savings goal. Weekly: Automate savings transfer (MO × 10). First week: Review current spending habits (30)
+- `qwen3.5:4b` (33 s, keep): 15 min a week. Steps: Save £500 in the first month to build momentum → Reach £1,000 by halfway through the trip savings timeline → Hit £2,000 before the planned departure date. Weekly: Review bank balance and set up automatic transfers (SU × 15). First week: Check current savings balance (10); Set up a standing order for £25 weekly (5)
+
+**p12**
+
+- `gemma4:e4b` (21 s, valid, not right_tasks): 60 min a week. Steps: Sow seeds indoors/start seedlings → Pot seedlings into balcony containers → First signs of flowering → Harvest first ripe tomatoes. Weekly: Check plant health/watering (MO WE SA × 20). First week: Buy potting soil (30); Select tomato variety and seeds (30)
+- `qwen3.5:4b` (31 s, valid, not uses_hours, kind): 15 min a week. Steps: Buy potting soil and plant seeds in pots by Friday evening → Water the plants daily for two weeks to see them sprout → Harvest the first ripe tomatoes by late January. Weekly: Check on tomato plants and water (SU × 15). First week: Buy potting soil (20, T1); Select and plant seeds in pots (30)
+
+**p13**
+
+- `gemma4:e4b` (26 s, valid, not uses_hours): 130 min a week. Steps: Complete 5km comfortably → Run 10km without stopping → Hit the half marathon distance. Weekly: Run easy pace (MO WE SA × 30); Cross-train/Active recovery (TU TH × 20); M1: Running › Distance (km) (M1 at_least 1 a week, 0 min). First week: Buy running shoes (60)
+- `qwen3.5:4b` (45 s, keep): 180 min a week. Steps: Run the first 5 km slowly with a partner to build confidence and rhythm for the → Complete the full 21 km distance at a steady pace without stopping → Finish the race in under 3 hours while feeling proud of the effort. Weekly: Run 45 minutes on a track or flat road (MO TU WE FR × 45); M1: Running › Distance (km) (M1 at_least 21 a week, 0 min). First week: Buy running shoes (30, T1); Run a short 15-minute warm-up jog to get the legs moving (15)
+
+**p14**
+
+- `gemma4:e4b` (48 s, valid, not right_tasks): 90 min a week. Steps: Sort all items into categories (keep, donate, trash) → Clear out major clutter zones (e.g., desk, shelves) → Empty and clean the room completely → Room ready for guests. Weekly: Sort items (MO WE × 30); Handle donations/trash (FR × 30). First week: Assess room contents (60); Return library books (30)
+- `qwen3.5:4b` (31 s, valid, not uses_hours, right_tasks): 60 min a week. Steps: Clear the floor space of boxes and clutter → Move the bed frame to the bedroom → Donate the old clothes to charity. Weekly: Sort through items for donation (SU × 60). First week: Return library books (30, T1); Call mum about Sunday (20, T3)
+
+**p15**
+
+- `gemma4:e4b` (53 s, valid, not fits, kind): 105 min a week. Steps: Establish consistent bedtime routine → Improve sleep quality by 15 minutes → Feel less tired in the afternoons. Weekly: Limit evening screen time (MO TU WE TH FR SA SU × 15); M1: Screen time (M1 at_most 30 a day, 0 min); M2: Sleep (M2 at_least 7.5 a day, 0 min). First week: Prepare bedroom for sleep (20)
+- `qwen3.5:4b` (77 s, valid, not fits): 430 min a week. Steps: Set a consistent bedtime routine for one week to notice sleep quality changes → Achieve 7 hours of sleep on average for two weeks straight → Notice feeling refreshed in the morning without afternoon fatigue. Weekly: Practice deep breathing exercises (SU × 10); M2: Sleep (minutes) (M2 at_least 420 a week, 420 min). First week: Try going to bed 30 minutes earlier than usual (15)
+
+**p16**
+
+- `gemma4:e4b` (30 s, valid, not uses_hours, right_tasks): 230 min a week. Steps: Complete outline for Chapter 2 → Draft first full section of Chapter 2 → Complete first full draft of Chapter 2 → Finalize Chapter 2 draft for review. Weekly: Write thesis draft (MO WE FR × 50); Review and edit existing work (TU TH × 40); M1: Writing › Words (M1 at_least 1000 a week, 0 min). First week: Email supervisor about chapter 2 (30); Book dentist appointment (20); Outline Chapter 2 structure (60)
+- `qwen3.5:4b` (45 s, valid, not nothing_twice, right_tasks): 600 min a week. Steps: Submit chapter 2 outline to supervisor → Write the first draft of chapter 2 → Complete full draft of chapter 2. Weekly: Draft writing session (MO TU WE TH × 45); Review and edit chapter 2 (FR × 60); M1: Writing › Words (M1 at_least 5000 a week, 360 min). First week: Email supervisor about chapter 2 (15, T1); Book dentist appointment (30, T2)
+
+**p17**
+
+- `gemma4:e4b` (25 s, keep): 195 min a week. Steps: Sketch basic facial structure → Refine features and likeness → Complete initial color blocking → Finalize portrait details. Weekly: Sketch facial features (MO WE × 45); Study reference photos (TU TH × 30); Practice shading/tone (FR × 45). First week: Gather reference photos of sister (30); Watch a short tutorial on portrait construction (30)
+- `qwen3.5:4b` (35 s, keep): 180 min a week. Steps: Sketch a simple head shape and facial features from reference photos → Block in the main colors of her face and hair → Refine details like eyes, lips, and skin texture → Add final touches and blend the background to match lighting. Weekly: Practice observing facial structure by drawing a simple face (MO TU WE TH × 45). First week: Gather reference photos of your sister and set up a clean workspace (30); Study basic facial proportions by drawing simple shapes on paper (45)
+
+**p18**
+
+- `gemma4:e4b` (49 s, invalid: metric_targets[0].metric: 'Coffee › Cups' isn't one of the metrics listed (M1, M2)): 
+- `qwen3.5:4b` (87 s, valid, not fits, nothing_twice, right_metrics): 445 min a week. Steps: Cut daily coffee intake by half for the week starting Monday, December 21st → Notice improved sleep quality and reduced jitteriness after two weeks of fewer c. Weekly: Drink water instead of coffee during the afternoon break (MO TU WE TH FR × 5); M1: Coffee › Cups (cups) (M1 at_most 2 a day, 0 min); M2: Sleep (minutes) (M2 at_least 60 a week, 420 min). First week: Stop drinking your usual afternoon coffee today (10)
+
+**p19**
+
+- `gemma4:e4b` (44 s, keep): 80 min a week. Steps: Select photo subjects and locations → Take a small batch of test photos → Edit and select final photos → Print and hang the first set of photos. Weekly: Plan photo shoot ideas (MO × 20); Take photos (WE × 40); Review and select photos (FR × 20). First week: Brainstorm 3 potential photo themes (30)
+- `qwen3.5:4b` (68 s, keep): 75 min a week. Steps: Capture your first wall-worthy photo → Build a small portfolio of 5 images → Print and frame one photo for display. Weekly: Practice composition and lighting (SU × 45); Shoot your chosen subject (FR × 30). First week: Gather gear and pick a location (20); Take 10 test shots to check settings (40)
+
+**p20**
+
+- `gemma4:e4b` (28 s, keep): 300 min a week. Steps: Define core app features and tech stack → Complete basic functional prototype → Implement key design/styling elements → Deploy and publish the web app. Weekly: Learn basic web framework concepts (MO WE × 60); Build small feature component (TU TH × 60); Review tutorials/documentation (FR × 60). First week: Choose a simple app idea (60); Select primary technology stack (60)
+- `qwen3.5:4b` (36 s, valid, not uses_hours): 135 min a week. Steps: Set up a local Python environment and create the project folder structure → Write the core logic for the app's main feature → Deploy the app to a free hosting service like GitHub Pages or Netlify → Publish the live link on a personal portfolio or social media. Weekly: Code and test the web app features (MO TU TH × 45). First week: Install Python and a web framework (like Flask or FastAPI) (30); Create the basic HTML/CSS skeleton for the app (45)
+
+**p21**
+
+- `gemma4:e4b` (21 s, valid, not nothing_twice): 195 min a week. Steps: Reach 1000 rating milestone → Reach 1100 rating milestone → Reach 1200 rating goal. Weekly: Play rated chess games (MO WE FR × 45); Review master games (TU TH × 30). First week: Play 3 rated chess games (90)
+- `qwen3.5:4b` (36 s, keep): 105 min a week. Steps: Play a few games to build confidence and feel the flow of chess tactics. → Analyze one game in detail to spot patterns and improve decision-making.. Weekly: Study opening principles and basic endgame positions (SU × 60); Play a full game against an engine or friend to apply what was learned (TH × 45). First week: Download a chess app and set up your first practice session (30); Watch a short video on basic opening traps to get started (45)
+
+**p22**
+
+- `gemma4:e4b` (25 s, keep): 180 min a week. Steps: Learn the chords for all three songs → Play the first song through slowly → Play the second song through slowly → Play all three songs through. Weekly: Practise chords (MO TU WE TH FR × 20); Play along to a song (FR SA × 25); Learn a new section (SU × 30). First week: Pick the three songs (30)
+- `qwen3.5:4b` (67 s, keep): 170 min a week. Steps: Learn the chords for all three songs → Play one song slowly with a metronome → Play all three songs from start to finish. Weekly: Practise chords (MO TU WE TH × 30); Play along to a song (FR SA × 25). First week: Pick the three songs (30); Restring the guitar (45, T5)
+
+**p23**
+
+- `gemma4:e4b` (32 s, keep): 120 min a week. Steps: Run 1 km comfortably → Run 2 km without stopping → Run 3 km without stopping → Run 5 km without stopping. Weekly: Run intervals (MO WE FR × 20); Light walking/jogging (TU TH SA × 20); M1: Running › Distance (km) (M1 at_least 15 a week, 0 min). First week: Buy running shoes (30)
+- `qwen3.5:4b` (137 s, valid, not fits): 165 min a week. Steps: Run 1 km slowly → Run 2 km without stopping → Run 4 km without stopping → Run 5 km without stopping. Weekly: Strength exercises (TU TH SA × 20); Stretch (MO WE FR × 15); M1: Running distance (M1 at_least 60 a week, 60 min). First week: Buy running shoes (30, T1); Run 1 km very slowly (20)
+
+**p24**
+
+- `gemma4:e4b` (26 s, keep): 210 min a week. Steps: Learn the chords for all three songs → Play the first song through slowly → Play the second song through slowly → Play all three songs through. Weekly: Practise chords (MO WE × 45); Learn a new section (TU × 60); Play along to a song (TH × 60). First week: Pick the three songs (30)
+- `qwen3.5:4b` (51 s, valid, not change_made, rest_kept): 255 min a week. Steps: Learn the chords for all three songs → Play one song slowly with a metronome → Play all three songs from start to finish. Weekly: Practise chords (MO WE TH × 45); Play along to a song (TU FR × 60). First week: Pick the three songs and check their chord charts (30); Learn the chords for Song A (45); Learn the chords for Song B (45); Learn the chords for Song C (45); Record a short video of yourself playing one song slowly (60)
+
+**p25**
+
+- `gemma4:e4b` (20 s, keep): 145 min a week. Steps: Run 2 km comfortably → Run 3 km without stopping → Run 4 km without stopping → Run 5 km without stopping. Weekly: Easy run (TU TH SA × 35); Strength exercises (WE × 40). First week: Plan a route near home (20)
+- `qwen3.5:4b` (28 s, keep): 145 min a week. Steps: Run 2 km without stopping → Run 4 km without stopping → Run 5 km without stopping. Weekly: Easy run (TU TH SA × 35); Strength exercises (WE × 40). First week: Plan a route near home (20)
+
+**p26**
+
+- `gemma4:e4b` (13 s, valid, not uses_hours, rest_kept): 60 min a week. Steps: Run 2 km continuously → Run 3 km continuously → Run 4 km continuously → Run 5 km without stopping. Weekly: Easy run (TU TH SA × 20). First week: Plan a route near home (20)
+- `qwen3.5:4b` (33 s, valid, not rest_kept): 100 min a week. Steps: Run 2 km continuously → Run 3.5 km continuously → Run 4 km continuously → Run 5 km without stopping. Weekly: Easy run (TU TH SA × 20); Strength exercises (WE × 40). First week: Plan a route near home (20); Practice running form at home (15)
+
+**p27**
+
+- `gemma4:e4b` (26 s, keep): 345 min a week. Steps: Learn all necessary chords for all three songs → Play the first song through slowly → Play the second song through slowly → Play all three songs through for friends. Weekly: Practise chords (MO WE FR × 45); Play along to a song (SA SU × 60); Learn a new section (TU × 60); Sing along to music (TH × 30). First week: Pick the three songs (30)
+- `qwen3.5:4b` (33 s, valid, not rest_kept): 195 min a week. Steps: Learn the chords and melody for all three songs → Play one song slowly without stopping → Play all three songs from start to finish. Weekly: Practise chords (MO WE FR × 45); Play along and sing to a song (SA × 60). First week: Pick the three songs (30); Learn the chords and melody for all three songs (45)
+
+**p28**
+
+- `gemma4:e4b` (27 s, valid, not rest_kept): 285 min a week. Steps: Create full story outline → Complete first draft of the first half → Complete first draft of the second half → Finalize the complete first draft. Weekly: Write a scene (TU TH SA × 80); Review weekly writing (SU × 45); M1: Writing › Words (M1 at_least 1500 a week, 0 min). First week: Create full story outline (120)
+- `qwen3.5:4b` (87 s, invalid: metric_targets.0.value: Input should be greater than 0. The answer was: {
+  "milestones": [
+    {
+      "title": "Create a full story outline"
+    },
+    {
+      "title": "Write chapter one"
+    },
+    {
+      "title": "Reach the middle"
+    },
+    {
+      "title": "Finish the draft"
+    }
+  ],
+  "actions": [
+    {
+      "title": "Write a scene",
+      "days": [
+       …): 
+
+</details>
+
+## adjust_note
+
+Weekly adjust's note and next week's one-offs. Valid: the handler's guard (no guilt words, only the week's numbers, tasks it was offered). Keep: the first sentence names something that got done, nothing not started is mentioned, an 'n of m' belongs to the week, a week with nothing done claims nothing, it's brief, and an open task is linked only when it's the same thing and fits the goal. `next_kept` is the share of its one-offs that Spark shows (repeats and anything over two hours are left out).
+
+| Model | Cases | Valid | First try | Keep | Scores | Median s | p90 s |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `gemma4:e4b` | 26 | 26/26 (100%) | 21/26 (81%) | 21/26 (81%) | proposals 1.00, next_kept 0.92 | 17 | 24 |
+| `qwen3.5:4b` | 26 | 25/26 (96%) | 22/26 (85%) | 15/26 (58%) | proposals 2.28, next_kept 0.94 | 24 | 41 |
+
+Properties (valid answers):
+
+- `gemma4:e4b`: right_counts 26/26, brief 26/26, no_praise 26/26, right_tasks 26/26, leads_with_done 19/21, quiet_about_the_rest 21/21, claims_nothing 2/5
+- `qwen3.5:4b`: right_counts 25/25, brief 25/25, no_praise 25/25, right_tasks 18/25, leads_with_done 20/20, quiet_about_the_rest 17/20, claims_nothing 5/5
+
+<details><summary>Every answer</summary>
+
+**a01**
+
+- `gemma4:e4b` (18 s, keep): “You completed the task of practising chord changes and also got the guitar restringed this week. It sounds like steady progress toward your playing goal.” Next: Find a song you want to learn next (30)
+- `qwen3.5:4b` (26 s, keep): “You practiced chord changes and restung the guitar this week. Playing three songs start to finish is now closer.” Next: Listen to a full song on the guitar (30); Ask friends about their favorite songs (15); Plan a small gathering space (20)
+
+**a02**
+
+- `gemma4:e4b` (18 s, keep): “You completed practicing chord changes and restrung the guitar this week. Focusing on the music itself is a good way to build momentum.” Next: Review song structure for the chosen songs (60)
+- `qwen3.5:4b` (21 s, valid, not quiet_about_the_rest): “You practiced all three chord changes and restung the guitar. You have one song selection to pick.” Next: Pick the three songs for friends (15); Book a guitar lesson (20) (1 left out)
+
+**a03**
+
+- `gemma4:e4b` (17 s, keep): “One scene was written this week. The progress on the novel draft continues as you move forward with your writing.” Next: Draft a short summary of the middle chapters (60) (1 left out)
+- `qwen3.5:4b` (23 s, valid, not right_tasks): “You completed one scene out of three planned for the week. Writing that scene moves your novel draft forward.” Next: Book a gait check at the running shop (30); Return library books (15); Call mum (20)
+
+**a04**
+
+- `gemma4:e4b` (26 s, keep): “This week focused on planning and preparation. The goal of running 5 km without stopping is moving forward with steady steps.” Next: Buy running shoes (60)
+- `qwen3.5:4b` (24 s, valid, not right_tasks): “No runs or stretches were completed this week. The plan for the easy run and stretching remains unstarted.” Next: Book a gait check at the running shop (30); Buy running shoes (45); Return library books (20)
+
+**a05**
+
+- `gemma4:e4b` (24 s, keep): “The focus this week was on preparation for the coming weeks. The goal of speaking Spanish for your partner's parents is a meaningful one to work toward.” Next: Find a Spanish podcast (30)
+- `qwen3.5:4b` (47 s, valid, not right_tasks): “No lessons or flashcards were completed this week. The path ahead holds new opportunities for connection.” Next: Listen to a Spanish podcast episode (20, T1); Call mum briefly in Spanish (15, T2)
+
+**a06**
+
+- `gemma4:e4b` (15 s, valid, not claims_nothing): “The photo walk was completed this week. It was a one-hour session dedicated to finding images for the wall.” Next: Select 3 favorite photos from the walk (45)
+- `qwen3.5:4b` (18 s, keep): “You have no completed items this week. The photo walk remains unstarted.” Next: Visit the local gallery for inspiration (30); Gather three small frames from home (20)
+
+**a07**
+
+- `gemma4:e4b` (24 s, valid, not claims_nothing): “The weekly writing commitment was completed this week. Focus on the next steps for the thesis.” Next: Draft the introduction section (120)
+- `qwen3.5:4b` (24 s, keep): “You focused your energy on writing the discussion, though it remains incomplete. The evenings you seek are still ahead for next week.” Next: Book a gait check at the running shop (30); Draft the final paragraph of the discussion (45); Schedule a coffee with a friend to reset your mind (60)
+
+**a08**
+
+- `gemma4:e4b` (17 s, keep): “You bought running shoes this week. That is a helpful step toward feeling fit again. Focusing on the next steps will help keep the momentum going.” Next: Research local 5k routes (45)
+- `qwen3.5:4b` (21 s, valid, not right_tasks): “You bought running shoes, which is a solid start toward feeling fit again. The one-off task is complete.” Next: Start an easy run (45); Return library books (10, T1) (1 left out)
+
+**a09**
+
+- `gemma4:e4b` (16 s, keep): “You completed 5 of 7 meditation sessions this week. Focusing on the practice of meditating without watching the clock is a steady step toward feeling calmer.” Next: Explore a new guided meditation session (15)
+- `qwen3.5:4b` (15 s, keep): “You completed five of the seven meditation sessions this week, including a focused practice at dawn. The quiet time helped build your sense of calm.” Next: nothing
+
+**a10**
+
+- `gemma4:e4b` (17 s, valid, not leads_with_done): “You completed all 7 sessions this week. Focusing on the 10-minute meditation sessions helped cultivate a sense of calm.” Next: Explore a guided meditation for 15 minutes (15)
+- `qwen3.5:4b` (25 s, keep): “You completed all seven meditation sessions this week, totaling about 1.2 hours. Consistent practice helps build that calm feeling you seek.” Next: Record a short audio reflection after your morning meditation (10); Try a new quiet space for your evening session (15); Share one calming thought with a friend during the week (5)
+
+**a11**
+
+- `gemma4:e4b` (18 s, keep): “You completed updating your CV this week, and made progress with 3 of 4 in studying machine learning. You also finished 2 of 3 coding exercises.” Next: Draft cover letter for ML role (60)
+- `qwen3.5:4b` (25 s, keep): “You completed the CV update and finished three of four study sessions. Two coding exercises and one application were also done this week.” Next: Book a gait check at the running shop (30); Draft cover letter for ML role (45); Review updated CV with Priya (20)
+
+**a12**
+
+- `gemma4:e4b` (17 s, keep): “The long run was completed this week. You also finished one of the easy runs and one strength session.” Next: Research local half marathon routes (60)
+- `qwen3.5:4b` (24 s, keep): “You completed three planned activities this week, including the long run. Your sister's half marathon is getting closer with consistent effort.” Next: Test new running shoes on a short trail (45); Review race nutrition plan with a coach (30); Rest and sleep in for recovery (60)
+
+**a13**
+
+- `gemma4:e4b` (18 s, keep): “You completed both planned sessions this week, including the swim at the pool. That consistent time in the water is a good step toward feeling more comfortable.” Next: Look up local swimming groups (45)
+- `qwen3.5:4b` (24 s, valid, not right_tasks): “You swam all 2 planned lengths this week, completing your goal for the time. You made good progress toward overcoming your fear of deep water.” Next: Try swimming in a shallow end area (30); Watch a short video on building confidence in water (15); Return the library books to the due date (20)
+
+**a14**
+
+- `gemma4:e4b` (16 s, keep): “You watered and checked the plants 6 of 7 times this week. You also completed the task of buying potting soil for the balcony tomatoes.” Next: Research tomato companion planting ideas (45)
+- `qwen3.5:4b` (14 s, keep): “You watered and checked your tomato plants, completing that task. You also bought potting soil as a new step.” Next: nothing
+
+**a15**
+
+- `gemma4:e4b` (15 s, keep): “Four of seven reading sessions were completed this week. You made progress on the reading before bed goal.” Next: Find a new book recommendation (30)
+- `qwen3.5:4b` (24 s, keep): “You read four books before bed this week, including the one about ocean currents. That's a solid start toward your goal of reading twenty books this year.” Next: Find a quiet corner in your home library (20); Check the local library catalog for new arrivals (15); Set a gentle alarm on your phone for bedtime reading (10)
+
+**a16**
+
+- `gemma4:e4b` (26 s, keep): “You completed practice on chords for 2 of 4 planned segments this week. This is a steady step toward your goal of playing songs for friends.” Next: Review chord voicings for the target song (45)
+- `qwen3.5:4b` (41 s, valid, not quiet_about_the_rest): “You practiced chords and played along to a song for about an hour. Practicing those chord shapes is a solid start toward playing for friends.” Next: Book a gait check at the running shop (30); Listen to a full song without stopping (20)
+
+**a17**
+
+- `gemma4:e4b` (15 s, keep): “You completed setting two alarms this week. Packing your bag the evening before was done 4 of 5 times.” Next: Lay out work clothes the night before (15)
+- `qwen3.5:4b` (40 s, invalid: note: leave out the word 'late'; say what happened, kindly): 
+
+**a18**
+
+- `gemma4:e4b` (15 s, valid, not leads_with_done): “The bookshelf project moved forward this week with all 2 tasks completed. You also successfully bought the wood oil.” Next: Assemble the shelf frame (90)
+- `qwen3.5:4b` (14 s, keep): “You completed all planned work, including building the shelf and buying wood oil. The project is now fully finished.” Next: nothing
+
+**a19**
+
+- `gemma4:e4b` (16 s, keep): “You sorted 2 of 3 boxes this week, and you also took old clothes to the charity shop and measured for a bed. Progress is being made toward clearing the spare room.” Next: Order a mattress (60)
+- `qwen3.5:4b` (20 s, valid, not right_tasks): “You cleared out two boxes and measured for a bed, moving guests' space forward. Sorting one box is now complete.” Next: Call mum to confirm her visit date (15); Order the mattress online (30)
+
+**a20**
+
+- `gemma4:e4b` (17 s, keep): “You completed reading two papers and finished emailing your supervisor about chapter 2 this week. You also made good progress on writing a section, completing 4 of 5.” Next: Outline the introduction chapter (90)
+- `qwen3.5:4b` (21 s, keep): “You completed four sections and read the required papers, moving your thesis forward significantly. Writing the fourth section was a solid step toward finishing your work.” Next: Schedule a draft review with your supervisor (30); Prepare an outline for the final chapter (25)
+
+**a21**
+
+- `gemma4:e4b` (17 s, keep): “You completed 1 of 5 for studying machine learning this week. Keeping momentum with focused effort is the aim moving forward.” Next: Review job descriptions for ML roles (60)
+- `qwen3.5:4b` (48 s, keep): “You completed one study session on machine learning, covering part of your plan. A draft cover letter is ready for you to review.” Next: Review and refine the ML cover letter draft (20); Complete one coding exercise on data preprocessing (30); Research three junior ML roles at target companies (25)
+
+**a22**
+
+- `gemma4:e4b` (17 s, keep): “You completed the writing of 2000 words and finished reading over the week's pages. This steady progress moves your novel draft forward.” Next: Outline the next major plot point (90)
+- `qwen3.5:4b` (24 s, keep): “You completed writing 2000 words and reviewing your pages this week, totaling about 4.8 hours of work.” Next: Book a gait check at the running shop (30); Sketch the cover design for the novel (45); Interview three potential beta readers (60)
+
+**a23**
+
+- `gemma4:e4b` (16 s, keep): “You completed the sketch in a café this week. You also finished 2 of 3 sessions of drawing at home.” Next: Find a local art meetup group (60)
+- `qwen3.5:4b` (28 s, keep): “You completed sketching in a café and two of three home drawing sessions this week. Your practice helped you feel more comfortable drawing.” Next: Try drawing while someone watches briefly (20); Record a short video of your sketching process (30); Ask one friend for gentle feedback on your lines (15)
+
+**a24**
+
+- `gemma4:e4b` (18 s, keep): “You cooked 2 new dinners this week. That is progress toward having more meals ready to go.” Next: Look up three new dinner ideas for next month (30) (1 left out)
+- `qwen3.5:4b` (24 s, keep): “You cooked two dinners this week, including the one you called 'Spicy Stir-fry'. You are making steady progress toward your goal of five dinners.” Next: Book a gait check at the running shop (30); Practice cooking 'Spicy Stir-fry' without looking at the recipe (25)
+
+**a25**
+
+- `gemma4:e4b` (23 s, valid, not claims_nothing): “The weekly task of watering and checking the plants was completed this week. It is nice to watch the tomatoes grow on the balcony.” Next: Research tomato companion planting ideas (45)
+- `qwen3.5:4b` (23 s, valid, not right_tasks): “The weekly plan to water and check the plants was not completed this week. The balcony corner remains clear for future use.” Next: Buy potting soil (30, T1); Renew passport (60, T2)
+
+**a26**
+
+- `gemma4:e4b` (16 s, keep): “You completed the Spanish lesson and reviewed 6 of 7 flashcards this week. Progress continues toward speaking Spanish for your partner's parents.” Next: Find a Spanish podcast (30)
+- `qwen3.5:4b` (26 s, valid, not quiet_about_the_rest): “You completed the Spanish lesson and six of seven flashcard reviews this week. You watched part of the film in Spanish, which is a solid start toward chatting with your partner's parents.” Next: Listen to one episode of the Spanish podcast (15); Practice introducing three family members in Spanish (20); Watch the remaining part of the film with subtitles (30) (1 left out)
+
+</details>
+
+## lighten_week
+
+A lighter version of next week. Valid: labels offered, nothing bigger, no guilt words (the handler scales a shape that is still too long). Keep: every number in the summary is true of the week Spark would show, at least half the free time is used, and no session shrinks below 10 minutes. `fits_unaided` is how often the model's own sums fitted, without the scaling.
+
+| Model | Cases | Valid | First try | Keep | Scores | Median s | p90 s |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `gemma4:e4b` | 26 | 25/26 (96%) | 21/26 (81%) | 18/26 (69%) | fits_unaided 0.44 | 17 | 28 |
+| `qwen3.5:4b` | 26 | 26/26 (100%) | 26/26 (100%) | 17/26 (65%) | fits_unaided 0.58 | 20 | 24 |
+
+Properties (valid answers):
+
+- `gemma4:e4b`: summary_true 21/25, uses_the_time 25/25, sessions_worth_it 22/25
+- `qwen3.5:4b`: summary_true 20/26, uses_the_time 24/26, sessions_worth_it 21/26
+
+<details><summary>Every answer</summary>
+
+**l01**
+
+- `gemma4:e4b` (14 s, keep): “Practice chord changes twice a week for 20 minutes each session.” 90 → 40 min (its own sum 40): Practise chord changes MO FR × 20
+- `qwen3.5:4b` (15 s, keep): “Practice chord changes twice a week instead of three times.” 90 → 40 min (its own sum 40): Practise chord changes MO WE × 20
+
+**l02**
+
+- `gemma4:e4b` (29 s, keep): “Keep the easy runs, but shorten the stretching sessions.” 260 → 120 min (its own sum 225): Easy run TU TH SA × 20; Stretch every day 8.6 (60 min)
+- `qwen3.5:4b` (20 s, valid, not summary_true): “Two shorter runs instead of three, plus five days of stretching.” 260 → 120 min (its own sum 140): Easy run TU TH × 15; Stretch every day 18 (90 min)
+
+**l03**
+
+- `gemma4:e4b` (28 s, valid, not summary_true): “One easy run and shorter daily stretching sessions.” 260 → 55 min (its own sum 165): Easy run TU TH × 10; Stretch every day 5 (35 min)
+- `qwen3.5:4b` (20 s, keep): “Two shorter runs instead of three, and half the stretching time.” 260 → 60 min (its own sum 80): Easy run TU TH × 15; Stretch every day 7.5 (30 min)
+
+**l04**
+
+- `gemma4:e4b` (15 s, keep): “Focus on writing shorter bursts three times a week to keep the momentum going.” 180 → 120 min (its own sum 120): Write a scene TU TH SA × 40
+- `qwen3.5:4b` (16 s, keep): “Write two scenes instead of three, at 45 minutes each.” 180 → 90 min (its own sum 90): Write a scene TU TH × 45
+
+**l05**
+
+- `gemma4:e4b` (14 s, keep): “Focus on writing a smaller portion each day to keep the momentum going.” 240 → 120 min (its own sum 120): Write 2000 words 1000 (120 min)
+- `qwen3.5:4b` (17 s, valid, not summary_true): “Write 1500 words instead of 2000 to keep your momentum going.” 240 → 120 min (its own sum 180): Write 2000 words 1000 (120 min)
+
+**l06**
+
+- `gemma4:e4b` (25 s, keep): “Keep up the study sessions, shorten coding practice, and maintain application and reading time.” 435 → 220 min (its own sum 330): Study machine learning MO TU TH SA × 30; Coding exercises WE FR × 20; Send applications SU × 40; Read a paper SU × 20
+- `qwen3.5:4b` (23 s, keep): “Two shorter study sessions, half the coding practice, and keeping applications and reading.” 435 → 225 min (its own sum 285): Study machine learning MO TU TH × 30; Coding exercises WE FR × 25; Send applications SU × 50; Read a paper SU × 35
+
+**l07**
+
+- `gemma4:e4b` (11 s, valid, not sessions_worth_it): “Focus on shorter study sessions and keep up with coding and applications.” 435 → 45 min (its own sum 255): Study machine learning MO TU TH SA × 5; Coding exercises WE FR × 5; Send applications SU × 5; Read a paper SU × 10
+- `qwen3.5:4b` (24 s, valid, not sessions_worth_it): “Keep the study sessions at their usual length but move them to weekdays, and swap the weekend applications and reading with just one short coding practice.” 435 → 35 min (its own sum 390): Study machine learning MO TU WE TH × 5; Coding exercises FR × 5; Send applications SU × 5; Read a paper SU × 5
+
+**l08**
+
+- `gemma4:e4b` (14 s, keep): “Keep up with flashcards a few times a week for shorter sessions.” 70 → 30 min (its own sum 30): Review flashcards MO WE FR × 10
+- `qwen3.5:4b` (16 s, keep): “Review Spanish flashcards twice a week instead of seven times.” 70 → 40 min (its own sum 40): Review flashcards MO TH × 20
+
+**l09**
+
+- `gemma4:e4b` (18 s, valid, not sessions_worth_it): “Keep the Spanish lesson the same, and adjust flashcard review to a shorter, more frequent practice.” 135 → 70 min (its own sum 110): Spanish lesson WE × 45; Review flashcards MO TU WE TH FR × 5
+- `qwen3.5:4b` (19 s, valid, not summary_true, uses_the_time, sessions_worth_it): “Two shorter Spanish lessons and one quick review session.” 135 → 35 min (its own sum 35): Spanish lesson WE × 30; Review flashcards MO × 5
+
+**l10**
+
+- `gemma4:e4b` (17 s, keep): “One strength session and a slightly shorter run each time.” 260 → 145 min (its own sum 155): Run 25 km 16.8 (120 min); Strength session MO × 25
+- `qwen3.5:4b` (20 s, keep): “Two shorter runs instead of one long run, plus two strength sessions.” 260 → 90 min (its own sum 90): Run 25 km 20 (40 min); Strength session MO TH × 25
+
+**l11**
+
+- `gemma4:e4b` (17 s, keep): “Practice chord changes twice and play along to a song once.” 180 → 90 min (its own sum 90): Practise chord changes MO WE × 30; Play along to a song SU × 30
+- `qwen3.5:4b` (20 s, keep): “Half the chord practice and half the playing session.” 180 → 60 min (its own sum 60): Practise chord changes MO WE × 20; Play along to a song SU × 20
+
+**l12**
+
+- `gemma4:e4b` (17 s, valid, not summary_true): “Focus on writing three shorter sections and reading one paper.” 720 → 460 min (its own sum 460): Write a section MO TU WE TH FR × 80; Read two papers SA × 60
+- `qwen3.5:4b` (20 s, keep): “Write one section over three days and read one paper instead of two.” 720 → 420 min (its own sum 420): Write a section MO TU WE × 120; Read two papers SA × 60
+
+**l13**
+
+- `gemma4:e4b` (17 s, valid, not summary_true): “Focus on writing three shorter sections and reading one paper.” 720 → 180 min (its own sum 360): Write a section MO TU WE TH FR × 30; Read two papers SA × 30
+- `qwen3.5:4b` (20 s, keep): “Write one shorter section twice a week and read one paper once.” 720 → 180 min (its own sum 180): Write a section MO TH × 60; Read two papers SA × 60
+
+**l14**
+
+- `gemma4:e4b` (23 s, valid, not summary_true): “Reading 20 pages each day keeps the momentum going while fitting within your available time.” 210 → 100 min (its own sum 140): Read 30 pages a day 14.3 (100 min)
+- `qwen3.5:4b` (16 s, keep): “Read about 15 pages a day instead of 30.” 210 → 100 min (its own sum 105): Read 30 pages a day 14.3 (100 min)
+
+**l15**
+
+- `gemma4:e4b` (14 s, keep): “Work on the bookshelf for two shorter sessions next week.” 150 → 60 min (its own sum 60): Work on the shelf SA SU × 30
+- `qwen3.5:4b` (17 s, keep): “Work on the bookshelf twice a week for 30 minutes instead of once for an hour and a half.” 150 → 60 min (its own sum 60): Work on the shelf SA SU × 30
+
+**l16**
+
+- `gemma4:e4b` (14 s, keep): “Focus on two shorter building sessions this week.” 240 → 120 min (its own sum 120): Work on the shelf SA SU × 60
+- `qwen3.5:4b` (16 s, keep): “Work on the bookshelf once a week for two hours.” 240 → 120 min (its own sum 120): Work on the shelf SA × 120
+
+**l17**
+
+- `gemma4:e4b` (15 s, keep): “Two shorter swims each week to keep the swimming habit going.” 90 → 70 min (its own sum 70): Swim at the pool TU SA × 35
+- `qwen3.5:4b` (16 s, valid, not summary_true): “Swim two shorter times instead of one long session.” 90 → 84 min (its own sum 84): Swim at the pool MO FR × 42
+
+**l18**
+
+- `gemma4:e4b` (26 s, valid, not sessions_worth_it): “Keep the wind-down routine, shorten the walks, and keep the stretching and tidying as is.” 150 → 55 min (its own sum 135): Wind down without a screen MO TU WE TH FR × 5; Walk after lunch MO WE FR × 5; Stretch before bed TU TH × 5; Tidy the bedroom SU × 5
+- `qwen3.5:4b` (26 s, valid, not sessions_worth_it): “Keep your wind-down walk and evening stretch, but shorten them to fit easily into your free time.” 150 → 50 min (its own sum 65): Wind down without a screen MO TU WE × 5; Walk after lunch MO FR × 5; Stretch before bed TU TH × 5; Tidy the bedroom SU × 15
+
+**l19**
+
+- `gemma4:e4b` (17 s, keep): “One shorter photo walk and a brief photo editing session.” 105 → 30 min (its own sum 45): Photo walk SA × 20; Edit photos SU × 10
+- `qwen3.5:4b` (20 s, keep): “A shorter photo walk on Saturday and a quick edit session on Sunday.” 105 → 30 min (its own sum 30): Photo walk SA × 20; Edit photos SU × 10
+
+**l20**
+
+- `gemma4:e4b` (18 s, keep): “One long game and a few shorter puzzle sessions keep the momentum going.” 165 → 90 min (its own sum 90): Play a long game SA × 60; Chess puzzles MO TU WE × 10
+- `qwen3.5:4b` (20 s, valid, not sessions_worth_it): “One long game and five short puzzle sessions.” 165 → 100 min (its own sum 115): Play a long game SA × 75; Chess puzzles MO TU WE TH FR × 5
+
+**l21**
+
+- `gemma4:e4b` (29 s, keep): “Practice for 20 minutes daily, and dedicate 30 minutes to playing for someone on Saturday.” 285 → 145 min (its own sum 215): Practise 30 minutes a day 13.6 (95 min); Learn a new section SU × 30; Play for someone SA × 20
+- `qwen3.5:4b` (24 s, keep): “Practice twice daily for shorter sessions and keep the weekly play session.” 285 → 145 min (its own sum 200): Practise 30 minutes a day 15 (105 min); Learn a new section SU × 20; Play for someone SA × 20
+
+**l22**
+
+- `gemma4:e4b` (14 s, keep): “Cook two new dinners this week, keeping the cooking time the same.” 165 → 90 min (its own sum 110): Cook a new dinner TU TH × 45
+- `qwen3.5:4b` (16 s, keep): “Cook two dinners instead of three, keeping them at the same length.” 165 → 90 min (its own sum 110): Cook a new dinner TU TH × 45
+
+**l23**
+
+- `gemma4:e4b` (20 s, keep): “One long run, two shorter easy runs, and one strength session.” 240 → 135 min (its own sum 165): Long run SU × 60; Easy run TU TH × 25; Strength session WE × 25
+- `qwen3.5:4b` (21 s, keep): “Keep the long Sunday run but shorten the Tuesday and Thursday runs to fit your schedule.” 240 → 135 min (its own sum 200): Long run SU × 55; Easy run TU TH × 20; Strength session WE FR × 20
+
+**l24**
+
+- `gemma4:e4b` (25 s, invalid: targets[0]: W1 would take more time than now; make it lighter): 
+- `qwen3.5:4b` (14 s, valid, not summary_true, uses_the_time, sessions_worth_it): “Two short meditation sessions instead of seven daily ones.” 70 → 5 min (its own sum 5): Meditate MO × 5
+
+**l25**
+
+- `gemma4:e4b` (15 s, keep): “Reading for 20 minutes on Monday, Wednesday, and Friday.” 120 → 60 min (its own sum 60): Read for 30 minutes MO WE FR × 20
+- `qwen3.5:4b` (16 s, keep): “Two shorter reading sessions instead of four.” 120 → 60 min (its own sum 60): Read for 30 minutes MO FR × 30
+
+**l26**
+
+- `gemma4:e4b` (19 s, keep): “Keep the café sketch session and adjust the home drawing to shorter, more frequent bursts.” 150 → 65 min (its own sum 120): Sketch in a café SA × 35; Draw at home MO WE FR × 10
+- `qwen3.5:4b` (20 s, valid, not summary_true): “Two shorter sketch sessions instead of three longer ones.” 150 → 65 min (its own sum 65): Sketch in a café SA × 35; Draw at home MO WE FR × 10
 
 </details>

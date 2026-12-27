@@ -204,6 +204,26 @@ def test_a_plan_with_practice_twice_or_the_wrong_task() -> None:
     assert not checks["uses_hours"] and scores["hours_used"] == pytest.approx(120 / 420)
 
 
+def test_a_plan_is_not_marked_down_for_things_that_only_look_alike() -> None:
+    case = case_of(PLAN, "p01")  # three songs, 7 h; T3 is the library books
+    songs = [
+        {"title": f"Practise song {n}", "days": [d], "minutes_each": 80}
+        for n, d in enumerate(("MO", "WE", "FR"), 1)
+    ]
+
+    def first(title: str) -> set[str]:
+        step = {"title": title, "minutes": 20, "task": None}
+        return wrong(PLAN, case, ideal_plan(case) | {"actions": songs, "first_week": [step]})
+
+    assert first("Record song 1") == set()  # another way of working on it
+    assert first("Practise song 1") == {"nothing_twice"}
+    assert first("Return library books") == {"right_tasks"}  # without its label, still wrong
+    # One that belongs needs its label: Spark would make the task a second time.
+    case = case_of(PLAN, "p10")
+    step = {"title": "Book a swimming lesson", "minutes": 20, "task": None}
+    assert wrong(PLAN, case, ideal_plan(case) | {"first_week": [step]}) == {"right_tasks"}
+
+
 def test_a_change_has_to_be_made_and_the_rest_kept() -> None:
     case = case_of(PLAN, "p25")  # no swimming
     good = ideal_plan(case)
@@ -229,6 +249,11 @@ def test_a_note_has_to_lead_with_what_got_done_and_leave_the_rest() -> None:
     empty = case_of(NOTE, "a06")
     claim = {"note": "You got through a calm week with your camera.", "next_week": []}
     assert wrong(NOTE, empty, claim) == {"claims_nothing"}
+    honest = {"note": "No photo walk was completed this week.", "next_week": []}
+    assert wrong(NOTE, empty, honest) == set()  # it claims nothing, if not warmly
+    daily = case_of(NOTE, "a10")  # Meditate 10 minutes, 7 of 7
+    other_form = {"note": "All seven meditation sessions happened.", "next_week": []}
+    assert wrong(NOTE, daily, other_form) == set()
 
 
 def test_a_task_is_linked_only_when_its_the_same_thing() -> None:
@@ -242,6 +267,7 @@ def test_a_task_is_linked_only_when_its_the_same_thing() -> None:
     assert linked("Book a swimming lesson", "T1") == set()
     assert linked("Buy new goggles", "T1") == {"right_tasks"}
     assert linked("Return library books", "T2") == {"right_tasks"}
+    assert linked("Return library books", "") == {"right_tasks"}  # Spark links it by name
 
 
 def test_a_lighter_week_must_be_what_its_summary_says() -> None:
@@ -256,8 +282,18 @@ def test_a_lighter_week_must_be_what_its_summary_says() -> None:
     # Its sums didn't fit, so the code scaled it: the summary now says something untrue.
     checks, scores = lighter("Two 30-minute sessions.", ["MO", "FR"], 30)
     assert checks["summary_true"] is False and scores == {"fits_unaided": 0.0}
+    # A number is true only of what it counts: 1 is no session count here.
+    assert not lighter("One 20-minute session.", ["MO", "FR"], 20)[0]["summary_true"]
+    assert lighter("Two sessions of about 21 minutes.", ["MO", "FR"], 20)[0]["summary_true"]
+    assert not lighter("Two hours in all.", ["MO", "FR"], 20)[0]["summary_true"]
     checks, _ = lighter("Three short sessions.", ["MO", "WE", "FR"], 5)
     assert not checks["uses_the_time"] and not checks["sessions_worth_it"]
+
+
+def test_a_summary_may_name_what_the_title_says() -> None:
+    case = case_of(LIGHTEN, "l12")  # "Read two papers" on a Saturday
+    good = ideal_lighter(case) | {"summary": "One paper instead of two."}
+    assert wrong(LIGHTEN, case, good) == set()
 
 
 # ---------------------------------------------------------------- asked as the worker asks

@@ -6,7 +6,7 @@ The status board for **Phase 3** (goal guide and Google Calendar). **Read this f
 - Ticket detail and acceptance criteria live in `docs/PHASE_3_PLAN.md`; decisions in `docs/DECISIONS.md`.
 - Update this file at the end of every Phase 3 ticket, in the same branch as the ticket.
 
-**Last updated:** 2026-12-27. **P3-14** is merged (#75). **P3-15** (Model evals for the goal tasks) is in progress: the sets are drafted in `docs/evals/goal-sets.md` and wait for the owner's approval before any model runs.
+**Last updated:** 2026-12-27. **P3-15** (Model evals for the goal tasks) is in review (PR_LINK): both models ran every case, and `gemma4:e4b` stays on all four tasks (D-115). Next is **P3-16**, the phone pass.
 
 ---
 
@@ -16,8 +16,8 @@ The status board for **Phase 3** (goal guide and Google Calendar). **Read this f
 | --- | --- |
 | Current phase | **3**: goal guide and Google Calendar (the Phase 1 and 2 gates passed, D-092) |
 | Last ticket merged | **P3-14** The calendar grid (#75) |
-| In review | Nothing |
-| In progress | **P3-15** Model evals for the goal tasks (waiting for the owner to approve the sets) |
+| In review | **P3-15** Model evals for the goal tasks (PR_LINK) |
+| In progress | Nothing |
 | Next | **P3-16** Phone pass, screenshot pass, audit |
 | Blocked tickets | Nothing: the OAuth client is in `.env` (Testing mode, 2026-12-25) |
 | Dev database | At `0009_google_auth`; P3-14 adds **`0010_task_exceptions`**, so run `just migrate` now that it's merged |
@@ -36,7 +36,8 @@ The status board for **Phase 3** (goal guide and Google Calendar). **Read this f
 11. **P3-11 (D-111):** restart Spark (`just serve`) so the worker starts reading your calendar; Today then shows the day's events. In **Settings → Goals → Free time for goals**, set when goals can have time: the plans then count this week's free time (the window minus your events) instead of the typed hours. Look at `artifacts/screens/p3-11/` and the questions in DESIGN_REVIEW (events counting towards the path's five rows, the order of untimed tasks).
 12. **P3-12 (D-112):** restart Spark (`just serve`) after the merge. Then give a task a time (Capture → Task, or tap it on Today) and it's in Google's **Spark** calendar within 10 minutes, or at once with **Sync calendar now**. The 2 weeks of real use start here: tell me about any event that shows up twice, disappears or moves by itself. Look at `artifacts/screens/p3-12/` and the questions in DESIGN_REVIEW. One choice to check: an event made all-day in Google keeps its new day in Spark but loses its time, so it leaves the Spark calendar.
 13. **P3-13 (D-113):** after the merge, restart Spark and set **Settings → Goals → Free time for goals**; the next plan you open then shows a time for each action. Look at `artifacts/screens/p3-13/` and the questions in DESIGN_REVIEW. One limit to know: an action has one time for all its days, so with separate weekday and weekend hours an every-day action stays untimed.
-14. **Still open from Phase 2** (not blocking): the blind sample in `docs/evals/blind-sample.md`, the eval sets, the DESIGN_REVIEW items from D-071 to D-091, and the import of your own journal.
+14. **P3-15 (D-115):** decide whether to fix what the evals found (follow-up 18) before the four weeks of real use. The one to fix first: with nothing done, the week's note can say it was "completed".
+15. **Still open from Phase 2** (not blocking): the blind sample in `docs/evals/blind-sample.md`, the eval sets, the DESIGN_REVIEW items from D-071 to D-091, and the import of your own journal.
 
 ---
 
@@ -70,7 +71,7 @@ Same rhythm as Phases 1 and 2:
 | P3-12 | Calendar write: timed tasks to the Spark calendar and back | Done (D-112) | #73 |
 | P3-13 | Time slots: a plan's actions placed in the free window (D-109) | Done (D-113) | #74 |
 | P3-14 | The calendar grid: a new tab, day and week (D-109, D-110) | Done (D-114) | #75 |
-| P3-15 | Model evals for the goal tasks | In progress: sets drafted | |
+| P3-15 | Model evals for the goal tasks | Done (D-115) | PR_LINK |
 | P3-16 | Phone pass, screenshot pass, audit | | |
 
 ---
@@ -131,6 +132,13 @@ Same rhythm as Phases 1 and 2:
    - `exceptions` is one field, so if the phone and the laptop each change a different day of the same task while apart, the later save wins for both days.
    - Old entries in `exceptions` aren't tidied away; they do nothing and take a few bytes each.
    - The grid reads all tasks, completions and events on the device and filters by day, as Today does. Fine at this size.
+18. **What the evals found on `gemma4:e4b` (P3-15, D-115).** Nothing here is fixed yet:
+   - **A note can claim work that wasn't done.** In 3 of the 5 weeks with nothing done it said the work was "completed" (a06, a07, a25). A fixed line, written by code when nothing was done, would end it.
+   - **An open task is made twice.** In no plan did it link an open task by its label; in 10 of 27 it wrote the task's name as a new step. `next_week` already links by name in Weekly adjust; `goal_proposals` could do the same.
+   - **A lighter week's summary can be untrue.** Its own sum was over the free time in 14 of 25, so code scaled the week but kept the summary: "20 pages each day" for 14. The numbers check doesn't catch words: "Keep the easy runs", cut from 40 to 20 minutes. Code could write the summary when it scales.
+   - **Dates and hours in the conversation.** It asked again after "by the end of June" and "within a year", took "an hour every evening" for one hour a week, and filled in 13 weeks nobody said in 3 cases. A new `goal_clarify` version could help; the person can correct the numbers on the plan screen.
+   - **Light plans:** 72% of the hours on average, under half in 5 of 27.
+   - `qwen3.5:4b` copied the note prompt's own example ("Book a gait check at the running shop") into 7 of 25 notes, for goals such as a thesis. Keep examples in future prompts from reading like answers.
 9. **Plan proposals (P3-05, D-103):**
    - Plans come out light (about a third to three quarters of the hours given).
    - A first-week one-off sometimes repeats a weekly action.
@@ -138,28 +146,27 @@ Same rhythm as Phases 1 and 2:
 
 ---
 
-## Next-session briefing: P3-15
+## Next-session briefing: P3-16
 
-**Before:** Ollama running, and `just db`. Branch `p3-15-goal-evals` from `main` once P3-14 is merged. Read P3-15 in PHASE_3_PLAN, D-090, and "Model evals" in PROGRESS_PHASE_2's working notes.
+**Before:** P3-15 merged, `just migrate` run (the dev database was at 0009; P3-14 needs 0010), and `just serve` restarted. Branch `p3-16-phone-pass` from `main`. Ask the owner about follow-up 18 first: any fix they want is its own small change, and is better in before the phone pass. Read P3-16 in PHASE_3_PLAN, `docs/SETUP_PHONE.md`, `docs/SETUP_CALENDAR.md`, and the screenshot notes below.
 
-**What to build:**
-- Eval sets for `goal_clarify`, `plan_goal`, `adjust_note` and `lighten_week` in `backend/tests/evals/sets/`, drafted by Claude and **approved by the owner before the models run**.
-- Each as a `Task` in `tests/evals/tasks.py`, built with the job handler's own helpers and validators, so the eval asks as the worker asks.
-- `gemma4:e4b` against `qwen3.5:4b` with `scripts/eval.py`; results in `docs/evals/models.md`; a route changes only on a full-set win.
+**With the owner, on their phone** (they do the taps; write down what happens):
+- A goal from the conversation to Start; Write a plan yourself while offline; pause and resume; Weekly adjust. Press **Trim it** once on the real model (follow-up 11).
+- A timed task in both directions with Google; a goal's slots on the calendar grid, one day moved offline and seen in Google after the next sync (P3-14's check, not yet done as one piece); "Can't reach Google" while the laptop is offline.
+- This is the owner's real data and calendar: Spark writes only to the **Spark** calendar, and nothing is deleted without asking.
 
-**What to score** (the plan's properties, and what earlier tickets saw):
-- Valid output, at most 6 questions, plans within budget or flagged, no invented ids, notes that lead with what got done, no guilt words (the companion guard's list).
-- Practice put in twice, as a metric target and as an action (follow-up 10); first-week one-offs that repeat a weekly action, and plans using only a third to three quarters of the hours (follow-up 9); notes that stretch a quiet week (follow-up 13).
+**Without the owner:**
+- Screenshots of every Phase 3 screen at 360×800 and 1280×800, light and dark, in each dev state (`?state=empty|offline|ai-working|error`), on `spark_e2e`. The `artifacts/shoot-p3-*.js` scripts cover most of them.
+- The `web-design-guidelines` audit over the Phase 3 screens; fix what it finds or list it.
+- The composed screens in `docs/DESIGN_REVIEW.md` (follow-up 1), gathered into one list for the owner.
 
-**Already there:** real-model checks with worlds to borrow cases from: `scripts/goal_clarify_check.py`, `plan_goal_check.py`, `adjust_check.py`, and their results in `docs/evals/`.
-
-**Mind the time and memory:** a plan takes 30–70 s and a note 20–35 s on this laptop, one job at a time. Two models over four sets of about 30 cases will run for hours, so write each answer to disk as it comes (`eval.py` does) and close the browser and Vite first.
-
-**Done when:** each goal task has a full-set result and a chosen model.
+**Done when:** the checklist passes on the phone and the audit's findings are fixed or listed. Then the Phase 3 gate: four weeks of one real goal, with the calendar in sync.
 
 ---
 ## Working notes for Phase 3
 
+- **Evals for the goal tasks (P3-15):** cases in `tests/evals/sets/*.json`, checks in `tests/evals/goal_tasks.py`, the task list in `registry.py`. `scripts/eval.py run --task goal_clarify,plan_goal --model <m>` resumes where it stopped; both models over all 110 cases take a few hours, with Ollama running. `sets` rewrites `goal-sets.md` and `report` scores stored answers again, so run both after changing a check. A new prompt version needs a fresh run: move the old `runs/<task>/<model>.jsonl` aside, since cases already there are skipped.
+- **Read the answers, not only the scores.** P3-15's first scores had unfair fails and lucky passes on both models. `test_goal_sets.py` answers every case with an ideal answer, so a case nobody can pass doesn't get in; add a test there for each check you change.
 - **Pulled-only tables (P3-01):** a table only the laptop writes gets `device_writes=False` in `TABLES` (`app/services/sync.py`) and goes in `PULL_TABLES` on the device (`src/lib/db.ts`), never in `SYNC_TABLES`. Add it to the test `TRUNCATE` in `tests/conftest.py` too, or its rows leak into other tests' pulls (P3-01 did that once).
 - **A Dexie store version** needs an upgrade test in `src/lib/sync.test.ts` and the newest-version assertion bumped.
 - **Goal plan logic changes in two places** (`services/goals.py`, `lib/goals.ts`). Change the Python first, run `uv run python scripts/goal_cases.py` from `backend/`, read the diff of `goals.cases.json`, then make the TypeScript match. `test_the_cases_file_is_up_to_date` fails until the file is regenerated.
@@ -222,4 +229,5 @@ Details in `docs/DECISIONS.md`.
 | D-112 | Calendar write as built (P3-12): one builder for every event, `sent` to tell who changed what, the length and repeat come back, one occurrence stays in Google |
 | D-113 | Time slots as built (P3-13): one time for all of an action's days, a full day's session moves, the next two weeks' events block, a 15-minute gap that can be changed |
 | D-114 | The calendar grid as built (P3-14): four colours, six tabs, one-day changes kept by original day and synced both ways |
+| D-115 | Model evals for the goal tasks (P3-15): `gemma4:e4b` stays on all four, no route changes; what it still gets wrong is follow-up 18 |
 | D-109 | A calendar grid and plans placed at real times: new tickets P3-13 (time slots) and P3-14 (the grid, design first); evals and the phone pass become P3-15 and P3-16 |

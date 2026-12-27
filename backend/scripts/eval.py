@@ -454,9 +454,10 @@ def report() -> None:
         "from `docs/evals/runs/`. Each case is asked the way the worker asks: the task's "
         "prompt, schema, temperature and token budget, one retry with the error. Valid = "
         "passed the production validators (after the retry); keep = valid and every "
-        "property true (tests/evals/tasks.py says what each task checks). The challengers "
-        "ran every third case unless noted, so compare them with qwen on the same cases "
-        "(the 'same cases' rows).",
+        "property true (tests/evals/tasks.py and goal_tasks.py say what each task checks). In "
+        "P2-24 the challengers ran every third case unless noted, so compare them with qwen on "
+        "the same cases (the 'same cases' rows); the goal tasks (P3-15) ran every case on both "
+        "models.",
         "",
     ]
     for name, task in TASKS.items():

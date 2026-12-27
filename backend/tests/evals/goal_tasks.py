@@ -35,8 +35,36 @@ def row_id(*parts: object) -> uuid.UUID:
 
 
 def same_thing(a: str, b: str) -> bool:
-    """The production rule for "the same thing, maybe reworded" (Weekly adjust)."""
+    """The production rule for "the same thing, maybe reworded" (Weekly adjust), except that
+    "Practise song 1" and "Practise song 2" are two things."""
+    numbers = set(re.findall(r"\d+", a)), set(re.findall(r"\d+", b))
+    if all(numbers) and numbers[0] != numbers[1]:
+        return False
     return goal_adjust._same(goal_adjust._words(a), goal_adjust._words(b))
+
+
+def repeats(once: str, weekly: str) -> bool:
+    """A first-week step that is the weekly work again: the same thing, done the same way
+    ("Gather reference photos" isn't "Study reference photos")."""
+    return same_thing(once, weekly) and once.split()[0].lower() == weekly.split()[0].lower()
+
+
+def tasks_named(steps: list[dict[str, Any]], open_tasks: list[str]) -> set[str]:
+    """Open tasks a step names without their label ("Book dentist appointment")."""
+    return {
+        f"T{n}"
+        for n, title in enumerate(open_tasks, 1)
+        if any(not s["task"] and same_thing(s["title"], title) for s in steps)
+    }
+
+
+_IRREGULAR = {"swim": "swam", "run": "ran", "write": "wrote", "draw": "drew", "read": "read"}
+
+
+def names(text: str, word: str) -> bool:
+    """`word` in `text` in any of its forms: "meditation" and "meditated" for "meditate"."""
+    stem = word[: max(4, len(word) - 3)]
+    return any(mentions(text, w) for w in (stem, _IRREGULAR.get(word, stem)))
 
 
 def kind_words(*texts: str) -> bool:
@@ -337,6 +365,8 @@ class PlanGoalTask(GoalTask):
             *(t["title"] for t in output["metric_targets"]),
             *output["once_titles"],
         ]
+        allowed = {*expect.get("tasks", []), *expect.get("tasks_ok", [])}
+        named = tasks_named(output["first_week"], case.get("tasks", []))
         checks = {
             "fits": share <= FITS,
             "uses_hours": share >= expect.get("min_share", USES),
@@ -344,10 +374,10 @@ class PlanGoalTask(GoalTask):
                 same_thing(a, b) for n, a in enumerate(actions) for b in actions[:n]
             )
             and not (timed and any(mentions(a, w) for a in actions for w in practice))
-            and not any(same_thing(o, a) for o in output["once_titles"] for a in actions),
-            "right_tasks": set(expect.get("tasks", []))
-            <= tasks
-            <= {*expect.get("tasks", []), *expect.get("tasks_ok", [])},
+            and not any(repeats(o, a) for o in output["once_titles"] for a in actions),
+            # A task that belongs must carry its label (else Spark makes it twice); one that
+            # doesn't belong is wrong with or without it.
+            "right_tasks": set(expect.get("tasks", [])) <= tasks and tasks | named <= allowed,
             "right_metrics": set(used) <= set(expect.get("metrics_ok", [])),
             "kind": kind_words(*everything),
         }
@@ -457,6 +487,8 @@ _CLAIMS = re.compile(
     re.I,
 )
 
+_NOT = re.compile(r"\b(no|not|none|nothing)\b|n['’]t\b", re.I)
+
 
 def number_of(word: str) -> int | None:
     return int(word) if word.isdigit() else _SMALL.get(word.lower())
@@ -537,24 +569,29 @@ class AdjustNoteTask(GoalTask):
         said = [(number_of(a), number_of(b)) for a, b in _PAIR.findall(note)]
         titles = dict(enumerate(case.get("tasks", []), 1))
         linked = [(o["title"], int(o["task"][1:])) for o in output["proposed"] if o["task"]]
+        ok = set(case["expect"].get("tasks_ok", []))
         checks = {
             "right_counts": all(p in pairs for p in said if None not in p),
             "brief": len(note.split()) <= 50 and "!" not in note,
             "no_praise": _PRAISE.search(note) is None,
             "right_tasks": all(
-                same_thing(title, titles[n]) and f"T{n}" in case["expect"].get("tasks_ok", [])
-                for title, n in linked
-            ),
+                same_thing(title, titles[n]) and f"T{n}" in ok for title, n in linked
+            )
+            # Named without its label, Spark links it all the same.
+            and tasks_named(output["proposed"], case.get("tasks", [])) <= ok,
         }
         if done:
-            checks["leads_with_done"] = any(mentions(first, w) for w in done_words)
+            checks["leads_with_done"] = any(names(first, w) for w in done_words)
             checks["quiet_about_the_rest"] = not any(
                 mentions(note, w)
                 for i in idle
-                for w in content_words(i["title"]) - done_words - content_words(self._goal(case))
+                for w in content_words(i["title"]) - done_words
+                if not mentions(self._goal(case), w)
             )
         else:
-            checks["claims_nothing"] = _CLAIMS.search(note) is None
+            checks["claims_nothing"] = not any(
+                _CLAIMS.search(s) and not _NOT.search(s) for s in re.split(r"(?<=[.!?])\s", note)
+            )
         scores = {"proposals": float(len(output["proposed"]))}
         if output["proposed"]:
             scores["next_kept"] = len(output["shown"]) / len(output["proposed"])
@@ -602,7 +639,12 @@ class AdjustNoteTask(GoalTask):
 
 # ---------------------------------------------------------------- lighten_week
 
-_NUMBER = re.compile(r"\d+(?:\.\d+)?")
+_SAID = re.compile(
+    r"(?P<about>\b(?:about|around|roughly)\s+)?"
+    rf"(?<![\w.])(?P<n>\d+(?:\.\d+)?|(?:{'|'.join(_SMALL)})\b)"
+    r"(?P<hours>[\s-]*h(?:ours?)?\b)?",
+    re.I,
+)
 
 
 class LightenWeekTask(GoalTask):
@@ -660,19 +702,23 @@ class LightenWeekTask(GoalTask):
         }
 
     def properties(self, case: Case, output: Any) -> tuple[dict[str, bool], dict[str, float]]:
-        true: set[float] = {output["after"], output["before"], case["free"], 1, len(case["weekly"])}
-        true |= {output["after"] / 60, case["free"] / 60}
+        true: set[float] = {output["after"], output["before"], case["free"]}
+        hours = {output["after"] / 60, case["free"] / 60}
         for shape in output["week"]:
             true |= {shape["minutes"], shape.get("each") or 0, shape.get("value", 0)}
             true.add(len(shape.get("days", [])))
+            hours |= {shape["minutes"] / 60, (shape.get("each") or 0) / 60}
         # "Two runs instead of three": the usual shape may be named too, after such a word.
         usual: set[float] = set()
         for spec in case["weekly"]:
             usual |= {spec.get("each", 0), spec.get("value", 0), len(spec.get("days", "").split())}
+            usual |= {float(_SMALL[w]) for w in spec["title"].lower().split() if w in _SMALL}
+            if "days" not in spec:
+                usual.add(1)  # how many sessions a weekly distance was isn't known
         summary: str = output["summary"]
         now, *rest = re.split(r"\b(?:instead of|rather than|down from|from)\b", summary)
-        numbers_true = all(n in true for n in self._numbers(now)) and all(
-            n in true | usual for part in rest for n in self._numbers(part)
+        numbers_true = self._true(now, true, hours) and all(
+            self._true(part, true | usual, hours) for part in rest
         )
         shortest = {s["title"]: s.get("each", 0) for s in case["weekly"]}
         checks = {
@@ -685,11 +731,16 @@ class LightenWeekTask(GoalTask):
         return checks, {"fits_unaided": 1.0 if output["unaided"] <= case["free"] else 0.0}
 
     @staticmethod
-    def _numbers(text: str) -> list[float]:
-        digits = [float(n) for n in _NUMBER.findall(text)]
-        return digits + [
-            float(_SMALL[w]) for w in re.findall(r"[a-z]+", text.lower()) if w in _SMALL
-        ]
+    def _true(text: str, true: set[float], hours: set[float]) -> bool:
+        """Each number is one of `true`; before "hour", one of `hours`; after "about", near it."""
+        for m in _SAID.finditer(text):
+            word = m["n"].lower()
+            n = float(_SMALL[word]) if word in _SMALL else float(word)
+            allowed = hours if m["hours"] else true
+            slack = 0.1 * n if m["about"] else 0.0
+            if not any(abs(n - t) <= slack for t in allowed):
+                return False
+        return True
 
     def show(self, output: Any) -> str:
         week = "; ".join(
