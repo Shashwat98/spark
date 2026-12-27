@@ -438,6 +438,90 @@
    }
   },
   {
+   "name": "around a repeating task where it really is this week",
+   "tz": "UTC",
+   "now": "2026-12-28T09:00:00.000Z",
+   "window": {
+    "weekdays": {
+     "start": "18:00",
+     "end": "22:00"
+    },
+    "weekends": {
+     "start": "10:00",
+     "end": "18:00"
+    }
+   },
+   "gap": 15,
+   "items": [
+    {
+     "id": "a",
+     "kind": "action",
+     "minutes": 60,
+     "rrule": "FREQ=WEEKLY;BYDAY=MO,TU,WE"
+    }
+   ],
+   "events": [],
+   "tasks": [
+    {
+     "status": "open",
+     "deleted_at": null,
+     "goal_id": null,
+     "due_date": null,
+     "starts_on": "2026-12-28",
+     "rrule": "FREQ=WEEKLY;BYDAY=MO,TU",
+     "est_minutes": 60,
+     "start_time": "18:00:00",
+     "exceptions": {
+      "2026-12-28": {
+       "skip": false,
+       "day": "2026-12-30",
+       "start_time": "19:00",
+       "est_minutes": 90
+      },
+      "2026-12-29": {
+       "skip": true,
+       "day": null,
+       "start_time": null,
+       "est_minutes": null
+      },
+      "2027-01-04": {
+       "skip": false,
+       "day": "2027-01-04",
+       "start_time": null,
+       "est_minutes": null
+      }
+     }
+    },
+    {
+     "status": "open",
+     "deleted_at": null,
+     "goal_id": null,
+     "due_date": null,
+     "starts_on": "2026-12-28",
+     "rrule": "FREQ=DAILY",
+     "est_minutes": null,
+     "start_time": null,
+     "exceptions": {
+      "2026-12-29": {
+       "skip": false,
+       "day": "2026-12-29",
+       "start_time": "18:00",
+       "est_minutes": 30
+      }
+     }
+    }
+   ],
+   "expect": {
+    "slots": {
+     "a": {
+      "start_time": "20:45",
+      "rrule": "FREQ=WEEKLY;BYDAY=MO,TU,WE"
+     }
+    },
+    "untimed": []
+   }
+  },
+  {
    "name": "one-offs spread over the week",
    "tz": "UTC",
    "now": "2026-12-28T09:00:00.000Z",

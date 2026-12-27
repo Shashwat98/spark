@@ -1,9 +1,9 @@
-/** The five tabs (SCREENS.md §2.5) and which one a path belongs to. */
+/** The six tabs (SCREENS.md §2.5; Calendar from P3-14, D-114) and which one a path belongs to. */
 
 import type { IconName } from "./icons";
 
 export interface Tab {
-  to: "/" | "/track" | "/brain" | "/journal" | "/more";
+  to: "/" | "/calendar" | "/track" | "/brain" | "/journal" | "/more";
   label: string;
   icon: IconName;
   /** Other paths that belong to this tab (More holds Goals, Review, Settings). */
@@ -12,6 +12,7 @@ export interface Tab {
 
 export const TABS: readonly Tab[] = [
   { to: "/", label: "Today", icon: "today" },
+  { to: "/calendar", label: "Calendar", icon: "calendar" },
   { to: "/track", label: "Track", icon: "track", owns: ["/history"] },
   { to: "/brain", label: "Brain", icon: "brain", owns: ["/note"] },
   { to: "/journal", label: "Journal", icon: "journal" },

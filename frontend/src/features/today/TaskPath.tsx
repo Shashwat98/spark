@@ -13,7 +13,6 @@ import { type ReactNode, useState } from "react";
 import { Icon } from "../../components/icons";
 import type { DayKey } from "../../lib/dates";
 import { showToast } from "../../lib/toast";
-import type { Task } from "../../lib/types";
 import { type PathItem, type TodayView, completeTask, reopenTask } from "./data";
 import type { DayEvent } from "../../lib/calendarDay";
 import { MAX_VISIBLE, type PathEntry as Entry, hasPath, pathEntries, taskCaption, upcomingLabel } from "./helpers";
@@ -23,7 +22,7 @@ interface TaskRowProps {
   item: PathItem;
   day: DayKey;
   onCompleted: (item: PathItem) => void;
-  onOpen: (task: Task) => void;
+  onOpen: (item: PathItem) => void;
 }
 
 function TaskRow({ item, day, onCompleted, onOpen }: TaskRowProps) {
@@ -40,9 +39,7 @@ function TaskRow({ item, day, onCompleted, onOpen }: TaskRowProps) {
   const words = (
     <>
       <span className={`type-body block ${done ? "text-ink-muted" : ""}`}>{task.title}</span>
-      {(task.start_time || (task.area_id && item.areaName)) && (
-        <span className="type-caption block">{taskCaption(item)}</span>
-      )}
+      {taskCaption(item) && <span className="type-caption block">{taskCaption(item)}</span>}
     </>
   );
   return (
@@ -71,7 +68,7 @@ function TaskRow({ item, day, onCompleted, onOpen }: TaskRowProps) {
         <button
           type="button"
           aria-haspopup="dialog"
-          onClick={() => onOpen(task)}
+          onClick={() => onOpen(item)}
           className="min-h-tap min-w-0 flex-1 rounded-m py-1.5 pl-1.5 text-left"
         >
           {words}
@@ -89,7 +86,7 @@ interface TaskPathProps {
 
 export function TaskPath({ view, today, onCompleted }: TaskPathProps) {
   const [expanded, setExpanded] = useState(false);
-  const [editing, setEditing] = useState<Task | null>(null);
+  const [editing, setEditing] = useState<PathItem | null>(null);
   const rows = pathEntries(view);
   if (!hasPath(view)) return null; // §2.6: no "No tasks!" copy.
 
@@ -105,7 +102,7 @@ export function TaskPath({ view, today, onCompleted }: TaskPathProps) {
           <span aria-hidden="true" className="flex w-tap shrink-0 justify-center">
             <span className="size-2 rounded-[2px] bg-line-strong" />
           </span>
-          <span className="min-w-0 pl-1.5">All day · {view.calendar.allDay.join(" · ")}</span>
+          <span className="min-w-0 pl-1.5">All day · {view.calendar.allDay.map((e) => e.title).join(" · ")}</span>
         </p>
       )}
       <ul>
@@ -136,7 +133,7 @@ export function TaskPath({ view, today, onCompleted }: TaskPathProps) {
           <span className="pl-1.5">{upcomingLabel(view.upcoming, today)}</span>
         </p>
       )}
-      {editing && <TaskSheet task={editing} onClose={() => setEditing(null)} />}
+      {editing && <TaskSheet task={editing.task} occurrence={editing.at} onClose={() => setEditing(null)} />}
     </section>
   );
 }

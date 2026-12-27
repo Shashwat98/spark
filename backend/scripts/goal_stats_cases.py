@@ -30,6 +30,7 @@ OUT = Path(__file__).resolve().parents[2] / "frontend/src/lib/goalStats.cases.js
 
 STAMP = "2026-12-20T09:00:00.000Z"
 WEEK_1, WEEK_2, WEEK_3 = "2026-12-28", "2027-01-04", "2027-01-11"  # Mondays
+WEEK_4 = "2027-01-18"
 
 # Goal A is goal_cases' guitar plan; the rest are written here.
 G = goal_cases
@@ -88,6 +89,7 @@ COLUMNS: dict[str, dict[str, Any]] = {
         "due_date": None,
         "starts_on": None,
         "rrule": None,
+        "exceptions": None,
         "est_minutes": None,
         "start_time": None,
         "calendar": None,
@@ -312,6 +314,17 @@ def build_world() -> World:
     w.apply(goals.build(e, status="active"))
     w.apply(goals.start(w.plan(GOAL_E), today=WEEK_2, now=f"{WEEK_2}T09:00:00.000Z"))
 
+    # E's one-day changes (P3-14): in weeks 3 and 4, Saturday the 16th went to Tuesday the
+    # 19th for 45 minutes, Sunday the 17th was skipped, and Saturday the 23rd came forward to
+    # Wednesday the 13th. The 14th isn't one of its days, so that entry does nothing.
+    moved = {"skip": False, "day": None, "start_time": None, "est_minutes": None}
+    w.tables["tasks"][goals.task_id_for(E_COOK)]["exceptions"] = {
+        "2027-01-14": moved | {"day": "2027-01-15"},
+        "2027-01-16": moved | {"day": "2027-01-19", "est_minutes": 45},
+        "2027-01-17": moved | {"skip": True},
+        "2027-01-23": moved | {"day": "2027-01-13"},
+    }
+
     scales = goals.task_id_for(G.T1)
     run, stretch, cook = (goals.task_id_for(t) for t in (B_RUN, D_STRETCH, E_COOK))
     events = [
@@ -341,6 +354,7 @@ def build_world() -> World:
         done(8, stretch, "2026-12-28"),
         done(9, stretch, "2026-12-29"),
         done(10, cook, "2027-01-10"),
+        done(11, cook, "2027-01-23"),  # done on the 13th, named by its own day
     ]
     for event in events:
         w.put("events", event)
@@ -422,6 +436,35 @@ def fit(
 
 # The expected numbers, by hand. Minutes; "things" are occurrences, one-offs and metric days.
 WEEKS = [
+    # Cook on Wednesday (60, done; the 23rd's) and the skipped Sunday (60): the Saturday that
+    # left counts next week.
+    week(
+        "a day moved away, one skipped, and one moved in",
+        GOAL_E,
+        WEEK_3,
+        number=2,
+        weeks=12,
+        days=7,
+        planned=60 + 60,
+        done=60,
+        things=2,
+        things_done=1,
+        line="Week 2 of 12 · 1 of 2 this week",
+    ),
+    # The 16th's on Tuesday (45) and Sunday the 24th (60); the 23rd was last week.
+    week(
+        "the week a moved day lands in",
+        GOAL_E,
+        WEEK_4,
+        number=3,
+        weeks=12,
+        days=7,
+        planned=45 + 60,
+        done=0,
+        things=2,
+        things_done=0,
+        line="Week 3 of 12 · 0 of 2 this week",
+    ),
     # Scales Mon/Wed/Fri 3 × 30 (2 done) + practice 120 (logged 20 + 30 + 30 capped = 80;
     # 2 days met of 7) + "Pick the three songs" 30 (done) + the guitar's restring 20 (open).
     week(

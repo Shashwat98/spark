@@ -46,8 +46,8 @@ describe("the day's calendar events (P3-11)", () => {
 
   it("gives all-day events one line, with the end date exclusive as Google sends it", () => {
     const rows = [allDay("Christmas", "2026-12-25", "2026-12-26"), allDay("Trip", "2026-12-22", "2026-12-25")];
-    expect(eventsOn(rows, DAY).allDay).toEqual(["Trip"]);
-    expect(eventsOn(rows, "2026-12-25").allDay).toEqual(["Christmas"]);
+    expect(eventsOn(rows, DAY).allDay.map((e) => e.title)).toEqual(["Trip"]);
+    expect(eventsOn(rows, "2026-12-25").allDay.map((e) => e.title)).toEqual(["Christmas"]);
     expect(eventsOn(rows, "2026-12-26").allDay).toEqual([]);
   });
 
@@ -62,7 +62,7 @@ describe("the day's calendar events (P3-11)", () => {
       ["Late", "Until 01:00"],
       ["Night shift", "From 22:00"],
     ]);
-    expect(day.allDay).toEqual(["Conference"]);
+    expect(day.allDay.map((e) => e.title)).toEqual(["Conference"]);
     expect(day.timed[0]!.from).toBe(new Date(`${DAY}T00:00:00`).getTime());
   });
 

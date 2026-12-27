@@ -54,7 +54,7 @@ Connect only works in the laptop's own browser, because Google sends you back to
 - **Only its title, day, time, length and repeat go to Google**, never its notes or its goal.
 - Change it in Google and the task follows: its title, day, time, length, and for a repeating task the whole series ("All events"). If both sides changed, the later change stands.
 - **Delete it in Google** and the task loses its time, but it stays in Spark.
-- **"This event" only:** one occurrence of a repeating task moved or deleted in Google stays that way in Google, and the task in Spark keeps its usual time that day (until the calendar screen, P3-14).
+- **"This event" only:** one occurrence of a repeating task moved, lengthened or deleted in Google changes that one day in Spark too, and the other way round. Changing "All events" to another time clears the one-day changes, as Google does.
 - Finish, pause or delete the task, or take its time away, and the event still to come goes from Google. What's past stays.
 - An event you add to the Spark calendar yourself is just an event: it shows on Today like the others.
 - **Settings → Calendar → Send timed tasks to Google Calendar:** switching it off takes the events still to come out of Google; the tasks keep their times.

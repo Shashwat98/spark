@@ -16,6 +16,7 @@ import type { Fit, WeekStats } from "../../lib/goalStats";
 import { roundHalfUp } from "../../lib/goalStats";
 import { type Plan, type Row, currentTargets, minutesEach } from "../../lib/goals";
 import { newId } from "../../lib/ids";
+import { occursOn } from "../../lib/recurrence";
 import { daysOf, duration, editedAction, isoDays, metaOf, monthOf, ruleFor } from "./guide";
 
 // ---------------------------------------------------------------- Fits your week
@@ -172,6 +173,18 @@ export function taskSlots(plan: Plan): Record<string, ShownSlot> {
     };
   }
   return out;
+}
+
+/** The first day a plan's slots fall on, from `today`: where "See it in your week" opens. Null
+ * when that's today itself. */
+export function firstSlotDay(slots: PlanSlots["slots"], today: DayKey): DayKey | null {
+  const all = Object.values(slots);
+  for (let n = 0; n < 14; n++) {
+    const day = addDays(today, n);
+    const on = all.some((s) => (s.rrule ? occursOn({ rrule: s.rrule, starts_on: today }, day) : s.due_date === day));
+    if (on) return n === 0 ? null : day;
+  }
+  return null;
 }
 
 /** What the plan says under its switch; "settings" also links to the free window. */

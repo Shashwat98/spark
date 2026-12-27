@@ -57,10 +57,10 @@ export function AppShell() {
   const [forced, setForced] = useState(forcedLoader === "show" || forcedLoader === "still");
   const [dock, setDock] = useState<HTMLDivElement | null>(null);
   // Today is two columns from tablet width (DESIGN.md §8); reading screens stay at 680 px.
-  // The Brain graph fills the main area and sets its own gutters (DESIGN.md §8).
+  // The Brain graph and the calendar grid fill the main area and set their own gutters (DESIGN.md §8).
   const path = useRouterState({ select: (s) => s.location.pathname });
   const wide = path === "/";
-  const bleed = path === "/brain";
+  const bleed = path === "/brain" || path === "/calendar";
   // The journal's editor is distraction-free: no tab bar on phones (SCREENS §9.2).
   // The goal guide is full screen too (SCREENS §10.2).
   const writing = path.startsWith("/journal/") || /^\/goals\/[^/]+\/guide$/.test(path);

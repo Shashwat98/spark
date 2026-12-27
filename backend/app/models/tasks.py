@@ -21,6 +21,7 @@ class Task(SyncableMixin, Base):
             "start_time is null or due_date is not null or rrule is not null",
             name="start_time_needs_a_day",
         ),
+        CheckConstraint("exceptions is null or rrule is not null", name="exceptions_need_a_rule"),
     )
 
     title: Mapped[str]
@@ -30,6 +31,9 @@ class Task(SyncableMixin, Base):
     due_date: Mapped[date | None]  # one-off tasks
     starts_on: Mapped[date | None]  # recurring tasks: first occurrence, the rrule's DTSTART (D-029)
     rrule: Mapped[str | None]  # RFC 5545, e.g. 'FREQ=WEEKLY;BYDAY=MO,WE,FR'
+    # One occurrence moved, resized or skipped (P3-14, D-114): {original day: {skip, day,
+    # start_time, est_minutes}}. Read it through `services.tasks.occurrences_on`.
+    exceptions: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True))
     est_minutes: Mapped[int | None]
     # Optional time of day (P3-01, D-098g): only with a due_date or an rrule. A timed task
     # goes to the Spark calendar in Google (P3-12); its length is est_minutes.

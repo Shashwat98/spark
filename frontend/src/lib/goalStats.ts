@@ -10,7 +10,7 @@
 import { type DayKey, addDays, dayKey, daysBetween, startOfDay, startOfWeek } from "./dates";
 import { type SparkDB, type SyncRow, getDB, getMeta } from "./db";
 import type { components } from "./api-types";
-import { occursOn } from "./recurrence";
+import { type Scheduled, occurrenceOf, occurrencesOn } from "./recurrence";
 
 type Meta = Record<string, unknown>;
 
@@ -225,7 +225,7 @@ async function countWeek(stats: WeekStats, goalMeta: Meta, targets: Meta[], days
         .anyOf(taskIds)
         .filter((e) => {
           const day = (e.payload as Meta | null | undefined)?.occurrence_date;
-          return e.kind === "task_done" && e.deleted_at == null && typeof day === "string" && dayList.has(day);
+          return e.kind === "task_done" && e.deleted_at == null && typeof day === "string";
         })
         .toArray()
     ).map((e) => `${e.task_id as string}|${(e.payload as Meta).occurrence_date as string}`),
@@ -254,11 +254,15 @@ async function countWeek(stats: WeekStats, goalMeta: Meta, targets: Meta[], days
     const taskId = m.task_id as string | null | undefined;
     const task = taskId ? tasks.get(taskId) : undefined;
     if (m.kind === "action" && task) {
-      const each = (task.est_minutes as number | null) ?? 0;
-      const repeating = { rrule: task.rrule as string | null, starts_on: task.starts_on as string | null };
-      const occurrences = days.filter((d) => occursOn(repeating, d));
-      const finished = occurrences.filter((d) => done.has(`${task.id}|${d}`));
-      if (occurrences.length) add(m, each * occurrences.length, each * finished.length, occurrences.length, finished.length);
+      // A moved day counts where it is now; a skipped one stays in its own week's number (D-114).
+      const repeating = task as unknown as Scheduled;
+      const occurrences = [
+        ...days.flatMap((d) => occurrencesOn(repeating, d)),
+        ...days.flatMap((d) => occurrenceOf(repeating, d) ?? []).filter((o) => o.skipped),
+      ];
+      const finished = occurrences.filter((o) => done.has(`${task.id}|${o.original}`));
+      const minutes = (of: typeof occurrences) => of.reduce((sum, o) => sum + (o.minutes ?? 0), 0);
+      if (occurrences.length) add(m, minutes(occurrences), minutes(finished), occurrences.length, finished.length);
     } else if (m.kind === "once" && (task || !taskId)) {
       if (task?.status === "archived") continue;
       const due = ((task?.due_date as string | null | undefined) || (m.due_date as string | null | undefined) || goalMeta.starts_on) as string;

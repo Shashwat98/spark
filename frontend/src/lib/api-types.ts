@@ -1548,6 +1548,25 @@ export interface components {
             started_at: string | null;
         };
         /**
+         * DayChange
+         * @description What happened to one occurrence of a repeating task ("This one", P3-14, D-114): it's
+         *     skipped, or it's on `day` at `start_time` (null: no time) for `est_minutes` (null: the
+         *     task's own length).
+         */
+        DayChange: {
+            /** Day */
+            day?: string | null;
+            /** Est Minutes */
+            est_minutes?: number | null;
+            /**
+             * Skip
+             * @default false
+             */
+            skip: boolean;
+            /** Start Time */
+            start_time?: string | null;
+        };
+        /**
          * EdgeCreate
          * @description A link made by hand. `mentions` come from [[links]] in a note's text instead.
          */
@@ -2608,6 +2627,10 @@ export interface components {
         };
         /** SettingsOut */
         SettingsOut: {
+            /** Calendar Colours */
+            calendar_colours: {
+                [key: string]: "ochre" | "malachite" | "fig" | "lotus";
+            };
             /** Display Name */
             display_name: string;
             goal_free_window: components["schemas"]["FreeWindow"] | null;
@@ -2618,6 +2641,10 @@ export interface components {
         };
         /** SettingsPatch */
         SettingsPatch: {
+            /** Calendar Colours */
+            calendar_colours?: {
+                [key: string]: ("ochre" | "malachite" | "fig" | "lotus") | null;
+            } | null;
             /** Display Name */
             display_name?: string | null;
             goal_free_window?: components["schemas"]["FreeWindow"] | null;
@@ -2818,6 +2845,10 @@ export interface components {
             due_date?: string | null;
             /** Est Minutes */
             est_minutes?: number | null;
+            /** Exceptions */
+            exceptions?: {
+                [key: string]: components["schemas"]["DayChange"];
+            } | null;
             /** Goal Id */
             goal_id?: string | null;
             /**
@@ -2862,6 +2893,10 @@ export interface components {
             due_date: string | null;
             /** Est Minutes */
             est_minutes: number | null;
+            /** Exceptions */
+            exceptions: {
+                [key: string]: components["schemas"]["DayChange"];
+            } | null;
             /** Goal Id */
             goal_id: string | null;
             /**
@@ -2899,6 +2934,10 @@ export interface components {
             due_date?: string | null;
             /** Est Minutes */
             est_minutes?: number | null;
+            /** Exceptions */
+            exceptions?: {
+                [key: string]: components["schemas"]["DayChange"];
+            } | null;
             /** Goal Id */
             goal_id?: string | null;
             /** Notes */
@@ -2985,7 +3024,10 @@ export interface components {
             /** Today */
             today: components["schemas"]["TodayTask"][];
         };
-        /** TodayTask */
+        /**
+         * TodayTask
+         * @description With the day's own `start_time` and `est_minutes` when that occurrence was changed.
+         */
         TodayTask: {
             /** Area Id */
             area_id: string | null;
@@ -3006,6 +3048,10 @@ export interface components {
             due_date: string | null;
             /** Est Minutes */
             est_minutes: number | null;
+            /** Exceptions */
+            exceptions: {
+                [key: string]: components["schemas"]["DayChange"];
+            } | null;
             /** Goal Id */
             goal_id: string | null;
             /**

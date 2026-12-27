@@ -75,7 +75,7 @@ Tick each item once confirmed or changed. Items marked **Phase 1** or **Phase 2*
 
 ## C. Gaps and next steps from the handoff
 
-- [ ] **Phase 3 (blocks P3-14, D-109): the calendar grid has no design.** The owner asked for a full calendar grid on 2026-12-25. Design it in Claude Design, or answer these so it can be composed:
+- [x] **Phase 3 (P3-14, D-109): the calendar grid has no design.** The owner asked for a full calendar grid on 2026-12-25. Design it in Claude Design, or answer these so it can be composed:
   - **Where:** a Calendar screen from More and a "Week" link on Today (proposed), or a fifth tab?
   - **Phone:** one day with a 7-day strip (proposed), or three days, or the week squeezed into 360 px?
   - **Colour:** Google events quiet (`--surface` with `line-strong` border, proposed) and Spark tasks in ink? Goal slots marked by the goal's name only (proposed), or a colour per goal (needs new tokens)? Each calendar's Google colour (outside the tokens)?
@@ -136,6 +136,13 @@ Tick each item once confirmed or changed. Items marked **Phase 1** or **Phase 2*
   - Settings → Goals: "Free time for goals" with the caption "When goals can have time. Once it's set, it replaces the hours above: Spark counts this week's free time, less your calendar's events.", Weekdays and Weekends switches each opening From and To time fields (the browser's own time picker), "The end comes after the start.", Save (or "Clear it" when both are off), and "This week: about {n} h free for goals.";
   - Settings → Calendar: **Sync calendar now** (ghost, "Syncing…" while it reads) beside Disconnect. Named so, since Settings' sync section already has a "Sync now".
   - Questions: should events count towards the path's five rows (now they do, so a busy day pushes tasks under "+2 more")? Should untimed tasks come before the day's timeline, or after it? Should the typed hours field hide once a free window is set?
+- [ ] **Composed in P3-14, review `artifacts/screens/p3-14/` (D-114): the calendar.** Composed from the owner's answers; SCREENS §17 describes it. To check:
+  - The calendar icon, drawn to match the other tabs, and six tabs at 360 px.
+  - In light mode Ochre is a dark olive, so a Google event's Ochre outline looks close to an uncoloured one. Keep the quiet outline, or give a coloured event a small bar too?
+  - The phone's squeezed week: overlapping titles are clipped to a few letters. Fine as an overview, or drop the words there?
+  - Tasks without a time aren't on the grid. Show them in the all-day row?
+  - An all-day event over several days is written on each day, not as one long bar.
+  - The colour picker (goal's ⋯ menu, Settings → Calendar) and the copy: "Just this one?", "Skip this one", "Put it back as usual", "Moved this one", "Where “{goal}” would go. Nothing is set until you start it."
 - [ ] **Composed in P3-13, review `artifacts/screens/p3-13/` (D-113): a plan's times.** The plan names the switch, the slot captions and "{n} actions have no time yet."; these were composed:
   - the plan screen: **Give these times in my week** as a switch row between "Fits your week" and the milestones, with its line under it, and "Set it in Settings" as an underlined link;
   - one-offs' captions: "Today · 10:00 · 1 h", "Tue 29 Dec · 18:00 · 30 min"; the goal page shows the same captions once started;

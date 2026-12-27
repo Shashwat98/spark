@@ -17,7 +17,7 @@ import {
   taskIdFor,
 } from "../../lib/goals";
 import { type Rows, buildToday } from "../today/data";
-import { about, editedSlot, fitWords, hours, monthsOf, newLine, slotCaption, slotsNote, weekWords } from "./plan";
+import { about, editedSlot, firstSlotDay, fitWords, hours, monthsOf, newLine, slotCaption, slotsNote, weekWords } from "./plan";
 
 const fit = (planned: number, goal: number, extra: Partial<Fit> = {}): Fit => ({
   planned_minutes: planned,
@@ -300,5 +300,15 @@ describe("times in the week, in words and edits (P3-13)", () => {
     expect(editedSlot(once.metadata, o, o, 30)).toEqual(once.metadata);
     expect(editedSlot(once.metadata, o, { ...o, day: "2026-12-31" }, 30)).toEqual({ ...once.metadata, due_date: "2026-12-31" });
     expect(editedSlot(once.metadata, o, { ...o, time: "20:00" }, 30)).toMatchObject({ due_date: "2026-12-29", start_time: "20:00" });
+  });
+});
+
+describe("See it in your week (P3-14)", () => {
+  const today = "2026-12-29"; // a Tuesday
+  it("opens on the first day that has a slot, and plainly when that's today or never", () => {
+    expect(firstSlotDay({ a: { start_time: "18:00", rrule: "FREQ=WEEKLY;BYDAY=MO,TH" } }, today)).toBe("2026-12-31");
+    expect(firstSlotDay({ a: { start_time: "18:00", due_date: "2027-01-02" } }, today)).toBe("2027-01-02");
+    expect(firstSlotDay({ a: { start_time: "18:00", rrule: "FREQ=DAILY" } }, today)).toBeNull();
+    expect(firstSlotDay({}, today)).toBeNull();
   });
 });

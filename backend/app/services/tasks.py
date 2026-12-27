@@ -4,10 +4,16 @@ A recurring task is one row with `starts_on` (the rule's DTSTART) and an RFC 554
 `rrule`; occurrences are computed, never stored. Completing an occurrence is a
 `task_done` event with `payload.occurrence_date`. "Still open" lists earlier one-off
 tasks that aren't done; recurring tasks never carry over (D-029).
+
+One occurrence can be moved, resized or skipped ("This one", P3-14, D-114): `exceptions`
+says so by the occurrence's original day. That day stays its name everywhere, in
+`occurrence_date` and in Google. `occurs_on` answers for the rule alone; `occurrences_on`
+says what's really on a day.
 """
 
 import uuid
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
 from datetime import date, datetime, time
 from typing import Any
 
@@ -16,7 +22,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import Area, Event, Node, Task
-from app.schemas.tasks import TaskComplete, TaskCreate, TaskPatch
+from app.schemas.tasks import DayChange, TaskComplete, TaskCreate, TaskPatch
 from app.services.common import get_live, insert, now, stamps, tombstone
 from app.services.errors import Conflict, Invalid
 
@@ -67,6 +73,57 @@ def occurs_on(task: Task, day: date) -> bool:
         return False
     midnight = datetime.combine(day, time())
     return bool(parse_rrule(task.rrule, task.starts_on).between(midnight, midnight, inc=True))
+
+
+@dataclass(frozen=True)
+class Occurrence:
+    """One occurrence of a recurring task, where it really is."""
+
+    original: date  # the rule's day: the occurrence's name
+    day: date
+    start_time: time | None
+    minutes: int | None
+    skipped: bool = False
+
+
+def occurrence_of(task: Task, original: date) -> Occurrence | None:
+    """The occurrence the rule puts on `original`, as it was changed."""
+    if not occurs_on(task, original):
+        return None
+    change = (task.exceptions or {}).get(original.isoformat())
+    if change is None:
+        return Occurrence(original, original, task.start_time, task.est_minutes)
+    if change.get("skip"):
+        return Occurrence(original, original, task.start_time, task.est_minutes, skipped=True)
+    at, minutes = change.get("start_time"), change.get("est_minutes")
+    return Occurrence(
+        original,
+        date.fromisoformat(change["day"]),
+        time.fromisoformat(at) if at else None,
+        task.est_minutes if minutes is None else minutes,
+    )
+
+
+def occurrences_on(task: Task, day: date) -> list[Occurrence]:
+    """A recurring task's occurrences on `day`: the rule's own unless it was moved away or
+    skipped, then any moved here, by original day."""
+    own = occurrence_of(task, day)
+    found = [own] if own and own.day == day and not own.skipped else []
+    for key in sorted(task.exceptions or {}):
+        if key == day.isoformat() or (task.exceptions or {})[key].get("day") != day.isoformat():
+            continue
+        if moved := occurrence_of(task, date.fromisoformat(key)):
+            found.append(moved)
+    return found
+
+
+def check_exceptions(
+    exceptions: Mapping[str, DayChange] | None, rule: str | None
+) -> dict[str, Any] | None:
+    """As stored: null without a repeat rule or with nothing in it."""
+    if not exceptions or rule is None:
+        return None
+    return {day: change.model_dump() for day, change in sorted(exceptions.items())}
 
 
 def check_schedule(
@@ -143,19 +200,21 @@ async def check_task_done(
 
 
 async def _done_occurrences(
-    session: AsyncSession, task_ids: Sequence[uuid.UUID], day: date
-) -> set[uuid.UUID]:
+    session: AsyncSession, task_ids: Sequence[uuid.UUID], days: Sequence[date]
+) -> set[tuple[uuid.UUID, date]]:
+    """The (task, original day) pairs that are done."""
     if not task_ids:
         return set()
-    rows = await session.scalars(
-        select(Event.task_id).where(
+    named = Event.payload["occurrence_date"].astext
+    rows = await session.execute(
+        select(Event.task_id, named).where(
             Event.kind == "task_done",
             Event.deleted_at.is_(None),
             Event.task_id.in_(task_ids),
-            Event.payload["occurrence_date"].astext == day.isoformat(),
+            named.in_({day.isoformat() for day in days}),
         )
     )
-    return {task_id for task_id in rows if task_id is not None}
+    return {(task_id, date.fromisoformat(day)) for task_id, day in rows if task_id is not None}
 
 
 # ---------------------------------------------------------------- CRUD
@@ -191,6 +250,7 @@ async def create_task(session: AsyncSession, body: TaskCreate) -> Task:
         rrule=rule,
         est_minutes=body.est_minutes,
         start_time=start_time,
+        exceptions=check_exceptions(body.exceptions, rule),
         status="open",
     )
     await insert(session, task)
@@ -217,6 +277,10 @@ async def update_task(session: AsyncSession, task_id: uuid.UUID, patch: TaskPatc
             changes.get("due_date", task.due_date),
             changes.get("rrule", task.rrule),
         )
+    if "exceptions" in changes:
+        changes["exceptions"] = check_exceptions(patch.exceptions, changes.get("rrule", task.rrule))
+    elif changes.get("rrule", task.rrule) is None:
+        changes["exceptions"] = None
     for field, value in changes.items():
         setattr(task, field, value)
     task.updated_at = patch.updated_at or now()
@@ -239,7 +303,7 @@ async def complete_task(session: AsyncSession, task_id: uuid.UUID, body: TaskCom
     payload = await check_task_done(session, task.id, payload)
     if task.rrule is not None:
         day = date.fromisoformat(payload["occurrence_date"])
-        if task.id in await _done_occurrences(session, [task.id], day):
+        if await _done_occurrences(session, [task.id], [day]):
             raise Conflict(f"“{task.title}” is already done for {day.isoformat()}.")
 
     event_stamps = stamps(body)
@@ -263,23 +327,23 @@ async def complete_task(session: AsyncSession, task_id: uuid.UUID, body: TaskCom
 
 async def tasks_for_day(
     session: AsyncSession, day: date
-) -> tuple[list[tuple[Task, date | None, bool]], list[Task]]:
-    """(today, still_open). Today holds (task, occurrence_date, done) in creation order."""
+) -> tuple[list[tuple[Task, Occurrence | None, bool]], list[Task]]:
+    """(today, still_open). Today holds (task, occurrence, done) in creation order."""
     live = select(Task).where(Task.deleted_at.is_(None)).order_by(Task.created_at)
 
     one_off_today = await session.scalars(
         live.where(Task.rrule.is_(None), Task.due_date == day, Task.status != "archived")
     )
-    recurring = await session.scalars(
-        live.where(Task.rrule.is_not(None), Task.status == "open", Task.starts_on <= day)
+    recurring = await session.scalars(live.where(Task.rrule.is_not(None), Task.status == "open"))
+    occurring = [(task, found) for task in recurring for found in occurrences_on(task, day)]
+    done = await _done_occurrences(
+        session, [task.id for task, _ in occurring], [found.original for _, found in occurring]
     )
-    occurring = [task for task in recurring if occurs_on(task, day)]
-    done = await _done_occurrences(session, [t.id for t in occurring], day)
 
-    today: list[tuple[Task, date | None, bool]] = [
+    today: list[tuple[Task, Occurrence | None, bool]] = [
         (task, None, task.status == "done") for task in one_off_today
     ]
-    today += [(task, day, task.id in done) for task in occurring]
+    today += [(task, found, (task.id, found.original) in done) for task, found in occurring]
     today.sort(key=lambda item: item[0].created_at)
 
     still_open = (

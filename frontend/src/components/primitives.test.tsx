@@ -14,6 +14,7 @@ const DISABLED_ATTRIBUTE = /<button[^>]*\sdisabled=""/;
 describe("tabs", () => {
   it.each([
     ["/", "/"],
+    ["/calendar", "/calendar"],
     ["/track", "/track"],
     ["/brain", "/brain"],
     ["/note/abc", "/brain"],

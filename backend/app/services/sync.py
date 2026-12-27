@@ -73,7 +73,7 @@ from app.services.nodes import (
     derive_title,
 )
 from app.services.radar import is_radar_paper
-from app.services.tasks import check_schedule, check_start_time
+from app.services.tasks import check_exceptions, check_schedule, check_start_time
 from app.services.tracking_rules import check_cadence, check_metric_config
 
 log = logging.getLogger(__name__)
@@ -127,6 +127,7 @@ async def _task(_session: AsyncSession, row: TaskRow, _existing: Task | None) ->
         "starts_on": starts_on,
         "rrule": rule,
         "start_time": start_time,
+        "exceptions": check_exceptions(row.exceptions, rule),
     }
 
 

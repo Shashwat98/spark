@@ -15,10 +15,18 @@ export type CalendarEventRow = SyncRow;
 
 const text = (row: SyncRow, key: string) => row[key] as string | null | undefined;
 
+export interface AllDayEvent {
+  id: string;
+  title: string;
+  calendar: string;
+}
+
 /** A timed event as it falls on one day. */
 export interface DayEvent {
   id: string;
   title: string;
+  /** The Google calendar it's in. */
+  calendar: string;
   /** Milliseconds, clipped to the day. */
   from: number;
   to: number;
@@ -28,7 +36,7 @@ export interface DayEvent {
 
 export interface CalendarDay {
   /** All-day events (and timed ones covering the whole day): one line at the top. */
-  allDay: string[];
+  allDay: AllDayEvent[];
   /** Timed events, in time order. */
   timed: DayEvent[];
 }
@@ -48,14 +56,15 @@ const shown = (e: CalendarEventRow) => e.deleted_at == null && e.spark_task_id =
 export function eventsOn(rows: readonly CalendarEventRow[], day: DayKey): CalendarDay {
   const start = startOfDay(day).getTime();
   const end = startOfDay(addDays(day, 1)).getTime();
-  const allDay: { title: string; at: number }[] = [];
+  const allDay: (AllDayEvent & { at: number })[] = [];
   const timed: DayEvent[] = [];
   for (const e of rows) {
     if (!shown(e)) continue;
+    const own = { id: String(e.id), title: String(e.title), calendar: String(e.calendar_id) };
     if (e.all_day) {
       const first = text(e, "start_date")!;
       const after = text(e, "end_date")!; // exclusive
-      if (first <= day && day < after) allDay.push({ title: String(e.title), at: 0 });
+      if (first <= day && day < after) allDay.push({ ...own, at: 0 });
       continue;
     }
     const from = Date.parse(text(e, "starts_at")!);
@@ -64,15 +73,15 @@ export function eventsOn(rows: readonly CalendarEventRow[], day: DayKey): Calend
     const before = from < start;
     const after = to > end;
     if (before && after) {
-      allDay.push({ title: String(e.title), at: from });
+      allDay.push({ ...own, at: from });
       continue;
     }
     const label = before ? `Until ${clock(to)}` : after ? `From ${clock(from)}` : from === to ? clock(from) : `${clock(from)}–${clock(to)}`;
-    timed.push({ id: String(e.id), title: String(e.title), from: Math.max(from, start), to: Math.min(to, end), label });
+    timed.push({ ...own, from: Math.max(from, start), to: Math.min(to, end), label });
   }
   timed.sort((a, b) => a.from - b.from || a.to - b.to || a.title.localeCompare(b.title));
   allDay.sort((a, b) => a.at - b.at || a.title.localeCompare(b.title));
-  return { allDay: allDay.map((a) => a.title), timed };
+  return { allDay: allDay.map(({ id, title, calendar }) => ({ id, title, calendar })), timed };
 }
 
 export async function calendarRows(db: SparkDB = getDB()): Promise<CalendarEventRow[]> {

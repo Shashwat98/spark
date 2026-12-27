@@ -70,7 +70,7 @@ Full anatomy and sizes are in `design-system.md` §7. Stance:
 - **Suggestion card.** This is the companion's proposal: a soft blue background, a dashed blue border, the companion mark, a one-line reason in companion italic, then Keep · Edit · Dismiss. Dashed means "not yours yet". Once kept, it becomes ordinary solid ink.
 - **Status pill.** A small outline dot and words, in muted colour: "Synced" · "Laptop offline · capture still works · 3 waiting to sync" · "Syncing 3…" · "Finding connections…" (the dot slowly orbits). It's always non-blocking and announced politely to screen readers.
 - **Bottom sheet.** A solid surface with a top radius of 22, the only shadow in the app, and a grab handle. Quick capture opens here with type chips: Thought · Link · PDF · Quick log · Task.
-- **Tab bar.** Today · Track · Brain · Journal · More. Each tab is an icon plus a label. Active is ink semibold, inactive is muted. No highlight pill, no badge counts.
+- **Tab bar.** Today · Calendar · Track · Brain · Journal · More. Each tab is an icon plus a label. Active is ink semibold, inactive is muted. No highlight pill, no badge counts.
 - **Icons.** 24 grid, 1.5 stroke, round caps, no fills, the same hand as the illustrations. The companion's mark is a small moon with a dotted orbit, never a sparkle.
 - **Graph.** Node type is shown by outline shape: idea (circle), note (rounded square), paper (folded-corner square), topic (small planet), goal (diamond), journal entry (dotted circle). Kept links are solid ink; suggested links are dashed blue with the AI's reason.
 

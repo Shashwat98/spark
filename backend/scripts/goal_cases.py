@@ -226,6 +226,10 @@ def build_cases() -> dict[str, Any]:
 
     bad_goal = copy.deepcopy(fresh)
     del bad_goal["goal"]["metadata"]["weeks"]
+    coloured = copy.deepcopy(fresh)
+    coloured["goal"]["metadata"]["colour"] = "fig"
+    odd_colour = copy.deepcopy(fresh)
+    odd_colour["goal"]["metadata"]["colour"] = "red"
     draft_goal = copy.deepcopy(fresh)
     draft_goal["goal"]["metadata"] |= {"draft": True, "clarify": {"turns": [], "done": False}}
     del draft_goal["goal"]["metadata"]["weekly_minutes"]
@@ -245,6 +249,8 @@ def build_cases() -> dict[str, Any]:
     validate = [
         ("a whole plan is fine", fresh),
         ("a goal needs its timeframe", bad_goal),
+        ("a goal can have a palette colour", coloured),
+        ("and only a palette colour", odd_colour),
         ("a goal still being talked through has no plan yet", draft_goal),
         ("a draft keeps its conversation", talking),
         ("a conversation has at most 6 questions", too_long),

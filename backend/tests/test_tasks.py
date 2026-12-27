@@ -307,3 +307,60 @@ async def test_list_by_status(auth_client: AsyncClient) -> None:
     done_ids = [t["id"] for t in (await auth_client.get("/api/tasks?status=done")).json()]
 
     assert (open_ids, done_ids) == ([open_task["id"]], [done_task["id"]])
+
+
+# ---------------------------------------------------------------- one-day changes (P3-14, D-114)
+
+
+def change(
+    day: str | None = None, at: str | None = None, minutes: int | None = None
+) -> dict[str, Any]:
+    return {"skip": day is None, "day": day, "start_time": at, "est_minutes": minutes}
+
+
+async def test_a_moved_occurrence_shows_where_it_went_and_is_done_there(
+    auth_client: AsyncClient,
+) -> None:
+    changes = {MON: change(WED, "07:30", 20), FRI: change()}
+    task = await make_task(
+        auth_client, starts_on=MON, rrule=MWF, start_time="18:00", exceptions=changes
+    )
+    assert task["exceptions"] == changes
+    assert (await today(auth_client, MON))["today"] == []
+    assert (await today(auth_client, FRI))["today"] == []
+
+    assert (await complete(auth_client, task["id"], occurrence_date=MON)).status_code == 201
+    shown = [
+        (t["occurrence_date"], t["start_time"], t["est_minutes"], t["done"])
+        for t in (await today(auth_client, WED))["today"]
+    ]
+    assert shown == [(WED, "18:00:00", None, False), (MON, "07:30:00", 20, True)]
+
+
+async def test_exceptions_are_edited_and_go_with_the_rule(auth_client: AsyncClient) -> None:
+    task = await make_task(auth_client, starts_on=MON, rrule=MWF)
+    url = f"/api/tasks/{task['id']}"
+    changed = await auth_client.patch(url, json={"exceptions": {MON: change(TUE)}})
+    assert changed.json()["exceptions"] == {MON: change(TUE)}
+    renamed = await auth_client.patch(url, json={"title": "Scales"})
+    assert renamed.json()["exceptions"] == {MON: change(TUE)}
+    once = await auth_client.patch(url, json={"rrule": None, "starts_on": None, "due_date": MON})
+    assert (once.status_code, once.json()["exceptions"]) == (200, None)
+
+
+@pytest.mark.parametrize(
+    "exceptions",
+    [
+        {MON: {"skip": False}},
+        {MON: change() | {"start_time": "18:00"}},
+        {"monday": change()},
+        {"2026-02-30": change()},
+        {MON: change(TUE, "25:00")},
+        {MON: change(TUE) | {"note": "x"}},
+    ],
+)
+async def test_invalid_exceptions_are_refused(
+    auth_client: AsyncClient, exceptions: dict[str, Any]
+) -> None:
+    body = {"id": new_id(), "title": "T", "starts_on": MON, "rrule": MWF, "exceptions": exceptions}
+    assert (await auth_client.post("/api/tasks", json=body)).status_code == 422

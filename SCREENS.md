@@ -91,7 +91,7 @@ Section gaps 24. The content scrolls under nothing; the dock is its own region.
 ### 2.5 Dock
 - **Quick-log input:** type and press Enter → saves as a Quick log entry (free text) without opening a sheet. Clears, keeps focus, toast "Logged". Empty input + Enter does nothing.
 - **Capture button (+):** opens the Quick capture sheet (§3), type defaulting to Thought.
-- **Tab bar:** Today · Track · Brain · Journal · More (Goals, Review, Settings).
+- **Tab bar:** Today · Calendar (§17) · Track · Brain · Journal · More (Goals, Review, Settings).
 
 ### 2.6 States
 | State | Behaviour |
@@ -521,7 +521,7 @@ A full-screen flow (no tab bar). The top bar holds the back link "Goals" and the
 3. **Monthly milestones:** month (Fraunces 16) + milestone, one row each.
 4. **Every week:** target + hours; the hours add up to the planned figure.
 5. **This week's actions:** these become tasks on Today when the plan starts. An existing task with the same intent is linked, not duplicated (e.g. "Draft cover letter for ML role").
-6. **Times in the week** (P3-13, D-113): the switch **Give these times in my week** (on). Each action then shows its slot ("Mon, Wed, Fri · 19:00 · 45 min"), changed or cleared in its edit sheet; "{n} actions have no time yet." for what doesn't fit. With no free time for goals set, a line leads to Settings.
+6. **Times in the week** (P3-13, D-113): the switch **Give these times in my week** (on). Each action then shows its slot ("Mon, Wed, Fri · 19:00 · 45 min"), changed or cleared in its edit sheet; "{n} actions have no time yet." for what doesn't fit. With no free time for goals set, a line leads to Settings. **See it in your week** opens the calendar (§17) with the slots dashed, before Start.
 
 - **Before starting,** sections 3–5 are dashed accent panels (a proposal). Tap any row → edit sheet.
 - **Footer:** **Change something** (back to the conversation, context kept) and **Start this plan** (primary). Starting turns everything solid. Toast "Plan started".
@@ -736,3 +736,36 @@ All toasts carry "Undo" where the action can be reversed.
 2. **Earlier unfinished tasks:** shown on Today under "Still open", never labelled overdue.
 3. **Brain on first visit:** centred on the newest idea.
 4. **Desktop capture shortcut:** Cmd/Ctrl + N, with `n` as the fallback where the browser reserves it (§3.1).
+
+---
+
+## 17. Calendar
+
+**Purpose:** see the week as it really is, Google's events and Spark's timed tasks together, and move Spark's. Composed from the owner's answers (P3-14, D-110, D-114). At `/calendar`.
+
+### 17.1 Layout
+- **Header:** the title and status line, then the shown week or day with arrows either side, and **Today** when it isn't on screen.
+- **From 600 px:** the week, Monday to Sunday. **Phone:** one day, opening on today, with a 7-day strip; a swipe or an arrow changes the day. **Week** shows all seven squeezed (titles only); tapping a day's name opens it.
+- **The grid:** the whole day scrolls, opening just before now. All-day events sit in a row at the top. The free time for goals is lightly shaded (`--surface`). Now is a line in `--accent`, on today only.
+
+### 17.2 Blocks
+| Block | Look |
+|---|---|
+| Spark's timed task | Tinted, with a bar in its goal's colour; title, time, goal's name. 30 min tall with no length |
+| Google's event | Paper with an outline in its calendar's colour; title and time; read only |
+| Done | The same, muted, with "done". Never anything for one that wasn't |
+| A plan's slot before Start | Dashed accent, with "Where “{goal}” would go. Nothing is set until you start it." above |
+
+Blocks that overlap share the width. Tasks without a time stay on Today. Colours are the four in design-system §1, chosen in a goal's ⋯ menu and beside a calendar's name in Settings; `--line-strong` when none is chosen.
+
+### 17.3 Moving
+- **Mouse or pen:** drag to move, drag the bottom edge to change the length, in quarter hours.
+- **Keyboard:** arrow keys move 15 min or a day, Shift with up or down changes the length, Enter keeps it, Escape puts it back.
+- **Any tap or click** opens the sheet: day, time, how long. This is how the phone moves one; a finger on the grid scrolls.
+- **A repeating task** asks **This one** or **Every week** (Every day, Every month). When only one of them can make sense, it isn't asked. The sheet also has **Skip this one**, and **Put it back as usual** for one already changed.
+- Toasts: "Moved", "Moved this one", "Skipped this one", "Back as usual", all with Undo.
+- **An empty place** opens Capture as a task at that half hour.
+
+### 17.4 States
+- **Nothing on it:** "Nothing at a set time this week. Tap a time to add a task there."
+- **Offline and the rest:** the usual status line. Everything shown and moved is on the device; Google hears of a move at the laptop's next sync.

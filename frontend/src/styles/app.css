@@ -18,6 +18,10 @@
   --color-accent-soft: var(--accent-soft);
   --color-attention: var(--attention);
   --color-on-ink: var(--on-ink);
+  --color-hue-ochre: var(--hue-ochre);
+  --color-hue-malachite: var(--hue-malachite);
+  --color-hue-fig: var(--hue-fig);
+  --color-hue-lotus: var(--hue-lotus);
 
   --font-display: var(--font-display);
   --font-ui: var(--font-ui);
@@ -133,6 +137,27 @@
    the ≤ 120 ms opacity fade from tokens.css. */
 .loader {
   animation: fade var(--dur-calm) var(--ease);
+}
+
+/* Blocks on the calendar grid (P3-14, D-114). `--c` is the goal's or calendar's colour, or
+   line-strong. A task is filled with a tint and has an edge; a Google event is an outline; a
+   plan's slot before Start is dashed, as the companion's suggestions are. The paper goes
+   under the tint so the hour lines don't run through the words. */
+.cal-block {
+  border-radius: var(--r-s);
+  overflow: hidden;
+  background: linear-gradient(color-mix(in srgb, var(--c) 20%, transparent) 0 0), var(--paper);
+  box-shadow: inset 4px 0 var(--c);
+}
+.cal-block--event {
+  background: var(--paper);
+  border: 1.5px solid var(--c);
+  box-shadow: none;
+}
+.cal-block--proposal {
+  background: linear-gradient(var(--accent-soft) 0 0), var(--paper);
+  border: 1.5px dashed var(--accent);
+  box-shadow: none;
 }
 
 /* Touch (web-design-guidelines audit, P1-19): no double-tap zoom delay on controls, and a

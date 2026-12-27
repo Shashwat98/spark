@@ -2,7 +2,7 @@
 (P3-03, D-101) and the free window for goals (P3-11, D-098d)."""
 
 import pytest
-from httpx import AsyncClient
+from httpx import AsyncClient, Response
 
 
 async def test_display_name_defaults_to_the_seed(auth_client: AsyncClient) -> None:
@@ -14,6 +14,7 @@ async def test_display_name_defaults_to_the_seed(auth_client: AsyncClient) -> No
         "goal_week_minutes": None,
         "goal_free_window": None,
         "goal_gap_minutes": 15,
+        "calendar_colours": {},
     }
 
 
@@ -40,6 +41,7 @@ async def test_hours_a_week_for_all_goals(auth_client: AsyncClient) -> None:
         "goal_week_minutes": 480,
         "goal_free_window": None,
         "goal_gap_minutes": 15,
+        "calendar_colours": {},
     }
     assert (await auth_client.get("/api/settings")).json()["goal_week_minutes"] == 480
     # Changing the name leaves the hours alone.
@@ -119,3 +121,16 @@ async def test_invalid_gaps(auth_client: AsyncClient, minutes: object) -> None:
     assert (
         await auth_client.patch("/api/settings", json={"goal_gap_minutes": minutes})
     ).status_code == 422
+
+
+async def test_calendar_colours_are_kept_one_by_one(auth_client: AsyncClient) -> None:
+    async def patch(colours: object) -> Response:
+        return await auth_client.patch("/api/settings", json={"calendar_colours": colours})
+
+    assert (await patch({"a": "fig", "b": "ochre"})).json()["calendar_colours"] == {
+        "a": "fig",
+        "b": "ochre",
+    }
+    assert (await patch({"a": None})).json()["calendar_colours"] == {"b": "ochre"}
+    assert (await patch({"b": "red"})).status_code == 422
+    await patch({"b": None})

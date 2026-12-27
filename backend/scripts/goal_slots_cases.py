@@ -116,6 +116,10 @@ def made_up(seed: int) -> Row:
     )
 
 
+def moved(day: str | None, start: str | None, minutes: int | None) -> Row:
+    return {"skip": False, "day": day, "start_time": start, "est_minutes": minutes}
+
+
 def worlds() -> list[Row]:
     mwf = "MO,WE,FR"
     monday_dinner = event("2026-12-28T18:00:00Z", "2026-12-28T22:00:00Z")
@@ -165,6 +169,30 @@ def worlds() -> list[Row]:
                 task("19:30:00", None, due_date="2026-12-31"),
                 task("18:00:00", 240, due_date="2026-12-31", status="done"),
                 task(None, 240, due_date="2026-12-31"),
+            ],
+        ),
+        world(
+            "around a repeating task where it really is this week",
+            [action("a", 60, "MO,TU,WE")],
+            tasks=[
+                task(
+                    "18:00:00",
+                    60,
+                    starts_on=MONDAY,
+                    rrule="FREQ=WEEKLY;BYDAY=MO,TU",
+                    exceptions={
+                        "2026-12-28": moved("2026-12-30", "19:00", 90),
+                        "2026-12-29": moved(None, None, None) | {"skip": True},
+                        "2027-01-04": moved("2027-01-04", None, None),
+                    },
+                ),
+                task(
+                    None,
+                    None,
+                    starts_on=MONDAY,
+                    rrule="FREQ=DAILY",
+                    exceptions={"2026-12-29": moved("2026-12-29", "18:00", 30)},
+                ),
             ],
         ),
         world(

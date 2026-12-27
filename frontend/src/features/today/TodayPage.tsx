@@ -10,7 +10,7 @@
  */
 
 import { Link, useSearch } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { createPortal } from "react-dom";
 
 import { useDockHeight, useDockSlot } from "../../app/dock";
@@ -21,6 +21,7 @@ import { Panel } from "../../components/Panel";
 import { StatusPill } from "../../components/StatusPill";
 import { addDays, dayKey, startOfDay } from "../../lib/dates";
 import { useDisplayName } from "../../lib/settings";
+import { useNow } from "../../lib/useNow";
 import { greetingFor, useCompanionNote } from "./companion";
 import { type PathItem, type TodayView, useToday } from "./data";
 import { DayDial } from "./DayDial";
@@ -35,16 +36,6 @@ const longDate = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numer
 
 /** The dock row: a 50 px field with 8 px above and below. */
 const DOCK_ROW_PX = 66;
-
-/** The clock, ticking each half minute, so the dial and the day roll over on their own. */
-function useNow(): Date {
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(new Date()), 30_000);
-    return () => window.clearInterval(timer);
-  }, []);
-  return now;
-}
 
 const EMPTY = (day: string): TodayView => ({
   day,

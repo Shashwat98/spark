@@ -9,7 +9,7 @@ from typing import Any
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import Setting
-from app.schemas.settings import FreeWindow, SettingsOut, SettingsPatch
+from app.schemas.settings import Colour, FreeWindow, SettingsOut, SettingsPatch
 
 DEFAULT_DISPLAY_NAME = "Shash"
 GOAL_WEEK_MINUTES = "goal_week_minutes"
@@ -17,6 +17,7 @@ GOAL_FREE_WINDOW = "goal_free_window"
 GOAL_GAP_MINUTES = "goal_gap_minutes"
 DEFAULT_GAP_MINUTES = 15  # the owner's choice (D-113)
 CALENDAR_SEND_TASKS = "calendar_send_tasks"
+CALENDAR_COLOURS = "calendar_colours"
 
 
 async def goal_week_minutes(session: AsyncSession) -> int | None:
@@ -42,6 +43,13 @@ async def goal_gap_minutes(session: AsyncSession) -> int:
     return value if isinstance(value, int) and not isinstance(value, bool) else DEFAULT_GAP_MINUTES
 
 
+async def calendar_colours(session: AsyncSession) -> dict[str, Colour]:
+    """The colours chosen for read calendars (P3-14), by calendar id."""
+    row = await session.get(Setting, CALENDAR_COLOURS)
+    value = row.value if row is not None else None
+    return dict(value) if isinstance(value, dict) else {}
+
+
 async def calendar_send_tasks(session: AsyncSession) -> bool:
     """Whether timed tasks go to the Spark calendar in Google (P3-12); on until switched off."""
     row = await session.get(Setting, CALENDAR_SEND_TASKS)
@@ -61,6 +69,7 @@ async def read(session: AsyncSession) -> SettingsOut:
         goal_week_minutes=await goal_week_minutes(session),
         goal_free_window=await goal_free_window(session),
         goal_gap_minutes=await goal_gap_minutes(session),
+        calendar_colours=await calendar_colours(session),
     )
 
 
@@ -79,6 +88,9 @@ async def update(session: AsyncSession, patch: SettingsPatch) -> SettingsOut:
         await _put(session, GOAL_WEEK_MINUTES, patch.goal_week_minutes)
     if patch.goal_gap_minutes is not None:
         await _put(session, GOAL_GAP_MINUTES, patch.goal_gap_minutes)
+    if patch.calendar_colours is not None:
+        merged = {**await calendar_colours(session), **patch.calendar_colours}
+        await _put(session, CALENDAR_COLOURS, {k: v for k, v in merged.items() if v is not None})
     if "goal_free_window" in patch.model_fields_set:
         window = patch.goal_free_window
         if window and (window.weekdays or window.weekends):

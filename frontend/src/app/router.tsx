@@ -14,6 +14,8 @@ import {
 import { LoginPage } from "../features/auth/LoginPage";
 import { BrainPage } from "../features/brain/BrainPage";
 import { validateBrainSearch } from "../features/brain/state";
+import { CalendarPage } from "../features/calendar/CalendarPage";
+import { validateCalendarSearch } from "../features/calendar/search";
 import { EntryPage, JournalPage } from "../features/journal/JournalPage";
 import { validateEntrySearch } from "../features/journal/search";
 import { AdjustPage } from "../features/goals/AdjustPage";
@@ -47,6 +49,12 @@ const parent = () => rootRoute;
 
 const routeTree = rootRoute.addChildren([
   createRoute({ getParentRoute: parent, path: "/", validateSearch: validateTodaySearch, component: TodayPage }),
+  createRoute({
+    getParentRoute: parent,
+    path: "/calendar",
+    validateSearch: validateCalendarSearch,
+    component: CalendarPage,
+  }),
   createRoute({ getParentRoute: parent, path: "/track", component: TrackPage }),
   createRoute({ getParentRoute: parent, path: "/track/sketch", component: SketchPage }),
   createRoute({

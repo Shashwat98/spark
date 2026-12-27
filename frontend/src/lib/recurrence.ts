@@ -3,10 +3,15 @@
  * D-044): RFC 5545 rules without DTSTART, day-level only, with the task's `starts_on` as
  * DTSTART. Today is built from local data, so the phone expands rules itself, offline.
  * If the two ever disagree, the laptop refuses the completion and it "needs a look".
+ *
+ * One occurrence can be moved, resized or skipped (P3-14, D-114; tasks.py explains): the
+ * task's `exceptions` say so by its original day, which stays its name in `occurrence_date`.
+ * `occursOn` answers for the rule alone; `occurrencesOn` says what's really on a day.
  */
 
 import { RRule } from "rrule";
 
+import type { components } from "./api-types";
 import { type DayKey, addDays } from "./dates";
 
 const FREQUENCIES = new Set(["DAILY", "WEEKLY", "MONTHLY", "YEARLY"]);
@@ -60,6 +65,53 @@ export function occursOn(task: Repeating, day: DayKey): boolean {
   }
 }
 
+export type DayChange = components["schemas"]["DayChange"];
+
+/** What a task row says about when it is; times as stored ("18:00:00"). */
+export interface Scheduled extends Repeating {
+  start_time?: string | null;
+  est_minutes?: number | null;
+  exceptions?: Record<string, DayChange> | null;
+}
+
+export interface Occurrence {
+  /** The rule's day: the occurrence's name. */
+  original: DayKey;
+  day: DayKey;
+  /** "HH:MM", or null for no time. */
+  time: string | null;
+  minutes: number | null;
+  skipped: boolean;
+}
+
+/** The occurrence the rule puts on `original`, as it was changed (tasks.py `occurrence_of`). */
+export function occurrenceOf(task: Scheduled, original: DayKey): Occurrence | null {
+  if (!occursOn(task, original)) return null;
+  const usual = { original, day: original, time: task.start_time?.slice(0, 5) ?? null, minutes: task.est_minutes ?? null };
+  const change = task.exceptions?.[original];
+  if (!change || change.skip) return { ...usual, skipped: Boolean(change) };
+  return {
+    original,
+    day: change.day!,
+    time: change.start_time ?? null,
+    minutes: change.est_minutes ?? usual.minutes,
+    skipped: false,
+  };
+}
+
+/** A repeating task's occurrences on `day` (tasks.py `occurrences_on`): the rule's own unless
+ * it was moved away or skipped, then any moved here, by original day. */
+export function occurrencesOn(task: Scheduled, day: DayKey): Occurrence[] {
+  const own = occurrenceOf(task, day);
+  const found = own && own.day === day && !own.skipped ? [own] : [];
+  for (const key of Object.keys(task.exceptions ?? {}).sort()) {
+    if (key === day || task.exceptions![key]!.day !== day) continue;
+    const moved = occurrenceOf(task, key);
+    if (moved) found.push(moved);
+  }
+  return found;
+}
+
 const DAY_NAMES: Record<string, string> = { MO: "Mon", TU: "Tue", WE: "Wed", TH: "Thu", FR: "Fri", SA: "Sat", SU: "Sun" };
 const UNITS: Record<string, string> = { DAILY: "day", WEEKLY: "week", MONTHLY: "month", YEARLY: "year" };
 
@@ -78,10 +130,10 @@ export function repeatLabel(text: string): string {
 }
 
 /** The first occurrence after `day`, looking at most `within` days ahead. */
-export function nextOccurrence(task: Repeating, day: DayKey, within = 7): DayKey | null {
+export function nextOccurrence(task: Scheduled, day: DayKey, within = 7): DayKey | null {
   for (let n = 1; n <= within; n++) {
     const next = addDays(day, n);
-    if (occursOn(task, next)) return next;
+    if (occurrencesOn(task, next).length) return next;
   }
   return null;
 }
