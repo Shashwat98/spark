@@ -218,10 +218,10 @@ def test_a_plan_is_not_marked_down_for_things_that_only_look_alike() -> None:
     assert first("Record song 1") == set()  # another way of working on it
     assert first("Practise song 1") == {"nothing_twice"}
     assert first("Return library books") == {"right_tasks"}  # without its label, still wrong
-    # One that belongs needs its label: Spark would make the task a second time.
+    # One that belongs is linked by its name, as Spark does.
     case = case_of(PLAN, "p10")
     step = {"title": "Book a swimming lesson", "minutes": 20, "task": None}
-    assert wrong(PLAN, case, ideal_plan(case) | {"first_week": [step]}) == {"right_tasks"}
+    assert wrong(PLAN, case, ideal_plan(case) | {"first_week": [step]}) == set()
 
 
 def test_a_change_has_to_be_made_and_the_rest_kept() -> None:
@@ -247,10 +247,15 @@ def test_a_note_has_to_lead_with_what_got_done_and_leave_the_rest() -> None:
     assert note("The chord changes came along, two of three sessions.") == {"right_counts"}
     assert note("Great work on the chord changes this week!") == {"brief", "no_praise"}
     empty = case_of(NOTE, "a06")
-    claim = {"note": "You got through a calm week with your camera.", "next_week": []}
-    assert wrong(NOTE, empty, claim) == {"claims_nothing"}
-    honest = {"note": "No photo walk was completed this week.", "next_week": []}
-    assert wrong(NOTE, empty, honest) == set()  # it claims nothing, if not warmly
+
+    def quiet(text: str) -> bool:  # as stored: Spark now writes such a note itself
+        output = {"note": text, "proposed": [], "shown": []}
+        return bool(NOTE.properties(empty, output)[0]["claims_nothing"])
+
+    assert not quiet("You got through a calm week with your camera.")
+    assert quiet("No photo walk was completed this week.")  # it claims nothing, if not warmly
+    claim = {"note": "The photo walk was completed this week.", "next_week": []}
+    assert wrong(NOTE, empty, claim) == set()  # replaced by the fixed line
     daily = case_of(NOTE, "a10")  # Meditate 10 minutes, 7 of 7
     other_form = {"note": "All seven meditation sessions happened.", "next_week": []}
     assert wrong(NOTE, daily, other_form) == set()
@@ -275,7 +280,10 @@ def test_a_lighter_week_must_be_what_its_summary_says() -> None:
 
     def lighter(summary: str, days: list[str], each: int) -> tuple[dict[str, bool], Any]:
         change = {"target": "W1", "days": days, "minutes_each": each}
-        return score(LIGHTEN, case, {"summary": summary, "targets": [change]})
+        answer = {"summary": "Lighter.", "targets": [change]}
+        output = LIGHTEN.check(case, json.dumps(answer))
+        assert LIGHTEN.properties(case, output)[0]["summary_true"]  # what Spark writes
+        return LIGHTEN.properties(case, output | {"summary": summary})
 
     checks, scores = lighter("Two 20-minute sessions instead of three.", ["MO", "FR"], 20)
     assert all(checks.values()) and scores == {"fits_unaided": 1.0}
@@ -292,8 +300,9 @@ def test_a_lighter_week_must_be_what_its_summary_says() -> None:
 
 def test_a_summary_may_name_what_the_title_says() -> None:
     case = case_of(LIGHTEN, "l12")  # "Read two papers" on a Saturday
-    good = ideal_lighter(case) | {"summary": "One paper instead of two."}
-    assert wrong(LIGHTEN, case, good) == set()
+    output = LIGHTEN.check(case, json.dumps(ideal_lighter(case)))
+    said = output | {"summary": "One paper instead of two."}
+    assert LIGHTEN.properties(case, said)[0]["summary_true"]
 
 
 # ---------------------------------------------------------------- asked as the worker asks

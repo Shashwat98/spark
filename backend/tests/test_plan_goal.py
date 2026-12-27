@@ -11,7 +11,7 @@ from httpx import AsyncClient
 from sqlalchemy import select
 
 from app.db import get_sessionmaker
-from app.models import Edge, Node
+from app.models import Edge, Node, Task
 from app.services import goal_proposals as proposals
 from app.services import goals
 from app.worker.tasks.plan_goal import PlanOut
@@ -189,6 +189,34 @@ async def test_the_proposal_reaches_the_device_and_can_start_there(
         now=datetime.now(UTC).isoformat(),
     )
     assert any(op["table"] == "tasks" and op["create"] for op in started)
+
+
+async def test_an_open_task_named_without_its_label_is_linked(
+    auth_client: AsyncClient, ollama: FakeOllama
+) -> None:
+    task = task_row("Restring the guitar")
+    await push(auth_client, change("tasks", task))
+    goal_id = await setup_goal(auth_client)
+    steps = [{"title": t, "minutes": 20} for t in ("Restring guitar", "Tune the guitar")]
+    ollama.answers = [plan([action("Practise chords", ["MO"], 60)], steps)]
+
+    await ask(auth_client, goal_id)
+
+    _, nodes = await plan_of(goal_id)
+    once = {n.title: n.metadata_.get("task_id") for n in nodes if n.metadata_.get("kind") == "once"}
+    assert once == {"Restring the guitar": task["id"], "Tune the guitar": None}
+
+
+def test_a_step_is_an_open_task_only_when_it_nearly_says_so() -> None:
+    tasks = {
+        "T1": Task(title="Book dentist appointment"),
+        "T2": Task(title="Email supervisor about chapter 2"),
+        "T3": Task(title="Draft cover letter for ML role"),
+    }
+    assert proposals.task_named("Book a dentist appointment", tasks) == "T1"
+    assert proposals.task_named("Draft cover letter", tasks) == "T3"
+    assert proposals.task_named("Book doctor appointment", tasks) is None
+    assert proposals.task_named("Email supervisor about chapter 3", tasks) is None
 
 
 async def test_an_invented_label_is_sent_back_once(

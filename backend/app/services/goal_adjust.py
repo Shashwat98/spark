@@ -82,6 +82,11 @@ def numbers_from(text: str, facts: str) -> None:
             )
 
 
+# With nothing done there is nothing to narrate: the model said such a week was "completed"
+# in 3 of 5 evals (D-116), so its note is replaced by this one.
+QUIET_NOTE = "Next week is open. One small step is enough to start with."
+
+
 def item_line(item: dict[str, Any]) -> str:
     """One line of the week for the prompt: what was planned and what got done."""
     title, done, things = item["title"], item["things_done"], item["things"]
@@ -120,12 +125,7 @@ def without_own_tasks(ctx: proposals.Context) -> proposals.Context:
 
 
 MAX_ONCE_MINUTES = 120  # a one-off for next week is small (the prompt says so; checked here)
-_SMALL_WORDS = {"the", "and", "for", "you", "your", "plan", "next", "week", "about", "with"}
-
-
-def _words(title: str) -> set[str]:
-    words = (w.strip(".,;:!?()\"'") for w in title.casefold().split())
-    return {w for w in words if len(w) > 2 and w not in _SMALL_WORDS}
+_words = proposals.title_words
 
 
 def _same(a: set[str], b: set[str]) -> bool:
@@ -355,6 +355,40 @@ def lighter(
             edits["target"] = meta["target"] | {"value": value}
         changes.append({"id": str(found.node.id), "title": found.node.title, "metadata": edits})
     return changes, before, after
+
+
+_DAY_NAMES = dict(zip(WEEK_DAYS, ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"), strict=True))
+
+
+def lighter_summary(weekly: dict[str, Weekly], changes: list[dict[str, Any]]) -> str:
+    """The lighter week in words, from the shapes the person would get. The model's own
+    summary was written before the sums were made to fit, so it could be untrue (D-116)."""
+    by_id = {str(w.node.id): w for w in weekly.values()}
+    parts = []
+    for change in changes:
+        found, new = by_id[change["id"]], change["metadata"]
+        old = found.meta
+        if old["kind"] == "action":
+            days = days_of(new["rrule"])
+            each = goals.minutes_each(new["est_minutes"], new["rrule"])
+            was = goals.minutes_each(old["est_minutes"], old["rrule"])
+            if days == days_of(old["rrule"]):
+                said = f"{each} min instead of {was}"
+            elif len(days) == 7:
+                said = f"every day, {each} min"
+            else:
+                names = [_DAY_NAMES[d] for d in days]
+                on = " and ".join(p for p in (", ".join(names[:-1]), names[-1]) if p)
+                said = f"{on}, {each} min" + (" each" if len(days) > 1 else "")
+        else:
+            duration = found.metric is not None and found.metric.type == proposals.DURATION
+            scale = 60 if duration else 1
+            value, was_value = (round(m["target"]["value"] / scale, 1) for m in (new, old))
+            unit = "min" if duration else (found.metric.unit if found.metric else None)
+            said = f"{value:g} instead of {was_value:g}{f' {unit}' if unit else ''}"
+            said += f" a {old['target']['per']}"
+        parts.append(f"{found.node.title}: {said}.")
+    return " ".join(parts)
 
 
 def next_monday(week_start: date) -> date:

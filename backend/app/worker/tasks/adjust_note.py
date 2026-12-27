@@ -6,7 +6,8 @@ keep / change / skip, and writes the next plan version itself on one tap.
 
 The week's numbers come from SQL (`stats.week` with its items); the model only narrates
 them. A note with a guilt word, or a task label that wasn't offered, goes back once with
-the error (D-069). A goal is personal: always the local model.
+the error (D-069). A week with nothing done gets a fixed note instead (D-116). A goal is
+personal: always the local model.
 """
 
 from datetime import date
@@ -81,8 +82,11 @@ def checked(
         meta.get("why") or "",
     ]
     try:
-        note = adjust.guard(out.note, "note")
-        adjust.numbers_from(note, "\n".join(allowed))
+        if week["things_done"]:
+            note = adjust.guard(out.note, "note")
+            adjust.numbers_from(note, "\n".join(allowed))
+        else:
+            note = adjust.QUIET_NOTE
         return note, adjust.next_week(ctx, [o.model_dump() for o in out.next_week])
     except adjust.Refused as exc:
         raise InvalidOutput(str(exc)) from exc

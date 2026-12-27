@@ -7,7 +7,8 @@ each changed target remembering its `full` shape). It never lightens a plan by i
 
 The model sees the weekly targets as `W1…` and answers with changes: the lighter week's
 shape. The hours are counted here; a shape still over the free minutes is scaled down evenly
-to fit (`goal_adjust.lighter`). An answer that can't be used (an unknown label, something
+to fit (`goal_adjust.lighter`), and the summary shown is written here from the result, not
+the model's (D-116). An answer that can't be used (an unknown label, something
 bigger) is asked once more with the error (D-069). A goal is personal: always the local model.
 """
 
@@ -60,10 +61,10 @@ def checked(
     """The summary, the changes, and the plan's minutes before and after; InvalidOutput says
     what to fix."""
     try:
-        summary = adjust.guard(out.summary, "summary")
-        return summary, *adjust.lighter(weekly, [c.model_dump() for c in out.targets], free)
+        changes, before, after = adjust.lighter(weekly, [c.model_dump() for c in out.targets], free)
     except adjust.Refused as exc:
         raise InvalidOutput(str(exc)) from exc
+    return adjust.lighter_summary(weekly, changes), changes, before, after
 
 
 @handler("lighten_week", uses_llm=True)

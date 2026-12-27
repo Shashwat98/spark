@@ -1,6 +1,6 @@
 # Model evals per task (P2-24)
 
-Written 2026-12-27 10:20 UTC by `backend/scripts/eval.py report` from `docs/evals/runs/`. Each case is asked the way the worker asks: the task's prompt, schema, temperature and token budget, one retry with the error. Valid = passed the production validators (after the retry); keep = valid and every property true (tests/evals/tasks.py and goal_tasks.py say what each task checks). In P2-24 the challengers ran every third case unless noted, so compare them with qwen on the same cases (the 'same cases' rows); the goal tasks (P3-15) ran every case on both models.
+Written 2026-12-27 18:27 UTC by `backend/scripts/eval.py report` from `docs/evals/runs/`. Each case is asked the way the worker asks: the task's prompt, schema, temperature and token budget, one retry with the error. Valid = passed the production validators (after the retry); keep = valid and every property true (tests/evals/tasks.py and goal_tasks.py say what each task checks). In P2-24 the challengers ran every third case unless noted, so compare them with qwen on the same cases (the 'same cases' rows); the goal tasks (P3-15) ran every case on both models.
 
 ## link_judge
 

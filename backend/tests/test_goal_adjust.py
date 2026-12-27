@@ -275,22 +275,39 @@ async def test_a_big_one_off_is_left_out(auth_client: AsyncClient, ollama: FakeO
     assert out["status"] == "done" and out["next_week"] == []
 
 
-async def test_a_quiet_week_is_not_counted(auth_client: AsyncClient, ollama: FakeOllama) -> None:
+async def test_a_week_with_nothing_done_gets_the_fixed_note(
+    auth_client: AsyncClient, ollama: FakeOllama
+) -> None:
     goal = await running_goal(auth_client, quiet=True)
-    ollama.answers = [note("You completed 0 of 4 things this week."), KIND]
+    step = {"title": "Look up a park route", "minutes": 20}
+    ollama.answers = [note("Your weekly runs were completed this week.", [step])]
 
     out = await ask_note(auth_client, goal["id"])
 
     assert out["status"] == "done"
     first = ollama.chats[0]["messages"][-1]["content"]  # the facts, not the rules
     assert "Planned and done: (not given this week" in first and " of 4" not in first
+    assert out["note"] == adjust.QUIET_NOTE and len(ollama.chats) == 1
+    assert adjust.guard(out["note"], "note") == out["note"]  # kind by its own rules
+    assert [o["title"] for o in out["next_week"]] == ["Look up a park route"]
+
+
+async def test_counting_what_didnt_happen_is_sent_back(
+    auth_client: AsyncClient, ollama: FakeOllama
+) -> None:
+    goal = await running_goal(auth_client)
+    ollama.answers = [note("You ran twice, and 0 of 1 other things."), KIND]
+
+    out = await ask_note(auth_client, goal["id"])
+
+    assert out["status"] == "done"
     assert "leave out '0 of'" in prompt_text(ollama.chats[1])
 
 
 async def test_a_number_not_in_the_week_is_sent_back(
     auth_client: AsyncClient, ollama: FakeOllama
 ) -> None:
-    goal = await running_goal(auth_client, quiet=True)
+    goal = await running_goal(auth_client)
     ollama.answers = [note("You ran for 2.5 hours this week, toward 5 km."), KIND]
 
     out = await ask_note(auth_client, goal["id"])
@@ -359,6 +376,9 @@ async def test_a_lighter_week_fits_the_free_hours_and_remembers_the_full_shape(
 
     assert out["status"] == "done", out
     assert (out["planned_minutes"], out["lighter_minutes"]) == (260, 150)
+    assert out["summary"] == (
+        "Easy run: Mon and Fri, 40 min each. Stretch: 10 instead of 20 min a day."
+    )
     sent = prompt_text(ollama.chats[0])
     assert (
         "W1 (an action; change with days and minutes_each): Easy run, 40 min each time on "
@@ -405,7 +425,10 @@ async def test_a_lighter_week_still_over_is_scaled_to_fit(
 ) -> None:
     goal = await running_goal(auth_client)
     ollama.answers = [
-        lighten("Shorter runs.", {"target": "W1", "days": ["MO", "WE", "FR"], "minutes_each": 35}),
+        lighten(
+            "Three 35-minute runs.",
+            {"target": "W1", "days": ["MO", "WE", "FR"], "minutes_each": 35},
+        ),
     ]
 
     out = await ask_lighter(auth_client, goal["id"], free=90)
@@ -413,6 +436,7 @@ async def test_a_lighter_week_still_over_is_scaled_to_fit(
     # 105 min over 90: the model's shape kept, its sums made to fit here (5-minute steps)
     assert out["status"] == "done" and len(ollama.chats) == 1
     assert out["lighter_minutes"] == 90
+    assert out["summary"] == "Easy run: 30 min instead of 40."  # what it became, not 35
     (run,) = out["targets"]
     assert run["metadata"]["rrule"] == "FREQ=WEEKLY;BYDAY=MO,WE,FR"
     assert run["metadata"]["est_minutes"] == 90

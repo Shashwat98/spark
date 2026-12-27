@@ -293,7 +293,7 @@ A full calendar: the week (laptop) or the day (phone) as a time grid, showing Go
 
 **Done when:** each goal task has a full-set result and a chosen model.
 
-**Done (D-115):** 110 cases, both models on every one. `gemma4:e4b` stays on all four tasks (20/30, 11/28, 21/26, 18/26 kept, against 15, 9, 15, 17), so no route changes. What it still gets wrong is follow-up 18 in the tracker, for the owner to decide.
+**Done (D-115):** 110 cases, both models on every one. `gemma4:e4b` stays on all four tasks (20/30, 11/28, 21/26, 18/26 kept, against 15, 9, 15, 17), so no route changes. Three of the things it got wrong are fixed in code (D-116); the rest is follow-up 18 in the tracker.
 
 ### P3-16 · Phone pass, screenshot pass, audit
 - [ ] On the owner's phone: a goal from conversation to Start; Write a plan yourself offline; pause / resume; Weekly adjust; a timed task in both directions with Google; the goal's slots on the calendar grid, moved once offline; "Can't reach Google" while the laptop is offline.

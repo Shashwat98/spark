@@ -36,7 +36,7 @@ The status board for **Phase 3** (goal guide and Google Calendar). **Read this f
 11. **P3-11 (D-111):** restart Spark (`just serve`) so the worker starts reading your calendar; Today then shows the day's events. In **Settings → Goals → Free time for goals**, set when goals can have time: the plans then count this week's free time (the window minus your events) instead of the typed hours. Look at `artifacts/screens/p3-11/` and the questions in DESIGN_REVIEW (events counting towards the path's five rows, the order of untimed tasks).
 12. **P3-12 (D-112):** restart Spark (`just serve`) after the merge. Then give a task a time (Capture → Task, or tap it on Today) and it's in Google's **Spark** calendar within 10 minutes, or at once with **Sync calendar now**. The 2 weeks of real use start here: tell me about any event that shows up twice, disappears or moves by itself. Look at `artifacts/screens/p3-12/` and the questions in DESIGN_REVIEW. One choice to check: an event made all-day in Google keeps its new day in Spark but loses its time, so it leaves the Spark calendar.
 13. **P3-13 (D-113):** after the merge, restart Spark and set **Settings → Goals → Free time for goals**; the next plan you open then shows a time for each action. Look at `artifacts/screens/p3-13/` and the questions in DESIGN_REVIEW. One limit to know: an action has one time for all its days, so with separate weekday and weekend hours an every-day action stays untimed.
-14. **P3-15 (D-115):** decide whether to fix what the evals found (follow-up 18) before the four weeks of real use. The one to fix first: with nothing done, the week's note can say it was "completed".
+14. **P3-15 (D-115, D-116):** check the new words in Weekly adjust: the note for a week with nothing done, and how a lighter week is described (DESIGN_REVIEW). Say if you want the conversation's missed dates worked on (follow-up 18).
 15. **Still open from Phase 2** (not blocking): the blind sample in `docs/evals/blind-sample.md`, the eval sets, the DESIGN_REVIEW items from D-071 to D-091, and the import of your own journal.
 
 ---
@@ -132,10 +132,10 @@ Same rhythm as Phases 1 and 2:
    - `exceptions` is one field, so if the phone and the laptop each change a different day of the same task while apart, the later save wins for both days.
    - Old entries in `exceptions` aren't tidied away; they do nothing and take a few bytes each.
    - The grid reads all tasks, completions and events on the device and filters by day, as Today does. Fine at this size.
-18. **What the evals found on `gemma4:e4b` (P3-15, D-115).** Nothing here is fixed yet:
-   - **A note can claim work that wasn't done.** In 3 of the 5 weeks with nothing done it said the work was "completed" (a06, a07, a25). A fixed line, written by code when nothing was done, would end it.
-   - **An open task is made twice.** In no plan did it link an open task by its label; in 10 of 27 it wrote the task's name as a new step. `next_week` already links by name in Weekly adjust; `goal_proposals` could do the same.
-   - **A lighter week's summary can be untrue.** Its own sum was over the free time in 14 of 25, so code scaled the week but kept the summary: "20 pages each day" for 14. The numbers check doesn't catch words: "Keep the easy runs", cut from 40 to 20 minutes. Code could write the summary when it scales.
+18. **What the evals found on `gemma4:e4b` (P3-15, D-115).** The first three are fixed in code (D-116); the rest is open:
+   - **A note can claim work that wasn't done.** In 3 of the 5 weeks with nothing done it said the work was "completed" (a06, a07, a25). **Fixed:** a line written by code.
+   - **An open task is made twice.** In no plan did it link an open task by its label; in 10 of 27 it wrote the task's name as a new step. **Fixed:** `goal_proposals.task_named` links it by name.
+   - **A lighter week's summary can be untrue.** Its own sum was over the free time in 14 of 25, so code scaled the week but kept the summary: "20 pages each day" for 14. The numbers check doesn't catch words: "Keep the easy runs", cut from 40 to 20 minutes. **Fixed:** code writes the summary (`goal_adjust.lighter_summary`).
    - **Dates and hours in the conversation.** It asked again after "by the end of June" and "within a year", took "an hour every evening" for one hour a week, and filled in 13 weeks nobody said in 3 cases. A new `goal_clarify` version could help; the person can correct the numbers on the plan screen.
    - **Light plans:** 72% of the hours on average, under half in 5 of 27.
    - `qwen3.5:4b` copied the note prompt's own example ("Book a gait check at the running shop") into 7 of 25 notes, for goals such as a thesis. Keep examples in future prompts from reading like answers.
@@ -148,7 +148,7 @@ Same rhythm as Phases 1 and 2:
 
 ## Next-session briefing: P3-16
 
-**Before:** P3-15 merged, `just migrate` run (the dev database was at 0009; P3-14 needs 0010), and `just serve` restarted. Branch `p3-16-phone-pass` from `main`. Ask the owner about follow-up 18 first: any fix they want is its own small change, and is better in before the phone pass. Read P3-16 in PHASE_3_PLAN, `docs/SETUP_PHONE.md`, `docs/SETUP_CALENDAR.md`, and the screenshot notes below.
+**Before:** P3-15 merged, `just migrate` run (the dev database was at 0009; P3-14 needs 0010), and `just serve` restarted. Branch `p3-16-phone-pass` from `main`. Read P3-16 in PHASE_3_PLAN, `docs/SETUP_PHONE.md`, `docs/SETUP_CALENDAR.md`, and the screenshot notes below.
 
 **With the owner, on their phone** (they do the taps; write down what happens):
 - A goal from the conversation to Start; Write a plan yourself while offline; pause and resume; Weekly adjust. Press **Trim it** once on the real model (follow-up 11).
@@ -230,4 +230,5 @@ Details in `docs/DECISIONS.md`.
 | D-113 | Time slots as built (P3-13): one time for all of an action's days, a full day's session moves, the next two weeks' events block, a 15-minute gap that can be changed |
 | D-114 | The calendar grid as built (P3-14): four colours, six tabs, one-day changes kept by original day and synced both ways |
 | D-115 | Model evals for the goal tasks (P3-15): `gemma4:e4b` stays on all four, no route changes; what it still gets wrong is follow-up 18 |
+| D-116 | Three eval findings fixed in code: a fixed note for a week with nothing done, open tasks linked by name in plans, the lighter week described by code |
 | D-109 | A calendar grid and plans placed at real times: new tickets P3-13 (time slots) and P3-14 (the grid, design first); evals and the phone pass become P3-15 and P3-16 |

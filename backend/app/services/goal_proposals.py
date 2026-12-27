@@ -185,6 +185,31 @@ def clean_title(title: str) -> str:
     return _LABEL.sub("", title).strip() or title
 
 
+_SMALL_WORDS = {"the", "and", "for", "you", "your", "plan", "next", "week", "about", "with"}
+
+
+def title_words(title: str) -> set[str]:
+    words = (w.strip(".,;:!?()\"'") for w in title.casefold().split())
+    return {w for w in words if len(w) > 2 and w not in _SMALL_WORDS}
+
+
+def task_named(title: str, tasks: dict[str, Task]) -> str | None:
+    """The label of the open task a step names without its label, so it isn't made twice.
+    Close to its whole title, numbers included, because the step takes the task's name:
+    "Book doctor appointment" isn't "Book dentist appointment"."""
+    words, numbers = title_words(title), set(re.findall(r"\d+", title))
+    for label, task in tasks.items():
+        other = title_words(task.title)
+        if (
+            words
+            and other
+            and len(words & other) / max(len(words), len(other)) >= 0.75
+            and numbers == set(re.findall(r"\d+", task.title))
+        ):
+            return label
+    return None
+
+
 class UnknownLabel(ValueError):
     """The model referred to something it wasn't offered, or gave a value that can't be."""
 
@@ -272,14 +297,21 @@ def to_plan(ctx: Context, out: dict[str, Any], *, job_id: uuid.UUID, today: date
                 "metadata": common | target_meta,
             }
         )
+    free = dict(ctx.offered.tasks)  # open tasks no step has taken; labels given come first
+    for once in out["first_week"]:
+        free.pop(once.get("task") or "", None)
     for n, once in enumerate(out["first_week"]):
         target_meta = {"kind": "once", "est_minutes": once["minutes"]}
         title = clean_title(once["title"])
-        if once.get("task") is not None:
-            task = ctx.offered.tasks.get(once["task"])
+        label = once.get("task")
+        if label is None:
+            label = task_named(title, free)
+            free.pop(label or "", None)
+        if label is not None:
+            task = ctx.offered.tasks.get(label)
             if task is None:
                 raise UnknownLabel(
-                    f"first_week[{n}].task: {once['task']!r} isn't one of the open tasks "
+                    f"first_week[{n}].task: {label!r} isn't one of the open tasks "
                     f"listed ({', '.join(ctx.offered.tasks) or 'there are none'})"
                 )
             target_meta["task_id"] = str(task.id)

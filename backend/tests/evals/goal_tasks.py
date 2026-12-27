@@ -333,7 +333,13 @@ class PlanGoalTask(GoalTask):
     def check(self, case: Case, raw: str) -> Any:
         out = plan_goal.PlanOut.model_validate(super().check(case, raw))
         today = date.fromisoformat(case["today"])
-        plan, _ = plan_goal.checked(plan_context(case), out, job_id=JOB, today=today)
+        ctx = plan_context(case)
+        plan, _ = plan_goal.checked(ctx, out, job_id=JOB, today=today)
+        # A step that names an open task without its label is linked by Spark (D-116).
+        labels = {str(t.id): label for label, t in ctx.offered.tasks.items()}
+        steps = [t["metadata"] for t in plan["targets"] if t["metadata"]["kind"] == "once"]
+        for step, meta in zip(out.first_week, steps, strict=True):
+            step.task = labels.get(meta.get("task_id", ""))
         once = [t["title"] for t in plan["targets"] if t["metadata"]["kind"] == "once"]
         return out.model_dump(mode="json") | {
             "planned_minutes": goal_proposals.planned_minutes(plan),
@@ -375,8 +381,8 @@ class PlanGoalTask(GoalTask):
             )
             and not (timed and any(mentions(a, w) for a in actions for w in practice))
             and not any(repeats(o, a) for o in output["once_titles"] for a in actions),
-            # A task that belongs must carry its label (else Spark makes it twice); one that
-            # doesn't belong is wrong with or without it.
+            # A task that belongs must be linked (else it's made twice); one that doesn't
+            # belong is wrong, linked or only named.
             "right_tasks": set(expect.get("tasks", [])) <= tasks and tasks | named <= allowed,
             "right_metrics": set(used) <= set(expect.get("metrics_ok", [])),
             "kind": kind_words(*everything),
@@ -716,6 +722,8 @@ class LightenWeekTask(GoalTask):
             if "days" not in spec:
                 usual.add(1)  # how many sessions a weekly distance was isn't known
         summary: str = output["summary"]
+        for spec in case["weekly"]:  # "Read 30 pages a day" is a name, not a claim
+            summary = summary.replace(f"{spec['title']}:", "")
         now, *rest = re.split(r"\b(?:instead of|rather than|down from|from)\b", summary)
         numbers_true = self._true(now, true, hours) and all(
             self._true(part, true | usual, hours) for part in rest
